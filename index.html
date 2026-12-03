@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 2:10（Ver.34） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 2:30（Ver.35） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -211,7 +211,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 2:10（Ver.34）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 2:30（Ver.35）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1061,8 +1061,8 @@ function addMoney(n) { const m = getMoney() + Math.round(n); MONEY0 = m; try { l
 let OWNED = ['van'];
 try { const o = JSON.parse(localStorage.getItem('mgp_owned') || 'null'); if (Array.isArray(o) && o.length) OWNED = o; } catch (e) {}
 const owns = c => OWNED.includes(c.id);
-// 対戦では、持っていない車・色も自由に選べる
-const usable = c => mode === 'vs' || owns(c);
+// 対戦とタイムアタックでは、持っていない車・色も自由に選べる
+const usable = c => mode === 'vs' || mode === 'ta' || owns(c);
 function ownedFallback() { if (owns(myCar)) return; let c = null; try { const id = localStorage.getItem('mgp_car'); c = GARAGE.find(x => x.id === id && owns(x)); } catch (e) {} selectCar(c || GARAGE.find(owns) || GARAGE[0], true); }
 function buyCar(c) {
   if (owns(c) || getMoney() < c.price) return false;
@@ -2117,7 +2117,7 @@ function drawGarage() {
       <span class="gpv"></span>
       <span class="gsws">${m.colors.map((k, i) => `<button class="gsw${i === colView ? ' on' : ''}" data-i="${i}" title="${k[0]}" style="background:linear-gradient(180deg,${hex(k.car.roof)} 0 34%,${hex(k.car.body)} 34%)">${owns(k.car) ? '✓' : ''}</button>`).join('')}</span>
       <span class="gcol">${c.cname}</span>
-      <span class="gprice">${owns(c) ? '✓ 持っている車' : own ? '👥 対戦では自由に使えます' : '価格 ' + yen(c.price)}${m.colors.length > 1 ? `<small>　色は1台ずつ買う（${nOwn}／${m.colors.length}色）</small>` : ''}</span>
+      <span class="gprice">${owns(c) ? '✓ 持っている車' : own ? (mode === 'ta' ? '⏱ タイムアタックでは自由に使えます' : '👥 対戦では自由に使えます') : '価格 ' + yen(c.price)}${m.colors.length > 1 ? `<small>　色は1台ずつ買う（${nOwn}／${m.colors.length}色）</small>` : ''}</span>
       <span class="gnote">${m.note}</span>
       <span class="gst"><em>出だし</em><b>${bar(m.start, ts.start)}</b><em>最高速</em><b>${bar(m.spd, ts.spd)}</b><em>曲がり</em><b>${bar(m.hand, ts.hand)}</b></span><span class="gnote" style="color:#ffe38a">${m.trait}</span>
     </div>`;
@@ -2156,7 +2156,7 @@ function showStep(id) {
   if (id === 'stTune') { tuneSel = null; tuneAsk = false; drawTune(); }
   if (id === 'stVs') drawVs();
   $('title').classList.toggle('carstep', id === 'stCar');
-  if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carQn').textContent = mode === 'shop' ? '🚗 車屋さん' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? 'グランプリ（' + DIFFS[diff].name + '）' : 'タイムアタック（' + COURSE.name + '）') + '　3／3'; drawGarage(); }
+  if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carQn').textContent = mode === 'shop' ? '🚗 車屋さん' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? 'グランプリ（' + DIFFS[diff].name + '）' : 'タイムアタック（' + COURSE.name + '）　どの車・色でもOK') + '　3／3'; drawGarage(); }
   if (player) player.g.visible = true;
 }
 // tap to choose, then press the button to go on (same as the car select)
@@ -2170,7 +2170,7 @@ function drawTitle() {
   $('diffGo').disabled = pDiff === null; $('diffGo').textContent = pDiff === null ? 'むずかしさを選んでください' : '「' + DIFFS[pDiff].name + '」にする →';
   drawCourseButtons(); drawRecord(); drawGarage();
 }
-document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => { mode = b.dataset.m; pDiff = pCourse = null; if (mode !== 'vs') ownedFallback(); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : mode === 'vs' ? 'stCar' : 'stCourse'); });
+document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => { mode = b.dataset.m; pDiff = pCourse = null; if (mode === 'gp') ownedFallback(); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : mode === 'vs' ? 'stCar' : 'stCourse'); });
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showStep(b.dataset.back));
 $('carBack').onclick = () => { if (mode === 'vs' || mode === 'shop') { showStep('stHome'); return; } pDiff = diff; pCourse = COURSES.indexOf(COURSE); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : 'stCourse'); };
 // ---- 車屋さん・カスタムショップ ----
