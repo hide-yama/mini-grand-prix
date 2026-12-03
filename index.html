@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月3日 23:28（Ver.28） -->
+<!-- ミニ・グランプリ 更新：2026年12月3日 23:39（Ver.29） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ミニ・グランプリ</title>
@@ -50,6 +50,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn.B{left:58px;bottom:0}
 .btn.X{left:58px;top:0;background:rgba(255,190,40,.55)}
 .btn.Y{left:0;top:58px;background:rgba(40,130,255,.5)}
+.btn.K{right:0;bottom:0;width:52px;height:52px;font-size:12px;background:rgba(120,120,130,.55)}
+.nopad .pad{display:none!important}
 .btn.on{filter:brightness(1.6);transform:scale(.95)}
 .btn.A.lock{background:rgba(255,60,40,.95);box-shadow:0 0 18px rgba(255,90,60,.9);border-color:#fff}.btn small{font-size:11px;font-weight:900;color:#ffe38a}
 .col{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -163,6 +165,7 @@ tr.me td{color:var(--gold);font-weight:800}
     <div class="btn Y" data-k="drift">ドリフト</div>
     <div class="btn A" data-k="gas">アクセル</div>
     <div class="btn B" data-k="brake">ブレーキ</div>
+    <div class="btn K" data-k="back">バック</div>
   </div>
 </div>
 <button class="mute" id="mute" hidden>🔊</button>
@@ -175,6 +178,7 @@ tr.me td{color:var(--gold);font-weight:800}
     <p class="sub" style="margin-top:6px">Esc キーか ⏸ ボタンでも再開できます。</p>
     <button class="go" id="resume">つづける</button>
     <button class="go2" id="restart">このレースを最初から</button>
+    <button class="go2" id="padToggle">📱 画面のボタンを隠す</button>
     <button class="go2" id="quit">タイトルへ</button>
     <details class="how2" style="margin-top:12px"><summary>操作方法</summary><div class="how howtxt"></div></details>
     <details class="how2"><summary>ライバル紹介</summary><div class="rivals" id="rivals2"></div></details>
@@ -187,7 +191,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月3日 23:28（Ver.28）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月3日 23:39（Ver.29）</p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
         <button class="mbtn" data-m="gp">🏆 グランプリ<small>6台のライバルと2コース連戦・順位で賞金</small></button>
@@ -1146,11 +1150,11 @@ function placeGrid() {
 
 // ---------------- input ----------------
 const key = {left: 0, right: 0, gas: 0, brake: 0, drift: 0, item: 0};
-const KEYMAP = {ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', Space: 'drift', ShiftLeft: 'drift', KeyX: 'item', KeyZ: 'item', Enter: 'item'};
+const KEYMAP = {ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', KeyB: 'back', Space: 'drift', ShiftLeft: 'drift', KeyX: 'item', KeyZ: 'item', Enter: 'item'};
 // accelerator latch: one press keeps it on, the brake releases it
 let gasLock = false;
 function setGasLock(on) { gasLock = on; const a = document.querySelector('.btn.A'); if (a) { a.classList.toggle('lock', on); a.innerHTML = on ? 'アクセル<br><small>ON</small>' : 'アクセル'; } }
-addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (k) { key[k] = 1; if (k === 'gas') setGasLock(true); if (k === 'brake') setGasLock(false); e.preventDefault(); } });
+addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (k) { key[k] = 1; if (k === 'gas') setGasLock(true); if (k === 'brake' || k === 'back') setGasLock(false); e.preventDefault(); } });
 addEventListener('contextmenu', e => { if (!$('hud').hidden) e.preventDefault(); });
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) { key[k] = 0; e.preventDefault(); } });
 const pad = {steer: 0, gas: 0, brake: 0, id: null};
@@ -1172,16 +1176,25 @@ const pad = {steer: 0, gas: 0, brake: 0, id: null};
 }
 document.querySelectorAll('.btn[data-k]').forEach(b => {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); key[k] = 1; b.classList.add('on'); audio.unlock(); if (k === 'gas') setGasLock(true); if (k === 'brake') setGasLock(false); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); key[k] = 1; b.classList.add('on'); audio.unlock(); if (k === 'gas') setGasLock(true); if (k === 'brake' || k === 'back') setGasLock(false); });
   const up = e => { key[k] = 0; b.classList.remove('on'); };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
 });
 const isTouch = matchMedia('(hover: none), (pointer: coarse)').matches;
+// コントローラーをつないだら、画面のボタンは隠す（一時停止メニューからも切りかえ可）
+let gpMode = false, padHide = false;
+try { padHide = localStorage.getItem('mgp_padhide') === '1'; } catch (e) {}
+function setGpMode(on) { gpMode = on; drawPadVis(); if (on && isTouch && !padHide) toast('🎮 コントローラーをつなぎました'); }
+function drawPadVis() {
+  document.body.classList.toggle('nopad', gpMode || padHide);
+  const b = document.getElementById('padToggle'); if (b) b.textContent = (gpMode || padHide) ? '📱 画面のボタンを出す' : '📱 画面のボタンを隠す';
+}
+addEventListener('gamepaddisconnected', () => { setTimeout(() => { const l = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; if (!l.length) setGpMode(false); }, 300); });
 
 // ---------------- game controller (Switch Pro コントローラー / Joy-Con / PS / Xbox) ----------------
 // ブラウザの Gamepad API。ボタン番号は「標準配置」：0=下(B) 1=右(A) 2=左(Y) 3=上(X) 4=L 5=R 6=ZL 7=ZR 8=− 9=＋ 12〜15=十字キー
 // マリオカートと同じ並び：A／ZR＝アクセル、B／ZL＝ブレーキ、R＝ドリフト、L／X＝アイテム、＋＝一時停止、−／Y＝ビュー
-const gp = {steer: 0, gas: 0, brake: 0, drift: 0, item: 0, on: false, prev: [], rep: 0, focus: null, idx: 0};
+const gp = {steer: 0, gas: 0, brake: 0, back: 0, drift: 0, item: 0, on: false, prev: [], rep: 0, focus: null, idx: 0};
 addEventListener('gamepadconnected', e => { gp.on = true; toast('🎮 コントローラーをつなぎました'); });
 addEventListener('gamepaddisconnected', () => { gp.on = [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(Boolean); });
 function gpVibrate(s, ms) {
@@ -1204,7 +1217,7 @@ function gpMove(d) {
 }
 function gpPoll(dt) {
   const list = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-  if (!list.length) { gp.steer = gp.gas = gp.brake = gp.drift = gp.item = 0; return; }
+  if (!list.length) { gp.steer = gp.gas = gp.brake = gp.back = gp.drift = gp.item = 0; if (gpMode) setGpMode(false); return; }
   // merge every connected controller (a Joy-Con pair can show up as two)
   const B = [], ax = [0, 0];
   for (const g of list) {
@@ -1215,11 +1228,13 @@ function gpPoll(dt) {
   const dz = v => Math.abs(v) < .18 ? 0 : (v - Math.sign(v) * .18) / .82;
   const sx = dz(ax[0]) + (B[15] ? 1 : 0) - (B[14] ? 1 : 0), sy = dz(ax[1]) + (B[13] ? 1 : 0) - (B[12] ? 1 : 0);
   const hit = i => B[i] && !gp.prev[i];
-  gp.steer = Math.max(-1, Math.min(1, -sx)); gp.gas = B[1] || B[7] ? 1 : 0; gp.brake = B[0] || B[6] ? 1 : 0; gp.drift = B[5] ? 1 : 0; gp.item = B[4] || B[3] ? 1 : 0;
+  // レース中：下＝アクセル 左＝ブレーキ 上＝バック 右＝アイテム、L・R＝ドリフト、ZR＝アクセル ZL＝ブレーキ
+  gp.steer = Math.max(-1, Math.min(1, -sx)); gp.gas = B[0] || B[7] ? 1 : 0; gp.brake = B[2] || B[6] ? 1 : 0; gp.back = B[3] ? 1 : 0; gp.drift = B[4] || B[5] ? 1 : 0; gp.item = B[1] ? 1 : 0;
+  if (!gpMode && (B.some(Boolean) || Math.abs(sx) > .5)) setGpMode(true);
   const racing = state === 'race' || state === 'count';
   if (B.some(Boolean)) audio.unlock();
   if (hit(9) && player && (racing || paused)) setPause(!paused);
-  if ((hit(8) || hit(2)) && racing && !paused && !$('viewBtn').hidden) setView(!viewOn);
+  if (hit(8) && racing && !paused && !$('viewBtn').hidden) setView(!viewOn);
   if (racing && !paused) { gpFocus(null); gp.prev = B; return; }
   // ---- menus: stick / 十字キー to move, A to choose, B to go back, L/R to change car ----
   const dir = Math.abs(sy) > .6 ? Math.sign(sy) : Math.abs(sx) > .6 ? Math.sign(sx) : 0;
@@ -1552,7 +1567,8 @@ function physics(c, inp, dt) {
     if (c.stall > 0) c.stall -= dt;
     if (inp.gas) c.v += acc * dt;
     if (inp.brake) c.v -= (c.v > 0 ? 26 : 8) * dt;
-    if (!inp.gas && !inp.brake) c.v -= Math.sign(c.v) * 4 * dt;
+    if (inp.back) c.v -= (c.v > 0 ? 26 : 14) * dt;   // バック：止まってからすぐ後ろへ
+    if (!inp.gas && !inp.brake && !inp.back) c.v -= Math.sign(c.v) * 4 * dt;
     if (c.v > vmax) c.v = Math.max(vmax, c.v - 30 * dt);
     if (c.v < -8) c.v = -8;
     // steering
@@ -1970,8 +1986,8 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
       <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く）</span>
       <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦赤信号（トップの車の前に赤信号）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
-      <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル、A／ZR＝アクセル、B／ZL＝ブレーキ、R＝ドリフト、L／X＝アイテム、＋＝一時停止、−／Y＝ビュー。メニューはスティックで選んでA、Bでもどる、車選びはL／Rでも切りかえ</span>
-      <b>スマホ</b><span>左の十字キー＋右の4つのボタン（横向きがおすすめ）</span>
+      <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下（B）＝アクセル、左（Y）＝ブレーキ、上（X）＝バック、右（A）＝アイテム。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んでA、Bでもどる、車選びはL／Rでも切りかえ</span>
+      <b>スマホ</b><span>左の十字キー＋右の4つのボタン、右下の小さいボタンでバック（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>
       <b>一時停止</b><span>⏸ ボタンか Esc / P キー</span>
       <b>コツ</b><span>カウントダウンの「2」でアクセルを押すとロケットスタート</span>
@@ -2084,6 +2100,9 @@ function setPause(on) {
   if (audio.ctx) { try { on ? audio.ctx.suspend() : audio.ctx.resume(); } catch (e) {} }
 }
 $('pauseBtn').onclick = () => setPause(!paused);
+$('padToggle').hidden = !isTouch;
+$('padToggle').onclick = () => { if (gpMode || padHide) { gpMode = false; padHide = false; } else padHide = true; try { localStorage.setItem('mgp_padhide', padHide ? '1' : '0'); } catch (e) {} drawPadVis(); };
+drawPadVis();
 // ---------------- view: a second camera in front of your car, looking back at it (and the rivals behind) ----------------
 const viewCam = new T.PerspectiveCamera(56, 1.6, .1, 600);
 let viewOn = false;
@@ -2149,8 +2168,8 @@ function step(dt) {
     for (const c of cars) {
       let inp;
       if (c.spec.player && !AUTO.on && !c.done) {
-        inp = {steer: Math.max(-1, Math.min(1, key.left - key.right + pad.steer + gp.steer)), gas: key.gas || pad.gas || gasLock || gp.gas, brake: key.brake || pad.brake || gp.brake, drift: key.drift || gp.drift};
-        if (gp.brake) setGasLock(false);
+        inp = {steer: Math.max(-1, Math.min(1, key.left - key.right + pad.steer + gp.steer)), gas: key.gas || pad.gas || gasLock || gp.gas, brake: key.brake || pad.brake || gp.brake, back: key.back || gp.back, drift: key.drift || gp.drift};
+        if (gp.brake || gp.back) setGasLock(false);
         const itm = key.item || gp.item; if (itm && !itemLatch) useItem(c);
         itemLatch = itm;
       } else if (c.remote) continue;
