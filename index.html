@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月3日 23:51（Ver.30） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 0:09（Ver.31） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -199,7 +199,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月3日 23:51（Ver.30）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 0:09（Ver.31）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -710,7 +710,7 @@ const ROSTER = [
    pass: '最後に笑うのはオレだ！', passed: 'まだまだ追いつくぞ！'},
 ];
 const cars = [];
-let roverTemplate = null, carTemplate = null, vellTemplate = null;
+let roverTemplate = null, carTemplate = null, vellTemplate = null, husTemplate = null;
 const BLOB = canvasTex(64, 128, (g, w, h) => {
   const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, h / 2);
   gr.addColorStop(0, 'rgba(0,0,0,.8)'); gr.addColorStop(.6, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1052,6 +1052,7 @@ const CARNAME = {kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', s
 const SHAPED = {van: makeVanModel, sedan: makeSedanModel, vell: makeVellModel, bus: makeBusModel, kei: makeKeiModel, hatch: makeHatchModel, coupe: makeCoupeModel, suv: makeSuvModel, hustler: makeHustlerModel, gtr: makeGtrModel};
 function buildModel(id) {
   if (id === 'vell' && vellTemplate) return vellTemplate.clone(true);   // Blender model (40系, 2026-12-03)
+  if (id === 'hustler' && husTemplate) return husTemplate.clone(true);   // Blender model (2代目, 2026-12-04)
   return SHAPED[id] ? SHAPED[id]() : (id === 'rover' && roverTemplate ? roverTemplate : carTemplate).clone(true);
 }
 const carSize = spec => spec.player ? (myCar.size || 1) : (spec.size || 1);   // collision / camera scale (the bus is huge)
@@ -2267,7 +2268,10 @@ new T.GLTFLoader().load('piccadilly_game.json', gltf => {
 }, xhr => { if (xhr.total) $('start').textContent = '読み込み中… ' + Math.round(xhr.loaded / xhr.total * 50) + '%'; },
 err => { $('start').textContent = '車のデータを読み込めませんでした'; console.error(err); });
 function loadVell() {
-  new T.GLTFLoader().load('vell_game.json', g3 => { vellTemplate = g3.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
+  new T.GLTFLoader().load('vell_game.json', g3 => { vellTemplate = g3.scene; loadHus(); }, undefined, err => { console.error(err); loadHus(); });
+}
+function loadHus() {
+  new T.GLTFLoader().load('hustler_game.json', g4 => { husTemplate = g4.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
 }
 function carsReady() {
   // 前のバージョンで遊んだ記録は、一度だけ賞金に換えてお財布に入れる
