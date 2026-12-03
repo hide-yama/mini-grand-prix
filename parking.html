@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>駐車チャレンジ</title>
+<!-- ミニ・グランプリ 駐車チャレンジ 更新：2026-12-03 10:00 JST（Ver.22） -->
+<style>
+:root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:#fff;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#game *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#menu{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
+.sub{color:var(--dim);font-size:13px;margin:0 0 4px}.stamp{color:var(--dim);font-size:11px;margin:0 0 14px}
+.lbl{font-size:12px;color:var(--dim);margin:10px 0 6px}
+#carsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px;text-align:left;font-weight:800;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.chip small{font-weight:500;font-size:10.5px;color:var(--dim)}.chip.sel{border-color:var(--gold);background:rgba(255,207,58,.14)}
+.sw{height:12px;border-radius:4px;display:block}
+#stlist{display:grid;gap:8px}
+#modesel{display:grid;grid-template-columns:1fr 1fr;gap:6px}#modesel .chip.sel[data-m="1"]{border-color:#ff6a4a;background:rgba(255,90,60,.16)}
+.hardtag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#c8321e;font-size:11px;vertical-align:2px}
+.stb{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px}
+.stb b{font-size:15px}.stb span{grid-column:1;font-size:12px;color:var(--dim)}.stb em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--gold);font-size:18px}
+.backlink{display:inline-block;margin-top:16px;color:var(--dim);font-size:13px}
+.how{font-size:12.5px;color:var(--dim);line-height:1.6;margin:14px 0 0}
+#game{position:fixed;inset:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel)}
+.top .t{flex:1;font-weight:800;font-size:14px;line-height:1.25}.top .t small{display:block;white-space:nowrap;overflow:hidden;color:var(--dim);font-weight:600;font-size:12px}
+.top .t small b{color:var(--gold);font-size:15px}
+.sbtn{background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
+.sbtn.sel{background:rgba(255,207,58,.3)}
+#cv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+#cv3{position:fixed;display:block;touch-action:none;pointer-events:none}
+#say{position:absolute;left:50%;top:64px;transform:translateX(-50%);max-width:92%;background:rgba(0,0,0,.72);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.5;pointer-events:none}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--panel)}
+.steer{display:flex;align-items:center;gap:8px}
+.rb{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);font-size:22px;font-weight:900;touch-action:none;user-select:none}
+.rb.on{background:rgba(255,207,58,.5)}
+.meter{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#wheel{width:clamp(110px,30vw,150px);height:clamp(110px,30vw,150px);transition:transform .12s;touch-action:none;cursor:grab;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}#wheel.drag{transition:none;cursor:grabbing}
+#wtxt{font-weight:800;font-size:13.5px;white-space:nowrap}#ttxt{font-size:11.5px;color:var(--dim)}
+#notches{display:flex;gap:2px}#notches i{width:7px;height:10px;border-radius:2px;background:rgba(255,255,255,.18)}#notches i.z{background:rgba(255,255,255,.45)}#notches i.on{background:var(--gold)}
+.drv{display:flex;flex-direction:column;gap:8px}
+.db{width:84px;height:52px;border-radius:14px;border:0;font-weight:900;font-size:15px;touch-action:none;user-select:none}
+#bF{background:#2b6fd6}#bB{background:#d6761f}.db.on{filter:brightness(1.35)}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 10px;background:var(--panel);border-top:1px solid rgba(255,255,255,.08)}
+#contact{color:#ff8a8a;font-weight:800;font-size:12px}
+#clear{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:5}
+#clear[hidden]{display:none}
+#pause{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:6}#pause[hidden]{display:none}
+.card{background:#1d2229;border-radius:18px;padding:20px;width:min(92vw,380px);text-align:center}
+#cstars{font-size:40px;color:var(--gold);letter-spacing:4px}
+#cinfo{color:var(--dim);font-size:14px;line-height:1.7;margin:8px 0 14px}#cinfo b{color:#fff}
+.score{font-size:44px;font-weight:900;color:#fff;line-height:1.1}.score small{font-size:18px;margin-left:2px}.nb{display:block;font-size:14px;color:var(--gold)}.pb{display:block;font-size:13px;color:var(--dim)}
+.sc{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:13px}.sc td{padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}.sc td+td{text-align:right;color:#fff;font-weight:800;white-space:nowrap}
+#tm{color:#cfe3ff;font-weight:700;display:inline-block;min-width:7.2em;font-variant-numeric:tabular-nums}
+.stb.run{border-color:rgba(255,207,58,.45);background:rgba(255,207,58,.08)}.stb.run span{grid-column:1/3}
+.runbar{font-size:13px;color:#cfe3ff;background:rgba(80,140,255,.15);border-radius:8px;padding:5px 8px;margin-bottom:6px}.runbar b{color:#fff}
+.wallet{font-size:13px;color:var(--dim);margin:0 0 8px;line-height:1.5}.wallet b{color:var(--gold);font-size:15px}.prize{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,207,58,.14);color:#ffe38a;font-size:14px;text-align:left}.prize b{color:#fff}
+.gpfocus{outline:3px solid var(--gold)!important;outline-offset:2px}
+.runend{background:rgba(255,207,58,.12);border-radius:12px;padding:10px;margin:4px 0 10px;color:#fff;font-weight:700}.stb .bs{color:var(--gold);font-size:12px}
+.go{width:100%;padding:12px;border:0;border-radius:12px;background:var(--accent);font-weight:900;font-size:16px;margin-top:6px}
+.go2{width:100%;padding:10px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;font-weight:800;margin-top:6px}
+.legend{font-size:11px;color:var(--dim);display:flex;gap:10px;justify-content:center;padding:2px 0 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:3px}
+/* phone held sideways: wheel on the left thumb, 前進/バック on the right thumb, map in the middle */
+@media (orientation:landscape) and (max-height:560px){
+  #game{display:grid;height:100%;overflow:hidden;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);background:var(--panel)}
+  #game .top{grid-column:1/-1;grid-row:1;padding-top:6px;padding-bottom:6px}
+  #cv{grid-column:2;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;background:#5d6166}
+  #game .row{grid-column:2;grid-row:3;padding:4px 6px;border-top:0}
+  #game .row .sbtn{padding:5px 8px;font-size:12px}
+  #game .legend{grid-column:2;grid-row:4;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  #game .ctl,#game .ctl .steer{display:contents}
+  #game .meter{grid-column:1;grid-row:2/4;align-self:center;padding:4px 10px 0 12px}
+  #wheel{width:clamp(120px,42vh,180px);height:clamp(120px,42vh,180px)}
+  #bL,#bR{grid-column:1;grid-row:4;margin-bottom:max(6px,env(safe-area-inset-bottom))}
+  #bL{justify-self:start;margin-left:14px}#bR{justify-self:end;margin-right:10px}
+  #game .rb{width:40px;height:40px;font-size:18px}
+  #game .drv{grid-column:3;grid-row:2/5;justify-content:center;gap:12px;padding:8px 14px 8px 10px}
+  #game .db{width:110px;height:clamp(70px,30vh,120px);font-size:17px;border-radius:18px}
+  #say{top:52px;max-width:56%;font-size:12px;padding:6px 10px}
+}
+</style>
+</head>
+<body>
+<div id="menu">
+  <h1>🅿️ 駐車<span>チャレンジ</span></h1>
+  <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
+  <p class="stamp">更新：2026年12月3日 10:00（Ver.22）</p>
+  <p class="wallet" id="wallet"></p>
+  <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
+  <div id="carsel"></div>
+  <div class="lbl">むずかしさ</div>
+  <div id="modesel"><button class="chip" data-m="0">ふつう<small>予想線あり</small></button><button class="chip" data-m="1">上級<small>予想線なし・自分の感覚だけで</small></button></div>
+  <button class="chip" id="flipsel" style="width:100%;margin-top:6px">⇆ 左右反転<small>ステージを鏡に映したように左右入れかえ（星は別に記録）</small></button>
+  <div class="lbl" id="lblrun">チャレンジ（タイムと点数の記録）</div>
+  <div id="runs" style="display:grid;gap:8px"></div>
+  <div class="lbl" id="lblst">ステージごと（ステージ別のベスト記録）</div>
+  <div id="stlist"></div>
+  <p class="how">操作：◀ ▶ でハンドルを1/4回転ずつ（止まったままでも切れます）。▲前進・▼バックは押している間だけ動きます。<br>青い線＝前に進んだときの通り道、オレンジ＝バックしたとき。実線は内側の後輪、点線は外側の前の角。黄色い点は後輪の軸（車はここを中心に回ります）。<br>パソコンは矢印キー、Zで1手戻す、Rでやり直し。<br>🎮 コントローラー（Switchのプロコン・Joy-Con、PS、Xbox）：←→ ハンドル、A／ZR 前進、B／ZL バック、L 1手戻す、− やり直し、R 運転席、X 予想線、＋ 一時停止。メニューはスティックで選んでA。</p>
+  <a class="backlink" id="raceLink" href="index.html">← ミニ・グランプリ（レース）へ戻る</a>
+</div>
+<div id="game" hidden>
+  <div class="top">
+    <button class="sbtn" id="back" title="一時停止（Escキー）">⏸</button>
+    <div class="t"><span id="stname"></span><small>切り返し <b id="sw">0</b> 回 ／ 目標 <span id="par"></span> 回</small><small><span id="tm"></span><span id="contact"></span></small></div>
+    <button class="sbtn" id="cam3">🚗 運転席</button><button class="sbtn sel" id="guide">予想線</button>
+  </div>
+  <canvas id="cv"></canvas><canvas id="cv3" hidden></canvas>
+  <div id="say" hidden></div>
+  <div class="row">
+    <button class="sbtn" id="undo">↶ 1手戻す</button><button class="sbtn" id="retry">やり直し</button><button class="sbtn" id="tip">💡 コツ</button><button class="sbtn" id="demo">▶ 模範解答</button>
+  </div>
+  <div class="legend"><span><i style="background:#5aaaff"></i>前進</span><span><i style="background:#ffaa3c"></i>バック</span><span>実線＝内側の後輪／点線＝外側の前の角</span></div>
+  <div class="ctl">
+    <div class="steer"><button class="rb" id="bL">◀</button></div>
+    <div class="meter"><div id="wtip" style="font-size:10.5px;color:var(--dim)">ハンドルを指で回せます</div>
+      <svg id="wheel" viewBox="-50 -50 100 100"><circle r="47" fill="rgba(255,255,255,.04)"/><circle r="43" fill="none" stroke="#2a2d33" stroke-width="10"/><circle r="43" fill="none" stroke="#d9dce0" stroke-width="7"/><circle r="13" fill="#2a2d33"/><circle r="9" fill="#c9ccd0"/><path d="M-40 4 L-12 4 M12 4 L40 4 M0 14 L0 40" stroke="#d9dce0" stroke-width="8" stroke-linecap="round"/><rect x="-4" y="-50" width="8" height="12" rx="2" fill="#ffcf3a"/></svg>
+      <div id="wtxt"></div><div id="ttxt"></div><div id="notches"></div>
+    </div>
+    <div class="steer" style="gap:10px"><button class="rb" id="bR">▶</button>
+      <div class="drv"><button class="db" id="bF">▲ 前進</button><button class="db" id="bB">▼ バック</button></div></div>
+  </div>
+</div>
+<div id="pause" hidden><div class="card">
+  <div style="font-size:20px;font-weight:900">⏸ 一時停止</div>
+  <div id="pinfo" style="white-space:pre-line;color:var(--dim);font-size:13px;margin:6px 0 10px"></div>
+  <button class="go" id="presume">▶ 再開</button>
+  <button class="go2" id="pretry">やり直し</button>
+  <button class="go2" id="pmenu">ステージ選択へ</button>
+</div></div>
+<div id="clear" hidden><div class="card">
+  <div style="font-size:20px;font-weight:900">駐車できました！</div>
+  <div id="cstars"></div><div id="cinfo"></div>
+  <button class="go" id="cnext">次のステージへ</button>
+  <button class="go2" id="cdemo">▶ 模範解答を見る</button>
+  <button class="go2" id="cretry">もう一度</button>
+  <button class="go2" id="cmenu">ステージ選択へ</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>// ミニ・グランプリ 駐車チャレンジ — physics core (shared by the page and the offline solver)
+// units: metres, radians. pose = rear-axle centre (x, y) + heading th (0 = +x, CCW positive)
+(function (G) {
+const CARS = {
+  // 寸法はメーカー公表値（2026-11-29に確認）。最小回転半径が公表されていないものは推定値
+  // 軽バン: スズキ エブリイ DA17V（全長3,395 全幅1,475 WB2,430 最小回転半径4.1m）
+  van:   {id: 'van',   name: 'スズキ エブリイ', L: 3.395, W: 1.475, WB: 2.43, fo: .55, R: 4.1, lock: 3.4, body: '#e4dcc4', roof: '#e4dcc4'},
+  // ピカデリー = MINI クーパー 5ドア F55 後期（全長4,023 全幅1,727 WB2,567 回転直径11.1m→半径約5.5m）
+  picc:  {id: 'picc',  name: 'MINI ピカデリー', L: 4.023, W: 1.727, WB: 2.567, fo: .81, R: 5.5, lock: 2.5, body: '#b81a16', roof: '#f0f0ec'},
+  // ローバーミニ クーパー1.3i（全長3,075 全幅1,440 WB2,035。最小回転半径は日本カタログ未公表→推定4.3m）
+  rover: {id: 'rover', name: 'ローバーMini',   L: 3.075, W: 1.44, WB: 2.035, fo: .55, R: 4.3, lock: 2.3, body: '#0b3a24', roof: '#efefea'},
+  // セダン: トヨタ クラウン 220系 2WD（全長4,910 全幅1,800 WB2,920 最小回転半径5.3m）
+  sedan: {id: 'sedan', name: 'トヨタ クラウン', L: 4.91, W: 1.80, WB: 2.92, fo: .97, R: 5.3, lock: 2.8, body: '#eeeee8', roof: '#eeeee8'},
+  // ミニバン: トヨタ ヴェルファイア 40系（全長4,995 全幅1,850 WB3,000 最小回転半径5.9m。フロントオーバーハングは推定）
+  vell:  {id: 'vell',  name: 'トヨタ ヴェルファイア', L: 4.995, W: 1.85, WB: 3.0, fo: 1.0, R: 5.9, lock: 3.0, body: '#efeee9', roof: '#efeee9'},
+  // 路線バス: いすゞ エルガ N尺（全長10,430 全幅2,485 WB5,300。最小回転半径は推定8.3m）
+  bus:   {id: 'bus',   name: 'いすゞ エルガ（路線バス）', L: 10.43, W: 2.485, WB: 5.3, fo: 2.4, R: 8.3, lock: 5.5, body: '#e9eef0', roof: '#2f7d4f', big: true},
+};
+for (const k in CARS) {
+  const c = CARS[k]; c.ro = c.L - c.WB - c.fo; c.track = c.W - .2;
+  const rr = Math.sqrt(c.R * c.R - c.WB * c.WB) - c.track / 2;   // turning radius of the rear-axle centre at full lock
+  c.dmax = Math.atan(c.WB / rr); c.Rmin = rr;
+  c.notches = Math.round(c.lock / 2 * 4);   // 1/4-turn notches from centre to full lock
+}
+function delta(car, notch) { return car.dmax * notch / car.notches; }
+// move along an arc by ds (signed) with steering angle d
+function move(car, p, d, ds) {
+  if (Math.abs(d) < 1e-6) return {x: p.x + Math.cos(p.th) * ds, y: p.y + Math.sin(p.th) * ds, th: p.th};
+  const k = Math.tan(d) / car.WB, th2 = p.th + k * ds;
+  return {x: p.x + (Math.sin(th2) - Math.sin(p.th)) / k, y: p.y - (Math.cos(th2) - Math.cos(p.th)) / k, th: th2};
+}
+function corners(car, p, m = 0) {
+  const c = Math.cos(p.th), s = Math.sin(p.th), f = car.WB + car.fo + m, r = -car.ro - m, h = car.W / 2 + m;
+  return [[f, h], [f, -h], [r, -h], [r, h]].map(([a, b]) => [p.x + a * c - b * s, p.y + a * s + b * c]);
+}
+function rectPts(o) {
+  const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), hw = o.w / 2, hh = o.h / 2;
+  return [[hw, hh], [-hw, hh], [-hw, -hh], [hw, -hh]].map(([a, b]) => [o.x + a * c - b * s, o.y + a * s + b * c]);
+}
+function sat(A, B) {
+  for (const P of [A, B]) for (let i = 0; i < 4; i++) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4], nx = y1 - y2, ny = x2 - x1;
+    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+    for (const [x, y] of A) { const v = x * nx + y * ny; a0 = Math.min(a0, v); a1 = Math.max(a1, v); }
+    for (const [x, y] of B) { const v = x * nx + y * ny; b0 = Math.min(b0, v); b1 = Math.max(b1, v); }
+    if (a1 <= b0 || b1 <= a0) return false;
+  }
+  return true;
+}
+function circRect(o, R) {
+  // circle o {x,y,r} vs convex quad R
+  let inside = true, best = 1e9;
+  for (let i = 0; i < 4; i++) {
+    const [x1, y1] = R[i], [x2, y2] = R[(i + 1) % 4];
+    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((o.x - x1) * dx + (o.y - y1) * dy) / (dx * dx + dy * dy)));
+    const ex = x1 + dx * t - o.x, ey = y1 + dy * t - o.y; best = Math.min(best, Math.hypot(ex, ey));
+    if ((dx * (o.y - y1) - dy * (o.x - x1)) < 0) inside = false;
+  }
+  return inside || best < o.r;
+}
+function hits(car, p, obs, m = 0) {
+  const C = corners(car, p, m);
+  for (const o of obs) {
+    if (o.r) { if (circRect(o, C) || circRect(o, C.slice().reverse())) return o; }
+    else if (sat(C, o.pts || (o.pts = rectPts(o)))) return o;
+  }
+  return null;
+}
+function inRect(pt, o) {
+  const c = Math.cos(-(o.a || 0)), s = Math.sin(-(o.a || 0)), dx = pt[0] - o.x, dy = pt[1] - o.y;
+  const u = dx * c - dy * s, v = dx * s + dy * c; return Math.abs(u) <= o.w / 2 && Math.abs(v) <= o.h / 2;
+}
+function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
+function inGoal(car, p, st) {
+  const g = st.goal; if (!corners(car, p).every(pt => inRect(pt, g))) return false;
+  return Math.abs(angDiff(p.th, g.th)) < (g.tol || 6) * Math.PI / 180;
+}
+
+// ---------------- stages (built per car, metres) ----------------
+const parked = (x, y, a, L = 4.2, W = 1.75, col) => ({x, y, w: L, h: W, a, kind: 'car', col});
+const wall = (x, y, w, h, kind = 'wall') => ({x, y, w, h, a: 0, kind});
+function STAGES(car) {
+  if (car.big) return BUS_STAGES(car);
+  const S = [];
+  // the world scales with the car: kei-sized lot for the van, roomier one for the sedan (picc = 1)
+  const k = car.L / 4.023, ka = 1 + (k - 1) * .35, kw = car.W / 1.727, nb = (x, y, a) => parked(x, y, a, car.L * 1.05, car.W * 1.0);
+  // ① straight back into a bay (rear wheels lead; small corrections)
+  {
+    const bw = 2.6 * kw, bd = 5.2 * k;
+    S.push({id: 1, name: 'まっすぐバック', sub: '後ろから入れる基本',
+      lesson: 'バックでは後輪が軸になって、前が大きく振られます。ハンドルは少しだけ、ゆっくり下がりましょう。',
+      view: {x0: -6 * kw, y0: -1, x1: 6 * kw, y1: 14 * k},
+      obs: [wall(0, -.6, 12 * kw, 1.2), nb(-bw, bd / 2 + .3, Math.PI / 2), nb(bw, bd / 2 + .3, Math.PI / 2), wall(-6.3 * kw, 7 * k, .6, 16 * k), wall(6.3 * kw, 7 * k, .6, 16 * k)],
+      lines: [[-bw / 2, 0, -bw / 2, bd], [bw / 2, 0, bw / 2, bd]],
+      start: {x: .7 * kw, y: bd + 3.4 * k, th: Math.PI / 2 + .12},
+      goal: {x: 0, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ② bay parking with one 切り返し: aisle → swing out forward → reverse in
+  {
+    const bw = 2.5 * kw, bd = 5.0 * k, aisle = 6.0 * k;
+    const obs = [wall(0, -.6, 24 * k, 1.2), wall(0, bd + aisle + .6, 24 * k, 1.2)];
+    for (const j of [-3, -2, -1, 1, 2, 3]) obs.push(nb(j * bw, bd / 2 + .2, Math.PI / 2));
+    const lines = []; for (let k = -3.5; k <= 3.5; k++) lines.push([k * bw, 0, k * bw, bd]);
+    S.push({id: 2, name: '切り返し1回の車庫入れ', sub: '前に振ってからバック',
+      lesson: '通路でいったん前に斜め（約45度）に出て、反対にハンドルを切ってバック。入口の角を後輪がかすめないように。',
+      view: {x0: -10 * k, y0: -1, x1: 10 * k, y1: bd + aisle + 1.2},
+      obs, lines, start: {x: -5.5 * k, y: bd + aisle / 2 - .4 * k, th: 0},
+      goal: {x: 0, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ③ parallel parking: gap of ~1.5x the car length along a kerb
+  {
+    const gap = Math.max(car.L * 1.45, car.L + 1.6), lane = 3.2 * kw, gh = Math.max(2.0, car.W + .4);
+    const y = 1.1, fx = gap / 2 + car.L * .55, rx = -gap / 2 - car.L * .55;
+    S.push({id: 3, name: '縦列駐車', sub: '車の長さの約1.5倍のすき間',
+      lesson: '前の車と並んで止まり、まっすぐ下がって、ハンドルいっぱいでバック。斜めになったら戻して下がり、反対いっぱいで平行に。',
+      view: {x0: -11 * k, y0: -1.2, x1: 11 * k, y1: 2.2 + lane * 2},
+      obs: [wall(0, -.5, 30 * k, 1.0, 'kerb'), nb(fx, y, 0), nb(rx, y, 0), wall(0, 2.2 + lane * 2 + .4, 30 * k, .8)],
+      lines: [[-gap / 2, 2.2, gap / 2, 2.2]],
+      start: {x: fx - 1.2, y: 2.2 + lane / 2 + .5, th: 0},
+      goal: {x: 0, y: .1 + gh / 2, w: gap, h: gh, a: 0, th: 0, tol: 5}});
+  }
+  // ④ getting out of a tight bay: neighbours both sides, wall across a narrow aisle
+  {
+    const bw = 2.3 * kw, bd = 5.0 * k, aisle = 3.9 * ka;
+    const obs = [wall(0, -.6, 24 * k, 1.2), wall(0, bd + aisle + .6, 24 * k, 1.2), wall(-9.3 * k, 5 * k, .6, 14 * k)];
+    for (const j of [-2, -1, 1, 2]) obs.push(nb(j * bw, bd / 2 + .2, Math.PI / 2));
+    const lines = []; for (let k = -2.5; k <= 2.5; k++) lines.push([k * bw, 0, k * bw, bd]);
+    S.push({id: 4, name: '狭い駐車場から出る', sub: '両どなりに車、前は壁',
+      lesson: '前輪より先に後輪が内側を通ります（内輪差）。となりの車の角を越えるまでまっすぐ出て、それから切りましょう。',
+      view: {x0: -9.6 * k, y0: -1, x1: 9.6 * k, y1: bd + aisle + 1.2},
+      obs, lines, start: {x: 0, y: car.ro + .5, th: Math.PI / 2},
+      goal: {x: 7.4 * k, y: bd + aisle / 2, w: 4.4 * k, h: aisle, a: 0, th: 0, tol: 12}});
+  }
+  // ⑤ three-point turn on a narrow road
+  {
+    const road = Math.max(car.Rmin + 2.2, 5.6) + Math.max(0, car.L - 3.875) * .5;
+    S.push({id: 5, name: '狭い道でUターン', sub: '切り返して向きを変える',
+      lesson: '前に出るときは右いっぱい、下がるときは左いっぱい。端に近づいたら止まって、止まったままハンドルを切り替えます。',
+      view: {x0: -9 * k, y0: -1, x1: 9 * k, y1: road + 1},
+      obs: [wall(0, -.5, 20 * k, 1.0, 'kerb'), wall(0, road + .5, 20 * k, 1.0, 'kerb')],
+      lines: [[-9 * k, road / 2, 9 * k, road / 2]],
+      start: {x: -2.5 * k, y: 1.2, th: 0},
+      goal: {x: 0, y: road * .72, w: 8 * k, h: road * .52, a: 0, th: Math.PI, tol: 10}});
+  }
+  // ⑥ home garage off a narrow lane, with a utility pole at the corner
+  {
+    const lane = 4.2 * kw, gw = 2.7 * kw, gd = 5.4 * k;
+    const obs = [wall(-(gw / 2 + 3.9), -gd / 2, 7.8, gd + .1), wall(gw / 2 + 3.9, -gd / 2, 7.8, gd + .1), wall(0, -gd - .3, gw + .4, .6),
+      wall(0, lane + .4, 24 * k, .8), {x: gw / 2 + .55, y: .45, r: .2, kind: 'pole'}];
+    S.push({id: 6, name: '電柱のある自宅車庫', sub: '狭い道から一発…は無理',
+      lesson: '電柱の横を前の角が通るときがいちばん危ない。何度切り返してもOK。まずバックで入れられる角度を作りましょう。',
+      view: {x0: -9 * k, y0: -gd - .8, x1: 9 * k, y1: lane + 1},
+      obs, lines: [], start: {x: -6.2 * k, y: lane / 2, th: 0},
+      goal: {x: 0, y: -gd / 2 + .1, w: gw - .1, h: gd - .2, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ⑦ convenience store: drive in forwards, nose to the shop
+  {
+    const bw = 2.5 * kw, bd = 5.0 * k, aisle = 6.2 * ka;
+    const obs = [wall(0, -.6, 26 * k, 1.2, 'shop'), wall(0, bd + aisle + .6, 26 * k, 1.2)];
+    for (const j of [-3, -2, -1, 1, 2, 3]) obs.push(nb(j * bw, bd / 2 + .2, -Math.PI / 2));
+    const lines = []; for (let j = -3.5; j <= 3.5; j++) lines.push([j * bw, 0, j * bw, bd]);
+    S.push({id: 7, name: 'コンビニに前向き駐車', sub: 'お店に向かって前から入れる',
+      lesson: '前から入れると、後輪が前輪より内側を通ります（内輪差）。となりの車の角に後輪が寄るので、通路の反対側までふくらんでから切りましょう。',
+      view: {x0: -11 * k, y0: -1.2, x1: 11 * k, y1: bd + aisle + 1.2},
+      obs, lines, start: {x: -7.5 * k, y: bd + aisle * .62, th: 0},
+      goal: {x: 0, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: -Math.PI / 2, tol: 5}});
+  }
+  // ⑧ angled bays (60 degrees), reverse in
+  {
+    const A = Math.PI / 3, bw = 2.6 * kw, bd = 5.2 * k, dx = bw / Math.sin(A), aisle = 5.0 * ka, top = Math.sin(A) * bd;
+    const ca = Math.cos(A), sa = Math.sin(A), ctr = j => [j * dx + ca * bd / 2, sa * bd / 2];
+    const obs = [wall(0, -1.3, 30 * k, 1.2), wall(0, top + aisle + .6, 30 * k, 1.2)];
+    for (const j of [-3, -2, -1, 1, 2]) { const [x, y] = ctr(j); obs.push(nb(x, y + .05, A)); }
+    const lines = []; for (let j = -3.5; j <= 2.5; j++) lines.push([j * dx, 0, j * dx + ca * bd, sa * bd]);
+    const [gx, gy] = ctr(0);
+    S.push({id: 8, name: '斜めの駐車場', sub: '60度のななめ枠にバック',
+      lesson: 'ななめ枠は、枠の向きに合わせて車を斜めに置いてから下がると楽。枠の線と車がまっすぐ重なってからバックしましょう。',
+      view: {x0: -11 * k, y0: -1.8, x1: 11 * k, y1: top + aisle + 1.2},
+      obs, lines, start: {x: -8 * k, y: top + aisle * .55, th: 0},
+      goal: {x: gx, y: gy, w: bd, h: bw - .1, a: A, th: A, tol: 6}});
+  }
+  // ⑨ multi-storey car park: concrete pillars at the front of the bays
+  {
+    const bw = 2.6 * kw, bd = 5.0 * k, aisle = 5.6 * ka;
+    const obs = [wall(0, -.6, 26 * k, 1.2), wall(0, bd + aisle + .6, 26 * k, 1.2)];
+    for (const j of [-3, -2, -1, 1, 2, 3]) obs.push(nb(j * bw, bd / 2 + .1, Math.PI / 2));
+    for (const j of [-.5, .5, -2.5, 2.5]) obs.push(wall(j * bw, bd - .4, .55, .55, 'pillar'));
+    const lines = []; for (let j = -3.5; j <= 3.5; j++) lines.push([j * bw, 0, j * bw, bd]);
+    S.push({id: 9, name: '柱のある立体駐車場', sub: '枠の入口に太い柱',
+      lesson: '柱は動かない分、となりの車よりやっかい。バックで入るときは、柱の横を「後輪」ではなく「前の角」が通るときに気をつけて。',
+      view: {x0: -11 * k, y0: -1.2, x1: 11 * k, y1: bd + aisle + 1.2},
+      obs, lines, start: {x: -6.5 * k, y: bd + aisle / 2, th: 0},
+      goal: {x: 0, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ⑩ driving-school crank: left then right through a narrow right-angle course
+  {
+    const w = car.R > 5.6 ? 4.3 : 3.7, Y = 7, X2 = 15;   // big minivans get a wider course; otherwise the course is the same size for every car: small cars have it easier
+    const obs = [wall((w - 17 * k) / 2, -1, w + 17 * k, 2), wall(X2 / 2 + w, Y / 2 - 1, X2, Y + 2),
+      wall(-8 * k, (w + Y + w + 2) / 2, 16 * k, Y + 2), wall(X2 / 2, Y + w + 1, X2 + 2, 2)];
+    S.push({id: 10, name: 'クランク', sub: '教習所のカクカク道',
+      lesson: '角で曲がり始めるのが早いと後輪が内側の縁に乗ります。前輪が角を過ぎるまで待ってから大きく。外側の前の角もはみ出しやすいので注意。',
+      view: {x0: -12 * k, y0: -1.2, x1: X2 + 1, y1: Y + w + 1.4},
+      obs, lines: [], start: {x: -9 * k, y: w / 2, th: 0},
+      goal: {x: X2 - 2.6 * k, y: Y + w / 2, w: 5.2 * k, h: w, a: 0, th: 0, tol: 10}});
+  }
+  // ⑪ tight parallel parking: gap only ~1.2 m longer than the car
+  {
+    const gap = car.L * 1.33, lane = 3.0 * kw, gh = Math.max(2.0, car.W + .4);
+    const y = 1.1, fx = gap / 2 + car.L * .55, rx = -gap / 2 - car.L * .55;
+    S.push({id: 11, name: 'ぎりぎりの縦列駐車', sub: 'すき間は車の長さの1.3倍だけ',
+      lesson: '一度で入れようとせず、前後に小さく何度も切り返して、少しずつ縁石に寄せます。止まってからハンドルを切るのがコツ。',
+      view: {x0: -10 * k, y0: -1.2, x1: 10 * k, y1: 2.2 + lane * 2},
+      obs: [wall(0, -.5, 30 * k, 1.0, 'kerb'), nb(fx, y, 0), nb(rx, y, 0), wall(0, 2.2 + lane * 2 + .4, 30 * k, .8)],
+      lines: [[-gap / 2, 2.2, gap / 2, 2.2]],
+      start: {x: fx - car.L * .3, y: 2.2 + lane / 2 + .3, th: 0},
+      goal: {x: 0, y: .1 + gh / 2, w: gap, h: gh, a: 0, th: 0, tol: 5}});
+  }
+  // ⑫ dead end: use a side driveway to turn round
+  {
+    const rw = 4.0 * ka, dw = 3.2 * kw, dd = 5.5 * k, D = 3 * k, E = D + dw + 2.5 * k;
+    const obs = [wall(-14 * k, -.5, 2 * (D + 14 * k), 1.0, 'kerb'), wall(D + dw + (E - D - dw) / 2 + .1, -.5, E - D - dw + .2, 1.0, 'kerb'),
+      wall(D - .5, -dd / 2, 1.0, dd, 'wall'), wall(D + dw + .5, -dd / 2, 1.0, dd, 'wall'), wall(D + dw / 2, -dd - .3, dw + 2, .6),
+      wall(E + .5, rw / 2, 1.0, rw + 2), wall((E - 14 * k) / 2, rw + .5, E + 14 * k, 1.0, 'kerb')];
+    S.push({id: 12, name: '行き止まりで方向転換', sub: '横の車庫を借りて向きを変える',
+      lesson: '細い道でのUターンは無理。わき道や車庫の入口にいったんバックで入れて、前に出ながら反対へ曲がるのが早道です。',
+      view: {x0: -12 * k, y0: -dd - .8, x1: E + 1.2, y1: rw + 1.2},
+      obs, lines: [[-12 * k, rw / 2, E, rw / 2]], start: {x: -4 * k, y: rw * .45, th: 0},
+      goal: {x: -6.5 * k, y: rw / 2, w: 9 * k, h: rw, a: 0, th: Math.PI, tol: 12}});
+  }
+  // ⑬ petrol station: stop with the fuel-lid side close to the pump island
+  {
+    const isl = 6.5 * k, gy = .6 + .1 + (car.W + .5) / 2, glen = car.L + 1.2, isl2 = gy + (car.W + .5) / 2 + 3.4 * ka;
+    const obs = [wall(0, 0, isl, 1.2, 'pump'), wall(0, isl2, isl, 1.2, 'pump'),
+      nb(glen / 2 + car.L * .55 + .4, gy, 0), nb(-3 * k, isl2 + .6 + .2 + car.W / 2, 0), Object.assign(wall(0, isl2 + car.W + 2.2, 30 * k, 1.0, 'shop'), {label: 'スタンドの事務所'})];
+    S.push({id: 13, name: 'ガソリンスタンド', sub: '給油機に右側をぴったり寄せる',
+      lesson: '給油口側（右）を給油機から50cm以内に。前には給油中の車。早めに寄せ始めて、まっすぐに戻してから止まりましょう。',
+      view: {x0: -11 * k, y0: -1.5, x1: 11 * k, y1: isl2 + car.W + 2.8},
+      obs, lines: [], start: {x: -9 * k, y: gy + 1.9 * ka, th: 0},
+      goal: {x: 0, y: gy, w: glen, h: car.W + .5, a: 0, th: 0, tol: 4}});
+  }
+  // ⑭ drive-through: turn right round the building and stop with the driver's window at the counter
+  {
+    const lw = 4.0 * ka, B = 8 * k;
+    const obs = [Object.assign(wall(B / 2, -B / 2, B, B, 'shop'), {label: 'お店'}), wall(-lw - .5, -B / 2 + lw / 2, 1.0, B + lw + 2), wall(B / 2 - lw / 2, lw + .5, B + lw + 2, 1.0)];
+    S.push({id: 14, name: 'ドライブスルー', sub: '角を曲がって窓口にぴったり',
+      lesson: '右に曲がるとき、右の後輪がお店の角に寄ります（内輪差）。角を前輪がすぎてから切り始め、窓口では右側をお店に50cmまで寄せます。',
+      view: {x0: -lw - 1.2, y0: -B - .5, x1: B + .5, y1: lw + 1.2},
+      obs, lines: [[B * .55 + car.L * .05 - .5, .08, B * .55 + car.L * .05 + .5, .08]], start: {x: -lw / 2, y: -B + car.ro + .3, th: Math.PI / 2},
+      goal: {x: B * .55, y: .25 + (car.W + .5) / 2, w: car.L + 1.4, h: car.W + .5, a: 0, th: 0, tol: 5}});
+  }
+  // ⑮ passing place on a narrow lane: pull into the lay-by to let an oncoming car through
+  {
+    const rw = 3.4 * ka, pl = car.L * 1.8, pd = car.W + .9;
+    const obs = [wall(pl / 2, -.5, 60, 1.0, 'kerb'), wall(-15, rw + .5, 30, 1.0, 'kerb'), wall(pl + 15, rw + .5, 30, 1.0, 'kerb'),
+      wall(pl / 2, rw + pd + .5, pl + 2, 1.0), wall(-.5, rw + pd / 2, 1.0, pd + 1), wall(pl + .5, rw + pd / 2, 1.0, pd + 1), nb(pl + 3.2 * k, rw / 2, Math.PI)];
+    S.push({id: 15, name: '狭い道のすれ違い', sub: '待避所に入って道をゆずる',
+      lesson: '左の待避所（くぼみ）に入って、対向車を通します。左の後輪が待避所の手前の角に寄るので、前を少し先まで出してから切りましょう。',
+      view: {x0: -11 * k, y0: -1.2, x1: pl + 7 * k, y1: rw + pd + 1.2},
+      obs, lines: [], start: {x: -8 * k, y: rw / 2, th: 0},
+      goal: {x: pl / 2, y: rw + pd / 2, w: pl, h: pd, a: 0, th: 0, tol: 10}});
+  }
+  // ⑯ mechanical car park pallet: very narrow, straight, reverse in precisely
+  {
+    const pw = car.W + .45, pd = car.L + .6, road = 5.2 * ka;
+    const obs = [wall(-pw / 2 - 1.5, -pd / 2, 3, pd + .2), wall(pw / 2 + 1.5, -pd / 2, 3, pd + .2), wall(0, -pd - .3, pw + 6, .6),
+      wall(0, road + .5, 24 * k, 1.0), wall(-pw / 2 - 6 * k, -.6, 12 * k - 3, 1.2), wall(pw / 2 + 6 * k, -.6, 12 * k - 3, 1.2)];
+    S.push({id: 16, name: '機械式駐車場', sub: '幅＋45cmのパレットにバック',
+      lesson: '左右の余裕は片側20cmほど。まっすぐに入らないと入口で当たります。道で車をパレットとまっすぐにそろえてから、ゆっくり下がりましょう。',
+      view: {x0: -10 * k, y0: -pd - .8, x1: 10 * k, y1: road + 1.2},
+      obs, lines: [[-pw / 2 + .25, -pd, -pw / 2 + .25, 0], [pw / 2 - .25, -pd, pw / 2 - .25, 0]], start: {x: -6 * k, y: road / 2, th: 0},
+      goal: {x: 0, y: -pd / 2 + .1, w: pw - .05, h: pd - .1, a: 0, th: Math.PI / 2, tol: 2.5}});
+  }
+  // ⑰ monthly car park: the last bay at the end of a narrow dead-end aisle
+  {
+    const bw = 2.5 * kw, bd = 5.0 * k, aisle = 4.6 * ka, n = 5, end = (n - .5) * bw + .2;
+    const obs = [wall(end / 2 - 6, -.6, end + 12, 1.2), wall(end / 2 - 6, bd * 2 + aisle + .6, end + 12, 1.2), wall(end + .5, bd + aisle / 2, 1.0, bd * 2 + aisle + 2)];
+    for (let j = 0; j < n; j++) { if (j < n - 1) obs.push(nb(j * bw, bd / 2 + .15, Math.PI / 2)); obs.push(nb(j * bw, bd + aisle + bd / 2 - .15, -Math.PI / 2)); }
+    const lines = []; for (let j = -.5; j <= n - .5; j++) { lines.push([j * bw, 0, j * bw, bd]); lines.push([j * bw, bd + aisle, j * bw, bd * 2 + aisle]); }
+    S.push({id: 17, name: '月極駐車場のいちばん奥', sub: '行き止まりの手前の枠',
+      lesson: '奥は壁で前に振れません。通路で少しずつ角度をつけて、何回かに分けて入れましょう。前の角が向かいの車に近づきます。',
+      view: {x0: -8 * k, y0: -1.2, x1: end + 1.2, y1: bd * 2 + aisle + 1.2},
+      obs, lines, start: {x: -5 * k, y: bd + aisle / 2, th: 0},
+      goal: {x: (n - 1) * bw, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ⑱ alley with telephone poles on alternate sides
+  {
+    const rw = 3.0, len = 26 * k;   // same alley for every car: a small car slips straight through
+    const obs = [wall(len / 2, -.5, len + 20, 1.0, 'kerb'), wall(len / 2, rw + .5, len + 20, 1.0, 'kerb')];
+    [[4, 0], [9, 1], [14, 0], [19, 1]].forEach(([x, side]) => obs.push({x: x * k, y: side ? rw - .5 : .5, r: .2, kind: 'pole'}));
+    S.push({id: 18, name: '電柱の路地を抜ける', sub: '左右交互に電柱',
+      lesson: '電柱をよけるときは前の角だけでなく、後輪の通り道（内輪差）も見て。切ったらすぐ戻す、の繰り返しです。',
+      view: {x0: -4 * k, y0: -1.2, x1: len + 1, y1: rw + 1.2},
+      obs, lines: [], start: {x: -2 * k + car.ro, y: rw / 2, th: 0},
+      goal: {x: len - 2.5 * k, y: rw / 2, w: 5 * k, h: rw, a: 0, th: 0, tol: 10}});
+  }
+  // ⑲⑳ ひでさんの駐車場（航空写真から読み取ったおおよその寸法。車によらず同じ大きさ）
+  // 奥行き6m・幅約3.1m の区画を道路に直角に。右は建物、左はすぐ隣に隣の家の車（屋根の下）。前の道は幅4m、向かいは塀
+  {
+    const D = 6.0, RW = 4.0, Y = D + RW / 2;
+    const home = () => [
+      wall(0, -.3, 30, .6),                                   // 奥（植え込み）
+      wall(1.85, D / 2, .5, D),                               // 右の建物の壁
+      Object.assign(wall(8.1, D / 2, 12, D, 'shop'), {label: 'となりのアパート', col: '#7d766e', edge: '#4e4842'}),
+      Object.assign(wall(-9.1, D / 2, 11, D, 'shop'), {label: 'となりの家', col: '#7d766e', edge: '#4e4842'}),
+      parked(-2.4, D - .3 - 2.2, Math.PI / 2, 4.4, 1.75, '#9aa3ad'),   // 隣の家の車（屋根の下）
+      // 道の向かい：塀の切れ目に車庫。車が止まっていても手前に約1mのすき間があり、車の頭を少し入れられる（ひでさん談）
+      wall(-8.15, D + RW + .3, 13.7, .6), wall(10.5, D + RW + .3, 13, .6),
+      wall(1.35, D + RW + 2.8 + .3, 6.5, .6), wall(-1.6, D + RW + 1.4, .6, 2.8), wall(4.3, D + RW + 1.4, .6, 2.8),
+      parked(1.35, D + RW + 1.0 + .85, 0, 4.4, 1.7, '#e8e6df'),   // 向かいの車庫の車
+    ];
+    const lines = [[-1.55, 0, -1.55, D], [1.6, 0, 1.6, D]];
+    S.push({id: 19, name: '自宅の車庫入れ', sub: 'すぐ隣に隣の家の車、前の道は幅4m',
+      lesson: '道を通りすぎてから、向かいの塀ぎりぎりまで前に斜めに出て、バックで入れます。左後ろの隣の車の角と、前の右の壁に気をつけて。',
+      view: {x0: -9, y0: -1, x1: 9, y1: D + RW + 3.4}, home: true,
+      obs: home(), lines, start: {x: 7, y: Y, th: Math.PI},
+      goal: {x: .02, y: D / 2, w: 3.1, h: D, a: 0, th: Math.PI / 2, tol: 6}});
+    S.push({id: 20, name: '自宅の車庫だし', sub: '右に出る：向かいの車庫のすき間も使える',
+      lesson: '右の壁の角を後輪が過ぎるまでまっすぐ出て、それから右へ。曲がりきれなければ、向かいの車庫の手前のすき間に頭を少し入れて切り返しましょう。',
+      view: {x0: -9, y0: -1, x1: 9, y1: D + RW + 3.4}, home: true,
+      obs: home(), lines, start: {x: 0, y: car.ro + .4, th: Math.PI / 2},
+      goal: {x: 6.5, y: Y, w: 5 + car.L * .4, h: RW, a: 0, th: 0, tol: 12}});
+  }
+  return S;
+}
+// ---------------- bus stages (same ideas, bus-sized world) ----------------
+function BUS_STAGES(car) {
+  const S = [], bus = (x, y, a) => parked(x, y, a, 10.4, 2.5, '#d8dde0');
+  // ① straight back into a depot bay
+  {
+    const bw = 3.6, bd = 12;
+    S.push({id: 1, name: '営業所の車庫にバック', sub: '長い車体でまっすぐ下がる',
+      lesson: 'バスは後輪から後ろが長いので、ハンドルを少し切るだけで前が大きく振られます。小さく、ゆっくり直しましょう。',
+      view: {x0: -11, y0: -1, x1: 11, y1: 27},
+      obs: [wall(0, -.6, 22, 1.2), bus(-bw, bd / 2 + .3, Math.PI / 2), bus(bw, bd / 2 + .3, Math.PI / 2), wall(-11.3, 13, .6, 28), wall(11.3, 13, .6, 28)],
+      lines: [[-bw / 2, 0, -bw / 2, bd], [bw / 2, 0, bw / 2, bd]],
+      start: {x: 1.0, y: 18.5, th: Math.PI / 2 + .08},
+      goal: {x: 0, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ② depot bay from the aisle with a 切り返し
+  {
+    const bw = 3.6, bd = 12, aisle = 13;
+    const obs = [wall(0, -.6, 44, 1.2), wall(0, bd + aisle + .6, 44, 1.2)];
+    for (const k of [-3, -2, -1, 1, 2, 3]) obs.push(bus(k * bw, bd / 2 + .2, Math.PI / 2));
+    const lines = []; for (let k = -3.5; k <= 3.5; k++) lines.push([k * bw, 0, k * bw, bd]);
+    S.push({id: 2, name: '切り返して車庫入れ', sub: '通路から長いバスを入れる',
+      lesson: '前に出てハンドルを切ると、バスのお尻は反対側に振り出します（オーバーハング）。後ろの壁と、となりのバスの角に注意。',
+      view: {x0: -20, y0: -1, x1: 20, y1: bd + aisle + 1.2},
+      obs, lines, start: {x: -12, y: bd + aisle / 2 - .5, th: 0},
+      goal: {x: 0, y: bd / 2 + .05, w: bw - .1, h: bd, a: 0, th: Math.PI / 2, tol: 5}});
+  }
+  // ③ pull in to a bus stop between parked cars, parallel to the kerb
+  {
+    const gap = 22, lane = 3.5, y = 1.4;
+    S.push({id: 3, name: 'バス停にぴったり寄せる', sub: '路上駐車の車のあいだ（約22m）',
+      lesson: 'バスは前から寄せます。左に切るとお尻が右へ振り出すので、反対車線側にも注意。戻すのが遅いと前が縁石に当たります。',
+      view: {x0: -24, y0: -1.2, x1: 18, y1: 2.8 + lane * 2 + 1},
+      obs: [wall(0, -.5, 50, 1.0, 'kerb'), parked(gap / 2 + 2.1, 1.1, 0), parked(-gap / 2 - 2.1, 1.1, 0), wall(0, 2.8 + lane * 2 + 1.4, 50, .8)],
+      lines: [[-gap / 2, 2.8, gap / 2, 2.8]],
+      start: {x: -16, y: 2.8 + lane * .5 + .4, th: 0},
+      goal: {x: 0, y: y, w: gap, h: 2.9, a: 0, th: 0, tol: 5}});
+  }
+  // ④ out of a tight depot: buses both sides, wall across the aisle
+  {
+    const bw = 3.5, bd = 12, aisle = 9.5;
+    const obs = [wall(0, -.6, 44, 1.2), wall(0, bd + aisle + .6, 44, 1.2), wall(-20.3, 12, .6, 26)];
+    for (const k of [-2, -1, 1, 2]) obs.push(bus(k * bw, bd / 2 + .2, Math.PI / 2));
+    const lines = []; for (let k = -2.5; k <= 2.5; k++) lines.push([k * bw, 0, k * bw, bd]);
+    S.push({id: 4, name: '狭い営業所から出る', sub: '両どなりにバス、前は壁',
+      lesson: '後輪が車体の真ん中より後ろにあるので、内輪差がとても大きい。後輪がとなりのバスの角を越えるまで、がまんしてまっすぐ。',
+      view: {x0: -20.6, y0: -1, x1: 20.6, y1: bd + aisle + 1.2},
+      obs, lines, start: {x: 0, y: car.ro + .4, th: Math.PI / 2},
+      goal: {x: 15, y: bd + aisle / 2, w: 11, h: aisle, a: 0, th: 0, tol: 12}});
+  }
+  // ⑤ turn round on a road
+  {
+    const road = 13;
+    S.push({id: 5, name: '道路で折り返す', sub: '何回切り返せる？',
+      lesson: '前に出るときは右いっぱい、下がるときは左いっぱい。前だけでなく、振り出すお尻も道の端に近づきます。',
+      view: {x0: -20, y0: -1, x1: 20, y1: road + 1},
+      obs: [wall(0, -.5, 38, 1.0, 'kerb'), wall(0, road + .5, 38, 1.0, 'kerb')],
+      lines: [[-18, road / 2, 18, road / 2]],
+      start: {x: -5, y: 2.4, th: 0},
+      goal: {x: 0, y: road / 2, w: 18, h: road, a: 0, th: Math.PI, tol: 10}});
+  }
+  // ⑥ left turn at a narrow crossroads with a utility pole on the corner (keep left: main road y 0..w1, side street goes up)
+  {
+    const w1 = 7, w2 = 6.5;
+    const obs = [wall(0, -.5, 60, 1.0, 'kerb'), wall(-15, w1 + 9, 30, 18), wall(w2 + 9, w1 + 9, 18, 18),
+      {x: .35, y: w1 - .35, r: .25, kind: 'pole'}];
+    S.push({id: 6, name: '電柱のある交差点を左折', sub: '狭い道から狭い道へ',
+      lesson: 'すぐ切ると左後輪が電柱に寄っていきます（内輪差）。前輪が角を十分すぎてから大きく切りましょう。',
+      view: {x0: -25, y0: -1, x1: 14, y1: w1 + 17},
+      obs, lines: [[-25, w1 / 2, 0, w1 / 2]], start: {x: -20, y: w1 - 1.7, th: 0},
+      goal: {x: w2 / 2, y: w1 + 9, w: w2 - .1, h: 12, a: 0, th: Math.PI / 2, tol: 12}});
+  }
+  return S;
+}
+G.PARK = {CARS, STAGES, delta, move, corners, hits, inGoal, angDiff, rectPts};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>window.PARK_SOL = {"van": {"1": {"sw": 0, "path": [[0.598, 7.258, 1.6908, 0, 0], [0.658, 6.761, 1.6908, -1, 0], [0.718, 6.265, 1.6908, -1, 0], [0.754, 5.766, 1.5983, -1, 4], [0.745, 5.267, 1.5058, -1, 4], [0.69, 4.77, 1.4133, -1, 4], [0.588, 4.28, 1.3208, -1, 4], [0.442, 3.802, 1.2283, -1, 4], [0.275, 3.331, 1.2283, -1, 0], [0.107, 2.86, 1.2283, -1, 0], [-0.061, 2.389, 1.2283, -1, 0], [-0.184, 1.905, 1.4159, -1, -7], [-0.215, 1.407, 1.6036, -1, -7]]}, "2": {"sw": 1, "path": [[-4.641, 6.414, 0, 0, 0], [-4.144, 6.367, -0.1876, 1, -7], [-3.665, 6.228, -0.3753, 1, -7], [-3.192, 6.067, -0.2828, 1, 4], [-2.727, 5.883, -0.4704, 1, -7], [-2.263, 5.699, -0.2828, 1, 7], [-1.773, 5.606, -0.0951, 1, 7], [-1.274, 5.605, 0.0925, 1, 7], [-0.783, 5.698, 0.2801, 1, 7], [-0.318, 5.88, 0.4678, 1, 7], [0.104, 6.146, 0.6554, 1, 7], [0.47, 6.486, 0.843, 1, 7], [0.174, 6.084, 1.0307, -1, -7], [-0.041, 5.633, 1.2183, -1, -7], [-0.169, 5.151, 1.4059, -1, -7], [-0.204, 4.653, 1.5936, -1, -7], [-0.193, 4.153, 1.5936, -1, 0], [-0.182, 3.653, 1.5936, -1, 0], [-0.17, 3.153, 1.5936, -1, 0], [-0.159, 2.653, 1.5936, -1, 0], [-0.147, 2.153, 1.5936, -1, 0], [-0.136, 1.653, 1.5936, -1, 0], [-0.125, 1.153, 1.5936, -1, 0]]}, "3": {"sw": 0, "path": [[3.165, 4.067, 0, 0, 0], [2.668, 4.02, 0.1876, -1, -7], [2.188, 3.881, 0.3753, -1, -7], [1.743, 3.655, 0.5629, -1, -7], [1.347, 3.351, 0.7505, -1, -7], [1.016, 2.977, 0.9382, -1, -7], [0.759, 2.549, 1.1258, -1, -7], [0.503, 2.12, 0.9382, -1, 7], [0.172, 1.747, 0.7505, -1, 7], [-0.224, 1.442, 0.5629, -1, 7], [-0.669, 1.217, 0.3753, -1, 7], [-1.149, 1.078, 0.1876, -1, 7], [-1.646, 1.031, 0, -1, 7]]}, "4": {"sw": 0, "path": [[0, 0.915, 1.5708, 0, 0], [0, 1.415, 1.5708, 1, 0], [0, 1.915, 1.5708, 1, 0], [0, 2.415, 1.5708, 1, 0], [0.023, 2.914, 1.4783, 1, -4], [0.092, 3.409, 1.3858, 1, -4], [0.23, 3.889, 1.1982, 1, -7], [0.454, 4.335, 1.0105, 1, -7], [0.758, 4.731, 0.8229, 1, -7], [1.13, 5.064, 0.6353, 1, -7], [1.558, 5.321, 0.4476, 1, -7], [2.026, 5.494, 0.26, 1, -7], [2.519, 5.577, 0.0724, 1, -7], [3.019, 5.59, -0.0201, 1, -4], [3.518, 5.58, -0.0201, 1, 0], [4.018, 5.57, -0.0201, 1, 0], [4.518, 5.56, -0.0201, 1, 0], [5.018, 5.55, -0.0201, 1, 0]]}, "5": {"sw": 2, "path": [[-2.11, 1.2, 0, 0, 0], [-1.61, 1.2, 0, 1, 0], [-1.11, 1.2, 0, 1, 0], [-0.61, 1.2, 0, 1, 0], [-0.11, 1.2, 0, 1, 0], [0.39, 1.223, 0.0925, 1, 4], [0.885, 1.292, 0.185, 1, 4], [1.365, 1.43, 0.3726, 1, 7], [1.81, 1.654, 0.5603, 1, 7], [2.207, 1.958, 0.7479, 1, 7], [2.539, 2.33, 0.9355, 1, 7], [2.854, 2.718, 0.843, 1, -4], [2.558, 2.316, 1.0307, -1, -7], [2.343, 1.866, 1.2183, -1, -7], [2.215, 1.383, 1.4059, -1, -7], [2.18, 0.885, 1.5936, -1, -7], [2.122, 1.381, 1.7812, 1, 7], [1.972, 1.857, 1.9688, 1, 7], [1.736, 2.297, 2.1565, 1, 7], [1.423, 2.686, 2.3441, 1, 7], [1.042, 3.009, 2.5317, 1, 7], [0.608, 3.255, 2.7194, 1, 7], [0.135, 3.416, 2.907, 1, 7], [-0.359, 3.486, 3.0946, 1, 7]]}, "6": {"sw": 1, "path": [[-5.232, 1.794, 0, 0, 0], [-4.732, 1.794, 0, 1, 0], [-4.232, 1.794, 0, 1, 0], [-3.732, 1.794, 0, 1, 0], [-3.232, 1.794, 0, 1, 0], [-2.732, 1.794, 0, 1, 0], [-2.232, 1.794, 0, 1, 0], [-1.732, 1.794, 0, 1, 0], [-1.232, 1.794, 0, 1, 0], [-0.732, 1.794, 0, 1, 0], [-0.232, 1.794, 0, 1, 0], [0.265, 1.747, -0.1876, 1, -7], [0.76, 1.676, -0.0951, 1, 4], [1.259, 1.652, -0.0026, 1, 4], [1.758, 1.674, 0.0899, 1, 4], [2.254, 1.742, 0.1824, 1, 4], [1.773, 1.605, 0.37, -1, -7], [1.316, 1.403, 0.4625, -1, -4], [0.892, 1.14, 0.6501, -1, -7], [0.525, 0.802, 0.8378, -1, -7], [0.227, 0.401, 1.0254, -1, -7], [0.009, -0.048, 1.213, -1, -7], [-0.121, -0.53, 1.4007, -1, -7], [-0.159, -1.028, 1.5883, -1, -7], [-0.151, -1.528, 1.5883, -1, 0], [-0.142, -2.028, 1.5883, -1, 0], [-0.133, -2.528, 1.5883, -1, 0], [-0.124, -3.028, 1.5883, -1, 0]]}, "7": {"sw": 0, "path": [[-6.329, 7.853, 0, 0, 0], [-5.832, 7.807, -0.1876, 1, -7], [-5.353, 7.668, -0.3753, 1, -7], [-4.88, 7.507, -0.2828, 1, 4], [-4.394, 7.389, -0.1903, 1, 4], [-3.899, 7.318, -0.0978, 1, 4], [-3.404, 7.246, -0.1903, 1, -4], [-2.918, 7.129, -0.2828, 1, -4], [-2.445, 6.967, -0.3753, 1, -4], [-1.989, 6.763, -0.4678, 1, -4], [-1.567, 6.497, -0.6554, 1, -7], [-1.201, 6.157, -0.843, 1, -7], [-0.905, 5.755, -1.0307, 1, -7], [-0.69, 5.304, -1.2183, 1, -7], [-0.562, 4.822, -1.4059, 1, -7], [-0.434, 4.339, -1.2183, 1, 7], [-0.284, 3.862, -1.3108, 1, -4], [-0.201, 3.37, -1.4984, 1, -7]]}, "8": {"sw": 1, "path": [[-6.751, 6.4, 0, 0, 0], [-6.251, 6.4, 0, 1, 0], [-5.751, 6.4, 0, 1, 0], [-5.251, 6.4, 0, 1, 0], [-4.754, 6.353, -0.1876, 1, -7], [-4.274, 6.215, -0.3753, 1, -7], [-3.809, 6.031, -0.3753, 1, 0], [-3.344, 5.848, -0.3753, 1, 0], [-2.879, 5.665, -0.3753, 1, 0], [-2.414, 5.482, -0.3753, 1, 0], [-1.948, 5.298, -0.3753, 1, 0], [-1.492, 5.094, -0.4678, 1, -4], [-1.036, 4.889, -0.3753, 1, 4], [-0.557, 4.751, -0.1876, 1, 7], [-0.06, 4.704, 0, 1, 7], [0.437, 4.751, 0.1876, 1, 7], [0.917, 4.889, 0.3753, 1, 7], [1.362, 5.115, 0.5629, 1, 7], [1.758, 5.42, 0.7505, 1, 7], [1.426, 5.047, 0.9382, -1, -7], [1.17, 4.618, 1.1258, -1, -7], [0.998, 4.149, 1.3134, -1, -7], [0.917, 3.657, 1.5011, -1, -7], [0.929, 3.158, 1.6887, -1, -7], [0.941, 2.658, 1.5011, -1, 7], [0.86, 2.166, 1.3134, -1, 7], [0.688, 1.697, 1.1258, -1, 7], [0.452, 1.256, 1.0333, -1, 4]]}, "9": {"sw": 1, "path": [[-5.485, 6.867, 0, 0, 0], [-4.988, 6.82, -0.1876, 1, -7], [-4.509, 6.681, -0.3753, 1, -7], [-4.063, 6.455, -0.5629, 1, -7], [-3.629, 6.208, -0.4704, 1, 4], [-3.173, 6.003, -0.3779, 1, 4], [-2.701, 5.84, -0.2854, 1, 4], [-2.215, 5.722, -0.1929, 1, 4], [-1.721, 5.649, -0.1004, 1, 4], [-1.221, 5.622, -0.0079, 1, 4], [-0.722, 5.641, 0.0846, 1, 4], [-0.231, 5.729, 0.2722, 1, 7], [0.236, 5.908, 0.4599, 1, 7], [0.66, 6.171, 0.6475, 1, 7], [1.028, 6.508, 0.8351, 1, 7], [0.73, 6.108, 1.0228, -1, -7], [0.51, 5.659, 1.2104, -1, -7], [0.334, 5.191, 1.2104, -1, 0], [0.18, 4.716, 1.3029, -1, -4], [0.07, 4.228, 1.3954, -1, -4], [0.005, 3.733, 1.4879, -1, -4], [-0.013, 3.233, 1.5804, -1, -4], [-0.008, 2.733, 1.5804, -1, 0], [-0.003, 2.233, 1.5804, -1, 0], [0.002, 1.733, 1.5804, -1, 0], [0.006, 1.233, 1.5804, -1, 0]]}, "10": {"sw": 0, "path": [[-7.595, 1.85, 0, 0, 0], [-7.095, 1.85, 0, 1, 0], [-6.595, 1.85, 0, 1, 0], [-6.095, 1.85, 0, 1, 0], [-5.595, 1.85, 0, 1, 0], [-5.095, 1.85, 0, 1, 0], [-4.595, 1.85, 0, 1, 0], [-4.095, 1.85, 0, 1, 0], [-3.595, 1.85, 0, 1, 0], [-3.095, 1.85, 0, 1, 0], [-2.595, 1.85, 0, 1, 0], [-2.096, 1.873, 0.0925, 1, 4], [-1.601, 1.942, 0.185, 1, 4], [-1.114, 2.057, 0.2775, 1, 4], [-0.64, 2.216, 0.37, 1, 4], [-0.194, 2.439, 0.5576, 1, 7], [0.203, 2.742, 0.7453, 1, 7], [0.537, 3.113, 0.9329, 1, 7], [0.795, 3.541, 1.1205, 1, 7], [1.013, 3.991, 1.1205, 1, 0], [1.23, 4.441, 1.1205, 1, 0], [1.448, 4.891, 1.1205, 1, 0], [1.666, 5.341, 1.1205, 1, 0], [1.883, 5.791, 1.1205, 1, 0], [2.142, 6.219, 0.9329, 1, -7], [2.439, 6.62, 0.9329, 1, 0], [2.737, 7.022, 0.9329, 1, 0], [3.035, 7.424, 0.9329, 1, 0], [3.368, 7.795, 0.7453, 1, -7], [3.765, 8.098, 0.5576, 1, -7], [4.212, 8.321, 0.37, 1, -7], [4.692, 8.457, 0.1824, 1, -7], [5.19, 8.501, -0.0053, 1, -7], [5.69, 8.499, -0.0053, 1, 0], [6.19, 8.496, -0.0053, 1, 0], [6.69, 8.494, -0.0053, 1, 0], [7.19, 8.491, -0.0053, 1, 0], [7.69, 8.488, -0.0053, 1, 0], [8.19, 8.486, -0.0053, 1, 0], [8.69, 8.483, -0.0053, 1, 0], [9.19, 8.48, -0.0053, 1, 0], [9.69, 8.478, -0.0053, 1, 0], [10.19, 8.475, -0.0053, 1, 0], [10.69, 8.472, -0.0053, 1, 0], [11.19, 8.47, -0.0053, 1, 0]]}, "11": {"sw": 1, "path": [[3.106, 3.781, 0, 0, 0], [2.609, 3.734, 0.1876, -1, -7], [2.13, 3.596, 0.3753, -1, -7], [1.684, 3.37, 0.5629, -1, -7], [1.274, 3.084, 0.6554, -1, -4], [0.893, 2.761, 0.7479, -1, -4], [0.542, 2.405, 0.8404, -1, -4], [0.227, 2.018, 0.9329, -1, -4], [-0.107, 1.646, 0.7453, -1, 7], [-0.504, 1.343, 0.5576, -1, 7], [-0.951, 1.12, 0.37, -1, 7], [-1.431, 0.984, 0.1824, -1, 7], [-0.934, 1.028, -0.0053, 1, -7]]}, "12": {"sw": 4, "path": [[-3.376, 1.702, 0, 0, 0], [-2.876, 1.725, 0.0925, 1, 4], [-2.381, 1.794, 0.185, 1, 4], [-1.895, 1.908, 0.2775, 1, 4], [-1.414, 2.045, 0.2775, 1, 0], [-0.933, 2.182, 0.2775, 1, 0], [-0.447, 2.297, 0.185, 1, -4], [0.049, 2.366, 0.0925, 1, -4], [0.548, 2.389, 0, 1, -4], [1.045, 2.342, -0.1876, 1, -7], [1.524, 2.204, -0.3753, 1, -7], [1.97, 1.978, -0.5629, 1, -7], [2.365, 1.673, -0.7505, 1, -7], [2.697, 1.3, -0.9382, 1, -7], [2.973, 0.884, -1.0307, 1, -4], [3.21, 0.444, -1.1232, 1, -4], [3.406, -0.016, -1.2157, 1, -4], [3.558, -0.493, -1.3082, 1, -4], [3.665, -0.981, -1.4007, 1, -4], [3.603, -0.485, -1.4932, -1, 4], [3.587, 0.015, -1.5857, -1, 4], [3.618, 0.514, -1.6782, -1, 4], [3.672, 1.011, -1.6782, -1, 0], [3.725, 1.508, -1.6782, -1, 0], [3.779, 2.005, -1.6782, -1, 0], [3.832, 2.502, -1.6782, -1, 0], [3.886, 2.999, -1.6782, -1, 0], [3.879, 2.5, -1.4905, 1, 7], [3.919, 2.002, -1.4905, 1, 0], [3.959, 1.503, -1.4905, 1, 0], [3.999, 1.005, -1.4905, 1, 0], [4.04, 0.506, -1.4905, 1, 0], [4.08, 0.008, -1.4905, 1, 0], [4.12, -0.49, -1.4905, 1, 0], [4.126, 0.009, -1.6782, -1, 7], [4.226, 0.498, -1.8658, -1, 7], [4.372, 0.976, -1.8658, -1, 0], [4.517, 1.455, -1.8658, -1, 0], [4.706, 1.917, -2.0534, -1, 7], [4.978, 2.335, -2.2411, -1, 7], [5.324, 2.696, -2.4287, -1, 7], [4.917, 2.406, -2.6163, 1, -7], [4.464, 2.197, -2.804, 1, -7], [3.979, 2.077, -2.9916, 1, -7], [3.481, 2.049, -3.1792, 1, -7], [2.981, 2.068, -3.1792, 1, 0], [2.481, 2.087, -3.1792, 1, 0], [1.982, 2.105, -3.1792, 1, 0], [1.482, 2.124, -3.1792, 1, 0], [0.982, 2.143, -3.1792, 1, 0], [0.483, 2.162, -3.1792, 1, 0], [-0.017, 2.181, -3.1792, 1, 0], [-0.516, 2.199, -3.1792, 1, 0], [-1.016, 2.218, -3.1792, 1, 0], [-1.516, 2.237, -3.1792, 1, 0], [-2.015, 2.256, -3.1792, 1, 0], [-2.515, 2.275, -3.1792, 1, 0]]}, "13": {"sw": 1, "path": [[-7.595, 3.484, 0, 0, 0], [-7.095, 3.484, 0, 1, 0], [-6.596, 3.461, -0.0925, 1, -4], [-6.101, 3.391, -0.185, 1, -4], [-5.614, 3.277, -0.2775, 1, -4], [-5.133, 3.14, -0.2775, 1, 0], [-4.653, 3.003, -0.2775, 1, 0], [-4.172, 2.866, -0.2775, 1, 0], [-3.691, 2.729, -0.2775, 1, 0], [-3.21, 2.592, -0.2775, 1, 0], [-2.729, 2.455, -0.2775, 1, 0], [-2.248, 2.318, -0.2775, 1, 0], [-1.767, 2.181, -0.2775, 1, 0], [-1.281, 2.067, -0.185, 1, 4], [-0.786, 1.997, -0.0925, 1, 4], [-0.286, 1.974, 0, 1, 4], [-0.784, 1.928, 0.1876, -1, -7], [-1.281, 1.881, 0, -1, 7]]}, "14": {"sw": 0, "path": [[-1.891, -6.036, 1.5708, 0, 0], [-1.891, -5.536, 1.5708, 1, 0], [-1.891, -5.036, 1.5708, 1, 0], [-1.891, -4.536, 1.5708, 1, 0], [-1.891, -4.036, 1.5708, 1, 0], [-1.891, -3.536, 1.5708, 1, 0], [-1.868, -3.037, 1.4783, 1, -4], [-1.798, -2.542, 1.3858, 1, -4], [-1.684, -2.055, 1.2933, 1, -4], [-1.525, -1.582, 1.2008, 1, -4], [-1.344, -1.115, 1.2008, 1, 0], [-1.163, -0.649, 1.2008, 1, 0], [-0.982, -0.183, 1.2008, 1, 0], [-0.759, 0.264, 1.0132, 1, -7], [-0.456, 0.661, 0.8255, 1, -7], [-0.085, 0.994, 0.6379, 1, -7], [0.342, 1.253, 0.4503, 1, -7], [0.81, 1.427, 0.2626, 1, -7], [1.302, 1.511, 0.075, 1, -7], [1.802, 1.525, -0.0175, 1, -4], [2.301, 1.493, -0.11, 1, -4], [2.8, 1.461, -0.0175, 1, 4]]}, "15": {"sw": 1, "path": [[-6.751, 1.607, 0, 0, 0], [-6.251, 1.607, 0, 1, 0], [-5.751, 1.607, 0, 1, 0], [-5.251, 1.607, 0, 1, 0], [-4.751, 1.607, 0, 1, 0], [-4.251, 1.607, 0, 1, 0], [-3.751, 1.607, 0, 1, 0], [-3.251, 1.607, 0, 1, 0], [-2.751, 1.607, 0, 1, 0], [-2.254, 1.56, -0.1876, 1, -7], [-1.763, 1.467, -0.1876, 1, 0], [-1.266, 1.42, 0, 1, 7], [-0.769, 1.467, 0.1876, 1, 7], [-0.289, 1.606, 0.3753, 1, 7], [0.156, 1.831, 0.5629, 1, 7], [0.552, 2.136, 0.7505, 1, 7], [0.883, 2.509, 0.9382, 1, 7], [1.215, 2.883, 0.7505, 1, -7], [1.61, 3.188, 0.5629, 1, -7], [2.056, 3.413, 0.3753, 1, -7], [2.535, 3.552, 0.1876, 1, -7], [3.032, 3.599, 0, 1, -7], [2.535, 3.645, -0.1876, -1, 7], [2.056, 3.784, -0.3753, -1, 7], [1.576, 3.923, -0.1876, -1, -7], [1.079, 3.97, 0, -1, -7]]}, "16": {"sw": 1, "path": [[-5.063, 2.458, 0, 0, 0], [-4.566, 2.411, -0.1876, 1, -7], [-4.087, 2.273, -0.3753, 1, -7], [-3.621, 2.089, -0.3753, 1, 0], [-3.156, 1.906, -0.3753, 1, 0], [-2.683, 1.744, -0.2828, 1, 4], [-2.197, 1.627, -0.1903, 1, 4], [-1.703, 1.556, -0.0978, 1, 4], [-1.204, 1.53, -0.0053, 1, 4], [-0.704, 1.55, 0.0872, 1, 4], [-0.209, 1.617, 0.1797, 1, 4], [0.272, 1.752, 0.3674, 1, 7], [0.719, 1.974, 0.555, 1, 7], [1.117, 2.276, 0.7426, 1, 7], [0.782, 1.905, 0.9303, -1, -7], [0.523, 1.479, 1.1179, -1, -7], [0.347, 1.011, 1.3055, -1, -7], [0.239, 0.523, 1.398, -1, -4], [0.176, 0.027, 1.4905, -1, -4], [0.159, -0.472, 1.583, -1, -4], [0.165, -0.972, 1.583, -1, 0], [0.171, -1.472, 1.583, -1, 0], [0.177, -1.972, 1.583, -1, 0], [0.183, -2.472, 1.583, -1, 0], [0.189, -2.972, 1.583, -1, 0]]}, "17": {"sw": 2, "path": [[-4.219, 6.394, 0, 0, 0], [-4.717, 6.347, 0.1876, -1, -7], [-5.196, 6.208, 0.3753, -1, -7], [-4.751, 6.434, 0.5629, 1, 7], [-4.355, 6.739, 0.7505, 1, 7], [-4.024, 7.112, 0.9382, 1, 7], [-3.768, 7.541, 1.1258, 1, 7], [-3.596, 8.009, 1.3134, 1, 7], [-3.515, 8.502, 1.5011, 1, 7], [-3.503, 8.003, 1.6887, -1, -7], [-3.398, 7.515, 1.8763, -1, -7], [-3.204, 7.055, 2.064, -1, -7], [-2.927, 6.639, 2.2516, -1, -7], [-2.578, 6.282, 2.4392, -1, -7], [-2.168, 5.997, 2.6269, -1, -7], [-1.722, 5.771, 2.7194, -1, -4], [-1.257, 5.588, 2.8119, -1, -4], [-0.777, 5.448, 2.9044, -1, -4], [-0.287, 5.353, 2.9969, -1, -4], [0.211, 5.304, 3.0894, -1, -4], [0.711, 5.301, 3.1819, -1, -4], [1.21, 5.321, 3.1819, -1, 0], [1.71, 5.341, 3.1819, -1, 0], [2.209, 5.361, 3.1819, -1, 0], [2.709, 5.381, 3.1819, -1, 0], [3.209, 5.401, 3.1819, -1, 0], [3.708, 5.422, 3.1819, -1, 0], [4.208, 5.442, 3.1819, -1, 0], [4.707, 5.462, 3.1819, -1, 0], [5.207, 5.459, 3.0894, -1, 4], [5.705, 5.41, 2.9969, -1, 4], [6.195, 5.315, 2.9044, -1, 4], [6.675, 5.175, 2.8119, -1, 4], [7.14, 4.991, 2.7194, -1, 4], [7.574, 4.745, 2.5317, -1, 7], [7.955, 4.422, 2.3441, -1, 7], [8.269, 4.034, 2.1565, -1, 7], [8.504, 3.594, 1.9688, -1, 7], [8.654, 3.117, 1.7812, -1, 7], [8.712, 2.621, 1.5936, -1, 7], [8.723, 2.122, 1.5936, -1, 0], [8.735, 1.622, 1.5936, -1, 0], [8.746, 1.122, 1.5936, -1, 0]]}, "18": {"sw": 0, "path": [[-1.273, 1.5, 0, 0, 0], [-0.773, 1.5, 0, 1, 0], [-0.273, 1.5, 0, 1, 0], [0.227, 1.5, 0, 1, 0], [0.727, 1.5, 0, 1, 0], [1.227, 1.5, 0, 1, 0], [1.727, 1.5, 0, 1, 0], [2.227, 1.5, 0, 1, 0], [2.727, 1.5, 0, 1, 0], [3.227, 1.5, 0, 1, 0], [3.727, 1.5, 0, 1, 0], [4.227, 1.5, 0, 1, 0], [4.727, 1.5, 0, 1, 0], [5.227, 1.5, 0, 1, 0], [5.727, 1.5, 0, 1, 0], [6.227, 1.5, 0, 1, 0], [6.727, 1.5, 0, 1, 0], [7.227, 1.5, 0, 1, 0], [7.727, 1.5, 0, 1, 0], [8.227, 1.5, 0, 1, 0], [8.727, 1.5, 0, 1, 0], [9.227, 1.5, 0, 1, 0], [9.727, 1.5, 0, 1, 0], [10.227, 1.5, 0, 1, 0], [10.727, 1.5, 0, 1, 0], [11.227, 1.5, 0, 1, 0], [11.727, 1.5, 0, 1, 0], [12.227, 1.5, 0, 1, 0], [12.727, 1.5, 0, 1, 0], [13.227, 1.5, 0, 1, 0], [13.727, 1.5, 0, 1, 0], [14.227, 1.5, 0, 1, 0], [14.727, 1.5, 0, 1, 0], [15.227, 1.5, 0, 1, 0], [15.727, 1.5, 0, 1, 0], [16.227, 1.5, 0, 1, 0], [16.727, 1.5, 0, 1, 0], [17.227, 1.5, 0, 1, 0], [17.727, 1.5, 0, 1, 0], [18.227, 1.5, 0, 1, 0]]}, "19": {"sw": 1, "path": [[7, 8, 3.1416, 0, 0], [6.5, 8, 3.1416, 1, 0], [6, 8, 3.1416, 1, 0], [5.5, 8, 3.1416, 1, 0], [5, 8, 3.1416, 1, 0], [4.503, 7.953, 3.3292, 1, 7], [4.023, 7.815, 3.5169, 1, 7], [3.558, 7.631, 3.5169, 1, 0], [3.093, 7.448, 3.5169, 1, 0], [2.628, 7.265, 3.5169, 1, 0], [2.155, 7.103, 3.4244, 1, -4], [1.669, 6.986, 3.3319, 1, -4], [1.174, 6.914, 3.2394, 1, -4], [0.675, 6.889, 3.1469, 1, -4], [0.178, 6.933, 2.9592, 1, -7], [-0.303, 7.069, 2.7716, 1, -7], [-0.749, 7.292, 2.584, 1, -7], [-0.352, 6.99, 2.3963, -1, 7], [-0.019, 6.618, 2.2087, -1, 7], [0.24, 6.191, 2.0211, -1, 7], [0.414, 5.723, 1.8334, -1, 7], [0.498, 5.231, 1.6458, -1, 7], [0.489, 4.732, 1.4582, -1, 7], [0.409, 4.238, 1.3657, -1, 4], [0.308, 3.749, 1.3657, -1, 0], [0.229, 3.255, 1.4582, -1, -4], [0.195, 2.756, 1.5507, -1, -4]]}, "20": {"sw": 0, "path": [[0, 0.815, 1.5708, 0, 0], [0, 1.315, 1.5708, 1, 0], [0, 1.815, 1.5708, 1, 0], [0.023, 2.314, 1.4783, 1, -4], [0.092, 2.809, 1.3858, 1, -4], [0.184, 3.301, 1.3858, 1, 0], [0.276, 3.792, 1.3858, 1, 0], [0.368, 4.284, 1.3858, 1, 0], [0.46, 4.775, 1.3858, 1, 0], [0.552, 5.267, 1.3858, 1, 0], [0.667, 5.753, 1.2933, 1, -4], [0.848, 6.218, 1.1057, 1, -7], [1.092, 6.654, 1.0132, 1, -4], [1.395, 7.051, 0.8255, 1, -7], [1.767, 7.385, 0.6379, 1, -7], [2.194, 7.643, 0.4503, 1, -7], [2.662, 7.818, 0.2626, 1, -7], [3.154, 7.901, 0.075, 1, -7], [3.653, 7.916, -0.0175, 1, -4], [4.153, 7.907, -0.0175, 1, 0]]}}, "picc": {"1": {"sw": 0, "path": [[0.7, 8.6, 1.6908, 0, 0], [0.76, 8.104, 1.6908, -1, 0], [0.82, 7.607, 1.6908, -1, 0], [0.88, 7.111, 1.6908, -1, 0], [0.909, 6.612, 1.5689, -1, 5], [0.878, 6.113, 1.4469, -1, 5], [0.786, 5.622, 1.325, -1, 5], [0.635, 5.146, 1.2031, -1, 5], [0.427, 4.691, 1.0811, -1, 5], [0.22, 4.237, 1.2031, -1, -5], [0.069, 3.76, 1.325, -1, -5], [-0.023, 3.269, 1.4469, -1, -5], [-0.055, 2.771, 1.5689, -1, -5], [-0.025, 2.272, 1.6908, -1, -5], [0.004, 1.773, 1.5689, -1, 5]]}, "2": {"sw": 1, "path": [[-5.5, 7.6, 0, 0, 0], [-5.001, 7.57, -0.1219, 1, -5], [-4.51, 7.479, -0.2439, 1, -5], [-4.033, 7.329, -0.3658, 1, -5], [-3.578, 7.122, -0.4877, 1, -5], [-3.123, 6.915, -0.3658, 1, 5], [-2.647, 6.765, -0.2439, 1, 5], [-2.155, 6.674, -0.1219, 1, 5], [-1.657, 6.644, 0, 1, 5], [-1.158, 6.674, 0.1219, 1, 5], [-0.667, 6.765, 0.2439, 1, 5], [-0.19, 6.915, 0.3658, 1, 5], [0.265, 7.122, 0.4877, 1, 5], [0.691, 7.382, 0.6097, 1, 5], [1.083, 7.693, 0.7316, 1, 5], [0.732, 7.337, 0.8535, -1, -5], [0.427, 6.941, 0.9754, -1, -5], [0.173, 6.511, 1.0974, -1, -5], [-0.028, 6.053, 1.2193, -1, -5], [-0.171, 5.575, 1.3412, -1, -5], [-0.255, 5.082, 1.4632, -1, -5], [-0.278, 4.583, 1.5851, -1, -5], [-0.24, 4.085, 1.707, -1, -5], [-0.143, 3.595, 1.829, -1, -5], [-0.031, 3.107, 1.761, -1, 3], [0.046, 2.614, 1.6931, -1, 3], [0.09, 2.116, 1.6251, -1, 3], [0.101, 1.616, 1.5572, -1, 3]]}, "3": {"sw": 1, "path": [[3.929, 4.3, 0, 0, 0], [3.431, 4.27, 0.1219, -1, -5], [2.939, 4.179, 0.2439, -1, -5], [2.463, 4.029, 0.3658, -1, -5], [2.008, 3.822, 0.4877, -1, -5], [1.581, 3.561, 0.6097, -1, -5], [1.19, 3.251, 0.7316, -1, -5], [0.839, 2.895, 0.8535, -1, -5], [0.498, 2.53, 0.7856, -1, 3], [0.133, 2.188, 0.7176, -1, 3], [-0.255, 1.872, 0.6497, -1, 3], [-0.67, 1.595, 0.5278, -1, 5], [-1.117, 1.37, 0.4058, -1, 5], [-1.587, 1.201, 0.2839, -1, 5], [-2.074, 1.091, 0.162, -1, 5], [-1.577, 1.141, 0.0401, 1, -5], [-1.077, 1.144, -0.0279, 1, -3]]}, "4": {"sw": 2, "path": [[0, 1.146, 1.5708, 0, 0], [0, 1.646, 1.5708, 1, 0], [0, 2.146, 1.5708, 1, 0], [0, 2.646, 1.5708, 1, 0], [0, 3.146, 1.5708, 1, 0], [0.03, 3.645, 1.4489, 1, -5], [0.121, 4.136, 1.3269, 1, -5], [0.271, 4.613, 1.205, 1, -5], [0.478, 5.068, 1.0831, 1, -5], [0.739, 5.494, 0.9611, 1, -5], [0.428, 5.103, 0.8392, -1, 5], [0.784, 5.453, 0.7173, 1, -5], [1.18, 5.758, 0.5954, 1, -5], [1.61, 6.013, 0.4734, 1, -5], [2.068, 6.213, 0.3515, 1, -5], [2.546, 6.356, 0.2296, 1, -5], [3.039, 6.44, 0.1076, 1, -5], [3.538, 6.463, -0.0143, 1, -5], [4.038, 6.456, -0.0143, 1, 0], [4.538, 6.449, -0.0143, 1, 0], [5.038, 6.442, -0.0143, 1, 0], [5.538, 6.435, -0.0143, 1, 0], [6.038, 6.428, -0.0143, 1, 0]]}, "5": {"sw": 4, "path": [[-2.5, 1.2, 0, 0, 0], [-2, 1.2, 0, 1, 0], [-1.5, 1.2, 0, 1, 0], [-1, 1.2, 0, 1, 0], [-0.5, 1.217, 0.0679, 1, 3], [-0.003, 1.268, 0.1359, 1, 3], [0.49, 1.352, 0.2038, 1, 3], [0.975, 1.47, 0.2717, 1, 3], [1.452, 1.621, 0.3397, 1, 3], [1.918, 1.803, 0.4076, 1, 3], [2.363, 2.029, 0.5295, 1, 5], [2.779, 2.307, 0.6515, 1, 5], [3.157, 2.634, 0.7734, 1, 5], [3.492, 3.004, 0.8953, 1, 5], [3.204, 2.595, 1.0173, -1, -5], [2.968, 2.155, 1.1392, -1, -5], [2.787, 1.689, 1.2611, -1, -5], [2.664, 1.205, 1.3831, -1, -5], [2.727, 1.701, 1.505, 1, 5], [2.729, 2.2, 1.6269, 1, 5], [2.788, 1.704, 1.7488, -1, -5], [2.906, 1.219, 1.8708, -1, -5], [2.73, 1.686, 1.9927, 1, 5], [2.498, 2.129, 2.1146, 1, 5], [2.214, 2.54, 2.2366, 1, 5], [1.882, 2.913, 2.3585, 1, 5], [1.507, 3.244, 2.4804, 1, 5], [1.094, 3.526, 2.6024, 1, 5], [0.651, 3.756, 2.7243, 1, 5], [0.182, 3.93, 2.8462, 1, 5], [-0.304, 4.046, 2.9681, 1, 5]]}, "6": {"sw": 3, "path": [[-6.2, 2.1, 0, 0, 0], [-5.7, 2.1, 0, 1, 0], [-5.201, 2.07, -0.1219, 1, -5], [-4.71, 1.979, -0.2439, 1, -5], [-4.221, 1.875, -0.1759, 1, 3], [-3.726, 1.804, -0.108, 1, 3], [-3.228, 1.767, -0.0401, 1, 3], [-2.728, 1.747, -0.0401, 1, 0], [-2.228, 1.727, -0.0401, 1, 0], [-1.729, 1.707, -0.0401, 1, 0], [-1.229, 1.687, -0.0401, 1, 0], [-0.73, 1.667, -0.0401, 1, 0], [-0.23, 1.647, -0.0401, 1, 0], [0.27, 1.627, -0.0401, 1, 0], [0.769, 1.637, 0.0819, 1, 5], [1.264, 1.708, 0.2038, 1, 5], [1.746, 1.839, 0.3257, 1, 5], [2.214, 2.015, 0.3937, 1, 3], [1.759, 1.808, 0.4616, -1, -3], [1.326, 1.558, 0.5835, -1, -5], [0.927, 1.258, 0.7055, -1, -5], [0.567, 0.911, 0.8274, -1, -5], [0.252, 0.524, 0.9493, -1, -5], [-0.014, 0.1, 1.0713, -1, -5], [0.198, 0.553, 1.1932, 1, 5], [0.043, 0.078, 1.3151, -1, -5], [-0.054, -0.412, 1.437, -1, -5], [-0.09, -0.911, 1.559, -1, -5], [-0.096, -1.411, 1.559, -1, 0], [-0.102, -1.911, 1.559, -1, 0], [-0.108, -2.411, 1.559, -1, 0], [-0.114, -2.91, 1.559, -1, 0], [-0.12, -3.41, 1.559, -1, 0]]}, "7": {"sw": 0, "path": [[-7.5, 8.844, 0, 0, 0], [-7.001, 8.814, -0.1219, 1, -5], [-6.51, 8.723, -0.2439, 1, -5], [-6.033, 8.573, -0.3658, 1, -5], [-5.578, 8.366, -0.4877, 1, -5], [-5.123, 8.159, -0.3658, 1, 5], [-4.647, 8.009, -0.2439, 1, 5], [-4.155, 7.918, -0.1219, 1, 5], [-3.662, 7.841, -0.1899, 1, -3], [-3.178, 7.717, -0.3118, 1, -5], [-2.712, 7.535, -0.4337, 1, -5], [-2.272, 7.297, -0.5557, 1, -5], [-1.865, 7.008, -0.6776, 1, -5], [-1.495, 6.672, -0.7995, 1, -5], [-1.169, 6.293, -0.9214, 1, -5], [-0.892, 5.877, -1.0434, 1, -5], [-0.667, 5.431, -1.1653, 1, -5], [-0.499, 4.961, -1.2872, 1, -5], [-0.388, 4.473, -1.4092, 1, -5], [-0.325, 3.978, -1.4771, 1, -3], [-0.295, 3.479, -1.545, 1, -3]]}, "8": {"sw": 1, "path": [[-8, 7.253, 0, 0, 0], [-7.5, 7.253, 0, 1, 0], [-7, 7.253, 0, 1, 0], [-6.5, 7.253, 0, 1, 0], [-6.001, 7.223, -0.1219, 1, -5], [-5.51, 7.132, -0.2439, 1, -5], [-5.033, 6.982, -0.3658, 1, -5], [-4.566, 6.803, -0.3658, 1, 0], [-4.099, 6.624, -0.3658, 1, 0], [-3.632, 6.446, -0.3658, 1, 0], [-3.166, 6.267, -0.3658, 1, 0], [-2.699, 6.088, -0.3658, 1, 0], [-2.232, 5.909, -0.3658, 1, 0], [-1.765, 5.73, -0.3658, 1, 0], [-1.298, 5.551, -0.3658, 1, 0], [-0.825, 5.388, -0.2979, 1, 3], [-0.343, 5.258, -0.2299, 1, 3], [0.15, 5.174, -0.108, 1, 5], [0.649, 5.151, 0.0139, 1, 5], [1.147, 5.188, 0.1359, 1, 5], [1.637, 5.286, 0.2578, 1, 5], [2.112, 5.442, 0.3797, 1, 5], [2.564, 5.655, 0.5017, 1, 5], [2.987, 5.922, 0.6236, 1, 5], [2.599, 5.606, 0.7455, -1, -5], [2.254, 5.245, 0.8675, -1, -5], [1.954, 4.845, 0.9894, -1, -5], [1.706, 4.412, 1.1113, -1, -5], [1.512, 3.951, 1.2332, -1, -5], [1.375, 3.47, 1.3552, -1, -5], [1.285, 2.979, 1.4231, -1, -3], [1.182, 2.49, 1.3012, -1, 5], [1.019, 2.017, 1.1792, -1, 5], [0.801, 1.568, 1.0573, -1, 5]]}, "9": {"sw": 1, "path": [[-6.5, 7.8, 0, 0, 0], [-6.001, 7.77, -0.1219, 1, -5], [-5.51, 7.679, -0.2439, 1, -5], [-5.033, 7.529, -0.3658, 1, -5], [-4.566, 7.35, -0.3658, 1, 0], [-4.099, 7.171, -0.3658, 1, 0], [-3.632, 6.992, -0.3658, 1, 0], [-3.166, 6.813, -0.3658, 1, 0], [-2.693, 6.65, -0.2979, 1, 3], [-2.21, 6.52, -0.2299, 1, 3], [-1.72, 6.423, -0.162, 1, 3], [-1.223, 6.372, -0.0401, 1, 5], [-0.723, 6.383, 0.0819, 1, 5], [-0.229, 6.454, 0.2038, 1, 5], [0.254, 6.585, 0.3257, 1, 5], [0.716, 6.773, 0.4477, 1, 5], [1.153, 7.016, 0.5696, 1, 5], [1.556, 7.311, 0.6915, 1, 5], [1.192, 6.97, 0.8135, -1, -5], [0.871, 6.586, 0.9354, -1, -5], [0.6, 6.167, 1.0573, -1, -5], [0.381, 5.717, 1.1792, -1, -5], [0.206, 5.249, 1.2472, -1, -3], [0.063, 4.77, 1.3151, -1, -3], [-0.047, 4.282, 1.3831, -1, -3], [-0.123, 3.788, 1.451, -1, -3], [-0.166, 3.29, 1.5189, -1, -3], [-0.192, 2.791, 1.5189, -1, 0], [-0.218, 2.292, 1.5189, -1, 0], [-0.244, 1.792, 1.5189, -1, 0], [-0.27, 1.293, 1.5189, -1, 0]]}, "10": {"sw": 2, "path": [[-9, 1.85, 0, 0, 0], [-8.5, 1.85, 0, 1, 0], [-8, 1.85, 0, 1, 0], [-7.5, 1.85, 0, 1, 0], [-7, 1.85, 0, 1, 0], [-6.5, 1.85, 0, 1, 0], [-6, 1.85, 0, 1, 0], [-5.5, 1.85, 0, 1, 0], [-5, 1.85, 0, 1, 0], [-4.5, 1.85, 0, 1, 0], [-4.001, 1.82, -0.1219, 1, -5], [-3.51, 1.729, -0.2439, 1, -5], [-3.019, 1.638, -0.1219, 1, 5], [-2.52, 1.607, 0, 1, 5], [-2.021, 1.638, 0.1219, 1, 5], [-1.53, 1.729, 0.2439, 1, 5], [-1.053, 1.879, 0.3658, 1, 5], [-0.598, 2.085, 0.4877, 1, 5], [-0.172, 2.346, 0.6097, 1, 5], [0.22, 2.657, 0.7316, 1, 5], [0.58, 3.003, 0.7995, 1, 3], [0.906, 3.382, 0.9214, 1, 5], [1.183, 3.798, 1.0434, 1, 5], [1.408, 4.244, 1.1653, 1, 5], [1.577, 4.714, 1.2872, 1, 5], [1.687, 5.202, 1.4092, 1, 5], [1.768, 5.695, 1.4092, 1, 0], [1.878, 6.182, 1.2872, 1, -5], [2.047, 6.653, 1.1653, 1, -5], [2.271, 7.099, 1.0434, 1, -5], [2.005, 6.676, 0.9754, -1, 3], [2.299, 7.08, 0.9075, 1, -3], [2.631, 7.454, 0.7856, 1, -5], [3.005, 7.785, 0.6636, 1, -5], [3.416, 8.069, 0.5417, 1, -5], [3.859, 8.3, 0.4198, 1, -5], [4.327, 8.475, 0.2979, 1, -5], [4.813, 8.593, 0.1759, 1, -5], [5.309, 8.65, 0.054, 1, -5], [5.809, 8.646, -0.0679, 1, -5], [6.309, 8.629, 0, 1, 3], [6.808, 8.646, 0.0679, 1, 3], [7.308, 8.663, 0, 1, -3], [7.808, 8.646, -0.0679, 1, -3], [8.307, 8.629, 0, 1, 3], [8.807, 8.646, 0.0679, 1, 3], [9.306, 8.663, 0, 1, -3], [9.806, 8.646, -0.0679, 1, -3], [10.306, 8.629, 0, 1, 3], [10.805, 8.646, 0.0679, 1, 3]]}, "11": {"sw": 2, "path": [[3.681, 4, 0, 0, 0], [4.18, 3.97, -0.1219, 1, -5], [4.671, 3.879, -0.2439, 1, -5], [5.163, 3.788, -0.1219, 1, 5], [5.661, 3.757, 0, 1, 5], [5.163, 3.727, 0.1219, -1, -5], [4.671, 3.636, 0.2439, -1, -5], [4.195, 3.486, 0.3658, -1, -5], [3.728, 3.307, 0.3658, -1, 0], [3.261, 3.128, 0.3658, -1, 0], [2.794, 2.95, 0.3658, -1, 0], [2.321, 2.787, 0.2979, -1, 3], [1.843, 2.64, 0.2979, -1, 0], [1.365, 2.493, 0.2979, -1, 0], [0.897, 2.318, 0.4198, -1, -5], [0.454, 2.087, 0.5417, -1, -5], [0.017, 1.844, 0.4738, -1, 3], [-0.428, 1.615, 0.4738, -1, 0], [-0.885, 1.415, 0.3519, -1, 5], [-1.364, 1.272, 0.2299, -1, 5], [-1.857, 1.188, 0.108, -1, 5], [-1.357, 1.211, -0.0139, 1, -5]]}, "12": {"sw": 6, "path": [[-4, 1.8, 0, 0, 0], [-3.5, 1.8, 0, 1, 0], [-3, 1.8, 0, 1, 0], [-2.5, 1.8, 0, 1, 0], [-2, 1.8, 0, 1, 0], [-1.5, 1.8, 0, 1, 0], [-1, 1.8, 0, 1, 0], [-0.5, 1.817, 0.0679, 1, 3], [-0.003, 1.868, 0.1359, 1, 3], [0.49, 1.952, 0.2038, 1, 3], [0.975, 2.07, 0.2717, 1, 3], [1.464, 2.175, 0.1498, 1, -5], [1.962, 2.219, 0.0279, 1, -5], [2.461, 2.202, -0.0941, 1, -5], [2.955, 2.125, -0.216, 1, -5], [3.436, 1.989, -0.3379, 1, -5], [2.97, 2.17, -0.4058, -1, 3], [2.518, 2.383, -0.4738, -1, 3], [2.081, 2.626, -0.5417, -1, 3], [2.492, 2.343, -0.6636, 1, -5], [2.866, 2.012, -0.7856, 1, -5], [3.198, 1.637, -0.9075, 1, -5], [3.481, 1.226, -1.0294, 1, -5], [3.712, 0.783, -1.1514, 1, -5], [3.887, 0.315, -1.2733, 1, -5], [4.004, -0.171, -1.3952, 1, -5], [4.108, -0.66, -1.3273, 1, 3], [4.245, -1.141, -1.2594, 1, 3], [4.369, -1.625, -1.3813, 1, -5], [4.305, -1.129, -1.5032, -1, 5], [4.301, -0.63, -1.6251, -1, 5], [4.329, -0.13, -1.6251, -1, 0], [4.356, 0.369, -1.6251, -1, 0], [4.352, 0.868, -1.5032, -1, -5], [4.288, 1.364, -1.3813, -1, -5], [4.399, 0.877, -1.3134, 1, 3], [4.51, 0.389, -1.3813, 1, -3], [4.587, -0.105, -1.4492, 1, -3], [4.631, -0.603, -1.5172, 1, -3], [4.641, -1.103, -1.5851, 1, -3], [4.617, -1.602, -1.653, 1, -3], [4.675, -1.105, -1.721, -1, 3], [4.78, -0.617, -1.8429, -1, 5], [4.914, -0.135, -1.8429, -1, 0], [5.065, 0.342, -1.9108, -1, 3], [5.247, 0.807, -1.9788, -1, 3], [5.461, 1.259, -2.0467, -1, 3], [5.717, 1.688, -2.1686, -1, 5], [6.022, 2.083, -2.2906, -1, 5], [6.374, 2.438, -2.4125, -1, 5], [6.766, 2.748, -2.5344, -1, 5], [6.339, 2.488, -2.6563, 1, -5], [5.884, 2.283, -2.7783, 1, -5], [5.407, 2.134, -2.9002, 1, -5], [4.915, 2.044, -3.0221, 1, -5], [4.417, 2.015, -3.1441, 1, -5], [3.917, 2.016, -3.1441, 1, 0], [3.417, 2.017, -3.1441, 1, 0], [2.917, 2.019, -3.1441, 1, 0], [2.417, 2.02, -3.1441, 1, 0], [1.917, 2.021, -3.1441, 1, 0], [1.417, 2.022, -3.1441, 1, 0], [0.917, 2.024, -3.1441, 1, 0], [0.417, 2.025, -3.1441, 1, 0], [-0.083, 2.026, -3.1441, 1, 0], [-0.583, 2.027, -3.1441, 1, 0], [-1.083, 2.028, -3.1441, 1, 0], [-1.583, 2.03, -3.1441, 1, 0], [-2.083, 2.031, -3.1441, 1, 0], [-2.583, 2.032, -3.1441, 1, 0], [-3.083, 2.033, -3.1441, 1, 0]]}, "13": {"sw": 1, "path": [[-9, 3.713, 0, 0, 0], [-8.5, 3.713, 0, 1, 0], [-8.001, 3.683, -0.1219, 1, -5], [-7.51, 3.592, -0.2439, 1, -5], [-7.033, 3.442, -0.3658, 1, -5], [-6.566, 3.263, -0.3658, 1, 0], [-6.099, 3.085, -0.3658, 1, 0], [-5.639, 2.89, -0.4337, 1, -3], [-5.178, 2.695, -0.3658, 1, 3], [-4.706, 2.533, -0.2979, 1, 3], [-4.223, 2.402, -0.2299, 1, 3], [-3.736, 2.288, -0.2299, 1, 0], [-3.244, 2.204, -0.108, 1, 5], [-2.747, 2.15, -0.108, 1, 0], [-2.25, 2.096, -0.108, 1, 0], [-1.752, 2.043, -0.108, 1, 0], [-1.255, 1.989, -0.108, 1, 0], [-1.754, 2.026, -0.0401, -1, -3]]}, "14": {"sw": 1, "path": [[-2, -7.054, 1.5708, 0, 0], [-2, -6.554, 1.5708, 1, 0], [-2, -6.054, 1.5708, 1, 0], [-2, -5.554, 1.5708, 1, 0], [-2, -5.054, 1.5708, 1, 0], [-2, -4.554, 1.5708, 1, 0], [-2, -4.054, 1.5708, 1, 0], [-2, -3.554, 1.5708, 1, 0], [-2, -3.054, 1.5708, 1, 0], [-2, -2.554, 1.5708, 1, 0], [-2, -2.054, 1.5708, 1, 0], [-1.97, -1.555, 1.4489, 1, -5], [-1.879, -1.064, 1.3269, 1, -5], [-1.729, -0.587, 1.205, 1, -5], [-1.522, -0.132, 1.0831, 1, -5], [-1.261, 0.294, 0.9611, 1, -5], [-0.951, 0.685, 0.8392, 1, -5], [-0.595, 1.036, 0.7173, 1, -5], [-0.199, 1.341, 0.5954, 1, -5], [0.231, 1.596, 0.4734, 1, -5], [0.689, 1.796, 0.3515, 1, -5], [1.168, 1.939, 0.2296, 1, -5], [1.66, 2.023, 0.1076, 1, -5], [2.159, 2.046, -0.0143, 1, -5], [2.658, 2.009, -0.1362, 1, -5], [3.148, 1.911, -0.2582, 1, -5], [3.635, 1.8, -0.1902, 1, 3], [4.129, 1.722, -0.1223, 1, 3], [4.627, 1.678, -0.0544, 1, 3], [5.127, 1.668, 0.0136, 1, 3], [5.626, 1.691, 0.0815, 1, 3], [5.131, 1.62, 0.2034, -1, -5], [4.649, 1.49, 0.3254, -1, -5], [4.167, 1.359, 0.2034, -1, 5], [3.672, 1.288, 0.0815, -1, 5]]}, "15": {"sw": 2, "path": [[-8, 1.7, 0, 0, 0], [-7.5, 1.7, 0, 1, 0], [-7, 1.7, 0, 1, 0], [-6.5, 1.7, 0, 1, 0], [-6, 1.7, 0, 1, 0], [-5.5, 1.7, 0, 1, 0], [-5, 1.7, 0, 1, 0], [-4.5, 1.7, 0, 1, 0], [-4, 1.7, 0, 1, 0], [-3.5, 1.7, 0, 1, 0], [-3, 1.7, 0, 1, 0], [-2.5, 1.7, 0, 1, 0], [-2, 1.7, 0, 1, 0], [-1.5, 1.7, 0, 1, 0], [-1, 1.717, 0.0679, 1, 3], [-0.503, 1.768, 0.1359, 1, 3], [-0.013, 1.866, 0.2578, 1, 5], [0.461, 2.022, 0.3797, 1, 5], [0.913, 2.235, 0.5017, 1, 5], [1.365, 2.448, 0.3797, 1, -5], [1.84, 2.605, 0.2578, 1, -5], [2.33, 2.703, 0.1359, 1, -5], [2.828, 2.74, 0.0139, 1, -5], [3.327, 2.717, -0.108, 1, -5], [3.82, 2.633, -0.2299, 1, -5], [4.299, 2.489, -0.3519, 1, -5], [4.762, 2.301, -0.4198, 1, -3], [4.312, 2.52, -0.4877, -1, 3], [3.886, 2.781, -0.6097, -1, 5], [3.495, 3.092, -0.7316, -1, 5], [3.103, 3.402, -0.6097, -1, -5], [2.677, 3.663, -0.4877, -1, -5], [2.222, 3.87, -0.3658, -1, -5], [1.745, 4.019, -0.2439, -1, -5], [1.254, 4.11, -0.1219, -1, -5], [1.753, 4.08, 0, 1, 5], [2.251, 4.11, 0.1219, 1, 5], [2.743, 4.201, 0.2439, 1, 5], [3.234, 4.292, 0.1219, 1, -5], [3.733, 4.323, 0, 1, -5]]}, "16": {"sw": 1, "path": [[-6, 2.6, 0, 0, 0], [-5.5, 2.6, 0, 1, 0], [-5, 2.6, 0, 1, 0], [-4.5, 2.6, 0, 1, 0], [-4, 2.6, 0, 1, 0], [-3.5, 2.6, 0, 1, 0], [-3, 2.6, 0, 1, 0], [-2.5, 2.6, 0, 1, 0], [-2, 2.6, 0, 1, 0], [-1.5, 2.6, 0, 1, 0], [-1.001, 2.57, -0.1219, 1, -5], [-0.51, 2.479, -0.2439, 1, -5], [-0.019, 2.388, -0.1219, 1, 5], [0.48, 2.357, 0, 1, 5], [0.979, 2.388, 0.1219, 1, 5], [1.47, 2.479, 0.2439, 1, 5], [1.947, 2.629, 0.3658, 1, 5], [2.407, 2.823, 0.4337, 1, 3], [1.968, 2.586, 0.5557, -1, -5], [1.56, 2.297, 0.6776, -1, -5], [1.191, 1.961, 0.7995, -1, -5], [0.865, 1.582, 0.9214, -1, -5], [0.587, 1.166, 1.0434, -1, -5], [0.363, 0.72, 1.1653, -1, -5], [0.194, 0.249, 1.2872, -1, -5], [0.084, -0.238, 1.4092, -1, -5], [0.033, -0.735, 1.5311, -1, -5], [0.044, -1.235, 1.653, -1, -5], [0.068, -1.734, 1.5851, -1, 3], [0.058, -2.234, 1.5172, -1, 3], [0.031, -2.733, 1.5172, -1, 0], [0.005, -3.232, 1.5172, -1, 0], [-0.005, -3.732, 1.5851, -1, -3]]}, "17": {"sw": 2, "path": [[-5, 7.3, 0, 0, 0], [-5.499, 7.27, 0.1219, -1, -5], [-5.99, 7.179, 0.2439, -1, -5], [-6.467, 7.029, 0.3658, -1, -5], [-6.012, 7.236, 0.4877, 1, 5], [-5.586, 7.496, 0.6097, 1, 5], [-5.194, 7.807, 0.7316, 1, 5], [-4.843, 8.163, 0.8535, 1, 5], [-4.538, 8.558, 0.9754, 1, 5], [-4.284, 8.988, 1.0974, 1, 5], [-4.084, 9.446, 1.2193, 1, 5], [-3.94, 9.925, 1.3412, 1, 5], [-3.857, 10.418, 1.4632, 1, 5], [-3.833, 10.917, 1.5851, 1, 5], [-3.796, 10.418, 1.707, -1, -5], [-3.698, 9.928, 1.829, -1, -5], [-3.541, 9.454, 1.9509, -1, -5], [-3.328, 9.002, 2.0728, -1, -5], [-3.061, 8.58, 2.1947, -1, -5], [-2.745, 8.193, 2.3167, -1, -5], [-2.384, 7.847, 2.4386, -1, -5], [-1.984, 7.548, 2.5605, -1, -5], [-1.55, 7.299, 2.6825, -1, -5], [-1.09, 7.106, 2.8044, -1, -5], [-0.609, 6.969, 2.9263, -1, -5], [-0.115, 6.892, 3.0483, -1, -5], [0.384, 6.876, 3.1702, -1, -5], [0.884, 6.891, 3.1702, -1, 0], [1.384, 6.905, 3.1702, -1, 0], [1.884, 6.919, 3.1702, -1, 0], [2.383, 6.934, 3.1702, -1, 0], [2.883, 6.948, 3.1702, -1, 0], [3.383, 6.962, 3.1702, -1, 0], [3.883, 6.976, 3.1702, -1, 0], [4.383, 6.991, 3.1702, -1, 0], [4.882, 7.005, 3.1702, -1, 0], [5.382, 7.019, 3.1702, -1, 0], [5.882, 7.034, 3.1702, -1, 0], [6.381, 7.017, 3.0483, -1, 5], [6.875, 6.941, 2.9263, -1, 5], [7.356, 6.804, 2.8044, -1, 5], [7.817, 6.611, 2.6825, -1, 5], [8.25, 6.362, 2.5605, -1, 5], [8.65, 6.063, 2.4386, -1, 5], [9.011, 5.717, 2.3167, -1, 5], [9.327, 5.33, 2.1947, -1, 5], [9.594, 4.908, 2.0728, -1, 5], [9.807, 4.456, 1.9509, -1, 5], [9.964, 3.981, 1.829, -1, 5], [10.062, 3.491, 1.707, -1, 5], [10.1, 2.993, 1.5851, -1, 5], [10.107, 2.493, 1.5851, -1, 0], [10.114, 1.993, 1.5851, -1, 0], [10.121, 1.493, 1.5851, -1, 0]]}, "18": {"sw": 0, "path": [[-1.354, 1.5, 0, 0, 0], [-0.854, 1.5, 0, 1, 0], [-0.354, 1.5, 0, 1, 0], [0.146, 1.5, 0, 1, 0], [0.646, 1.517, 0.0679, 1, 3], [1.143, 1.568, 0.1359, 1, 3], [1.641, 1.605, 0.0139, 1, -5], [2.141, 1.612, 0.0139, 1, 0], [2.641, 1.619, 0.0139, 1, 0], [3.141, 1.626, 0.0139, 1, 0], [3.641, 1.633, 0.0139, 1, 0], [4.141, 1.64, 0.0139, 1, 0], [4.641, 1.647, 0.0139, 1, 0], [5.14, 1.624, -0.108, 1, -5], [5.637, 1.57, -0.108, 1, 0], [6.134, 1.516, -0.108, 1, 0], [6.631, 1.462, -0.108, 1, 0], [7.128, 1.408, -0.108, 1, 0], [7.628, 1.385, 0.0139, 1, 5], [8.128, 1.391, 0.0139, 1, 0], [8.627, 1.398, 0.0139, 1, 0], [9.127, 1.405, 0.0139, 1, 0], [9.627, 1.412, 0.0139, 1, 0], [10.127, 1.419, 0.0139, 1, 0], [10.627, 1.443, 0.0819, 1, 3], [11.123, 1.501, 0.1498, 1, 3], [11.621, 1.545, 0.0279, 1, -5], [12.121, 1.559, 0.0279, 1, 0], [12.621, 1.573, 0.0279, 1, 0], [13.12, 1.587, 0.0279, 1, 0], [13.62, 1.601, 0.0279, 1, 0], [14.12, 1.615, 0.0279, 1, 0], [14.62, 1.629, 0.0279, 1, 0], [15.12, 1.626, -0.0401, 1, -3], [15.618, 1.589, -0.108, 1, -3], [16.113, 1.518, -0.1759, 1, -3], [16.608, 1.448, -0.108, 1, 3], [17.106, 1.411, -0.0401, 1, 3], [17.606, 1.391, -0.0401, 1, 0], [18.106, 1.371, -0.0401, 1, 0], [18.605, 1.351, -0.0401, 1, 0], [19.105, 1.331, -0.0401, 1, 0], [19.604, 1.31, -0.0401, 1, 0], [20.104, 1.29, -0.0401, 1, 0], [20.604, 1.27, -0.0401, 1, 0], [21.103, 1.25, -0.0401, 1, 0], [21.603, 1.23, -0.0401, 1, 0], [22.102, 1.21, -0.0401, 1, 0]]}, "19": {"sw": 1, "path": [[7, 8, 3.1416, 0, 0], [6.5, 8, 3.1416, 1, 0], [6, 8, 3.1416, 1, 0], [5.5, 8, 3.1416, 1, 0], [5, 8, 3.1416, 1, 0], [4.5, 7.983, 3.2095, 1, 3], [4.003, 7.932, 3.2775, 1, 3], [3.51, 7.848, 3.3454, 1, 3], [3.025, 7.73, 3.4133, 1, 3], [2.548, 7.579, 3.4813, 1, 3], [2.071, 7.429, 3.4133, 1, -3], [1.585, 7.311, 3.3454, 1, -3], [1.093, 7.227, 3.2775, 1, -3], [0.595, 7.176, 3.2095, 1, -3], [0.096, 7.159, 3.1416, 1, -3], [-0.404, 7.176, 3.0737, 1, -3], [-0.901, 7.227, 3.0057, 1, -3], [-1.394, 7.311, 2.9378, 1, -3], [-1.88, 7.429, 2.8699, 1, -3], [-2.352, 7.592, 2.7479, 1, -5], [-1.903, 7.373, 2.626, -1, 5], [-1.484, 7.1, 2.5041, -1, 5], [-1.102, 6.779, 2.3821, -1, 5], [-0.761, 6.414, 2.2602, -1, 5], [-0.467, 6.009, 2.1383, -1, 5], [-0.225, 5.572, 2.0163, -1, 5], [-0.037, 5.109, 1.8944, -1, 5], [0.092, 4.627, 1.7725, -1, 5], [0.163, 4.132, 1.6506, -1, 5], [0.172, 3.632, 1.5286, -1, 5], [0.12, 3.135, 1.4067, -1, 5], [0.056, 2.64, 1.4746, -1, -3], [0.025, 2.141, 1.5426, -1, -3]]}, "20": {"sw": 2, "path": [[0, 1.046, 1.5708, 0, 0], [0, 1.546, 1.5708, 1, 0], [0, 2.046, 1.5708, 1, 0], [0, 2.546, 1.5708, 1, 0], [0, 3.046, 1.5708, 1, 0], [0, 3.546, 1.5708, 1, 0], [0, 4.046, 1.5708, 1, 0], [0.03, 4.545, 1.4489, 1, -5], [0.121, 5.036, 1.3269, 1, -5], [0.271, 5.513, 1.205, 1, -5], [0.478, 5.968, 1.0831, 1, -5], [0.739, 6.394, 0.9611, 1, -5], [1.049, 6.785, 0.8392, 1, -5], [1.405, 7.136, 0.7173, 1, -5], [1.017, 6.821, 0.6493, -1, 3], [1.433, 7.098, 0.5274, 1, -5], [1.879, 7.323, 0.4055, 1, -5], [2.35, 7.491, 0.2836, 1, -5], [2.837, 7.602, 0.1616, 1, -5], [3.334, 7.652, 0.0397, 1, -5], [3.834, 7.641, -0.0822, 1, -5], [4.333, 7.617, -0.0143, 1, 3]]}}, "rover": {"1": {"sw": 0, "path": [[0.584, 6.573, 1.6908, 0, 0], [0.622, 6.075, 1.6032, -1, 3], [0.616, 5.575, 1.5155, -1, 3], [0.567, 5.078, 1.4279, -1, 3], [0.474, 4.587, 1.3403, -1, 3], [0.36, 4.1, 1.3403, -1, 0], [0.245, 3.613, 1.3403, -1, 0], [0.131, 3.126, 1.3403, -1, 0], [0.017, 2.64, 1.3403, -1, 0], [-0.076, 2.148, 1.4279, -1, -3], [-0.125, 1.651, 1.5155, -1, -3], [-0.131, 1.151, 1.6032, -1, -3]]}, "2": {"sw": 1, "path": [[-4.204, 5.809, 0, 0, 0], [-3.706, 5.77, -0.1578, 1, -5], [-3.22, 5.653, -0.3157, 1, -5], [-2.745, 5.497, -0.3157, 1, 0], [-2.27, 5.342, -0.3157, 1, 0], [-1.795, 5.187, -0.3157, 1, 0], [-1.309, 5.07, -0.1578, 1, 5], [-0.811, 5.03, 0, 1, 5], [-0.313, 5.07, 0.1578, 1, 5], [0.172, 5.187, 0.3157, 1, 5], [0.633, 5.379, 0.4735, 1, 5], [1.059, 5.641, 0.6313, 1, 5], [0.68, 5.315, 0.7891, -1, -5], [0.357, 4.934, 0.947, -1, -5], [0.098, 4.507, 1.1048, -1, -5], [-0.09, 4.045, 1.2626, -1, -5], [-0.204, 3.558, 1.4205, -1, -5], [-0.239, 3.06, 1.5783, -1, -5], [-0.236, 2.56, 1.5783, -1, 0], [-0.232, 2.06, 1.5783, -1, 0], [-0.228, 1.56, 1.5783, -1, 0], [-0.224, 1.06, 1.5783, -1, 0]]}, "3": {"sw": 1, "path": [[2.829, 4.034, 0, 0, 0], [3.329, 4.034, 0, 1, 0], [3.828, 4.056, 0.0876, 1, 3], [3.336, 3.973, 0.2455, -1, -5], [2.862, 3.814, 0.4033, -1, -5], [2.42, 3.582, 0.5611, -1, -5], [2.019, 3.284, 0.7189, -1, -5], [1.643, 2.955, 0.7189, -1, 0], [1.266, 2.625, 0.7189, -1, 0], [0.89, 2.296, 0.7189, -1, 0], [0.5, 1.984, 0.6313, -1, 3], [0.084, 1.707, 0.5437, -1, 3], [-0.355, 1.467, 0.4561, -1, 3], [-0.819, 1.283, 0.2982, -1, 5], [-1.307, 1.175, 0.1404, -1, 5], [-1.805, 1.144, -0.0174, -1, 5]]}, "4": {"sw": 0, "path": [[0, 0.99, 1.5708, 0, 0], [0, 1.49, 1.5708, 1, 0], [0, 1.99, 1.5708, 1, 0], [0.022, 2.489, 1.4832, 1, -3], [0.087, 2.985, 1.3955, 1, -3], [0.213, 3.468, 1.2377, 1, -5], [0.413, 3.926, 1.0799, 1, -5], [0.682, 4.347, 0.922, 1, -5], [1.015, 4.72, 0.7642, 1, -5], [1.401, 5.036, 0.6064, 1, -5], [1.833, 5.287, 0.4486, 1, -5], [2.299, 5.468, 0.2907, 1, -5], [2.787, 5.573, 0.1329, 1, -5], [3.279, 5.66, 0.2205, 1, 3], [3.762, 5.791, 0.3082, 1, 3], [4.248, 5.905, 0.1503, 1, -5], [4.746, 5.94, -0.0075, 1, -5]]}, "5": {"sw": 2, "path": [[-1.911, 1.2, 0, 0, 0], [-1.411, 1.2, 0, 1, 0], [-0.911, 1.2, 0, 1, 0], [-0.411, 1.2, 0, 1, 0], [0.088, 1.222, 0.0876, 1, 3], [0.584, 1.287, 0.1753, 1, 3], [1.072, 1.396, 0.2629, 1, 3], [1.548, 1.547, 0.3505, 1, 3], [2.003, 1.755, 0.5084, 1, 5], [2.418, 2.032, 0.6662, 1, 5], [2.785, 2.37, 0.824, 1, 5], [3.095, 2.763, 0.9818, 1, 5], [2.851, 2.327, 1.1397, -1, -5], [2.679, 1.858, 1.2975, -1, -5], [2.582, 1.368, 1.4553, -1, -5], [2.564, 0.869, 1.6132, -1, -5], [2.503, 1.364, 1.771, 1, 5], [2.366, 1.845, 1.9288, 1, 5], [2.155, 2.297, 2.0866, 1, 5], [1.875, 2.711, 2.2445, 1, 5], [1.533, 3.075, 2.4023, 1, 5], [1.139, 3.382, 2.5601, 1, 5], [0.701, 3.622, 2.718, 1, 5], [0.231, 3.791, 2.8758, 1, 5], [-0.26, 3.884, 3.0336, 1, 5]]}, "6": {"sw": 1, "path": [[-4.739, 1.751, 0, 0, 0], [-4.239, 1.751, 0, 1, 0], [-3.739, 1.751, 0, 1, 0], [-3.239, 1.751, 0, 1, 0], [-2.739, 1.751, 0, 1, 0], [-2.239, 1.751, 0, 1, 0], [-1.739, 1.751, 0, 1, 0], [-1.239, 1.751, 0, 1, 0], [-0.739, 1.751, 0, 1, 0], [-0.239, 1.751, 0, 1, 0], [0.26, 1.729, -0.0876, 1, -3], [0.756, 1.664, -0.1753, 1, -3], [1.253, 1.616, -0.0174, 1, 5], [1.752, 1.646, 0.1404, 1, 5], [2.239, 1.755, 0.2982, 1, 5], [1.768, 1.587, 0.3859, -1, -3], [1.322, 1.363, 0.5437, -1, -5], [0.916, 1.072, 0.7015, -1, -5], [0.561, 0.721, 0.8593, -1, -5], [0.266, 0.318, 1.0172, -1, -5], [0.037, -0.126, 1.175, -1, -5], [-0.118, -0.601, 1.3328, -1, -5], [-0.197, -1.094, 1.4907, -1, -5], [-0.198, -1.594, 1.6485, -1, -5], [-0.181, -2.093, 1.5609, -1, 3], [-0.186, -2.593, 1.5609, -1, 0]]}, "7": {"sw": 0, "path": [[-5.733, 7.349, 0, 0, 0], [-5.235, 7.309, -0.1578, 1, -5], [-4.749, 7.192, -0.3157, 1, -5], [-4.288, 7, -0.4735, 1, -5], [-3.863, 6.738, -0.6313, 1, -5], [-3.438, 6.476, -0.4735, 1, 5], [-2.977, 6.284, -0.3157, 1, 5], [-2.509, 6.108, -0.4033, 1, -3], [-2.058, 5.892, -0.4909, 1, -3], [-1.628, 5.637, -0.5786, 1, -3], [-1.233, 5.332, -0.7364, 1, -5], [-0.89, 4.969, -0.8942, 1, -5], [-0.609, 4.556, -1.052, 1, -5], [-0.396, 4.104, -1.2099, 1, -5], [-0.257, 3.624, -1.3677, 1, -5], [-0.195, 3.128, -1.5255, 1, -5]]}, "8": {"sw": 1, "path": [[-6.115, 5.965, 0, 0, 0], [-5.615, 5.965, 0, 1, 0], [-5.115, 5.965, 0, 1, 0], [-4.615, 5.943, -0.0876, 1, -3], [-4.12, 5.878, -0.1753, 1, -3], [-3.632, 5.769, -0.2629, 1, -3], [-3.156, 5.618, -0.3505, 1, -3], [-2.694, 5.426, -0.4382, 1, -3], [-2.251, 5.195, -0.5258, 1, -3], [-1.819, 4.944, -0.5258, 1, 0], [-1.386, 4.693, -0.5258, 1, 0], [-0.954, 4.442, -0.5258, 1, 0], [-0.503, 4.226, -0.368, 1, 5], [-0.025, 4.084, -0.2101, 1, 5], [0.471, 4.018, -0.0523, 1, 5], [0.97, 4.032, 0.1055, 1, 5], [1.461, 4.123, 0.2634, 1, 5], [1.931, 4.291, 0.4212, 1, 5], [2.37, 4.53, 0.579, 1, 5], [1.975, 4.225, 0.7368, -1, -5], [1.632, 3.861, 0.8947, -1, -5], [1.351, 3.448, 1.0525, -1, -5], [1.139, 2.996, 1.2103, -1, -5], [1, 2.516, 1.3682, -1, -5], [0.878, 2.032, 1.2805, -1, 3], [0.714, 1.559, 1.1929, -1, 3], [0.51, 1.103, 1.1053, -1, 3]]}, "9": {"sw": 1, "path": [[-4.968, 6.391, 0, 0, 0], [-4.47, 6.351, -0.1578, 1, -5], [-3.985, 6.234, -0.3157, 1, -5], [-3.524, 6.042, -0.4735, 1, -5], [-3.069, 5.834, -0.3859, 1, 3], [-2.598, 5.666, -0.2982, 1, 3], [-2.115, 5.541, -0.2106, 1, 3], [-1.622, 5.458, -0.123, 1, 3], [-1.123, 5.436, 0.0349, 1, 5], [-0.627, 5.492, 0.1927, 1, 5], [-0.145, 5.626, 0.3505, 1, 5], [0.309, 5.834, 0.5084, 1, 5], [0.725, 6.111, 0.6662, 1, 5], [1.092, 6.45, 0.824, 1, 5], [0.782, 6.058, 0.9818, -1, -5], [0.539, 5.622, 1.1397, -1, -5], [0.366, 5.153, 1.2975, -1, -5], [0.231, 4.671, 1.2975, -1, 0], [0.118, 4.185, 1.3851, -1, -3], [0.047, 3.69, 1.4728, -1, -3], [0.02, 3.191, 1.5604, -1, -3], [0.015, 2.691, 1.5604, -1, 0], [0.009, 2.191, 1.5604, -1, 0], [0.004, 1.691, 1.5604, -1, 0], [-0.001, 1.191, 1.5604, -1, 0]]}, "10": {"sw": 0, "path": [[-6.879, 1.85, 0, 0, 0], [-6.379, 1.85, 0, 1, 0], [-5.879, 1.85, 0, 1, 0], [-5.379, 1.85, 0, 1, 0], [-4.879, 1.85, 0, 1, 0], [-4.379, 1.85, 0, 1, 0], [-3.879, 1.85, 0, 1, 0], [-3.379, 1.85, 0, 1, 0], [-2.879, 1.85, 0, 1, 0], [-2.38, 1.872, 0.0876, 1, 3], [-1.884, 1.937, 0.1753, 1, 3], [-1.396, 2.046, 0.2629, 1, 3], [-0.92, 2.197, 0.3505, 1, 3], [-0.458, 2.389, 0.4382, 1, 3], [-0.016, 2.621, 0.5258, 1, 3], [0.395, 2.905, 0.6836, 1, 5], [0.757, 3.25, 0.8414, 1, 5], [1.059, 3.647, 0.9993, 1, 5], [1.295, 4.087, 1.1571, 1, 5], [1.496, 4.545, 1.1571, 1, 0], [1.697, 5.003, 1.1571, 1, 0], [1.898, 5.461, 1.1571, 1, 0], [2.099, 5.919, 1.1571, 1, 0], [2.32, 6.367, 1.0695, 1, -3], [2.579, 6.794, 0.9818, 1, -3], [2.875, 7.197, 0.8942, 1, -3], [3.205, 7.573, 0.8066, 1, -3], [3.577, 7.905, 0.6488, 1, -5], [3.998, 8.175, 0.4909, 1, -5], [4.456, 8.375, 0.3331, 1, -5], [4.939, 8.5, 0.1753, 1, -5], [5.436, 8.548, 0.0174, 1, -5], [5.936, 8.557, 0.0174, 1, 0], [6.436, 8.566, 0.0174, 1, 0], [6.936, 8.575, 0.0174, 1, 0], [7.436, 8.583, 0.0174, 1, 0], [7.936, 8.592, 0.0174, 1, 0], [8.436, 8.601, 0.0174, 1, 0], [8.936, 8.609, 0.0174, 1, 0], [9.436, 8.618, 0.0174, 1, 0], [9.936, 8.627, 0.0174, 1, 0], [10.436, 8.636, 0.0174, 1, 0], [10.936, 8.644, 0.0174, 1, 0], [11.435, 8.653, 0.0174, 1, 0], [11.935, 8.662, 0.0174, 1, 0]]}, "11": {"sw": 2, "path": [[2.814, 3.751, 0, 0, 0], [3.314, 3.751, 0, 1, 0], [2.816, 3.711, 0.1578, -1, -5], [2.33, 3.594, 0.3157, -1, -5], [1.869, 3.402, 0.4735, -1, -5], [1.444, 3.14, 0.6313, -1, -5], [1.065, 2.814, 0.7891, -1, -5], [0.742, 2.433, 0.947, -1, -5], [0.42, 2.052, 0.7891, -1, 5], [0.041, 1.726, 0.6313, -1, 5], [-0.375, 1.449, 0.5437, -1, 3], [-0.822, 1.226, 0.3859, -1, 5], [-1.298, 1.075, 0.228, -1, 5], [-0.804, 1.149, 0.0702, 1, -5]]}, "12": {"sw": 4, "path": [[-3.057, 1.652, 0, 0, 0], [-2.557, 1.652, 0, 1, 0], [-2.057, 1.652, 0, 1, 0], [-1.558, 1.673, 0.0876, 1, 3], [-1.063, 1.739, 0.1753, 1, 3], [-0.575, 1.848, 0.2629, 1, 3], [-0.084, 1.939, 0.1051, 1, -5], [0.416, 1.952, -0.0528, 1, -5], [0.911, 1.886, -0.2106, 1, -5], [1.39, 1.744, -0.3684, 1, -5], [1.84, 1.528, -0.5263, 1, -5], [2.251, 1.244, -0.6841, 1, -5], [2.612, 0.898, -0.8419, 1, -5], [2.914, 0.501, -0.9997, 1, -5], [3.15, 0.061, -1.1576, 1, -5], [3.314, -0.411, -1.3154, 1, -5], [3.402, -0.903, -1.4732, 1, -5], [3.411, -1.402, -1.6311, 1, -5], [3.463, -0.905, -1.7187, -1, 3], [3.536, -0.411, -1.7187, -1, 0], [3.61, 0.084, -1.7187, -1, 0], [3.705, 0.575, -1.8063, -1, 3], [3.843, 1.055, -1.894, -1, 3], [4.002, 1.529, -1.894, -1, 0], [4.197, 1.989, -2.0518, -1, 5], [4.463, 2.412, -2.2096, -1, 5], [4.134, 2.036, -2.3674, 1, -5], [4.518, 2.356, -2.5253, -1, 5], [4.089, 2.1, -2.6831, 1, -5], [3.625, 1.915, -2.8409, 1, -5], [3.138, 1.805, -2.9988, 1, -5], [2.639, 1.773, -3.1566, 1, -5], [2.139, 1.781, -3.1566, 1, 0], [1.639, 1.788, -3.1566, 1, 0], [1.139, 1.796, -3.1566, 1, 0], [0.639, 1.803, -3.1566, 1, 0], [0.139, 1.811, -3.1566, 1, 0], [-0.361, 1.818, -3.1566, 1, 0], [-0.861, 1.826, -3.1566, 1, 0], [-1.36, 1.833, -3.1566, 1, 0], [-1.86, 1.841, -3.1566, 1, 0], [-2.36, 1.848, -3.1566, 1, 0]]}, "13": {"sw": 0, "path": [[-6.879, 3.413, 0, 0, 0], [-6.379, 3.413, 0, 1, 0], [-5.879, 3.413, 0, 1, 0], [-5.381, 3.374, -0.1578, 1, -5], [-4.896, 3.257, -0.3157, 1, -5], [-4.435, 3.065, -0.4735, 1, -5], [-3.98, 2.857, -0.3859, 1, 3], [-3.517, 2.668, -0.3859, 1, 0], [-3.054, 2.48, -0.3859, 1, 0], [-2.59, 2.292, -0.3859, 1, 0], [-2.12, 2.124, -0.2982, 1, 3], [-1.636, 1.999, -0.2106, 1, 3], [-1.143, 1.916, -0.123, 1, 3], [-0.645, 1.876, -0.0353, 1, 3]]}, "14": {"sw": 0, "path": [[-1.835, -5.325, 1.5708, 0, 0], [-1.835, -4.825, 1.5708, 1, 0], [-1.835, -4.325, 1.5708, 1, 0], [-1.835, -3.825, 1.5708, 1, 0], [-1.835, -3.325, 1.5708, 1, 0], [-1.835, -2.825, 1.5708, 1, 0], [-1.813, -2.325, 1.4832, 1, -3], [-1.748, -1.83, 1.3955, 1, -3], [-1.639, -1.342, 1.3079, 1, -3], [-1.488, -0.866, 1.2203, 1, -3], [-1.296, -0.404, 1.1326, 1, -3], [-1.049, 0.03, 0.9748, 1, -5], [-0.737, 0.42, 0.817, 1, -5], [-0.368, 0.756, 0.6592, 1, -5], [0.05, 1.03, 0.5013, 1, -5], [0.506, 1.235, 0.3435, 1, -5], [0.988, 1.365, 0.1857, 1, -5], [1.484, 1.419, 0.0278, 1, -5], [1.983, 1.393, -0.13, 1, -5], [2.481, 1.35, -0.0424, 1, 3]]}, "15": {"sw": 3, "path": [[-6.115, 1.56, 0, 0, 0], [-5.615, 1.56, 0, 1, 0], [-5.115, 1.56, 0, 1, 0], [-4.615, 1.56, 0, 1, 0], [-4.115, 1.56, 0, 1, 0], [-3.615, 1.56, 0, 1, 0], [-3.115, 1.56, 0, 1, 0], [-2.615, 1.56, 0, 1, 0], [-2.115, 1.56, 0, 1, 0], [-1.615, 1.56, 0, 1, 0], [-1.115, 1.56, 0, 1, 0], [-0.617, 1.599, 0.1578, 1, 5], [-0.131, 1.716, 0.3157, 1, 5], [0.33, 1.908, 0.4735, 1, 5], [0.791, 2.1, 0.3157, 1, -5], [1.276, 2.217, 0.1578, 1, -5], [1.774, 2.257, 0, 1, -5], [2.272, 2.217, -0.1578, 1, -5], [2.758, 2.1, -0.3157, 1, -5], [3.219, 1.908, -0.4735, 1, -5], [2.794, 2.17, -0.6313, -1, 5], [2.415, 2.496, -0.7891, -1, 5], [2.092, 2.877, -0.947, -1, 5], [1.833, 3.304, -1.1048, -1, 5], [1.574, 3.732, -0.947, -1, -5], [1.252, 4.113, -0.7891, -1, -5], [0.873, 4.438, -0.6313, -1, -5], [1.298, 4.176, -0.4735, 1, 5], [1.759, 3.984, -0.3157, 1, 5], [2.245, 3.867, -0.1578, 1, 5], [1.747, 3.906, 0, -1, -5]]}, "16": {"sw": 1, "path": [[-4.586, 2.386, 0, 0, 0], [-4.087, 2.364, -0.0876, 1, -3], [-3.591, 2.298, -0.1753, 1, -3], [-3.103, 2.19, -0.2629, 1, -3], [-2.627, 2.039, -0.3505, 1, -3], [-2.165, 1.847, -0.4382, 1, -3], [-1.698, 1.671, -0.2803, 1, 5], [-1.208, 1.571, -0.1225, 1, 5], [-0.709, 1.549, 0.0353, 1, 5], [-0.213, 1.606, 0.1932, 1, 5], [0.268, 1.74, 0.351, 1, 5], [0.722, 1.949, 0.5088, 1, 5], [1.138, 2.226, 0.6667, 1, 5], [0.771, 1.887, 0.8245, -1, -5], [0.462, 1.494, 0.9823, -1, -5], [0.218, 1.058, 1.1401, -1, -5], [0.046, 0.59, 1.298, -1, -5], [-0.05, 0.099, 1.4558, -1, -5], [-0.068, -0.4, 1.6136, -1, -5], [-0.047, -0.899, 1.6136, -1, 0], [-0.026, -1.399, 1.6136, -1, 0], [-0.004, -1.898, 1.6136, -1, 0], [0.017, -2.398, 1.6136, -1, 0], [0.039, -2.897, 1.6136, -1, 0]]}, "17": {"sw": 2, "path": [[-3.822, 5.932, 0, 0, 0], [-4.32, 5.893, 0.1578, -1, -5], [-4.805, 5.776, 0.3157, -1, -5], [-5.266, 5.584, 0.4735, -1, -5], [-4.841, 5.846, 0.6313, 1, 5], [-4.462, 6.171, 0.7891, 1, 5], [-4.14, 6.552, 0.947, 1, 5], [-3.881, 6.98, 1.1048, 1, 5], [-3.692, 7.442, 1.2626, 1, 5], [-3.579, 7.929, 1.4205, 1, 5], [-3.543, 8.427, 1.5783, 1, 5], [-3.586, 8.924, 1.7361, 1, 5], [-3.465, 8.44, 1.894, -1, -5], [-3.27, 7.98, 2.0518, -1, -5], [-3.005, 7.557, 2.2096, -1, -5], [-2.676, 7.181, 2.3674, -1, -5], [-2.304, 6.847, 2.4551, -1, -3], [-1.904, 6.548, 2.5427, -1, -3], [-1.479, 6.284, 2.6303, -1, -3], [-1.033, 6.059, 2.718, -1, -3], [-0.568, 5.874, 2.8056, -1, -3], [-0.09, 5.73, 2.8932, -1, -3], [0.4, 5.628, 2.9809, -1, -3], [0.893, 5.548, 2.9809, -1, 0], [1.387, 5.468, 2.9809, -1, 0], [1.88, 5.388, 2.9809, -1, 0], [2.374, 5.308, 2.9809, -1, 0], [2.867, 5.228, 2.9809, -1, 0], [3.361, 5.148, 2.9809, -1, 0], [3.859, 5.107, 3.1387, -1, -5], [4.359, 5.106, 3.1387, -1, 0], [4.859, 5.104, 3.1387, -1, 0], [5.359, 5.103, 3.1387, -1, 0], [5.857, 5.062, 2.9809, -1, 5], [6.342, 4.943, 2.823, -1, 5], [6.802, 4.75, 2.6652, -1, 5], [7.227, 4.487, 2.5074, -1, 5], [7.605, 4.16, 2.3495, -1, 5], [7.926, 3.778, 2.1917, -1, 5], [8.184, 3.35, 2.0339, -1, 5], [8.371, 2.887, 1.8761, -1, 5], [8.483, 2.4, 1.7182, -1, 5], [8.517, 1.902, 1.5604, -1, 5], [8.512, 1.402, 1.5604, -1, 0], [8.507, 0.902, 1.5604, -1, 0]]}, "18": {"sw": 0, "path": [[-1.039, 1.5, 0, 0, 0], [-0.539, 1.5, 0, 1, 0], [-0.039, 1.5, 0, 1, 0], [0.461, 1.5, 0, 1, 0], [0.961, 1.5, 0, 1, 0], [1.461, 1.5, 0, 1, 0], [1.961, 1.5, 0, 1, 0], [2.461, 1.5, 0, 1, 0], [2.961, 1.5, 0, 1, 0], [3.461, 1.5, 0, 1, 0], [3.961, 1.5, 0, 1, 0], [4.461, 1.5, 0, 1, 0], [4.961, 1.5, 0, 1, 0], [5.461, 1.5, 0, 1, 0], [5.961, 1.5, 0, 1, 0], [6.461, 1.5, 0, 1, 0], [6.961, 1.5, 0, 1, 0], [7.461, 1.5, 0, 1, 0], [7.961, 1.5, 0, 1, 0], [8.461, 1.5, 0, 1, 0], [8.961, 1.5, 0, 1, 0], [9.461, 1.5, 0, 1, 0], [9.961, 1.5, 0, 1, 0], [10.461, 1.5, 0, 1, 0], [10.961, 1.5, 0, 1, 0], [11.461, 1.5, 0, 1, 0], [11.961, 1.5, 0, 1, 0], [12.461, 1.5, 0, 1, 0], [12.961, 1.5, 0, 1, 0], [13.461, 1.5, 0, 1, 0], [13.961, 1.5, 0, 1, 0], [14.461, 1.5, 0, 1, 0], [14.961, 1.5, 0, 1, 0], [15.461, 1.5, 0, 1, 0], [15.961, 1.5, 0, 1, 0], [16.461, 1.5, 0, 1, 0], [16.961, 1.5, 0, 1, 0]]}, "19": {"sw": 1, "path": [[7, 8, 3.1416, 0, 0], [6.5, 8, 3.1416, 1, 0], [6, 8, 3.1416, 1, 0], [5.5, 8, 3.1416, 1, 0], [5, 8, 3.1416, 1, 0], [4.502, 7.961, 3.2994, 1, 5], [4.017, 7.843, 3.4573, 1, 5], [3.541, 7.688, 3.4573, 1, 0], [3.066, 7.533, 3.4573, 1, 0], [2.591, 7.378, 3.4573, 1, 0], [2.115, 7.223, 3.4573, 1, 0], [1.634, 7.088, 3.3696, 1, -3], [1.14, 7.014, 3.2118, 1, -5], [0.64, 7.019, 3.054, 1, -5], [0.148, 7.101, 2.8961, 1, -5], [-0.326, 7.261, 2.7383, 1, -5], [-0.768, 7.492, 2.5805, 1, -5], [-0.367, 7.194, 2.4226, -1, 5], [-0.019, 6.836, 2.2648, -1, 5], [0.27, 6.428, 2.107, -1, 5], [0.49, 5.98, 1.9492, -1, 5], [0.637, 5.503, 1.7913, -1, 5], [0.708, 5.008, 1.6335, -1, 5], [0.7, 4.509, 1.4757, -1, 5], [0.652, 4.011, 1.4757, -1, 0], [0.605, 3.514, 1.4757, -1, 0], [0.579, 3.014, 1.5633, -1, -3]]}, "20": {"sw": 0, "path": [[0, 0.89, 1.5708, 0, 0], [0.039, 1.388, 1.413, 1, -5], [0.118, 1.882, 1.413, 1, 0], [0.197, 2.375, 1.413, 1, 0], [0.275, 2.869, 1.413, 1, 0], [0.354, 3.363, 1.413, 1, 0], [0.432, 3.857, 1.413, 1, 0], [0.511, 4.351, 1.413, 1, 0], [0.589, 4.844, 1.413, 1, 0], [0.668, 5.338, 1.413, 1, 0], [0.768, 5.828, 1.3253, 1, -3], [0.911, 6.307, 1.2377, 1, -3], [1.111, 6.765, 1.0799, 1, -5], [1.38, 7.185, 0.922, 1, -5], [1.712, 7.558, 0.7642, 1, -5], [2.099, 7.874, 0.6064, 1, -5], [2.531, 8.126, 0.4486, 1, -5], [2.997, 8.306, 0.2907, 1, -5], [3.485, 8.411, 0.1329, 1, -5], [3.984, 8.438, -0.0249, 1, -5]]}}, "sedan": {"1": {"sw": 0, "path": [[0.73, 10.496, 1.6908, 0, 0], [0.789, 10, 1.6908, -1, 0], [0.849, 9.503, 1.6908, -1, 0], [0.909, 9.007, 1.6908, -1, 0], [0.935, 8.508, 1.5528, -1, 6], [0.891, 8.01, 1.4148, -1, 6], [0.78, 7.523, 1.2768, -1, 6], [0.602, 7.056, 1.1388, -1, 6], [0.407, 6.596, 1.1992, -1, -3], [0.239, 6.125, 1.2596, -1, -3], [0.101, 5.645, 1.32, -1, -3], [-0.009, 5.157, 1.3804, -1, -3], [-0.088, 4.663, 1.4408, -1, -3], [-0.138, 4.166, 1.5013, -1, -3], [-0.158, 3.666, 1.5617, -1, -3], [-0.147, 3.167, 1.6221, -1, -3], [-0.106, 2.668, 1.6825, -1, -3], [-0.085, 2.169, 1.5445, -1, 6]]}, "2": {"sw": 1, "path": [[-6.713, 9.276, 0, 0, 0], [-6.214, 9.241, -0.138, 1, -6], [-5.725, 9.139, -0.276, 1, -6], [-5.255, 8.97, -0.414, 1, -6], [-4.813, 8.738, -0.552, 1, -6], [-4.379, 8.488, -0.4916, 1, 3], [-3.932, 8.266, -0.4312, 1, 3], [-3.471, 8.071, -0.3708, 1, 3], [-3, 7.904, -0.3104, 1, 3], [-2.515, 7.784, -0.1724, 1, 6], [-2.018, 7.733, -0.0344, 1, 6], [-1.519, 7.75, 0.1036, 1, 6], [-1.027, 7.836, 0.2417, 1, 6], [-0.551, 7.989, 0.3797, 1, 6], [-0.101, 8.205, 0.5177, 1, 6], [0.315, 8.482, 0.6557, 1, 6], [0.689, 8.813, 0.7937, 1, 6], [0.364, 8.434, 0.9317, -1, -6], [0.095, 8.013, 1.0697, -1, -6], [-0.114, 7.559, 1.2077, -1, -6], [-0.259, 7.081, 1.3457, -1, -6], [-0.337, 6.588, 1.4837, -1, -6], [-0.346, 6.088, 1.6217, -1, -6], [-0.286, 5.592, 1.7597, -1, -6], [-0.159, 5.109, 1.8977, -1, -6], [-0.013, 4.631, 1.8373, -1, 3], [0.104, 4.145, 1.7769, -1, 3], [0.192, 3.653, 1.7165, -1, 3], [0.249, 3.156, 1.6561, -1, 3], [0.277, 2.657, 1.5956, -1, 3], [0.289, 2.157, 1.5956, -1, 0]]}, "3": {"sw": 0, "path": [[5.06, 4.368, 0, 0, 0], [4.562, 4.333, 0.138, -1, -6], [4.073, 4.231, 0.276, -1, -6], [3.603, 4.062, 0.414, -1, -6], [3.151, 3.847, 0.4744, -1, -3], [2.714, 3.605, 0.5348, -1, -3], [2.292, 3.337, 0.5953, -1, -3], [1.886, 3.045, 0.6557, -1, -3], [1.499, 2.728, 0.7161, -1, -3], [1.132, 2.389, 0.7765, -1, -3], [0.753, 2.064, 0.6385, -1, 6], [0.351, 1.766, 0.6385, -1, 0], [-0.07, 1.496, 0.5005, -1, 6], [-0.523, 1.288, 0.3625, -1, 6], [-1.002, 1.143, 0.2245, -1, 6], [-1.495, 1.066, 0.0865, -1, 6], [-1.994, 1.038, 0.0261, -1, 3]]}, "4": {"sw": 0, "path": [[0, 1.52, 1.5708, 0, 0], [0, 2.02, 1.5708, 1, 0], [0, 2.52, 1.5708, 1, 0], [-0.034, 3.018, 1.7088, 1, 6], [-0.103, 3.514, 1.7088, 1, 0], [-0.138, 4.012, 1.5708, 1, -6], [-0.103, 4.51, 1.4328, 1, -6], [-0.001, 4.999, 1.2948, 1, -6], [0.168, 5.47, 1.1568, 1, -6], [0.4, 5.912, 1.0188, 1, -6], [0.691, 6.318, 0.8808, 1, -6], [1.021, 6.694, 0.8204, 1, -3], [1.386, 7.035, 0.6824, 1, -6], [1.795, 7.323, 0.5444, 1, -6], [2.239, 7.551, 0.4063, 1, -6], [2.71, 7.717, 0.2683, 1, -6], [3.2, 7.816, 0.1303, 1, -6], [3.699, 7.846, -0.0077, 1, -6], [4.199, 7.842, -0.0077, 1, 0], [4.699, 7.839, -0.0077, 1, 0], [5.199, 7.835, -0.0077, 1, 0], [5.698, 7.831, -0.0077, 1, 0], [6.198, 7.827, -0.0077, 1, 0], [6.698, 7.823, -0.0077, 1, 0], [7.198, 7.819, -0.0077, 1, 0], [7.698, 7.816, -0.0077, 1, 0]]}, "5": {"sw": 4, "path": [[-3.051, 1.2, 0, 0, 0], [-2.551, 1.2, 0, 1, 0], [-2.051, 1.2, 0, 1, 0], [-1.551, 1.2, 0, 1, 0], [-1.051, 1.2, 0, 1, 0], [-0.551, 1.2, 0, 1, 0], [-0.051, 1.2, 0, 1, 0], [0.447, 1.234, 0.138, 1, 6], [0.936, 1.337, 0.276, 1, 6], [1.406, 1.506, 0.414, 1, 6], [1.849, 1.738, 0.552, 1, 6], [2.255, 2.029, 0.69, 1, 6], [2.618, 2.373, 0.828, 1, 6], [2.98, 2.717, 0.69, 1, -6], [3.386, 3.007, 0.552, 1, -6], [3.804, 3.282, 0.6124, 1, 3], [3.416, 2.967, 0.7504, -1, -6], [3.075, 2.602, 0.8884, -1, -6], [2.787, 2.194, 1.0264, -1, -6], [2.559, 1.75, 1.1644, -1, -6], [2.393, 1.278, 1.3025, -1, -6], [2.492, 1.768, 1.4405, 1, 6], [2.523, 2.266, 1.5785, 1, 6], [2.561, 1.768, 1.7165, -1, -6], [2.667, 1.28, 1.8545, -1, -6], [2.495, 1.749, 1.9925, 1, 6], [2.259, 2.19, 2.1305, 1, 6], [1.966, 2.594, 2.2685, 1, 6], [1.619, 2.954, 2.4065, 1, 6], [1.226, 3.262, 2.5445, 1, 6], [0.795, 3.514, 2.6825, 1, 6], [0.333, 3.704, 2.8205, 1, 6], [-0.151, 3.829, 2.9585, 1, 6], [-0.648, 3.886, 3.0965, 1, 6]]}, "6": {"sw": 6, "path": [[-7.567, 2.189, 0, 0, 0], [-8.065, 2.154, 0.138, -1, -6], [-8.554, 2.052, 0.276, -1, -6], [-9.025, 1.883, 0.414, -1, -6], [-9.476, 1.668, 0.4744, -1, -3], [-9.914, 1.426, 0.5348, -1, -3], [-10.325, 1.142, 0.6728, -1, -6], [-10.693, 0.805, 0.8108, -1, -6], [-11.011, 0.42, 0.9489, -1, -6], [-11.274, -0.005, 1.0869, -1, -6], [-11.475, -0.462, 1.2249, -1, -6], [-11.612, -0.943, 1.3629, -1, -6], [-11.681, -1.438, 1.5009, -1, -6], [-11.682, -1.937, 1.6389, -1, -6], [-11.613, -2.432, 1.7769, -1, -6], [-11.478, -2.913, 1.9149, -1, -6], [-11.277, -3.371, 2.0529, -1, -6], [-11.076, -3.828, 1.9149, -1, 6], [-10.941, -4.309, 1.7769, -1, 6], [-10.872, -4.804, 1.6389, -1, 6], [-10.891, -4.305, 1.5785, 1, -3], [-10.88, -3.805, 1.518, 1, -3], [-10.839, -3.307, 1.4576, 1, -3], [-10.767, -2.812, 1.3972, 1, -3], [-10.696, -2.317, 1.4576, 1, 3], [-10.654, -1.819, 1.518, 1, 3], [-10.663, -1.319, 1.6561, 1, 6], [-10.739, -0.826, 1.7941, 1, 6], [-10.883, -0.347, 1.9321, 1, 6], [-11.092, 0.107, 2.0701, 1, 6], [-11.36, 0.528, 2.2081, 1, 6], [-11.685, 0.908, 2.3461, 1, 6], [-11.311, 0.576, 2.4841, -1, -6], [-10.896, 0.299, 2.6221, -1, -6], [-10.446, 0.081, 2.7601, -1, -6], [-10.921, 0.235, 2.8981, 1, 6], [-11.413, 0.322, 3.0361, 1, 6], [-11.913, 0.34, 3.1741, 1, 6], [-11.416, 0.391, 3.3121, -1, -6], [-10.93, 0.509, 3.4501, -1, -6], [-10.466, 0.693, 3.5881, -1, -6], [-10.015, 0.909, 3.5881, -1, 0], [-9.564, 1.125, 3.5881, -1, 0], [-9.113, 1.341, 3.5881, -1, 0], [-8.662, 1.557, 3.5881, -1, 0], [-8.211, 1.773, 3.5881, -1, 0], [-7.76, 1.989, 3.5881, -1, 0], [-7.296, 2.173, 3.4501, -1, 6], [-6.81, 2.291, 3.3121, -1, 6], [-6.313, 2.342, 3.1741, -1, 6], [-5.814, 2.324, 3.0361, -1, 6], [-5.322, 2.237, 2.8981, -1, 6], [-4.83, 2.15, 3.0361, -1, -6], [-4.331, 2.132, 3.1741, -1, -6], [-3.831, 2.114, 3.0361, -1, 6], [-3.339, 2.027, 2.8981, -1, 6], [-2.854, 1.907, 2.8981, -1, 0], [-2.369, 1.786, 2.8981, -1, 0], [-1.893, 1.632, 2.7601, -1, 6], [-1.444, 1.415, 2.6221, -1, 6], [-1.028, 1.138, 2.4841, -1, 6], [-0.655, 0.806, 2.3461, -1, 6], [-0.33, 0.426, 2.2081, -1, 6], [-0.062, 0.005, 2.0701, -1, 6], [0.147, -0.45, 1.9321, -1, 6], [0.003, 0.029, 1.7941, 1, -6], [0.08, -0.465, 1.6561, -1, 6], [0.088, -0.964, 1.518, -1, 6], [0.061, -1.464, 1.518, -1, 0], [0.035, -1.963, 1.518, -1, 0], [0.009, -2.462, 1.518, -1, 0], [-0.018, -2.962, 1.518, -1, 0], [-0.044, -3.461, 1.518, -1, 0], [-0.07, -3.96, 1.518, -1, 0]]}, "7": {"sw": 0, "path": [[-9.154, 10.243, 0, 0, 0], [-8.655, 10.209, -0.138, 1, -6], [-8.166, 10.106, -0.276, 1, -6], [-7.696, 9.937, -0.414, 1, -6], [-7.233, 9.75, -0.3536, 1, 3], [-6.759, 9.591, -0.2932, 1, 3], [-6.276, 9.461, -0.2328, 1, 3], [-5.786, 9.36, -0.1724, 1, 3], [-5.296, 9.26, -0.2328, 1, -3], [-4.814, 9.13, -0.2932, 1, -3], [-4.34, 8.971, -0.3536, 1, -3], [-3.86, 8.831, -0.2156, 1, 6], [-3.375, 8.709, -0.276, 1, -3], [-2.905, 8.54, -0.414, 1, -6], [-2.463, 8.308, -0.552, 1, -6], [-2.056, 8.017, -0.69, 1, -6], [-1.694, 7.673, -0.828, 1, -6], [-1.382, 7.283, -0.966, 1, -6], [-1.127, 6.853, -1.104, 1, -6], [-0.916, 6.4, -1.1644, 1, -3], [-0.732, 5.935, -1.2249, 1, -3], [-0.577, 5.46, -1.2853, 1, -3], [-0.451, 4.977, -1.3457, 1, -3], [-0.354, 4.486, -1.4061, 1, -3], [-0.306, 3.989, -1.5441, 1, -6]]}, "8": {"sw": 1, "path": [[-9.764, 8.458, 0, 0, 0], [-9.264, 8.458, 0, 1, 0], [-8.764, 8.458, 0, 1, 0], [-8.264, 8.458, 0, 1, 0], [-7.764, 8.458, 0, 1, 0], [-7.264, 8.458, 0, 1, 0], [-6.764, 8.458, 0, 1, 0], [-6.264, 8.458, 0, 1, 0], [-5.764, 8.458, 0, 1, 0], [-5.264, 8.458, 0, 1, 0], [-4.764, 8.458, 0, 1, 0], [-4.265, 8.424, -0.138, 1, -6], [-3.777, 8.321, -0.276, 1, -6], [-3.3, 8.171, -0.3364, 1, -3], [-2.833, 7.991, -0.3968, 1, -3], [-2.378, 7.784, -0.4572, 1, -3], [-1.936, 7.55, -0.5177, 1, -3], [-1.51, 7.29, -0.5781, 1, -3], [-1.099, 7.004, -0.6385, 1, -3], [-0.679, 6.735, -0.5005, 1, 6], [-0.225, 6.526, -0.3625, 1, 6], [0.253, 6.381, -0.2245, 1, 6], [0.747, 6.304, -0.0865, 1, 6], [1.247, 6.295, 0.0515, 1, 6], [1.742, 6.355, 0.1895, 1, 6], [2.225, 6.483, 0.3275, 1, 6], [2.686, 6.676, 0.4655, 1, 6], [3.116, 6.93, 0.6036, 1, 6], [2.725, 6.619, 0.7416, -1, -6], [2.381, 6.257, 0.8796, -1, -6], [2.09, 5.851, 1.0176, -1, -6], [1.857, 5.409, 1.1556, -1, -6], [1.688, 4.939, 1.2936, -1, -6], [1.585, 4.45, 1.4316, -1, -6], [1.55, 3.952, 1.5696, -1, -6], [1.514, 3.454, 1.4316, -1, 6], [1.411, 2.965, 1.2936, -1, 6], [1.242, 2.495, 1.1556, -1, 6], [1.009, 2.053, 1.0176, -1, 6]]}, "9": {"sw": 1, "path": [[-7.933, 9.118, 0, 0, 0], [-7.433, 9.118, 0, 1, 0], [-6.935, 9.084, -0.138, 1, -6], [-6.446, 8.981, -0.276, 1, -6], [-5.969, 8.831, -0.3364, 1, -3], [-5.502, 8.651, -0.3968, 1, -3], [-5.036, 8.472, -0.3364, 1, 3], [-4.559, 8.322, -0.276, 1, 3], [-4.074, 8.2, -0.2156, 1, 3], [-3.583, 8.108, -0.1552, 1, 3], [-3.087, 8.045, -0.0948, 1, 3], [-2.591, 7.983, -0.1552, 1, -3], [-2.099, 7.891, -0.2156, 1, -3], [-1.605, 7.818, -0.0776, 1, 6], [-1.106, 7.814, 0.0604, 1, 6], [-0.61, 7.878, 0.1984, 1, 6], [-0.128, 8.01, 0.3364, 1, 6], [0.331, 8.207, 0.4744, 1, 6], [0.758, 8.466, 0.6124, 1, 6], [1.146, 8.78, 0.7504, 1, 6], [0.805, 8.415, 0.8884, -1, -6], [0.518, 8.007, 1.0264, -1, -6], [0.289, 7.562, 1.1644, -1, -6], [0.124, 7.091, 1.3025, -1, -6], [0.025, 6.601, 1.4405, -1, -6], [-0.006, 6.103, 1.5785, -1, -6], [-0.002, 5.603, 1.5785, -1, 0], [0.002, 5.103, 1.5785, -1, 0], [0.006, 4.603, 1.5785, -1, 0], [0.01, 4.103, 1.5785, -1, 0], [0.013, 3.603, 1.5785, -1, 0], [0.017, 3.103, 1.5785, -1, 0], [0.021, 2.603, 1.5785, -1, 0], [0.025, 2.103, 1.5785, -1, 0]]}, "10": {"sw": 6, "path": [[-10.984, 1.85, 0, 0, 0], [-10.484, 1.85, 0, 1, 0], [-9.984, 1.85, 0, 1, 0], [-9.484, 1.85, 0, 1, 0], [-8.984, 1.85, 0, 1, 0], [-8.484, 1.85, 0, 1, 0], [-7.985, 1.865, 0.0604, 1, 3], [-7.487, 1.91, 0.1208, 1, 3], [-6.993, 1.986, 0.1812, 1, 3], [-6.501, 2.076, 0.1812, 1, 0], [-6.004, 2.132, 0.0432, 1, -6], [-5.505, 2.119, -0.0948, 1, -6], [-5.012, 2.037, -0.2328, 1, -6], [-4.519, 1.956, -0.0948, 1, 6], [-4.026, 1.874, -0.2328, 1, -6], [-3.536, 1.774, -0.1724, 1, 3], [-3.044, 1.688, -0.1724, 1, 0], [-2.551, 1.602, -0.1724, 1, 0], [-2.056, 1.531, -0.1119, 1, 3], [-1.558, 1.491, -0.0515, 1, 3], [-1.059, 1.499, 0.0865, 1, 6], [-0.565, 1.577, 0.2245, 1, 6], [-1.043, 1.432, 0.3625, -1, -6], [-0.581, 1.624, 0.4229, 1, 3], [-0.141, 1.859, 0.5609, 1, 6], [-0.564, 1.594, 0.5609, -1, 0], [-0.161, 1.888, 0.6989, 1, 6], [0.199, 2.235, 0.8369, 1, 6], [0.507, 2.628, 0.9749, 1, 6], [0.758, 3.06, 1.1129, 1, 6], [0.948, 3.522, 1.2509, 1, 6], [1.072, 4.006, 1.3889, 1, 6], [1.147, 4.5, 1.4493, 1, 3], [1.193, 4.998, 1.5097, 1, 3], [1.258, 5.494, 1.3717, 1, -6], [1.39, 5.975, 1.2337, 1, -6], [1.587, 6.434, 1.0957, 1, -6], [1.846, 6.862, 0.9577, 1, -6], [1.531, 6.474, 0.8197, -1, 6], [1.896, 6.815, 0.6817, 1, -6], [2.284, 7.13, 0.6817, 1, 0], [2.673, 7.445, 0.6817, 1, 0], [3.081, 7.732, 0.5437, 1, -6], [3.526, 7.961, 0.4057, 1, -6], [3.997, 8.126, 0.2677, 1, -6], [4.487, 8.224, 0.1297, 1, -6], [4.986, 8.255, -0.0083, 1, -6], [5.486, 8.25, -0.0083, 1, 0], [5.986, 8.246, -0.0083, 1, 0], [6.486, 8.242, -0.0083, 1, 0], [6.986, 8.238, -0.0083, 1, 0], [7.486, 8.234, -0.0083, 1, 0], [7.986, 8.23, -0.0083, 1, 0], [8.486, 8.226, -0.0083, 1, 0], [8.986, 8.221, -0.0083, 1, 0], [9.486, 8.217, -0.0083, 1, 0], [9.986, 8.213, -0.0083, 1, 0]]}, "11": {"sw": 1, "path": [[4.493, 4.063, 0, 0, 0], [3.994, 4.029, 0.138, -1, -6], [3.505, 3.926, 0.276, -1, -6], [3.035, 3.757, 0.414, -1, -6], [2.593, 3.525, 0.552, -1, -6], [2.167, 3.263, 0.552, -1, 0], [1.741, 3.001, 0.552, -1, 0], [1.315, 2.739, 0.552, -1, 0], [0.89, 2.476, 0.552, -1, 0], [0.464, 2.214, 0.552, -1, 0], [0.038, 1.952, 0.552, -1, 0], [-0.387, 1.69, 0.552, -1, 0], [-0.83, 1.458, 0.414, -1, 6], [-1.3, 1.289, 0.276, -1, 6], [-1.789, 1.186, 0.138, -1, 6], [-2.287, 1.152, 0, -1, 6], [-1.787, 1.152, 0, 1, 0]]}, "12": {"sw": 6, "path": [[-4.882, 1.939, 0, 0, 0], [-4.382, 1.939, 0, 1, 0], [-3.882, 1.939, 0, 1, 0], [-3.382, 1.939, 0, 1, 0], [-2.882, 1.939, 0, 1, 0], [-2.382, 1.939, 0, 1, 0], [-1.884, 1.973, 0.138, 1, 6], [-1.388, 2.042, 0.138, 1, 0], [-0.893, 2.111, 0.138, 1, 0], [-0.398, 2.18, 0.138, 1, 0], [0.097, 2.248, 0.138, 1, 0], [0.593, 2.317, 0.138, 1, 0], [1.088, 2.386, 0.138, 1, 0], [1.583, 2.455, 0.138, 1, 0], [2.078, 2.524, 0.138, 1, 0], [2.577, 2.558, 0, 1, -6], [3.075, 2.524, -0.138, 1, -6], [3.564, 2.421, -0.276, 1, -6], [3.094, 2.59, -0.414, -1, 6], [2.652, 2.822, -0.552, -1, 6], [3.058, 2.531, -0.69, 1, -6], [3.42, 2.187, -0.828, 1, -6], [3.732, 1.797, -0.966, 1, -6], [4.004, 1.377, -1.0264, 1, -3], [4.25, 0.942, -1.0869, 1, -3], [4.469, 0.493, -1.1473, 1, -3], [4.66, 0.031, -1.2077, 1, -3], [4.824, -0.442, -1.2681, 1, -3], [4.958, -0.923, -1.3285, 1, -3], [5.064, -1.412, -1.3889, 1, -3], [5.139, -1.906, -1.4493, 1, -3], [5.185, -2.404, -1.5097, 1, -3], [5.189, -1.904, -1.6478, -1, 6], [5.242, -1.407, -1.7082, -1, 3], [5.311, -0.912, -1.7082, -1, 0], [5.379, -0.417, -1.7082, -1, 0], [5.413, 0.082, -1.5702, -1, -6], [5.448, -0.416, -1.4322, 1, 6], [5.502, -0.913, -1.4926, 1, -3], [5.526, -1.413, -1.553, 1, -3], [5.5, -1.912, -1.691, 1, -6], [5.594, -1.421, -1.829, -1, 6], [5.722, -0.938, -1.829, -1, 0], [5.864, -0.458, -1.8894, -1, 3], [6.021, 0.016, -1.8894, -1, 0], [6.178, 0.491, -1.8894, -1, 0], [6.334, 0.966, -1.8894, -1, 0], [6.523, 1.429, -2.0274, -1, 6], [6.774, 1.861, -2.1654, -1, 6], [7.081, 2.254, -2.3034, -1, 6], [7.44, 2.602, -2.4414, -1, 6], [7.844, 2.897, -2.5794, -1, 6], [7.404, 2.66, -2.7174, 1, -6], [6.935, 2.486, -2.8554, 1, -6], [6.447, 2.379, -2.9934, 1, -6], [5.949, 2.339, -3.1314, 1, -6], [5.449, 2.334, -3.1314, 1, 0], [4.949, 2.329, -3.1314, 1, 0], [4.449, 2.324, -3.1314, 1, 0], [3.949, 2.319, -3.1314, 1, 0], [3.449, 2.314, -3.1314, 1, 0], [2.949, 2.309, -3.1314, 1, 0], [2.449, 2.304, -3.1314, 1, 0], [1.949, 2.299, -3.1314, 1, 0], [1.45, 2.294, -3.1314, 1, 0], [0.95, 2.289, -3.1314, 1, 0], [0.45, 2.283, -3.1314, 1, 0], [-0.05, 2.278, -3.1314, 1, 0], [-0.55, 2.273, -3.1314, 1, 0], [-1.05, 2.268, -3.1314, 1, 0], [-1.55, 2.263, -3.1314, 1, 0], [-2.05, 2.258, -3.1314, 1, 0], [-2.55, 2.253, -3.1314, 1, 0], [-3.05, 2.248, -3.1314, 1, 0], [-3.55, 2.243, -3.1314, 1, 0]]}, "13": {"sw": 1, "path": [[-10.984, 3.897, 0, 0, 0], [-11.483, 3.931, -0.138, -1, 6], [-10.994, 3.828, -0.276, 1, -6], [-10.524, 3.659, -0.414, 1, -6], [-10.081, 3.427, -0.552, 1, -6], [-9.664, 3.152, -0.6124, 1, -3], [-9.246, 2.878, -0.552, 1, 3], [-8.813, 2.628, -0.4916, 1, 3], [-8.357, 2.423, -0.3536, 1, 6], [-7.878, 2.283, -0.2156, 1, 6], [-7.383, 2.21, -0.0776, 1, 6], [-6.884, 2.206, 0.0604, 1, 6], [-6.384, 2.221, 0, 1, -3], [-5.884, 2.206, -0.0604, 1, -3], [-5.385, 2.191, 0, 1, 3], [-4.885, 2.206, 0.0604, 1, 3], [-4.385, 2.221, 0, 1, -3], [-3.886, 2.206, -0.0604, 1, -3], [-3.388, 2.161, -0.1208, 1, -3], [-2.889, 2.135, 0.0172, 1, 6], [-2.389, 2.128, -0.0432, 1, -3], [-1.89, 2.092, -0.1036, 1, -3], [-1.392, 2.055, -0.0432, 1, 3]]}, "14": {"sw": 0, "path": [[-2.154, -8.444, 1.5708, 0, 0], [-2.154, -7.944, 1.5708, 1, 0], [-2.154, -7.444, 1.5708, 1, 0], [-2.154, -6.944, 1.5708, 1, 0], [-2.154, -6.444, 1.5708, 1, 0], [-2.154, -5.944, 1.5708, 1, 0], [-2.154, -5.444, 1.5708, 1, 0], [-2.154, -4.944, 1.5708, 1, 0], [-2.154, -4.444, 1.5708, 1, 0], [-2.154, -3.944, 1.5708, 1, 0], [-2.139, -3.444, 1.5104, 1, -3], [-2.094, -2.946, 1.45, 1, -3], [-2.019, -2.452, 1.3896, 1, -3], [-1.914, -1.963, 1.3291, 1, -3], [-1.78, -1.482, 1.2687, 1, -3], [-1.617, -1.009, 1.2083, 1, -3], [-1.425, -0.547, 1.1479, 1, -3], [-1.206, -0.098, 1.0875, 1, -3], [-0.944, 0.328, 0.9495, 1, -6], [-0.626, 0.713, 0.8115, 1, -6], [-0.258, 1.051, 0.6735, 1, -6], [0.153, 1.334, 0.5355, 1, -6], [0.599, 1.559, 0.3975, 1, -6], [1.072, 1.72, 0.2595, 1, -6], [1.563, 1.815, 0.1215, 1, -6], [2.062, 1.841, -0.0165, 1, -6], [2.561, 1.818, -0.077, 1, -3], [3.058, 1.764, -0.1374, 1, -3], [3.553, 1.696, -0.1374, 1, 0], [4.049, 1.627, -0.1374, 1, 0], [4.547, 1.593, 0.0006, 1, 6]]}, "15": {"sw": 1, "path": [[-9.764, 1.831, 0, 0, 0], [-9.264, 1.831, 0, 1, 0], [-8.764, 1.831, 0, 1, 0], [-8.264, 1.831, 0, 1, 0], [-7.764, 1.831, 0, 1, 0], [-7.264, 1.831, 0, 1, 0], [-6.764, 1.831, 0, 1, 0], [-6.264, 1.831, 0, 1, 0], [-5.764, 1.831, 0, 1, 0], [-5.264, 1.831, 0, 1, 0], [-4.764, 1.831, 0, 1, 0], [-4.264, 1.831, 0, 1, 0], [-3.764, 1.831, 0, 1, 0], [-3.264, 1.831, 0, 1, 0], [-2.764, 1.831, 0, 1, 0], [-2.264, 1.831, 0, 1, 0], [-1.764, 1.831, 0, 1, 0], [-1.264, 1.831, 0, 1, 0], [-0.765, 1.866, 0.138, 1, 6], [-0.277, 1.968, 0.276, 1, 6], [0.194, 2.137, 0.414, 1, 6], [0.636, 2.369, 0.552, 1, 6], [1.042, 2.66, 0.69, 1, 6], [1.437, 2.966, 0.6296, 1, -3], [1.85, 3.248, 0.5692, 1, -3], [2.279, 3.505, 0.5088, 1, -3], [2.723, 3.735, 0.4484, 1, -3], [3.18, 3.938, 0.388, 1, -3], [3.654, 4.095, 0.25, 1, -6], [4.146, 4.185, 0.1119, 1, -6], [4.645, 4.206, -0.0261, 1, -6], [4.147, 4.254, -0.1641, -1, 6], [3.661, 4.369, -0.3021, -1, 6], [3.18, 4.503, -0.2417, -1, -3], [2.688, 4.589, -0.1036, -1, -6], [2.188, 4.607, 0.0344, -1, -6]]}, "16": {"sw": 1, "path": [[-7.323, 2.801, 0, 0, 0], [-6.823, 2.801, 0, 1, 0], [-6.323, 2.801, 0, 1, 0], [-5.823, 2.801, 0, 1, 0], [-5.323, 2.801, 0, 1, 0], [-4.823, 2.801, 0, 1, 0], [-4.323, 2.801, 0, 1, 0], [-3.823, 2.801, 0, 1, 0], [-3.323, 2.801, 0, 1, 0], [-2.823, 2.801, 0, 1, 0], [-2.323, 2.801, 0, 1, 0], [-1.824, 2.766, -0.138, 1, -6], [-1.336, 2.664, -0.276, 1, -6], [-0.859, 2.513, -0.3364, 1, -3], [-0.377, 2.381, -0.1984, 1, 6], [0.118, 2.316, -0.0604, 1, 6], [0.618, 2.321, 0.0776, 1, 6], [1.112, 2.394, 0.2156, 1, 6], [1.592, 2.534, 0.3536, 1, 6], [2.047, 2.739, 0.4916, 1, 6], [1.624, 2.473, 0.6296, -1, -6], [1.242, 2.152, 0.7676, -1, -6], [0.907, 1.781, 0.9056, -1, -6], [0.626, 1.367, 1.0436, -1, -6], [0.405, 0.919, 1.1816, -1, -6], [0.248, 0.445, 1.3196, -1, -6], [0.139, -0.043, 1.38, -1, -3], [0.059, -0.536, 1.4405, -1, -3], [0.009, -1.033, 1.5009, -1, -3], [-0.011, -1.533, 1.5613, -1, -3], [-0.001, -2.033, 1.6217, -1, -3], [0.025, -2.532, 1.6217, -1, 0], [0.05, -3.032, 1.6217, -1, 0], [0.076, -3.531, 1.6217, -1, 0], [0.086, -4.031, 1.5613, -1, 3]]}, "17": {"sw": 2, "path": [[-6.102, 8.58, 0, 0, 0], [-6.601, 8.545, 0.138, -1, -6], [-6.112, 8.648, 0.276, 1, 6], [-5.642, 8.817, 0.414, 1, 6], [-5.199, 9.049, 0.552, 1, 6], [-4.793, 9.34, 0.69, 1, 6], [-4.43, 9.684, 0.828, 1, 6], [-4.119, 10.074, 0.966, 1, 6], [-3.864, 10.504, 1.104, 1, 6], [-3.67, 10.964, 1.242, 1, 6], [-3.542, 11.447, 1.38, 1, 6], [-3.481, 11.943, 1.518, 1, 6], [-3.473, 11.444, 1.6561, -1, -6], [-3.396, 10.95, 1.7941, -1, -6], [-3.252, 10.471, 1.9321, -1, -6], [-3.044, 10.017, 2.0701, -1, -6], [-2.775, 9.596, 2.2081, -1, -6], [-2.451, 9.216, 2.3461, -1, -6], [-2.077, 8.884, 2.4841, -1, -6], [-1.662, 8.607, 2.6221, -1, -6], [-1.221, 8.372, 2.6825, -1, -3], [-0.766, 8.164, 2.7429, -1, -3], [-0.3, 7.984, 2.8033, -1, -3], [0.177, 7.832, 2.8637, -1, -3], [0.661, 7.71, 2.9241, -1, -3], [1.153, 7.617, 2.9846, -1, -3], [1.649, 7.554, 3.045, -1, -3], [2.147, 7.52, 3.1054, -1, -3], [2.647, 7.517, 3.1658, -1, -3], [3.146, 7.545, 3.2262, -1, -3], [3.643, 7.602, 3.2866, -1, -3], [4.14, 7.659, 3.2262, -1, 3], [4.639, 7.686, 3.1658, -1, 3], [5.139, 7.683, 3.1054, -1, 3], [5.638, 7.65, 3.045, -1, 3], [6.134, 7.587, 2.9846, -1, 3], [6.625, 7.494, 2.9241, -1, 3], [7.109, 7.371, 2.8637, -1, 3], [7.598, 7.268, 3.0017, -1, -6], [8.087, 7.164, 2.8637, -1, 6], [8.557, 6.994, 2.7257, -1, 6], [8.999, 6.761, 2.5877, -1, 6], [9.405, 6.47, 2.4497, -1, 6], [9.766, 6.126, 2.3117, -1, 6], [10.077, 5.735, 2.1737, -1, 6], [10.332, 5.304, 2.0357, -1, 6], [10.524, 4.843, 1.8977, -1, 6], [10.652, 4.36, 1.7597, -1, 6], [10.712, 3.864, 1.6217, -1, 6], [10.722, 3.365, 1.5613, -1, 3], [10.717, 2.865, 1.5613, -1, 0], [10.712, 2.365, 1.5613, -1, 0], [10.708, 1.865, 1.5613, -1, 0]]}, "18": {"sw": 0, "path": [[-1.421, 1.5, 0, 0, 0], [-0.921, 1.5, 0, 1, 0], [-0.421, 1.5, 0, 1, 0], [0.079, 1.5, 0, 1, 0], [0.579, 1.5, 0, 1, 0], [1.079, 1.515, 0.0604, 1, 3], [1.577, 1.56, 0.1208, 1, 3], [2.074, 1.606, 0.0604, 1, -3], [2.574, 1.636, 0.0604, 1, 0], [3.073, 1.666, 0.0604, 1, 0], [3.572, 1.696, 0.0604, 1, 0], [4.071, 1.726, 0.0604, 1, 0], [4.57, 1.757, 0.0604, 1, 0], [5.069, 1.787, 0.0604, 1, 0], [5.568, 1.817, 0.0604, 1, 0], [6.068, 1.832, 0, 1, -3], [6.567, 1.817, -0.0604, 1, -3], [7.065, 1.772, -0.1208, 1, -3], [7.56, 1.696, -0.1812, 1, -3], [8.054, 1.621, -0.1208, 1, 3], [8.55, 1.561, -0.1208, 1, 0], [9.047, 1.501, -0.1208, 1, 0], [9.543, 1.44, -0.1208, 1, 0], [10.041, 1.395, -0.0604, 1, 3], [10.54, 1.365, -0.0604, 1, 0], [11.039, 1.335, -0.0604, 1, 0], [11.538, 1.305, -0.0604, 1, 0], [12.037, 1.274, -0.0604, 1, 0], [12.537, 1.279, 0.0776, 1, 6], [13.035, 1.317, 0.0776, 1, 0], [13.532, 1.371, 0.138, 1, 3], [14.029, 1.425, 0.0776, 1, -3], [14.528, 1.464, 0.0776, 1, 0], [15.026, 1.503, 0.0776, 1, 0], [15.525, 1.541, 0.0776, 1, 0], [16.023, 1.58, 0.0776, 1, 0], [16.522, 1.619, 0.0776, 1, 0], [17.02, 1.658, 0.0776, 1, 0], [17.519, 1.696, 0.0776, 1, 0], [18.017, 1.735, 0.0776, 1, 0], [18.517, 1.739, -0.0604, 1, -6], [19.015, 1.694, -0.1208, 1, -3], [19.511, 1.634, -0.1208, 1, 0], [20.007, 1.574, -0.1208, 1, 0], [20.504, 1.513, -0.1208, 1, 0], [21, 1.453, -0.1208, 1, 0], [21.498, 1.408, -0.0604, 1, 3], [21.997, 1.378, -0.0604, 1, 0], [22.496, 1.347, -0.0604, 1, 0], [22.995, 1.317, -0.0604, 1, 0], [23.494, 1.287, -0.0604, 1, 0], [23.993, 1.257, -0.0604, 1, 0], [24.492, 1.227, -0.0604, 1, 0], [24.992, 1.197, -0.0604, 1, 0], [25.491, 1.166, -0.0604, 1, 0], [25.99, 1.151, 0, 1, 3], [26.49, 1.166, 0.0604, 1, 3], [26.99, 1.181, 0, 1, -3]]}, "19": {"sw": 1, "path": [[7, 8, 3.1416, 0, 0], [6.5, 8, 3.1416, 1, 0], [6, 8, 3.1416, 1, 0], [5.5, 8, 3.1416, 1, 0], [5, 8, 3.1416, 1, 0], [4.502, 7.966, 3.2796, 1, 6], [4.013, 7.863, 3.4176, 1, 6], [3.536, 7.712, 3.478, 1, 3], [3.059, 7.561, 3.4176, 1, -3], [2.574, 7.44, 3.3572, 1, -3], [2.083, 7.348, 3.2968, 1, -3], [1.587, 7.285, 3.2364, 1, -3], [1.088, 7.253, 3.1759, 1, -3], [0.588, 7.251, 3.1155, 1, -3], [0.089, 7.279, 3.0551, 1, -3], [-0.41, 7.288, 3.1931, 1, 6], [-0.91, 7.262, 3.1931, 1, 0], [-1.409, 7.236, 3.1931, 1, 0], [-1.909, 7.245, 3.0551, 1, -6], [-2.402, 7.322, 2.9171, 1, -6], [-1.924, 7.178, 2.7791, -1, 6], [-1.47, 6.969, 2.6411, -1, 6], [-1.049, 6.7, 2.5031, -1, 6], [-0.67, 6.375, 2.3651, -1, 6], [-0.338, 6.001, 2.2271, -1, 6], [-0.061, 5.585, 2.0891, -1, 6], [0.156, 5.135, 1.9511, -1, 6], [0.309, 4.66, 1.8131, -1, 6], [0.395, 4.167, 1.6751, -1, 6], [0.412, 3.668, 1.5371, -1, 6], [0.411, 3.168, 1.5975, -1, -3], [0.439, 2.669, 1.6579, -1, -3], [0.498, 2.173, 1.7183, -1, -3], [0.537, 1.675, 1.5803, -1, 6]]}, "20": {"sw": 2, "path": [[0, 1.42, 1.5708, 0, 0], [0, 1.92, 1.5708, 1, 0], [0, 2.42, 1.5708, 1, 0], [0, 2.92, 1.5708, 1, 0], [0, 3.42, 1.5708, 1, 0], [0, 3.92, 1.5708, 1, 0], [0, 4.42, 1.5708, 1, 0], [0.034, 4.918, 1.4328, 1, -6], [0.137, 5.407, 1.2948, 1, -6], [0.306, 5.878, 1.1568, 1, -6], [0.538, 6.32, 1.0188, 1, -6], [0.829, 6.726, 0.8808, 1, -6], [1.173, 7.089, 0.7428, 1, -6], [0.782, 6.777, 0.6048, -1, 6], [1.212, 7.032, 0.4668, 1, -6], [1.672, 7.226, 0.3288, 1, -6], [2.155, 7.354, 0.1908, 1, -6], [2.651, 7.415, 0.0527, 1, -6], [3.151, 7.426, -0.0077, 1, -3], [3.651, 7.407, -0.0681, 1, -3], [4.15, 7.388, -0.0077, 1, 3]]}}, "bus": {"1": {"sw": 0, "path": [[1, 18.5, 1.6508, 0, 0], [1.04, 18.002, 1.6508, -1, 0], [1.08, 17.503, 1.6508, -1, 0], [1.12, 17.005, 1.6508, -1, 0], [1.16, 16.506, 1.6508, -1, 0], [1.2, 16.008, 1.6508, -1, 0], [1.24, 15.51, 1.6508, -1, 0], [1.269, 15.01, 1.6074, -1, 6], [1.263, 14.511, 1.5121, -1, 11], [1.21, 14.014, 1.4167, -1, 11], [1.11, 13.524, 1.3214, -1, 11], [0.964, 13.046, 1.2261, -1, 11], [0.773, 12.584, 1.1307, -1, 11], [0.538, 12.143, 1.0354, -1, 11], [0.304, 11.701, 1.1307, -1, -11], [0.113, 11.239, 1.2261, -1, -11], [-0.033, 10.761, 1.3214, -1, -11], [-0.133, 10.272, 1.4167, -1, -11], [-0.186, 9.775, 1.5121, -1, -11], [-0.192, 9.275, 1.6074, -1, -11], [-0.174, 8.775, 1.6074, -1, 0], [-0.155, 8.276, 1.6074, -1, 0], [-0.137, 7.776, 1.6074, -1, 0], [-0.119, 7.276, 1.6074, -1, 0], [-0.1, 6.777, 1.6074, -1, 0], [-0.082, 6.277, 1.6074, -1, 0], [-0.064, 5.777, 1.6074, -1, 0], [-0.046, 5.278, 1.6074, -1, 0], [-0.027, 4.778, 1.6074, -1, 0], [-0.009, 4.278, 1.6074, -1, 0]]}, "2": {"sw": 1, "path": [[-12, 18, 0, 0, 0], [-11.5, 18, 0, 1, 0], [-11.001, 17.976, -0.0953, 1, -11], [-10.506, 17.905, -0.1907, 1, -11], [-10.02, 17.787, -0.286, 1, -11], [-9.548, 17.623, -0.3813, 1, -11], [-9.094, 17.415, -0.4766, 1, -11], [-8.649, 17.186, -0.4766, 1, 0], [-8.205, 16.957, -0.4766, 1, 0], [-7.761, 16.727, -0.4766, 1, 0], [-7.317, 16.498, -0.4766, 1, 0], [-6.872, 16.268, -0.4766, 1, 0], [-6.428, 16.039, -0.4766, 1, 0], [-5.984, 15.81, -0.4766, 1, 0], [-5.539, 15.58, -0.4766, 1, 0], [-5.085, 15.372, -0.3813, 1, 11], [-4.613, 15.209, -0.286, 1, 11], [-4.127, 15.091, -0.1907, 1, 11], [-3.632, 15.019, -0.0953, 1, 11], [-3.133, 14.996, 0, 1, 11], [-2.634, 15.019, 0.0953, 1, 11], [-2.139, 15.091, 0.1907, 1, 11], [-1.653, 15.209, 0.286, 1, 11], [-1.181, 15.372, 0.3813, 1, 11], [-0.727, 15.58, 0.4766, 1, 11], [-0.294, 15.83, 0.572, 1, 11], [0.113, 16.121, 0.6673, 1, 11], [0.49, 16.448, 0.7626, 1, 11], [0.835, 16.81, 0.858, 1, 11], [0.526, 16.417, 0.9533, -1, -11], [0.257, 15.996, 1.0486, -1, -11], [0.028, 15.552, 1.1439, -1, -11], [-0.157, 15.087, 1.2393, -1, -11], [-0.297, 14.608, 1.3346, -1, -11], [-0.39, 14.117, 1.4299, -1, -11], [-0.437, 13.619, 1.5253, -1, -11], [-0.436, 13.119, 1.6206, -1, -11], [-0.387, 12.622, 1.7159, -1, -11], [-0.291, 12.131, 1.8113, -1, -11], [-0.183, 11.643, 1.7678, -1, 6], [-0.096, 11.151, 1.7244, -1, 6], [-0.03, 10.655, 1.681, -1, 6], [0.014, 10.157, 1.6376, -1, 6], [0.037, 9.658, 1.5942, -1, 6], [0.038, 9.158, 1.5508, -1, 6], [0.017, 8.658, 1.5074, -1, 6], [0.009, 8.159, 1.6027, -1, -11], [0.025, 7.659, 1.6027, -1, 0], [0.041, 7.159, 1.6027, -1, 0], [0.057, 6.659, 1.6027, -1, 0], [0.073, 6.16, 1.6027, -1, 0], [0.089, 5.66, 1.6027, -1, 0], [0.105, 5.16, 1.6027, -1, 0], [0.121, 4.66, 1.6027, -1, 0], [0.137, 4.161, 1.6027, -1, 0]]}, "3": {"sw": 2, "path": [[-16, 4.95, 0, 0, 0], [-15.5, 4.95, 0, 1, 0], [-15, 4.95, 0, 1, 0], [-14.5, 4.95, 0, 1, 0], [-14.001, 4.926, -0.0953, 1, -11], [-13.506, 4.855, -0.1907, 1, -11], [-13.02, 4.737, -0.286, 1, -11], [-12.535, 4.619, -0.1907, 1, 11], [-12.04, 4.548, -0.0953, 1, 11], [-11.541, 4.524, 0, 1, 11], [-11.041, 4.513, -0.0434, 1, -6], [-10.542, 4.481, -0.0868, 1, -6], [-10.045, 4.426, -0.1302, 1, -6], [-9.551, 4.351, -0.1736, 1, -6], [-9.06, 4.254, -0.217, 1, -6], [-8.575, 4.135, -0.2604, 1, -6], [-8.094, 3.996, -0.3039, 1, -6], [-7.621, 3.836, -0.3473, 1, -6], [-7.147, 3.676, -0.3039, 1, 6], [-6.667, 3.537, -0.2604, 1, 6], [-6.181, 3.419, -0.217, 1, 6], [-5.691, 3.322, -0.1736, 1, 6], [-5.196, 3.246, -0.1302, 1, 6], [-4.699, 3.192, -0.0868, 1, 6], [-4.2, 3.16, -0.0434, 1, 6], [-3.701, 3.149, 0, 1, 6], [-3.201, 3.16, 0.0434, 1, 6], [-2.701, 3.17, 0, 1, -6], [-2.201, 3.16, -0.0434, 1, -6], [-1.702, 3.127, -0.0868, 1, -6], [-1.205, 3.073, -0.1302, 1, -6], [-0.707, 3.032, -0.0349, 1, 11], [-0.207, 3.038, 0.0604, 1, 11], [0.29, 3.092, 0.1558, 1, 11], [0.779, 3.193, 0.2511, 1, 11], [1.257, 3.34, 0.3464, 1, 11], [0.795, 3.148, 0.4417, -1, -11], [0.354, 2.913, 0.5371, -1, -11], [-0.087, 2.678, 0.4417, -1, 11], [-0.548, 2.486, 0.3464, -1, 11], [-1.015, 2.306, 0.3898, -1, -6], [-1.486, 2.139, 0.2945, -1, 11], [-1.97, 2.017, 0.1992, -1, 11], [-2.461, 1.918, 0.1992, -1, 0], [-2.951, 1.819, 0.1992, -1, 0], [-3.443, 1.731, 0.1558, -1, 6], [-3.938, 1.664, 0.1124, -1, 6], [-3.439, 1.696, 0.017, 1, -11], [-2.939, 1.694, -0.0264, 1, -6], [-2.44, 1.68, -0.0264, 1, 0], [-1.94, 1.667, -0.0264, 1, 0], [-1.44, 1.654, -0.0264, 1, 0], [-0.94, 1.641, -0.0264, 1, 0], [-0.44, 1.628, -0.0264, 1, 0], [0.059, 1.615, -0.0264, 1, 0], [0.559, 1.601, -0.0264, 1, 0], [1.059, 1.588, -0.0264, 1, 0], [1.559, 1.575, -0.0264, 1, 0], [2.059, 1.562, -0.0264, 1, 0], [2.559, 1.549, -0.0264, 1, 0], [3.058, 1.535, -0.0264, 1, 0]]}, "4": {"sw": 0, "path": [[0, 3.13, 1.5708, 0, 0], [0, 3.63, 1.5708, 1, 0], [0, 4.13, 1.5708, 1, 0], [0, 4.63, 1.5708, 1, 0], [0, 5.13, 1.5708, 1, 0], [0, 5.63, 1.5708, 1, 0], [0, 6.13, 1.5708, 1, 0], [0, 6.63, 1.5708, 1, 0], [0, 7.13, 1.5708, 1, 0], [0, 7.63, 1.5708, 1, 0], [0.024, 8.129, 1.4755, 1, -11], [0.095, 8.624, 1.3801, 1, -11], [0.213, 9.11, 1.2848, 1, -11], [0.354, 9.589, 1.2848, 1, 0], [0.495, 10.069, 1.2848, 1, 0], [0.636, 10.549, 1.2848, 1, 0], [0.777, 11.028, 1.2848, 1, 0], [0.918, 11.508, 1.2848, 1, 0], [1.082, 11.98, 1.1895, 1, -11], [1.29, 12.435, 1.0942, 1, -11], [1.54, 12.868, 0.9988, 1, -11], [1.83, 13.274, 0.9035, 1, -11], [2.158, 13.652, 0.8082, 1, -11], [2.52, 13.996, 0.7128, 1, -11], [2.913, 14.305, 0.6175, 1, -11], [3.334, 14.574, 0.5222, 1, -11], [3.779, 14.803, 0.4268, 1, -11], [4.243, 14.988, 0.3315, 1, -11], [4.723, 15.128, 0.2362, 1, -11], [5.214, 15.221, 0.1409, 1, -11], [5.712, 15.268, 0.0455, 1, -11], [6.211, 15.267, -0.0498, 1, -11], [6.711, 15.253, -0.0064, 1, 6], [7.211, 15.261, 0.037, 1, 6], [7.711, 15.268, -0.0064, 1, -6], [8.211, 15.254, -0.0498, 1, -6], [8.71, 15.24, -0.0064, 1, 6], [9.21, 15.248, 0.037, 1, 6], [9.709, 15.277, 0.0804, 1, 6], [10.209, 15.293, -0.0149, 1, -11], [10.709, 15.286, -0.0149, 1, 0], [11.209, 15.279, -0.0149, 1, 0], [11.709, 15.271, -0.0149, 1, 0], [12.209, 15.264, -0.0149, 1, 0], [12.709, 15.256, -0.0149, 1, 0]]}, "5": {"sw": 2, "path": [[-5, 2.4, 0, 0, 0], [-4.5, 2.4, 0, 1, 0], [-4, 2.4, 0, 1, 0], [-3.5, 2.4, 0, 1, 0], [-3, 2.4, 0, 1, 0], [-2.5, 2.4, 0, 1, 0], [-2.001, 2.376, -0.0953, 1, -11], [-1.503, 2.329, -0.0953, 1, 0], [-1.005, 2.281, -0.0953, 1, 0], [-0.508, 2.233, -0.0953, 1, 0], [-0.01, 2.186, -0.0953, 1, 0], [0.489, 2.162, 0, 1, 11], [0.989, 2.186, 0.0953, 1, 11], [1.483, 2.257, 0.1907, 1, 11], [1.969, 2.375, 0.286, 1, 11], [2.441, 2.539, 0.3813, 1, 11], [2.896, 2.747, 0.4766, 1, 11], [3.328, 2.997, 0.572, 1, 11], [3.735, 3.287, 0.6673, 1, 11], [4.113, 3.615, 0.7626, 1, 11], [4.457, 3.977, 0.858, 1, 11], [4.766, 4.37, 0.9533, 1, 11], [5.035, 4.791, 1.0486, 1, 11], [5.264, 5.236, 1.1439, 1, 11], [5.079, 4.771, 1.2393, -1, -11], [4.939, 4.291, 1.3346, -1, -11], [4.845, 3.8, 1.4299, -1, -11], [4.799, 3.303, 1.5253, -1, -11], [4.787, 2.803, 1.5687, -1, -6], [4.764, 3.302, 1.664, 1, 11], [4.694, 3.797, 1.7593, 1, 11], [4.577, 4.283, 1.8547, 1, 11], [4.414, 4.756, 1.95, 1, 11], [4.207, 5.211, 2.0453, 1, 11], [3.958, 5.644, 2.1406, 1, 11], [3.669, 6.051, 2.236, 1, 11], [3.342, 6.429, 2.3313, 1, 11], [2.98, 6.775, 2.4266, 1, 11], [2.588, 7.084, 2.522, 1, 11], [2.167, 7.355, 2.6173, 1, 11], [1.723, 7.584, 2.7126, 1, 11], [1.259, 7.77, 2.808, 1, 11], [0.78, 7.911, 2.9033, 1, 11], [0.289, 8.006, 2.9986, 1, 11]]}, "6": {"sw": 4, "path": [[-20, 5.3, 0, 0, 0], [-19.5, 5.3, 0, 1, 0], [-19, 5.3, 0, 1, 0], [-18.5, 5.3, 0, 1, 0], [-18, 5.3, 0, 1, 0], [-17.5, 5.3, 0, 1, 0], [-17, 5.3, 0, 1, 0], [-16.5, 5.3, 0, 1, 0], [-16, 5.3, 0, 1, 0], [-15.5, 5.3, 0, 1, 0], [-15, 5.3, 0, 1, 0], [-14.5, 5.3, 0, 1, 0], [-14, 5.3, 0, 1, 0], [-13.5, 5.3, 0, 1, 0], [-13, 5.3, 0, 1, 0], [-12.5, 5.3, 0, 1, 0], [-12, 5.3, 0, 1, 0], [-11.5, 5.3, 0, 1, 0], [-11, 5.3, 0, 1, 0], [-10.5, 5.3, 0, 1, 0], [-10, 5.3, 0, 1, 0], [-9.5, 5.3, 0, 1, 0], [-9, 5.3, 0, 1, 0], [-8.5, 5.3, 0, 1, 0], [-8, 5.3, 0, 1, 0], [-7.5, 5.289, -0.0434, 1, -6], [-7.001, 5.257, -0.0868, 1, -6], [-6.504, 5.202, -0.1302, 1, -6], [-6.01, 5.127, -0.1736, 1, -6], [-5.516, 5.051, -0.1302, 1, 6], [-5.019, 4.997, -0.0868, 1, 6], [-4.52, 4.964, -0.0434, 1, 6], [-4.02, 4.954, 0, 1, 6], [-3.52, 4.954, 0, 1, 0], [-3.02, 4.954, 0, 1, 0], [-2.52, 4.954, 0, 1, 0], [-2.02, 4.954, 0, 1, 0], [-1.52, 4.954, 0, 1, 0], [-1.02, 4.954, 0, 1, 0], [-0.52, 4.954, 0, 1, 0], [-0.02, 4.954, 0, 1, 0], [0.48, 4.954, 0, 1, 0], [0.98, 4.954, 0, 1, 0], [1.48, 4.954, 0, 1, 0], [1.98, 4.954, 0, 1, 0], [2.48, 4.954, 0, 1, 0], [2.98, 4.954, 0, 1, 0], [3.48, 4.954, 0, 1, 0], [3.98, 4.954, 0, 1, 0], [4.48, 4.954, 0, 1, 0], [4.98, 4.954, 0, 1, 0], [5.48, 4.954, 0, 1, 0], [5.98, 4.954, 0, 1, 0], [6.48, 4.954, 0, 1, 0], [6.979, 4.93, -0.0953, 1, -11], [7.474, 4.859, -0.1907, 1, -11], [7.96, 4.741, -0.286, 1, -11], [7.487, 4.904, -0.3813, -1, 11], [7.033, 5.112, -0.4766, -1, 11], [6.6, 5.362, -0.572, -1, 11], [6.18, 5.633, -0.572, -1, 0], [5.759, 5.904, -0.572, -1, 0], [5.352, 6.194, -0.6673, -1, 11], [4.975, 6.522, -0.7626, -1, 11], [4.63, 6.884, -0.858, -1, 11], [4.322, 7.277, -0.9533, -1, 11], [4.052, 7.698, -1.0486, -1, 11], [3.824, 8.142, -1.1439, -1, 11], [3.639, 8.607, -1.2393, -1, 11], [3.499, 9.086, -1.3346, -1, 11], [3.405, 9.577, -1.4299, -1, 11], [3.359, 10.075, -1.5253, -1, 11], [3.36, 10.575, -1.6206, -1, 11], [3.409, 11.072, -1.7159, -1, 11], [3.504, 11.563, -1.8113, -1, 11], [3.623, 12.049, -1.8113, -1, 0], [3.742, 12.534, -1.8113, -1, 0], [3.862, 13.02, -1.8113, -1, 0], [3.957, 13.51, -1.7159, -1, -11], [4.006, 14.008, -1.6206, -1, -11], [4.005, 13.508, -1.5253, 1, 11], [4.051, 13.01, -1.4299, 1, 11], [4.122, 12.515, -1.4299, 1, 0], [4.192, 12.02, -1.4299, 1, 0], [4.262, 11.525, -1.4299, 1, 0], [4.332, 11.03, -1.4299, 1, 0], [4.379, 10.532, -1.5253, 1, -11], [4.378, 10.033, -1.6206, 1, -11], [4.329, 9.535, -1.7159, 1, -11], [4.233, 9.045, -1.8113, 1, -11], [4.091, 8.565, -1.9066, 1, -11], [3.904, 8.102, -2.0019, 1, -11], [3.674, 7.658, -2.0972, 1, -11], [3.402, 7.239, -2.1926, 1, -11], [3.092, 6.847, -2.2879, 1, -11], [2.746, 6.486, -2.3832, 1, -11], [2.367, 6.16, -2.4786, 1, -11], [1.967, 5.861, -2.522, 1, -6], [1.554, 5.579, -2.5654, 1, -6], [1.129, 5.316, -2.6088, 1, -6], [0.686, 5.083, -2.7041, 1, -11], [0.224, 4.893, -2.7994, 1, -11], [-0.254, 4.748, -2.8948, 1, -11], [-0.744, 4.649, -2.9901, 1, -11], [-1.241, 4.597, -3.0854, 1, -11], [-0.742, 4.615, -3.1288, -1, 6], [-0.242, 4.61, -3.1722, -1, 6], [0.258, 4.584, -3.2157, -1, 6], [0.755, 4.536, -3.2591, -1, 6], [1.25, 4.467, -3.3025, -1, 6], [1.744, 4.387, -3.3025, -1, 0], [2.238, 4.307, -3.3025, -1, 0], [2.731, 4.227, -3.3025, -1, 0], [3.225, 4.146, -3.3025, -1, 0], [3.718, 4.066, -3.3025, -1, 0], [4.212, 3.986, -3.3025, -1, 0], [4.705, 3.906, -3.3025, -1, 0], [5.194, 3.803, -3.3978, -1, 11], [5.678, 3.676, -3.3978, -1, 0], [6.162, 3.549, -3.3978, -1, 0], [6.645, 3.423, -3.3978, -1, 0], [7.129, 3.296, -3.3978, -1, 0], [7.613, 3.169, -3.3978, -1, 0], [8.09, 3.02, -3.4931, -1, 11], [8.55, 2.825, -3.5885, -1, 11], [8.11, 3.063, -3.6838, 1, -11], [7.695, 3.341, -3.7791, 1, -11], [7.308, 3.657, -3.8744, 1, -11], [6.953, 4.009, -3.9698, 1, -11], [6.633, 4.393, -4.0651, 1, -11], [6.351, 4.805, -4.1604, 1, -11], [6.088, 5.231, -4.1604, 1, 0], [5.826, 5.657, -4.1604, 1, 0], [5.564, 6.082, -4.1604, 1, 0], [5.302, 6.508, -4.1604, 1, 0], [5.06, 6.946, -4.2558, 1, -11], [4.862, 7.404, -4.3511, 1, -11], [4.707, 7.88, -4.4464, 1, -11], [4.599, 8.368, -4.5417, 1, -11], [4.538, 8.864, -4.6371, 1, -11], [4.524, 9.363, -4.7324, 1, -11], [4.534, 9.863, -4.7324, 1, 0], [4.544, 10.363, -4.7324, 1, 0], [4.554, 10.863, -4.7324, 1, 0], [4.564, 11.363, -4.7324, 1, 0], [4.574, 11.863, -4.7324, 1, 0], [4.584, 12.363, -4.7324, 1, 0], [4.594, 12.863, -4.7324, 1, 0]]}}, "vell": {"1": {"sw": 0, "path": [[0.75, 10.678, 1.6908, 0, 0], [0.81, 10.181, 1.6908, -1, 0], [0.87, 9.685, 1.6908, -1, 0], [0.929, 9.189, 1.6908, -1, 0], [0.989, 8.692, 1.6908, -1, 0], [1.02, 8.193, 1.5733, -1, 6], [0.992, 7.695, 1.4558, -1, 6], [0.905, 7.202, 1.3383, -1, 6], [0.762, 6.724, 1.2208, -1, 6], [0.563, 6.265, 1.1033, -1, 6], [0.312, 5.833, 0.9858, -1, 6], [0.061, 5.401, 1.1033, -1, -6], [-0.137, 4.942, 1.2208, -1, -6], [-0.281, 4.464, 1.3383, -1, -6], [-0.367, 3.972, 1.4558, -1, -6], [-0.395, 3.473, 1.5733, -1, -6], [-0.365, 2.974, 1.6908, -1, -6], [-0.334, 2.475, 1.5733, -1, 6]]}, "2": {"sw": 1, "path": [[-6.829, 9.436, 0, 0, 0], [-6.33, 9.407, -0.1175, 1, -6], [-5.838, 9.319, -0.235, 1, -6], [-5.36, 9.175, -0.3525, 1, -6], [-4.902, 8.975, -0.47, 1, -6], [-4.456, 8.748, -0.47, 1, 0], [-4.01, 8.522, -0.47, 1, 0], [-3.559, 8.307, -0.4172, 1, 3], [-3.096, 8.117, -0.3643, 1, 3], [-2.625, 7.951, -0.3115, 1, 3], [-2.141, 7.826, -0.194, 1, 6], [-1.646, 7.759, -0.0765, 1, 6], [-1.146, 7.75, 0.041, 1, 6], [-0.649, 7.8, 0.1585, 1, 6], [-0.161, 7.908, 0.276, 1, 6], [0.311, 8.072, 0.3935, 1, 6], [0.761, 8.29, 0.511, 1, 6], [1.181, 8.56, 0.6285, 1, 6], [0.795, 8.243, 0.746, -1, -6], [0.449, 7.883, 0.8635, -1, -6], [0.147, 7.484, 0.981, -1, -6], [-0.106, 7.053, 1.0985, -1, -6], [-0.307, 6.596, 1.216, -1, -6], [-0.453, 6.118, 1.3335, -1, -6], [-0.542, 5.626, 1.451, -1, -6], [-0.572, 5.127, 1.5685, -1, -6], [-0.544, 4.628, 1.686, -1, -6], [-0.486, 4.132, 1.686, -1, 0], [-0.429, 3.635, 1.686, -1, 0], [-0.371, 3.138, 1.686, -1, 0], [-0.314, 2.642, 1.686, -1, 0], [-0.286, 2.143, 1.5685, -1, 6]]}, "4": {"sw": 2, "path": [[0, 1.495, 1.5708, 0, 0], [0, 1.995, 1.5708, 1, 0], [0, 2.495, 1.5708, 1, 0], [0, 2.995, 1.5708, 1, 0], [0, 3.495, 1.5708, 1, 0], [0, 3.995, 1.5708, 1, 0], [0, 4.495, 1.5708, 1, 0], [0.029, 4.994, 1.4533, 1, -6], [0.117, 5.486, 1.3358, 1, -6], [0.262, 5.964, 1.2183, 1, -6], [0.062, 5.506, 1.1008, -1, 6], [0.314, 5.938, 0.9833, 1, -6], [0.615, 6.336, 0.8658, 1, -6], [0.961, 6.697, 0.7483, 1, -6], [1.346, 7.015, 0.6308, 1, -6], [1.766, 7.286, 0.5133, 1, -6], [2.215, 7.505, 0.3958, 1, -6], [2.687, 7.671, 0.2783, 1, -6], [3.174, 7.779, 0.1608, 1, -6], [3.672, 7.83, 0.0433, 1, -6], [4.171, 7.823, -0.0742, 1, -6], [4.671, 7.799, -0.0213, 1, 3], [5.171, 7.801, 0.0315, 1, 3], [5.67, 7.83, 0.0843, 1, 3], [6.169, 7.859, 0.0315, 1, -3], [6.669, 7.862, -0.0213, 1, -3], [7.168, 7.838, -0.0742, 1, -3], [7.667, 7.814, -0.0213, 1, 3]]}, "5": {"sw": 4, "path": [[-3.104, 1.2, 0, 0, 0], [-2.604, 1.2, 0, 1, 0], [-2.104, 1.2, 0, 1, 0], [-1.604, 1.2, 0, 1, 0], [-1.104, 1.2, 0, 1, 0], [-0.604, 1.2, 0, 1, 0], [-0.104, 1.213, 0.0528, 1, 3], [0.392, 1.269, 0.1703, 1, 6], [0.879, 1.382, 0.2878, 1, 6], [1.349, 1.552, 0.4053, 1, 6], [1.796, 1.776, 0.5228, 1, 6], [2.213, 2.05, 0.6403, 1, 6], [2.596, 2.372, 0.7578, 1, 6], [2.938, 2.736, 0.8753, 1, 6], [3.248, 3.128, 0.9282, 1, 3], [2.973, 2.711, 1.0457, -1, -6], [2.748, 2.265, 1.1632, -1, -6], [2.577, 1.795, 1.2807, -1, -6], [2.692, 2.282, 1.3982, 1, 6], [2.749, 2.778, 1.5157, 1, 6], [2.75, 2.278, 1.6332, -1, -6], [2.811, 1.782, 1.7507, -1, -6], [2.929, 1.297, 1.8682, -1, -6], [2.755, 1.765, 1.9857, 1, 6], [2.527, 2.21, 2.1032, 1, 6], [2.248, 2.625, 2.2207, 1, 6], [1.923, 3.004, 2.3382, 1, 6], [1.556, 3.343, 2.4557, 1, 6], [1.151, 3.636, 2.5732, 1, 6], [0.715, 3.88, 2.6907, 1, 6], [0.253, 4.071, 2.8082, 1, 6], [-0.228, 4.207, 2.9257, 1, 6], [-0.722, 4.285, 3.0432, 1, 6]]}, "6": {"sw": 3, "path": [[-7.698, 2.25, 0, 0, 0], [-7.198, 2.25, 0, 1, 0], [-6.698, 2.25, 0, 1, 0], [-6.199, 2.22, -0.1175, 1, -6], [-5.707, 2.133, -0.235, 1, -6], [-5.218, 2.029, -0.1822, 1, 3], [-4.724, 1.952, -0.1293, 1, 3], [-4.228, 1.887, -0.1293, 1, 0], [-3.733, 1.823, -0.1293, 1, 0], [-3.237, 1.758, -0.1293, 1, 0], [-2.741, 1.694, -0.1293, 1, 0], [-2.242, 1.658, -0.0118, 1, 6], [-1.742, 1.653, -0.0118, 1, 0], [-1.242, 1.647, -0.0118, 1, 0], [-0.743, 1.641, -0.0118, 1, 0], [-0.243, 1.635, -0.0118, 1, 0], [0.257, 1.629, -0.0118, 1, 0], [0.757, 1.623, -0.0118, 1, 0], [1.257, 1.646, 0.1057, 1, 6], [1.75, 1.728, 0.2232, 1, 6], [2.23, 1.867, 0.3407, 1, 6], [1.769, 1.673, 0.4582, -1, -6], [1.335, 1.426, 0.5757, -1, -6], [0.932, 1.13, 0.6932, -1, -6], [0.567, 0.788, 0.8107, -1, -6], [0.245, 0.407, 0.9282, -1, -6], [-0.031, -0.01, 1.0457, -1, -6], [0.208, 0.429, 1.0985, 1, 3], [0.008, -0.029, 1.216, -1, -6], [-0.138, -0.507, 1.3335, -1, -6], [-0.227, -0.999, 1.451, -1, -6], [-0.257, -1.497, 1.5685, -1, -6], [-0.258, -1.997, 1.5685, -1, 0], [-0.26, -2.497, 1.5685, -1, 0], [-0.261, -2.997, 1.5685, -1, 0], [-0.262, -3.497, 1.5685, -1, 0], [-0.263, -3.997, 1.5685, -1, 0], [-0.264, -4.497, 1.5685, -1, 0]]}, "7": {"sw": 0, "path": [[-9.312, 10.377, 0, 0, 0], [-8.812, 10.377, 0, 1, 0], [-8.312, 10.377, 0, 1, 0], [-7.812, 10.377, 0, 1, 0], [-7.312, 10.377, 0, 1, 0], [-6.813, 10.348, -0.1175, 1, -6], [-6.321, 10.26, -0.235, 1, -6], [-5.832, 10.157, -0.1822, 1, 3], [-5.338, 10.079, -0.1293, 1, 3], [-4.841, 10.028, -0.0765, 1, 3], [-4.346, 9.96, -0.194, 1, -6], [-3.862, 9.835, -0.3115, 1, -6], [-3.396, 9.655, -0.429, 1, -6], [-2.955, 9.42, -0.5465, 1, -6], [-2.544, 9.136, -0.664, 1, -6], [-2.169, 8.806, -0.7815, 1, -6], [-1.835, 8.433, -0.899, 1, -6], [-1.548, 8.025, -1.0165, 1, -6], [-1.31, 7.585, -1.134, 1, -6], [-1.099, 7.132, -1.134, 1, 0], [-0.887, 6.679, -1.134, 1, 0], [-0.688, 6.221, -1.1868, 1, -3], [-0.513, 5.752, -1.2396, 1, -3], [-0.363, 5.275, -1.2925, 1, -3], [-0.254, 4.788, -1.41, 1, -6], [-0.203, 4.291, -1.5275, 1, -6]]}, "8": {"sw": 1, "path": [[-9.933, 8.574, 0, 0, 0], [-9.433, 8.574, 0, 1, 0], [-8.933, 8.574, 0, 1, 0], [-8.433, 8.574, 0, 1, 0], [-7.933, 8.574, 0, 1, 0], [-7.433, 8.574, 0, 1, 0], [-6.933, 8.574, 0, 1, 0], [-6.433, 8.574, 0, 1, 0], [-5.933, 8.574, 0, 1, 0], [-5.433, 8.574, 0, 1, 0], [-4.934, 8.545, -0.1175, 1, -6], [-4.442, 8.457, -0.235, 1, -6], [-3.964, 8.312, -0.3525, 1, -6], [-3.506, 8.113, -0.47, 1, -6], [-3.06, 7.886, -0.47, 1, 0], [-2.614, 7.66, -0.47, 1, 0], [-2.168, 7.433, -0.47, 1, 0], [-1.723, 7.207, -0.47, 1, 0], [-1.277, 6.98, -0.47, 1, 0], [-0.819, 6.781, -0.3525, 1, 6], [-0.34, 6.636, -0.235, 1, 6], [0.152, 6.548, -0.1175, 1, 6], [0.65, 6.519, 0, 1, 6], [1.149, 6.548, 0.1175, 1, 6], [1.641, 6.636, 0.235, 1, 6], [2.12, 6.781, 0.3525, 1, 6], [2.578, 6.98, 0.47, 1, 6], [3.009, 7.232, 0.5875, 1, 6], [3.408, 7.533, 0.705, 1, 6], [3.047, 7.188, 0.8225, -1, -6], [2.729, 6.802, 0.94, -1, -6], [2.459, 6.382, 1.0575, -1, -6], [2.239, 5.933, 1.175, -1, -6], [2.074, 5.461, 1.2925, -1, -6], [1.965, 4.974, 1.41, -1, -6], [1.885, 4.48, 1.41, -1, 0], [1.805, 3.987, 1.41, -1, 0], [1.725, 3.493, 1.41, -1, 0], [1.616, 3.005, 1.2925, -1, 6], [1.451, 2.534, 1.175, -1, 6], [1.231, 2.085, 1.0575, -1, 6]]}, "9": {"sw": 1, "path": [[-8.07, 9.245, 0, 0, 0], [-7.57, 9.245, 0, 1, 0], [-7.07, 9.245, 0, 1, 0], [-6.572, 9.215, -0.1175, 1, -6], [-6.08, 9.128, -0.235, 1, -6], [-5.601, 8.983, -0.3525, 1, -6], [-5.132, 8.811, -0.3525, 1, 0], [-4.663, 8.638, -0.3525, 1, 0], [-4.194, 8.465, -0.3525, 1, 0], [-3.72, 8.305, -0.2997, 1, 3], [-3.239, 8.17, -0.2468, 1, 3], [-2.751, 8.061, -0.194, 1, 3], [-2.258, 7.978, -0.1411, 1, 3], [-1.761, 7.92, -0.0883, 1, 3], [-1.262, 7.889, -0.0354, 1, 3], [-0.762, 7.885, 0.0174, 1, 3], [-0.264, 7.923, 0.1349, 1, 6], [0.226, 8.019, 0.2524, 1, 6], [0.702, 8.172, 0.3699, 1, 6], [1.157, 8.38, 0.4874, 1, 6], [1.584, 8.639, 0.6049, 1, 6], [1.987, 8.934, 0.6577, 1, 3], [1.61, 8.606, 0.7752, -1, -6], [1.275, 8.236, 0.8927, -1, -6], [0.971, 7.839, 0.9456, -1, -3], [0.69, 7.426, 0.9984, -1, -3], [0.444, 6.991, 1.1159, -1, -6], [0.251, 6.529, 1.2334, -1, -6], [0.114, 6.049, 1.3509, -1, -6], [0.034, 5.556, 1.4684, -1, -6], [0.012, 5.057, 1.5859, -1, -6], [0.019, 4.557, 1.5859, -1, 0], [0.027, 4.057, 1.5859, -1, 0], [0.035, 3.557, 1.5859, -1, 0], [0.042, 3.057, 1.5859, -1, 0], [0.05, 2.557, 1.5859, -1, 0], [0.057, 2.057, 1.5859, -1, 0]]}, "12": {"sw": 9, "path": [[-4.966, 1.952, 0, 0, 0], [-5.466, 1.965, -0.0528, -1, 3], [-5.963, 2.021, -0.1703, -1, 6], [-6.449, 2.135, -0.2878, -1, 6], [-6.925, 2.289, -0.3407, -1, 3], [-7.392, 2.469, -0.3935, -1, 3], [-7.848, 2.672, -0.4464, -1, 3], [-8.311, 2.861, -0.3289, -1, -6], [-8.792, 2.995, -0.2114, -1, -6], [-8.298, 2.919, -0.0939, 1, 6], [-7.799, 2.901, 0.0236, 1, 6], [-7.299, 2.913, 0.0236, 1, 0], [-6.799, 2.925, 0.0236, 1, 0], [-6.299, 2.937, 0.0236, 1, 0], [-5.8, 2.948, 0.0236, 1, 0], [-5.3, 2.96, 0.0236, 1, 0], [-4.8, 2.972, 0.0236, 1, 0], [-4.3, 2.984, 0.0236, 1, 0], [-3.8, 2.996, 0.0236, 1, 0], [-3.3, 3.007, 0.0236, 1, 0], [-2.8, 3.019, 0.0236, 1, 0], [-2.301, 3.031, 0.0236, 1, 0], [-1.801, 3.043, 0.0236, 1, 0], [-1.301, 3.055, 0.0236, 1, 0], [-0.801, 3.066, 0.0236, 1, 0], [-0.301, 3.078, 0.0236, 1, 0], [0.199, 3.09, 0.0236, 1, 0], [0.699, 3.102, 0.0236, 1, 0], [1.199, 3.114, 0.0236, 1, 0], [1.698, 3.096, -0.0939, 1, -6], [2.192, 3.02, -0.2114, 1, -6], [2.673, 2.887, -0.3289, 1, -6], [3.136, 2.698, -0.4464, 1, -6], [3.573, 2.456, -0.5639, 1, -6], [3.167, 2.748, -0.6814, -1, 6], [3.536, 2.411, -0.7989, 1, -6], [3.863, 2.033, -0.9164, 1, -6], [4.144, 1.619, -1.0339, 1, -6], [4.374, 1.175, -1.1514, 1, -6], [4.55, 0.708, -1.2689, 1, -6], [4.67, 0.223, -1.3864, 1, -6], [4.775, -0.266, -1.3335, 1, 3], [4.892, -0.752, -1.3335, 1, 0], [5.01, -1.238, -1.3335, 1, 0], [5.128, -1.724, -1.3335, 1, 0], [5.216, -2.216, -1.451, 1, -6], [5.247, -2.715, -1.5685, 1, -6], [5.259, -2.215, -1.6214, -1, 3], [5.297, -1.716, -1.6742, -1, 3], [5.362, -1.221, -1.727, -1, 3], [5.44, -0.727, -1.727, -1, 0], [5.518, -0.233, -1.727, -1, 0], [5.595, 0.261, -1.727, -1, 0], [5.673, 0.755, -1.727, -1, 0], [5.751, 1.249, -1.727, -1, 0], [5.702, 0.752, -1.6096, 1, 6], [5.712, 0.252, -1.4921, 1, 6], [5.752, -0.247, -1.4921, 1, 0], [5.791, -0.745, -1.4921, 1, 0], [5.801, -1.245, -1.6096, 1, -6], [5.85, -0.747, -1.727, -1, 6], [5.956, -0.259, -1.8445, -1, 6], [6.104, 0.219, -1.8974, -1, 3], [6.277, 0.688, -1.9502, -1, 3], [6.474, 1.147, -2.0031, -1, 3], [6.71, 1.588, -2.1206, -1, 6], [6.996, 1.998, -2.2381, -1, 6], [7.327, 2.371, -2.3556, -1, 6], [7.701, 2.704, -2.4731, -1, 6], [7.291, 2.417, -2.5906, 1, -6], [7.731, 2.654, -2.7081, -1, 6], [7.266, 2.471, -2.8256, 1, -6], [6.783, 2.343, -2.9431, 1, -6], [6.288, 2.274, -3.0606, 1, -6], [5.789, 2.263, -3.1781, 1, -6], [5.289, 2.281, -3.1781, 1, 0], [4.789, 2.299, -3.1781, 1, 0], [4.29, 2.317, -3.1781, 1, 0], [3.79, 2.336, -3.1781, 1, 0], [3.29, 2.354, -3.1781, 1, 0], [2.791, 2.372, -3.1781, 1, 0], [2.291, 2.39, -3.1781, 1, 0], [1.791, 2.409, -3.1781, 1, 0], [1.292, 2.427, -3.1781, 1, 0], [0.792, 2.445, -3.1781, 1, 0], [0.292, 2.463, -3.1781, 1, 0], [-0.207, 2.482, -3.1781, 1, 0], [-0.707, 2.5, -3.1781, 1, 0], [-1.207, 2.518, -3.1781, 1, 0], [-1.706, 2.536, -3.1781, 1, 0], [-2.206, 2.554, -3.1781, 1, 0], [-2.706, 2.573, -3.1781, 1, 0], [-3.205, 2.591, -3.1781, 1, 0], [-3.705, 2.609, -3.1781, 1, 0]]}, "13": {"sw": 1, "path": [[-11.174, 3.936, 0, 0, 0], [-11.674, 3.936, 0, -1, 0], [-12.174, 3.936, 0, -1, 0], [-11.676, 3.906, -0.1175, 1, -6], [-11.184, 3.819, -0.235, 1, -6], [-10.705, 3.674, -0.3525, 1, -6], [-10.247, 3.474, -0.47, 1, -6], [-9.802, 3.248, -0.47, 1, 0], [-9.356, 3.021, -0.47, 1, 0], [-8.91, 2.795, -0.47, 1, 0], [-8.452, 2.595, -0.3525, 1, 6], [-7.974, 2.45, -0.235, 1, 6], [-7.482, 2.363, -0.1175, 1, 6], [-6.987, 2.291, -0.1703, 1, -3], [-6.492, 2.219, -0.1175, 1, 3], [-5.994, 2.174, -0.0647, 1, 3], [-5.495, 2.155, -0.0118, 1, 3], [-4.995, 2.162, 0.041, 1, 3], [-4.495, 2.169, -0.0118, 1, -3], [-3.996, 2.134, -0.1293, 1, -6], [-3.498, 2.099, -0.0118, 1, 6], [-2.998, 2.093, -0.0118, 1, 0], [-2.498, 2.087, -0.0118, 1, 0], [-1.998, 2.081, -0.0118, 1, 0]]}, "14": {"sw": 0, "path": [[-2.169, -8.638, 1.5708, 0, 0], [-2.169, -8.138, 1.5708, 1, 0], [-2.169, -7.638, 1.5708, 1, 0], [-2.169, -7.138, 1.5708, 1, 0], [-2.169, -6.638, 1.5708, 1, 0], [-2.169, -6.138, 1.5708, 1, 0], [-2.169, -5.638, 1.5708, 1, 0], [-2.169, -5.138, 1.5708, 1, 0], [-2.169, -4.638, 1.5708, 1, 0], [-2.169, -4.138, 1.5708, 1, 0], [-2.169, -3.638, 1.5708, 1, 0], [-2.169, -3.138, 1.5708, 1, 0], [-2.169, -2.638, 1.5708, 1, 0], [-2.14, -2.139, 1.4533, 1, -6], [-2.052, -1.647, 1.3358, 1, -6], [-1.907, -1.169, 1.2183, 1, -6], [-1.708, -0.711, 1.1008, 1, -6], [-1.456, -0.279, 0.9833, 1, -6], [-1.168, 0.129, 0.9305, 1, -3], [-0.846, 0.512, 0.813, 1, -6], [-0.482, 0.854, 0.6955, 1, -6], [-0.08, 1.151, 0.578, 1, -6], [0.354, 1.399, 0.4605, 1, -6], [0.814, 1.595, 0.343, 1, -6], [1.293, 1.735, 0.2255, 1, -6], [1.786, 1.818, 0.108, 1, -6], [2.285, 1.842, -0.0095, 1, -6], [2.784, 1.808, -0.127, 1, -6], [3.28, 1.745, -0.127, 1, 0], [3.776, 1.681, -0.127, 1, 0], [4.274, 1.647, -0.0095, 1, 6]]}, "15": {"sw": 1, "path": [[-9.933, 1.844, 0, 0, 0], [-9.433, 1.844, 0, 1, 0], [-8.933, 1.844, 0, 1, 0], [-8.433, 1.844, 0, 1, 0], [-7.933, 1.844, 0, 1, 0], [-7.433, 1.844, 0, 1, 0], [-6.933, 1.844, 0, 1, 0], [-6.433, 1.844, 0, 1, 0], [-5.933, 1.844, 0, 1, 0], [-5.433, 1.844, 0, 1, 0], [-4.933, 1.844, 0, 1, 0], [-4.433, 1.844, 0, 1, 0], [-3.933, 1.844, 0, 1, 0], [-3.433, 1.844, 0, 1, 0], [-2.934, 1.814, -0.1175, 1, -6], [-2.439, 1.743, -0.1703, 1, -3], [-1.944, 1.671, -0.1175, 1, 3], [-1.446, 1.642, 0, 1, 6], [-0.947, 1.671, 0.1175, 1, 6], [-0.455, 1.759, 0.235, 1, 6], [0.023, 1.903, 0.3525, 1, 6], [0.482, 2.103, 0.47, 1, 6], [0.913, 2.355, 0.5875, 1, 6], [1.312, 2.656, 0.705, 1, 6], [1.693, 2.98, 0.705, 1, 0], [2.092, 3.281, 0.5875, 1, -6], [2.523, 3.533, 0.47, 1, -6], [2.981, 3.733, 0.3525, 1, -6], [3.46, 3.878, 0.235, 1, -6], [3.952, 3.965, 0.1175, 1, -6], [4.45, 3.995, 0, 1, -6], [4.95, 3.995, 0, 1, 0], [4.451, 4.008, -0.0528, -1, 3], [3.954, 4.063, -0.1703, -1, 6], [3.467, 4.177, -0.2878, -1, 6], [2.997, 4.347, -0.4053, -1, 6], [2.527, 4.516, -0.2878, -1, -6], [2.041, 4.63, -0.1703, -1, -6], [1.544, 4.685, -0.0528, -1, -6], [1.044, 4.699, 0, -1, -3]]}, "16": {"sw": 3, "path": [[-7.45, 2.82, 0, 0, 0], [-6.95, 2.82, 0, 1, 0], [-6.45, 2.82, 0, 1, 0], [-5.95, 2.82, 0, 1, 0], [-5.451, 2.791, -0.1175, 1, -6], [-4.959, 2.703, -0.235, 1, -6], [-4.481, 2.558, -0.3525, 1, -6], [-4.007, 2.398, -0.2997, 1, 3], [-3.526, 2.263, -0.2468, 1, 3], [-3.038, 2.154, -0.194, 1, 3], [-2.545, 2.071, -0.1411, 1, 3], [-2.048, 2.013, -0.0883, 1, 3], [-1.549, 1.982, -0.0354, 1, 3], [-1.049, 1.978, 0.0174, 1, 3], [-0.55, 2, 0.0703, 1, 3], [-0.052, 2.048, 0.1231, 1, 3], [0.439, 2.138, 0.2406, 1, 6], [0.917, 2.286, 0.3581, 1, 6], [1.38, 2.473, 0.4109, 1, 3], [1.826, 2.699, 0.5284, 1, 6], [1.41, 2.423, 0.6459, -1, -6], [1.029, 2.099, 0.7634, -1, -6], [0.689, 1.733, 0.8809, -1, -6], [0.394, 1.329, 0.9984, -1, -6], [0.149, 0.894, 1.1159, -1, -6], [0.341, 1.355, 1.2334, 1, 6], [0.204, 0.875, 1.3509, -1, -6], [0.124, 0.381, 1.4684, -1, -6], [0.102, -0.118, 1.5859, -1, -6], [0.11, -0.618, 1.5859, -1, 0], [0.117, -1.118, 1.5859, -1, 0], [0.125, -1.618, 1.5859, -1, 0], [0.132, -2.118, 1.5859, -1, 0], [0.14, -2.617, 1.5859, -1, 0], [0.147, -3.117, 1.5859, -1, 0], [0.155, -3.617, 1.5859, -1, 0], [0.163, -4.117, 1.5859, -1, 0]]}, "17": {"sw": 2, "path": [[-6.208, 8.703, 0, 0, 0], [-6.707, 8.673, 0.1175, -1, -6], [-7.199, 8.586, 0.235, -1, -6], [-6.721, 8.73, 0.3525, 1, 6], [-6.263, 8.93, 0.47, 1, 6], [-5.831, 9.182, 0.5875, 1, 6], [-5.432, 9.483, 0.705, 1, 6], [-5.071, 9.829, 0.8225, 1, 6], [-4.753, 10.214, 0.94, 1, 6], [-4.483, 10.634, 1.0575, 1, 6], [-4.263, 11.083, 1.175, 1, 6], [-4.098, 11.555, 1.2925, 1, 6], [-3.989, 12.043, 1.41, 1, 6], [-3.938, 12.54, 1.5275, 1, 6], [-3.931, 12.04, 1.645, -1, -6], [-3.864, 11.545, 1.7625, -1, -6], [-3.741, 11.061, 1.88, -1, -6], [-3.561, 10.594, 1.9975, -1, -6], [-3.328, 10.152, 2.115, -1, -6], [-3.044, 9.741, 2.2325, -1, -6], [-2.715, 9.365, 2.35, -1, -6], [-2.343, 9.031, 2.4675, -1, -6], [-1.935, 8.743, 2.585, -1, -6], [-1.496, 8.504, 2.7025, -1, -6], [-1.032, 8.318, 2.82, -1, -6], [-0.55, 8.188, 2.9375, -1, -6], [-0.055, 8.116, 3.055, -1, -6], [0.443, 8.073, 3.055, -1, 0], [0.941, 8.03, 3.055, -1, 0], [1.439, 7.986, 3.055, -1, 0], [1.937, 7.943, 3.055, -1, 0], [2.436, 7.9, 3.055, -1, 0], [2.935, 7.886, 3.1725, -1, -6], [3.435, 7.901, 3.1725, -1, 0], [3.935, 7.917, 3.1725, -1, 0], [4.434, 7.932, 3.1725, -1, 0], [4.934, 7.948, 3.1725, -1, 0], [5.434, 7.963, 3.1725, -1, 0], [5.934, 7.979, 3.1725, -1, 0], [6.433, 7.994, 3.1725, -1, 0], [6.933, 7.98, 3.055, -1, 6], [7.427, 7.908, 2.9375, -1, 6], [7.91, 7.778, 2.82, -1, 6], [8.374, 7.592, 2.7025, -1, 6], [8.813, 7.354, 2.585, -1, 6], [9.221, 7.065, 2.4675, -1, 6], [9.592, 6.731, 2.35, -1, 6], [9.922, 6.355, 2.2325, -1, 6], [10.205, 5.944, 2.115, -1, 6], [10.439, 5.502, 1.9975, -1, 6], [10.618, 5.035, 1.88, -1, 6], [10.742, 4.551, 1.7625, -1, 6], [10.808, 4.056, 1.645, -1, 6], [10.816, 3.556, 1.5275, -1, 6], [10.808, 3.057, 1.5803, -1, -3], [10.826, 2.557, 1.6332, -1, -3], [10.844, 2.057, 1.5803, -1, 3]]}, "18": {"sw": 0, "path": [[-1.488, 1.5, 0, 0, 0], [-0.988, 1.5, 0, 1, 0], [-0.488, 1.5, 0, 1, 0], [0.012, 1.5, 0, 1, 0], [0.512, 1.5, 0, 1, 0], [1.012, 1.513, 0.0528, 1, 3], [1.51, 1.553, 0.1057, 1, 3], [2.008, 1.592, 0.0528, 1, -3], [2.508, 1.619, 0.0528, 1, 0], [3.007, 1.645, 0.0528, 1, 0], [3.506, 1.672, 0.0528, 1, 0], [4.005, 1.698, 0.0528, 1, 0], [4.505, 1.724, 0.0528, 1, 0], [5.004, 1.751, 0.0528, 1, 0], [5.503, 1.777, 0.0528, 1, 0], [6.003, 1.804, 0.0528, 1, 0], [6.502, 1.801, -0.0647, 1, -6], [6.998, 1.739, -0.1822, 1, -6], [7.492, 1.662, -0.1293, 1, 3], [7.988, 1.597, -0.1293, 1, 0], [8.484, 1.533, -0.1293, 1, 0], [8.98, 1.468, -0.1293, 1, 0], [9.477, 1.417, -0.0765, 1, 3], [9.976, 1.379, -0.0765, 1, 0], [10.474, 1.34, -0.0765, 1, 0], [10.973, 1.302, -0.0765, 1, 0], [11.471, 1.264, -0.0765, 1, 0], [11.97, 1.239, -0.0236, 1, 3], [12.47, 1.24, 0.0292, 1, 3], [12.97, 1.268, 0.0821, 1, 3], [13.467, 1.322, 0.1349, 1, 3], [13.962, 1.39, 0.1349, 1, 0], [14.457, 1.457, 0.1349, 1, 0], [14.954, 1.511, 0.0821, 1, -3], [15.453, 1.552, 0.0821, 1, 0], [15.951, 1.593, 0.0821, 1, 0], [16.449, 1.634, 0.0821, 1, 0], [16.948, 1.675, 0.0821, 1, 0], [17.446, 1.716, 0.0821, 1, 0], [17.945, 1.744, 0.0292, 1, -3], [18.445, 1.745, -0.0236, 1, -3], [18.944, 1.72, -0.0765, 1, -3], [19.442, 1.669, -0.1293, 1, -3], [19.938, 1.604, -0.1293, 1, 0], [20.433, 1.54, -0.1293, 1, 0], [20.929, 1.475, -0.1293, 1, 0], [21.427, 1.424, -0.0765, 1, 3], [21.925, 1.386, -0.0765, 1, 0], [22.424, 1.348, -0.0765, 1, 0], [22.922, 1.309, -0.0765, 1, 0], [23.421, 1.271, -0.0765, 1, 0], [23.92, 1.246, -0.0236, 1, 3], [24.42, 1.248, 0.0292, 1, 3], [24.919, 1.275, 0.0821, 1, 3], [25.418, 1.303, 0.0292, 1, -3], [25.918, 1.305, -0.0236, 1, -3], [26.418, 1.28, -0.0765, 1, -3], [26.917, 1.255, -0.0236, 1, 3], [27.417, 1.256, 0.0292, 1, 3]]}, "3": {"sw": 0, "path": [[5.169, 4.414, 0, 0, 0], [4.67, 4.385, 0.1175, -1, -6], [4.178, 4.297, 0.235, -1, -6], [3.699, 4.152, 0.3525, -1, -6], [3.241, 3.953, 0.47, -1, -6], [2.81, 3.7, 0.5875, -1, -6], [2.411, 3.4, 0.705, -1, -6], [2.022, 3.086, 0.6522, -1, 3], [1.617, 2.793, 0.5993, -1, 3], [1.196, 2.522, 0.5465, -1, 3], [0.763, 2.274, 0.4936, -1, 3], [0.316, 2.048, 0.4408, -1, 3], [-0.141, 1.847, 0.3879, -1, 3], [-0.609, 1.67, 0.3351, -1, 3], [-1.085, 1.518, 0.2822, -1, 3], [-1.569, 1.392, 0.2294, -1, 3], [-2.061, 1.307, 0.1119, -1, 6], [-2.56, 1.28, -0.0056, -1, 6]]}, "10": {"sw": 0, "path": [[-11.174, 2.15, 0, 0, 0], [-10.674, 2.15, 0, 1, 0], [-10.174, 2.15, 0, 1, 0], [-9.674, 2.15, 0, 1, 0], [-9.174, 2.15, 0, 1, 0], [-8.674, 2.15, 0, 1, 0], [-8.174, 2.15, 0, 1, 0], [-7.674, 2.15, 0, 1, 0], [-7.174, 2.15, 0, 1, 0], [-6.674, 2.15, 0, 1, 0], [-6.174, 2.15, 0, 1, 0], [-5.674, 2.15, 0, 1, 0], [-5.174, 2.15, 0, 1, 0], [-4.674, 2.15, 0, 1, 0], [-4.174, 2.15, 0, 1, 0], [-3.674, 2.15, 0, 1, 0], [-3.174, 2.15, 0, 1, 0], [-2.674, 2.15, 0, 1, 0], [-2.175, 2.163, 0.0528, 1, 3], [-1.678, 2.219, 0.1703, 1, 6], [-1.191, 2.332, 0.2878, 1, 6], [-0.721, 2.502, 0.4053, 1, 6], [-0.275, 2.726, 0.5228, 1, 6], [0.143, 3, 0.6403, 1, 6], [0.525, 3.322, 0.7578, 1, 6], [0.868, 3.686, 0.8753, 1, 6], [1.165, 4.088, 0.9928, 1, 6], [1.438, 4.507, 0.9928, 1, 0], [1.711, 4.925, 0.9928, 1, 0], [1.984, 5.344, 0.9928, 1, 0], [2.257, 5.763, 0.9928, 1, 0], [2.53, 6.182, 0.9928, 1, 0], [2.804, 6.601, 0.9928, 1, 0], [3.077, 7.019, 0.9928, 1, 0], [3.374, 7.421, 0.8753, 1, -6], [3.716, 7.785, 0.7578, 1, -6], [4.099, 8.107, 0.6403, 1, -6], [4.516, 8.381, 0.5228, 1, -6], [4.963, 8.605, 0.4053, 1, -6], [5.433, 8.775, 0.2878, 1, -6], [5.92, 8.888, 0.1703, 1, -6], [6.416, 8.944, 0.0528, 1, -6], [6.916, 8.941, -0.0647, 1, -6], [7.416, 8.922, -0.0118, 1, 3], [7.915, 8.929, 0.041, 1, 3], [8.415, 8.937, -0.0118, 1, -3], [8.915, 8.917, -0.0647, 1, -3], [9.414, 8.898, -0.0118, 1, 3], [9.914, 8.906, 0.041, 1, 3]]}, "11": {"sw": 0, "path": [[4.57, 4.107, 0, 0, 0], [4.072, 4.077, 0.1175, -1, -6], [3.58, 3.99, 0.235, -1, -6], [3.101, 3.845, 0.3525, -1, -6], [2.643, 3.645, 0.47, -1, -6], [2.212, 3.393, 0.5875, -1, -6], [1.813, 3.092, 0.705, -1, -6], [1.424, 2.779, 0.6522, -1, 3], [1.018, 2.486, 0.5993, -1, 3], [0.598, 2.215, 0.5465, -1, 3], [0.164, 1.966, 0.4936, -1, 3], [-0.282, 1.741, 0.4408, -1, 3], [-0.74, 1.54, 0.3879, -1, 3], [-1.212, 1.378, 0.2704, -1, 6], [-1.701, 1.273, 0.1529, -1, 6], [-2.198, 1.226, 0.0354, -1, 6]]}, "19": {"sw": 1, "path": [[7, 8, 3.1416, 0, 0], [6.5, 8, 3.1416, 1, 0], [6.001, 8.029, 3.0241, 1, -6], [5.509, 8.117, 2.9066, 1, -6], [5.031, 8.262, 2.7891, 1, -6], [4.566, 8.447, 2.7363, 1, -3], [4.096, 8.616, 2.8538, 1, 6], [3.61, 8.73, 2.9713, 1, 6], [3.113, 8.785, 3.0887, 1, 6], [2.613, 8.783, 3.2062, 1, 6], [2.118, 8.721, 3.3237, 1, 6], [1.632, 8.602, 3.4412, 1, 6], [1.164, 8.426, 3.5587, 1, 6], [0.702, 8.236, 3.5059, 1, -3], [0.23, 8.07, 3.4531, 1, -3], [-0.253, 7.945, 3.3356, 1, -6], [-0.749, 7.878, 3.2181, 1, -6], [-1.247, 7.84, 3.2181, 1, 0], [-1.742, 7.772, 3.3356, 1, 6], [-2.235, 7.689, 3.2827, 1, -3], [-2.732, 7.632, 3.2299, 1, -3], [-3.231, 7.601, 3.177, 1, -3], [-3.731, 7.596, 3.1242, 1, -3], [-3.233, 7.558, 3.0067, -1, 6], [-2.742, 7.462, 2.8892, -1, 6], [-2.266, 7.309, 2.7717, -1, 6], [-1.812, 7.102, 2.6542, -1, 6], [-1.385, 6.842, 2.5367, -1, 6], [-0.991, 6.534, 2.4192, -1, 6], [-0.636, 6.182, 2.3017, -1, 6], [-0.325, 5.791, 2.1842, -1, 6], [-0.062, 5.367, 2.0667, -1, 6], [0.149, 4.914, 1.9492, -1, 6], [0.306, 4.439, 1.8317, -1, 6], [0.407, 3.95, 1.7142, -1, 6], [0.449, 3.452, 1.5967, -1, 6], [0.462, 2.952, 1.5967, -1, 0], [0.475, 2.452, 1.5967, -1, 0], [0.488, 1.952, 1.5967, -1, 0]]}, "20": {"sw": 2, "path": [[0, 1.395, 1.5708, 0, 0], [0, 1.895, 1.5708, 1, 0], [0, 2.395, 1.5708, 1, 0], [-0.013, 2.895, 1.6236, 1, 3], [-0.069, 3.391, 1.7411, 1, 6], [-0.125, 3.888, 1.6236, 1, -6], [-0.122, 4.388, 1.5061, 1, -6], [-0.06, 4.884, 1.3886, 1, -6], [0.059, 5.369, 1.2711, 1, -6], [0.234, 5.837, 1.1536, 1, -6], [0.463, 6.281, 1.0361, 1, -6], [0.743, 6.695, 0.9186, 1, -6], [1.069, 7.074, 0.8011, 1, -6], [0.701, 6.736, 0.6836, -1, 6], [1.106, 7.028, 0.5661, 1, -6], [1.543, 7.271, 0.4486, 1, -6], [2.005, 7.461, 0.3312, 1, -6], [2.486, 7.596, 0.2137, 1, -6], [2.98, 7.673, 0.0962, 1, -6], [3.479, 7.691, -0.0213, 1, -6], [3.979, 7.681, -0.0213, 1, 0], [4.479, 7.67, -0.0213, 1, 0]]}}};</script>
+<script>// 運転席モード: the same stage and the same physics, seen from the driver's seat with a rear-view mirror and two door mirrors
+(function () {
+const T = window.THREE; if (!T) return;
+let R = null, scene = null, built = null, carG = null, main, mR, mL, mRt;
+const PAL = [0x2f4f8f, 0x8a2a2a, 0x3a3a3a, 0x9aaab4, 0x7a5a32, 0x5b6c7c, 0xd8d4c8, 0x2d6a4a];
+function mat(c, o) { return new T.MeshLambertMaterial(Object.assign({color: c, side: T.DoubleSide}, o || {})); }
+function box(w, h, d, m) { return new T.Mesh(new T.BoxGeometry(w, h, d), m); }
+// game (x, y) -> world (x, -y); heading th -> rotation.y = th
+function place(o, x, y, a) { o.position.x = x; o.position.z = -y; o.rotation.y = a || 0; return o; }
+function eyeOf(car) {
+  const bus = !!car.big;
+  return {x: bus ? car.WB + car.fo - 1.0 : car.WB * .42, y: -(car.W / 2 - (bus ? .55 : .42)), z: bus ? 2.35 : car.id === 'vell' ? 1.45 : car.id === 'van' ? 1.3 : car.id === 'rover' ? 1.02 : 1.15};
+}
+function build(car, st) {
+  scene = new T.Scene(); scene.background = new T.Color(0xa9c8e8);
+  scene.add(new T.HemisphereLight(0xffffff, 0x777766, .85)); const d = new T.DirectionalLight(0xffffff, .55); d.position.set(10, 20, 6); scene.add(d);
+  const v = st.view, cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2, sz = Math.max(v.x1 - v.x0, v.y1 - v.y0) + 60;
+  const gnd = new T.Mesh(new T.PlaneGeometry(sz, sz), mat(0x5d6166)); gnd.rotation.x = -Math.PI / 2; place(gnd, cx, cy); gnd.rotation.x = -Math.PI / 2; scene.add(gnd);
+  // painted lines and the goal
+  for (const [a, b, c, e] of st.lines) {
+    const L = Math.hypot(c - a, e - b), m = box(L, .01, .12, mat(0xf2f2f2)); place(m, (a + c) / 2, (b + e) / 2, Math.atan2(e - b, c - a)); m.position.y = .006; scene.add(m);
+  }
+  const gl = st.goal, gm = box(gl.w, .01, gl.h, mat(0x50dc78, {transparent: true, opacity: .35})); place(gm, gl.x, gl.y, gl.a); gm.position.y = .008; scene.add(gm);
+  // obstacles
+  st.obs.forEach((o, i) => {
+    let m;
+    if (o.r) { m = new T.Mesh(new T.CylinderGeometry(o.r, o.r * 1.1, 8, 14), mat(0x9a9a9a)); place(m, o.x, o.y); m.position.y = 4; scene.add(m); return; }
+    if (o.kind === 'car') {
+      const g = new T.Group(), col = PAL[i % PAL.length], big = o.w > 8;
+      const lo = box(o.w, big ? 2.6 : .75, o.h, mat(big ? 0xd8dde0 : col)); lo.position.y = big ? 1.65 : .55; g.add(lo);
+      if (!big) { const up = box(o.w * .5, .55, o.h * .86, mat(0x22282e)); up.position.set(-o.w * .05, 1.2, 0); g.add(up); }
+      place(g, o.x, o.y, o.a); scene.add(g); return;
+    }
+    const H = {kerb: .16, shop: 3.2, pump: 1.5, pillar: 2.8, wall: 1.1}[o.kind] ?? 1.1;
+    const C = o.col ? new T.Color(o.col) : {kerb: 0xb9b5aa, shop: 0x3d6fb0, pump: 0xe4e0d6, pillar: 0xcfcabc, wall: 0x9b978c}[o.kind] ?? 0x9b978c;
+    m = box(o.w, H, o.h, mat(C)); place(m, o.x, o.y, o.a); m.position.y = H / 2; scene.add(m);
+    if (o.kind === 'pump') for (const dx of [-.28, .28]) { const p = box(.6, 1.9, .5, mat(0xd8261e)); place(p, o.x + dx * o.w, o.y); p.position.y = .95; scene.add(p); }
+  });
+  // the player's car: body (only the mirror cameras see it, layer 1) + hood and dashboard (the driver sees them)
+  carG = new T.Group(); const bodyC = new T.Color(car.body);
+  const len = car.L, cxl = (car.WB + car.fo - car.ro) / 2, hb = car.big ? 2.9 : car.id === 'vell' ? 1.6 : 1.05;
+  const body = box(len, hb, car.W, mat(bodyC)); body.position.set(cxl, hb / 2 + .2, 0); body.layers.set(1); carG.add(body);
+  const E = eyeOf(car);
+  if (!car.big) {
+    const hoodL = car.WB + car.fo - (E.x + .75), hood = box(hoodL, .12, car.W - .08, mat(bodyC));
+    hood.position.set(E.x + .75 + hoodL / 2, E.z - .42, 0); carG.add(hood);
+    if (car.id === 'picc') { for (const s of [-.16, .16]) { const st2 = box(hoodL, .125, .05, mat(0xffffff)); st2.position.set(E.x + .75 + hoodL / 2, E.z - .415, s); carG.add(st2); } }
+  }
+  const dash = box(.5, .35, car.W - .1, mat(0x1b1d20)); dash.position.set(E.x + .62, E.z - .5, 0); carG.add(dash);
+  const pil = mat(0x1b1d20); for (const s of [1, -1]) { const p = box(.08, .9, .08, pil); p.position.set(E.x + .78, E.z + .05, s * (car.W / 2 - .06)); p.rotation.z = .55; carG.add(p); }
+  scene.add(carG);
+  built = {car, st, E};
+}
+function setFlip(cam) { cam.updateProjectionMatrix(); cam.projectionMatrix.elements[0] *= -1; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+function camAt(cam, p, local, dirLocal, pitch) {
+  const c = Math.cos(p.th), s = Math.sin(p.th);
+  const wx = p.x + local.x * c - local.y * s, wy = p.y + local.x * s + local.y * c;
+  const dx = dirLocal[0] * c - dirLocal[1] * s, dy = dirLocal[0] * s + dirLocal[1] * c;
+  cam.position.set(wx, local.z, -wy); cam.lookAt(wx + dx, local.z + pitch, -(wy + dy));
+}
+function render(S) {
+  const cv = document.getElementById('cv3'), base = document.getElementById('cv');
+  if (!R) {
+    R = new T.WebGLRenderer({canvas: cv, antialias: true}); R.autoClear = false;
+    main = new T.PerspectiveCamera(72, 1, .05, 400);
+    mR = new T.PerspectiveCamera(24, 3.4, .05, 400); mL = new T.PerspectiveCamera(30, 1.35, .05, 400); mRt = new T.PerspectiveCamera(30, 1.35, .05, 400);
+    for (const c of [mL, mRt]) c.layers.enable(1);   // door mirrors show the car's own flank; the rear-view mirror looks through the rear window
+  }
+  const r = base.getBoundingClientRect(); cv.style.left = r.left + 'px'; cv.style.top = r.top + 'px'; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height);
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { R.setPixelRatio(dpr); R.setSize(W, H, false); }
+  if (!built || built.st !== S.st || built.car !== S.car) build(S.car, S.st);
+  const car = S.car, p = S.pose, E = built.E;
+  place(carG, p.x, p.y, p.th);
+  const vp = (x, y, w, h) => { R.setViewport(x, H - y - h, w, h); R.setScissor(x, H - y - h, w, h); R.setScissorTest(true); };
+  // windscreen view
+  main.aspect = W / H; main.fov = W / H > 1.2 ? 62 : 82; main.updateProjectionMatrix();
+  camAt(main, p, E, [1, 0], -.16);
+  R.setClearColor(0x000000); vp(0, 0, W, H); R.clear(); R.render(scene, main);
+  // rear-view mirror (top centre)
+  const rw = Math.min(W * .36, 300), rh = rw / 3.4, rx = (W - rw) / 2 - W * .04, ry = 8;
+  vp(rx - 4, ry - 4, rw + 8, rh + 8); R.setClearColor(0x111111); R.clear();
+  vp(rx, ry, rw, rh); R.clear(); mR.aspect = rw / rh; camAt(mR, p, {x: E.x + .5, y: 0, z: E.z + .12}, [-1, 0], -.02); setFlip(mR);
+  R.render(scene, mR);
+  // door mirrors (left and right)
+  const dw = Math.min(W * .22, 190), dh = dw / 1.35, dy = H * .42;
+  const mz = car.big ? 2.0 : car.id === 'vell' ? 1.2 : car.id === 'van' ? 1.12 : .95, mx = car.big ? car.WB + car.fo - .3 : E.x + .55;
+  [[mL, 6, car.W / 2 + .12, .22], [mRt, W - dw - 6, -(car.W / 2 + .12), -.22]].forEach(([cam, x, ly, out]) => {
+    vp(x - 4, dy - 4, dw + 8, dh + 8); R.setClearColor(0x111111); R.clear();
+    vp(x, dy, dw, dh); R.clear(); cam.aspect = dw / dh;
+    camAt(cam, p, {x: mx, y: ly, z: mz}, [-1, out], -.16); setFlip(cam); R.render(scene, cam);
+  });
+  R.setScissorTest(false);
+}
+window.PARK3D = {render, reset() { built = null; }};
+})();
+</script>
+<script>(function () {
+const {CARS, STAGES, delta, move, corners, hits, inGoal} = PARK;
+const $ = id => document.getElementById(id);
+const SOL = window.PARK_SOL || {};
+let flip = false; try { flip = localStorage.getItem('mgp_park_flip') === '1'; } catch (e) {}
+// 左右反転: mirror the whole stage about the vertical axis (x -> -x, heading th -> PI - th, steering left <-> right)
+const swapLR = t => t.replace(/[左右]/g, c => c === '左' ? '右' : '左');
+const mirA = a => Math.PI - (a || 0);
+function mirrorStage(S0) {
+  const S = Object.assign({}, S0, {flipped: true, lesson: swapLR(S0.lesson), sub: swapLR(S0.sub)});
+  S.view = {x0: -S0.view.x1, x1: -S0.view.x0, y0: S0.view.y0, y1: S0.view.y1};
+  S.obs = S0.obs.map(o => { const m = Object.assign({}, o, {x: -o.x}); delete m.pts; if (!o.r) m.a = o.kind === 'car' ? mirA(o.a) : -(o.a || 0); return m; });
+  S.lines = S0.lines.map(([a, b, c, d]) => [-a, b, -c, d]);
+  S.start = {x: -S0.start.x, y: S0.start.y, th: mirA(S0.start.th)};
+  S.goal = Object.assign({}, S0.goal, {x: -S0.goal.x, a: -(S0.goal.a || 0), th: mirA(S0.goal.th)});
+  return S;
+}
+const getStages = () => flip ? STAGES(car).map(mirrorStage) : STAGES(car);
+let car = CARS.picc, stages = getStages(), st = null;
+let hard = false; try { hard = localStorage.getItem('mgp_park_hard') === '1'; } catch (e) {}
+const bk = id => (hard ? 'H:' : '') + (flip ? 'F:' : '') + car.id + ':' + id;
+let best = {}; try { best = JSON.parse(localStorage.getItem('mgp_park') || '{}'); } catch (e) {}
+try { const c = localStorage.getItem('mgp_park_car'); if (CARS[c]) { car = CARS[c]; stages = getStages(); } } catch (e) {}
+// ---------------- state ----------------
+let view3d = false, tm = 0, started = false, run = null;
+const FIVE = {normal: [2, 3, 6, 13, 17], bus: [1, 2, 3, 5, 6]};
+let runBest = {}; try { runBest = JSON.parse(localStorage.getItem('mgp_park_run') || '{}'); } catch (e) {}
+const rk = kind => 'R:' + kind + ':' + (hard ? 'H' : '') + (flip ? 'F' : '') + car.id;
+let bestScore = {}; try { bestScore = JSON.parse(localStorage.getItem('mgp_park_score') || '{}'); } catch (e) {}
+// ---- prize money: the same wallet as the race (localStorage 'mgp_money') ----
+// 初クリア＝点数×50円、ベスト更新＝のびた点数×50円＋点数×5円、それ以外＝点数×5円。上級は2倍。通しを完走すると合計点×10円
+const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+function getMoney() { try { return Math.max(0, +localStorage.getItem('mgp_money') || 0); } catch (e) { return 0; } }
+function addMoney(n) { const m = getMoney() + Math.round(n); try { localStorage.setItem('mgp_money', String(m)); } catch (e) {} return m; }
+try { if (localStorage.getItem('mgp_gift_park') === null) { let g = 0; for (const k in bestScore) g += Math.max(0, bestScore[k]) * 20; localStorage.setItem('mgp_gift_park', String(g)); addMoney(g); } } catch (e) {}
+function setView3d(on) { view3d = on && !!window.PARK3D; $('cv3').hidden = !view3d; $('cam3').classList.toggle('sel', view3d); $('cam3').textContent = view3d ? '🗺 真上' : '🚗 運転席'; $('guide').hidden = view3d || hard; document.querySelector('.legend').hidden = view3d || hard; if (view3d) say('運転席モード：前の窓とルームミラー、左右のドアミラーだけで入れてみましょう', 4); }
+let pose, notch, sw, lastDir, contact, trail, hist, v = 0, moving = 0, done = false, guide = true, demo = null, flash = 0, msgT = 0;
+function reset() {
+  const keep = run && run.sid === st.id ? {tm, contact} : null;   // in a run, やり直し does not wipe the clock or the bumps
+  pose = {...st.start}; notch = 0; sw = 0; lastDir = 0; contact = 0; trail = []; hist = []; v = 0; moving = 0; done = false; demo = null; tm = 0; started = false;
+  if (keep) { tm = keep.tm; contact = keep.contact; started = tm > 0; }
+  if (run) run.sid = st.id;
+  $('demo').hidden = !!run;
+  $('clear').hidden = true; say(st.lesson, 6); hud();
+}
+function snapshot() { hist.push({pose: {...pose}, notch, sw, lastDir, trail: trail.length, contact}); if (hist.length > 60) hist.shift(); }
+function undo() {
+  const h = hist.pop(); if (!h || demo) return;
+  pose = h.pose; notch = h.notch; sw = h.sw; lastDir = h.lastDir; trail.length = h.trail; v = 0; moving = 0; done = false; $('clear').hidden = true; hud();
+}
+function say(t, s = 3) { $('say').textContent = t; $('say').hidden = !t; msgT = s; }
+const FR = ['', '1/4', '1/2', '3/4'];
+function wheelText(n) {
+  if (n === 0) return 'まっすぐ';
+  const a = Math.abs(n), w = Math.floor(a / 4), f = a % 4;
+  const t = (w ? w + (f ? 'と' + FR[f] : '') : FR[f]) + '回転';
+  return (n > 0 ? '左に' : '右に') + t + (a === car.notches ? '（いっぱい）' : '');
+}
+function hud() {
+  $('sw').textContent = sw; $('par').textContent = SOL[car.id] && SOL[car.id][st.id] ? SOL[car.id][st.id].sw : '–';
+  $('contact').textContent = contact ? '接触 ' + contact + '回' : '';
+  $('tm').textContent = '⏱ ' + tm.toFixed(2) + '秒';
+  $('wtxt').textContent = wheelText(notch);
+  const deg = Math.round(delta(car, notch) * 180 / Math.PI);
+  $('ttxt').textContent = 'タイヤ ' + (deg === 0 ? '0°' : (deg > 0 ? '左 ' : '右 ') + Math.abs(deg) + '°');
+  const bar = $('notches'); let h = '';
+  for (let k = car.notches; k >= -car.notches; k--) h += `<i class="${k === notch ? 'on' : ''}${k === 0 ? ' z' : ''}"></i>`;
+  bar.innerHTML = h;
+  $('wheel').style.transform = `rotate(${-notch * 90}deg)`;
+}
+function steer(dn) {
+  if (done || demo) return;
+  const n = Math.max(-car.notches, Math.min(car.notches, notch + dn)); if (n === notch) { say(n ? 'これ以上は切れません（いっぱい）' : ''); return; }
+  if (!moving) snapshot();
+  notch = n; hud(); tick();
+}
+function drive(dir) {
+  if (done || demo) return;
+  if (dir && !moving) {
+    snapshot();
+    if (lastDir && dir !== lastDir) { sw++; hud(); }
+    lastDir = dir;
+  }
+  moving = dir;
+}
+// ---------------- physics loop ----------------
+let lastT = performance.now(), paused = false;
+function pause(on) {
+  paused = on; moving = 0; $('pause').hidden = !on;
+  if (on) { $('pinfo').textContent = st.id + '. ' + st.name + (started ? '\n⏱ ' + tm.toFixed(2) + '秒で止まっています' : ''); $('pmenu').textContent = run ? '通しをやめてメニューへ' : 'ステージ選択へ'; $('pretry').hidden = done; }
+}
+function frame(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  try { gpPoll(dt); } catch (e) {}
+  if (!st || $('game').hidden || paused) { requestAnimationFrame(frame); return; }
+  if (demo) stepDemo(dt);
+  else {
+    if (moving) started = true;
+    if (started && !done) { tm += dt; const e = $('tm'), t = '⏱ ' + tm.toFixed(2) + '秒'; if (e.textContent !== t) e.textContent = t; }
+    const target = moving * (moving > 0 ? 1.3 : 1.0);
+    v += Math.sign(target - v) * Math.min(Math.abs(target - v), dt * 3);
+    if (Math.abs(v) > 1e-3) {
+      const ds = v * dt, n = Math.max(1, Math.ceil(Math.abs(ds) / .02));
+      for (let i = 0; i < n; i++) {
+        const p = move(car, pose, delta(car, notch), ds / n);
+        const o = hits(car, p, st.obs);
+        if (o) { v = 0; moving = 0; contact++; flash = .5; hud(); say(o.kind === 'pole' ? '電柱にぶつかりました！「1手戻す」でやり直せます' : o.kind === 'car' ? 'となりの車に当たりました！前の角の振り出しに注意' : o.kind === 'pump' ? '給油機にぶつかりました！「1手戻す」でやり直せます' : o.kind === 'pillar' ? '柱にぶつかりました！「1手戻す」でやり直せます' : 'ぶつかりました！「1手戻す」でやり直せます', 3.5); try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} break; }
+        pose = p;
+        const c = Math.cos(pose.th), s = Math.sin(pose.th), hw = car.track / 2;
+        if (!trail.length || Math.hypot(trail[trail.length - 1][0] - pose.x, trail[trail.length - 1][1] - pose.y) > .12)
+          trail.push([pose.x - s * hw, pose.y + c * hw, pose.x + s * hw, pose.y - c * hw]);
+      }
+    }
+    if (!moving && Math.abs(v) < .01 && !done && inGoal(car, pose, st)) {
+      if (notch !== 0) { if (msgT <= 0) say('枠に入りました。最後にハンドルをまっすぐに戻しましょう', 2); }
+      else finish();
+    }
+  }
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('say').hidden = true; }
+  if (flash > 0) flash -= dt;
+  if (view3d && window.PARK3D) { try { PARK3D.render({car, st, pose, notch}); } catch (e) { console.error(e); view3d = false; setView3d(false); say('運転席モードを表示できませんでした'); } } else draw();
+  requestAnimationFrame(frame);
+}
+function tick() { draw(); }
+function parTime() {   // a fair target time from the model answer: driving at the game's speeds + stops to switch direction / turn the wheel
+  const s = SOL[car.id] && SOL[car.id][st.id]; if (!s) return 40;
+  let t = 3, ln = s.path[0][4];
+  for (let i = 1; i < s.path.length; i++) { const [x, y, , d, n] = s.path[i], q = s.path[i - 1]; t += Math.hypot(x - q[0], y - q[1]) / (d > 0 ? 1.3 : 1.0) + Math.abs(n - ln) * .35; ln = n; }
+  return t + s.sw * 2.5;
+}
+function finish() {
+  done = true; const par = SOL[car.id] && SOL[car.id][st.id] ? SOL[car.id][st.id].sw : sw;
+  const stars = contact === 0 && sw <= par ? 3 : contact <= 1 && sw <= par + 2 ? 2 : 1;
+  const k = bk(st.id); best[k] = Math.max(best[k] || 0, stars); try { localStorage.setItem('mgp_park', JSON.stringify(best)); } catch (e) {}
+  $('cstars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  // ---- score, weighted like real parking: never touch anything >> a tidy, straight finish > few moves ≈ not dawdling ----
+  const pt = parTime(), parN = SOL[car.id] && SOL[car.id][st.id] ? SOL[car.id][st.id].sw : sw;
+  const pBump = -1000 * contact;                                                   // one touch wipes out the base score
+  const pSw = sw < parN ? 200 * (parN - sw) : -100 * (sw - parN);                  // an extra 切り返し is a safe choice, so only a small cost
+  const g = st.goal, off = (car.WB + car.fo - car.ro) / 2, cx = pose.x + Math.cos(pose.th) * off, cy = pose.y + Math.sin(pose.th) * off;
+  const lat = Math.abs(-(cx - g.x) * Math.sin(g.th) + (cy - g.y) * Math.cos(g.th));   // sideways distance from the middle of the space
+  const angDeg = Math.abs(PARK.angDiff(pose.th, g.th)) * 180 / Math.PI;
+  const pFit = Math.round(150 * Math.max(0, 1 - lat / .6) + 150 * Math.max(0, 1 - angDeg / 5));
+  const pTime = Math.round(300 * pt / Math.max(tm, pt * .6));                     // target time = 300, faster gives a little more (max 500)
+  const score = 1000 + pBump + pSw + pFit + pTime, prev = k in bestScore ? bestScore[k] : null, isBest = prev === null || score > prev;   // can go below zero
+  if (isBest) { bestScore[k] = score; try { localStorage.setItem('mgp_park_score', JSON.stringify(bestScore)); } catch (e) {} }
+  const pos = Math.max(0, score), hx = hard ? 2 : 1;
+  const prize = (prev === null ? pos * 50 : isBest ? (score - Math.max(0, prev)) * 50 + pos * 5 : pos * 5) * hx;
+  const prizeWhy = prev === null ? '初クリア' : isBest ? 'ベスト更新' : 'クリア';
+  let money = addMoney(prize);
+  const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
+  $('cinfo').innerHTML = `<div class="score">${score}<small>点</small>${isBest ? '<span class="nb">ベスト更新！</span>' : `<span class="pb">ベスト ${prev}点</span>`}</div>` +
+    `<table class="sc"><tr><td>基本点</td><td>1000</td></tr><tr><td>切り返し ${sw}回（目標 ${par}回）</td><td>${sg(pSw)}</td></tr><tr><td>接触 ${contact}回</td><td>${sg(pBump)}</td></tr><tr><td>仕上がり（中央から${Math.round(lat * 100)}cm・傾き${angDeg.toFixed(1)}°）</td><td>${sg(pFit)}</td></tr><tr><td>タイム ${tm.toFixed(2)}秒（目安 ${pt.toFixed(1)}秒＝300点）</td><td>${sg(pTime)}</td></tr></table>` +
+    (sw < par && !contact ? '目標より少ない回数！大きくプラスです。' : stars === 3 ? 'おみごと！目標どおりです。' : sw > par ? `あと${sw - par}回少なくできます。「模範解答」で動きを見てみましょう。` : '次はぶつからずに入れてみましょう。') +
+    `<div class="prize">💴 ${prizeWhy}の賞金 <b>+${yen(prize)}</b>${hard ? '（上級×2）' : ''}<br><small>所持金 ${yen(money)}（レースで車が買えます）</small></div>`;
+  $('cdemo').hidden = $('cretry').hidden = !!run; $('cmenu').textContent = run ? 'やめる' : 'ステージ選択へ'; $('cnext').textContent = '次のステージへ';
+  if (run) {
+    run.total += score; run.time += tm; run.bumps += contact; run.idx++; run.sid = null;
+    const n = run.list.length, last = run.idx >= n;
+    let h = `<div class="runbar">${run.title} ${run.idx}/${n}　合計 <b>${run.total}点</b>　⏱ ${run.time.toFixed(1)}秒</div>`;
+    if (last) {
+      const key = rk(run.kind), pb = runBest[key], nb = !pb || run.total > pb.score;
+      if (nb) { runBest[key] = {score: run.total, time: +run.time.toFixed(1)}; try { localStorage.setItem('mgp_park_run', JSON.stringify(runBest)); } catch (e) {} }
+      const rp = Math.max(0, run.total) * 10 * (hard ? 2 : 1); money = addMoney(rp);
+      h += `<div class="runend">🏁 ${run.title} 完走！<div class="score">${run.total}<small>点</small></div>⏱ ${run.time.toFixed(1)}秒　接触 ${run.bumps}回<br>${nb ? '<span class="nb">記録更新！</span>' : `記録 ${pb.score}点（${pb.time}秒）`}<br>💴 完走ボーナス +${yen(rp)}　所持金 ${yen(money)}</div>`;
+      $('cmenu').textContent = 'メニューへ';
+    } else $('cnext').textContent = `次へ（${run.idx + 1}/${n}）`;
+    $('cinfo').innerHTML = h + $('cinfo').innerHTML;
+    $('cnext').hidden = last;
+  } else $('cnext').hidden = st.id >= stages.length;
+  $('clear').hidden = false;
+}
+// ---------------- demo (model answer) ----------------
+function startDemo() {
+  let s = SOL[car.id] && SOL[car.id][st.id]; if (!s) { say('このステージの模範解答はまだありません'); return; }
+  if (st.flipped) s = {sw: s.sw, path: s.path.map(([x, y, th, d, n]) => [-x, y, Math.PI - th, d, -n])};
+  reset(); $('clear').hidden = true;
+  demo = {path: s.path, i: 0, p: {x: s.path[0][0], y: s.path[0][1], th: s.path[0][2]}, rem: 0, sw: 0, last: 0};
+  pose = {...demo.p}; say('模範解答を再生中…', 2);
+}
+function stepDemo(dt) {
+  const D = demo; if (D.i >= D.path.length - 1) { demo = null; say('模範解答はここまで。やってみましょう！', 3); reset(); return; }
+  const nx = D.path[D.i + 1], dir = nx[3], n = nx[4];
+  if (notch !== n) { notch += Math.sign(n - notch); hud(); D.wait = .18; }
+  if (D.wait > 0) { D.wait -= dt; return; }
+  if (D.last && dir !== D.last) { sw++; hud(); D.last = dir; D.wait = .5; return; }
+  D.last = dir;
+  if (!D.rem) D.rem = .5;
+  const ds = Math.min(D.rem, dt * 1.6); D.rem -= ds;
+  pose = move(car, pose, delta(car, notch), dir * ds);
+  const c = Math.cos(pose.th), s = Math.sin(pose.th), hw = car.track / 2;
+  trail.push([pose.x - s * hw, pose.y + c * hw, pose.x + s * hw, pose.y - c * hw]);
+  if (D.rem <= 1e-6) { D.rem = 0; D.i++; pose = {x: D.path[D.i][0], y: D.path[D.i][1], th: D.path[D.i][2]}; }
+}
+// ---------------- drawing ----------------
+const cv = $('cv'), g = cv.getContext('2d');
+let S = 20, OX = 0, OY = 0;
+function fit() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const vw = st.view.x1 - st.view.x0, vh = st.view.y1 - st.view.y0;
+  S = Math.min(cv.width / vw, cv.height / vh) * .96;
+  OX = (cv.width - vw * S) / 2 - st.view.x0 * S; OY = (cv.height + vh * S) / 2 + st.view.y0 * S;
+}
+const X = x => OX + x * S, Y = y => OY - y * S;
+function poly(P) { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); }
+function rrect(o, rad, fill, stroke) {
+  g.save(); g.translate(X(o.x), Y(o.y)); g.rotate(-(o.a || 0));
+  const w = o.w * S, h = o.h * S, r = rad * S;
+  g.beginPath(); g.moveTo(-w / 2 + r, -h / 2); g.arcTo(w / 2, -h / 2, w / 2, h / 2, r); g.arcTo(w / 2, h / 2, -w / 2, h / 2, r); g.arcTo(-w / 2, h / 2, -w / 2, -h / 2, r); g.arcTo(-w / 2, -h / 2, w / 2, -h / 2, r); g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); }
+  g.restore();
+}
+const PCOL = ['#5b6b7a', '#c9c3b5', '#2e4b8a', '#7a2a2a', '#3c3c3c', '#8aa0a8', '#6b5b3a'];
+function drawParked(o, i) {
+  rrect(o, .35, o.col || PCOL[i % PCOL.length], 'rgba(0,0,0,.35)');
+  g.save(); g.translate(X(o.x), Y(o.y)); g.rotate(-(o.a || 0));
+  g.fillStyle = 'rgba(20,30,40,.55)'; g.fillRect(-o.w * .08 * S, -o.h * .38 * S, o.w * .38 * S, o.h * .76 * S);
+  g.restore();
+}
+function drawCar(p, alpha = 1) {
+  g.save(); g.globalAlpha = alpha; g.translate(X(p.x), Y(p.y)); g.rotate(-p.th);
+  const L = car.L * S, W = car.W * S, r0 = -car.ro * S, wb = car.WB * S, tw = car.track / 2 * S, wr = (car.big ? .5 : .29) * S, ww = (car.big ? .28 : .18) * S;
+  const wheel = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(-a); g.fillStyle = '#111'; g.fillRect(-wr, -ww / 2, wr * 2, ww); g.restore(); };
+  wheel(0, tw, 0); wheel(0, -tw, 0); const d = delta(car, notch); wheel(wb, -tw, d); wheel(wb, tw, d);
+  g.beginPath(); const rr = .4 * S; g.moveTo(r0 + rr, -W / 2); g.arcTo(r0 + L, -W / 2, r0 + L, W / 2, rr); g.arcTo(r0 + L, W / 2, r0, W / 2, rr); g.arcTo(r0, W / 2, r0, -W / 2, rr * .7); g.arcTo(r0, -W / 2, r0 + L, -W / 2, rr * .7); g.closePath();
+  g.fillStyle = car.body; g.fill(); g.strokeStyle = flash > 0 ? '#ff2a2a' : 'rgba(0,0,0,.5)'; g.lineWidth = flash > 0 ? 4 : 1.5; g.stroke();
+  // windscreen, roof, rear window
+  if (car.big) {   // bus seen from above: big front glass, white roof with a green band, roof-top air-con units
+    g.fillStyle = '#1d2a33'; g.fillRect(r0 + L - .45 * S, -W * .44, .38 * S, W * .88);
+    g.fillStyle = car.roof; g.fillRect(r0 + .15 * S, -W * .5, L - .6 * S, W * .12); g.fillRect(r0 + .15 * S, W * .38, L - .6 * S, W * .12);
+    g.fillStyle = '#c9cfd3'; g.fillRect(r0 + L * .45, -W * .3, L * .22, W * .6); g.fillRect(r0 + L * .12, -W * .22, L * .12, W * .44);
+  } else {
+  g.fillStyle = '#1d2a33'; g.fillRect(r0 + L * .62, -W * .4, L * .13, W * .8); g.fillRect(r0 + L * .1, -W * .38, L * .09, W * .76);
+  g.fillStyle = car.roof; g.fillRect(r0 + L * .19, -W * .42, L * .43, W * .84);
+  }
+  // headlights
+  g.fillStyle = '#fff6c8'; g.fillRect(r0 + L - .1 * S, W * .28, .1 * S, W * .14); g.fillRect(r0 + L - .1 * S, -W * .42, .1 * S, W * .14);
+  g.fillStyle = '#c21818'; g.fillRect(r0, W * .3, .08 * S, W * .12); g.fillRect(r0, -W * .42, .08 * S, W * .12);
+  // rear axle marker (pivot)
+  g.fillStyle = 'rgba(255,214,0,.9)'; g.beginPath(); g.arc(0, 0, .12 * S, 0, 7); g.fill();
+  g.restore();
+}
+function predict(dir) {
+  // paths of the rear inner wheel and the front outer corner for 3.5 m
+  const d = delta(car, notch), out = [[], [], []]; let p = {...pose};
+  const side = notch >= 0 ? 1 : -1;
+  for (let s = 0; s <= 3.5; s += .1) {
+    const c = Math.cos(p.th), sn = Math.sin(p.th), hw = car.track / 2, f = car.WB + car.fo, h = car.W / 2;
+    out[0].push([p.x - sn * hw * side, p.y + c * hw * side]);                 // inner rear wheel
+    out[1].push([p.x + c * f + sn * h * side, p.y + sn * f - c * h * side]);  // outer front corner
+    out[2].push([p.x + sn * hw * side, p.y - c * hw * side]);                 // outer rear wheel
+    p = move(car, p, d, dir * .1);
+  }
+  return out;
+}
+function line(P, col, w, dash) { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
+function draw() {
+  if (!st) return;
+  g.fillStyle = '#5d6166'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#6b7075'; g.fillRect(X(st.view.x0), Y(st.view.y1), (st.view.x1 - st.view.x0) * S, (st.view.y1 - st.view.y0) * S);
+  // 1 m grid
+  g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1;
+  for (let x = Math.ceil(st.view.x0); x <= st.view.x1; x++) { g.beginPath(); g.moveTo(X(x), Y(st.view.y0)); g.lineTo(X(x), Y(st.view.y1)); g.stroke(); }
+  for (let y = Math.ceil(st.view.y0); y <= st.view.y1; y++) { g.beginPath(); g.moveTo(X(st.view.x0), Y(y)); g.lineTo(X(st.view.x1), Y(y)); g.stroke(); }
+  // goal
+  const gl = st.goal; rrect(gl, .1, 'rgba(80,220,120,.18)');
+  g.save(); g.setLineDash([8, 6]); rrect(gl, .1, null, 'rgba(120,255,160,.9)'); g.restore();
+  // arrow showing the goal direction (front of the car)
+  g.save(); g.translate(X(gl.x), Y(gl.y)); g.rotate(-gl.th); g.fillStyle = 'rgba(120,255,160,.6)';
+  g.beginPath(); g.moveTo(.9 * S, 0); g.lineTo(.2 * S, .45 * S); g.lineTo(.2 * S, -.45 * S); g.fill(); g.restore();
+  // painted lines
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(2, .12 * S);
+  for (const [a, b, c, d] of st.lines) { g.beginPath(); g.moveTo(X(a), Y(b)); g.lineTo(X(c), Y(d)); g.stroke(); }
+  // trail
+  g.fillStyle = 'rgba(20,20,20,.35)';
+  for (const [a, b, c, d] of trail) { g.fillRect(X(a) - 1.5, Y(b) - 1.5, 3, 3); g.fillRect(X(c) - 1.5, Y(d) - 1.5, 3, 3); }
+  // obstacles
+  st.obs.forEach((o, i) => {
+    if (o.r) { g.fillStyle = '#9a9a9a'; g.beginPath(); g.arc(X(o.x), Y(o.y), o.r * S, 0, 7); g.fill(); g.strokeStyle = '#333'; g.stroke(); g.fillStyle = '#fff'; g.font = `${Math.max(10, .35 * S)}px sans-serif`; g.fillText('電柱', X(o.x) + o.r * S + 3, Y(o.y) + 4); }
+    else if (o.kind === 'car') drawParked(o, i);
+    else if (o.kind === 'kerb') rrect(o, 0, '#a7a49a', '#7c796f');
+    else if (o.kind === 'pump') { rrect(o, 0, '#d9d4c8', '#6a655a'); g.fillStyle = '#d8261e'; for (const dx of [-.28, .28]) g.fillRect(X(o.x + dx * o.w) - .35 * S, Y(o.y) - .3 * S, .7 * S, .6 * S); g.fillStyle = '#fff'; g.font = `bold ${Math.max(10, .32 * S)}px sans-serif`; g.textAlign = 'center'; g.fillText('給油機', X(o.x), Y(o.y) + .12 * S); g.textAlign = 'left'; }
+    else if (o.kind === 'pillar') rrect(o, 0, '#c9c4b6', '#4a463e');
+    else if (o.kind === 'shop') { rrect(o, 0, o.col || '#3d6fb0', o.edge || '#22406a'); g.fillStyle = '#fff'; g.font = `bold ${Math.max(11, .5 * S)}px sans-serif`; g.textAlign = 'center'; g.fillText(o.label || 'コンビニ', X(o.x), Y(o.y) + .2 * S); if (o.label === 'お店') { g.fillStyle = '#ffcf3a'; g.fillText('窓口', X(o.x + o.w * .05), Y(o.y + o.h / 2) + .7 * S); } g.textAlign = 'left'; }
+    else rrect(o, 0, '#8d8a80', '#5f5c54');
+  });
+  // prediction
+  if (guide && !demo && !done) {
+    const F = predict(1), B = predict(-1);
+    line(F[0], 'rgba(90,170,255,.8)', 2.5); line(F[1], 'rgba(90,170,255,.9)', 2.5, [6, 5]);
+    line(B[0], 'rgba(255,170,60,.85)', 2.5); line(B[1], 'rgba(255,170,60,.95)', 2.5, [6, 5]);
+  }
+  drawCar(pose);
+  // scale bar
+  g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * Math.min(2, devicePixelRatio || 1)}px sans-serif`; g.fillText('1m', 14 + S, cv.height - 10);
+}
+// ---------------- screens ----------------
+function drawMenu() {
+  $('wallet').innerHTML = `💴 所持金 <b>${yen(getMoney())}</b>　初クリアとベスト更新で賞金。たまったお金はレースで車を買うのに使えます`;
+  $('carsel').innerHTML = Object.values(CARS).map(c => `<button class="chip${c === car ? ' sel' : ''}" data-c="${c.id}"><span class="sw" style="background:${c.body};border-top:4px solid ${c.roof}"></span>${c.name}<small>最小回転半径 ${c.R}m・全長 ${c.L.toFixed(2)}m</small></button>`).join('');
+  document.querySelectorAll('#carsel .chip').forEach(b => b.onclick = () => { car = CARS[b.dataset.c]; stages = getStages(); try { localStorage.setItem('mgp_park_car', car.id); } catch (e) {} drawMenu(); });
+  $('stlist').innerHTML = stages.map(s => {
+    const sc = bestScore[bk(s.id)], b = best[bk(s.id)] || 0, par = SOL[car.id] && SOL[car.id][s.id] ? SOL[car.id][s.id].sw : '–';
+    return `<button class="stb" data-s="${s.id}"><b>${s.id}. ${s.name}</b><span>${s.sub}・目標の切り返し ${par}回${sc != null ? '・<b class="bs">ベスト ' + sc + '点</b>' : ''}</span><em>${'★'.repeat(b)}${'☆'.repeat(3 - b)}</em></button>`;
+  }).join('');
+  document.querySelectorAll('.stb').forEach(b => b.onclick = () => { run = null; play(+b.dataset.s); });
+  const tag = `【${car.name}${hard ? '・上級' : ''}${flip ? '・左右反転' : ''}の記録】`;
+  $('lblrun').textContent = 'チャレンジ ' + tag; $('lblst').textContent = 'ステージごと ' + tag;
+  const five = FIVE[car.big ? 'bus' : 'normal'], rec = kind => { const r = runBest[rk(kind)]; return r ? `<b class="bs">記録 ${r.score}点・${r.time}秒</b>` : '<span>記録なし</span>'; };
+  $('runs').innerHTML = `<button class="stb run" data-r="all"><b>🏁 全ステージ通し</b><span>${stages.length}ステージを続けて。合計点で勝負</span><span>${rec('all')}</span></button>` +
+    `<button class="stb run" data-r="five"><b>⭐ 選ばれし5ステージ</b><span>${five.map(i => stages.find(s => s.id === i).name).join('・')}</span><span>${rec('five')}</span></button>`;
+  document.querySelectorAll('.stb.run').forEach(b => b.onclick = () => startRun(b.dataset.r));
+  $('flipsel').classList.toggle('sel', flip); $('flipsel').onclick = () => { flip = !flip; stages = getStages(); try { localStorage.setItem('mgp_park_flip', flip ? '1' : '0'); } catch (e) {} drawMenu(); };
+  document.querySelectorAll('#modesel .chip').forEach(b => { b.classList.toggle('sel', +b.dataset.m === +hard); b.onclick = () => { hard = b.dataset.m === '1'; try { localStorage.setItem('mgp_park_hard', hard ? '1' : '0'); } catch (e) {} drawMenu(); }; });
+}
+function play(id) {
+  st = stages.find(s => s.id === id); $('menu').hidden = true; $('game').hidden = false;
+  $('stname').innerHTML = st.id + '. ' + st.name + (hard ? '<span class="hardtag">上級</span>' : '') + (flip ? '<span class="hardtag" style="background:#3a6fc0">反転</span>' : ''); fit(); reset();
+  guide = !hard; $('guide').classList.toggle('sel', guide); if (window.PARK3D) PARK3D.reset(); setView3d(view3d);
+}
+function toMenu() { run = null; $('demo').hidden = false; $('game').hidden = true; $('menu').hidden = false; $('clear').hidden = true; $('cv3').hidden = true; demo = null; drawMenu(); }
+// ---------------- input ----------------
+const hold = (el, on, off) => {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); on(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { el.classList.remove('on'); off && off(); });
+};
+hold($('bL'), () => steer(1)); hold($('bR'), () => steer(-1));
+// drag the big steering wheel with a thumb: every 90 degrees of rotation = one 1/4-turn notch
+{
+  const W = $('wheel'); let a0 = null, acc = 0, pid = null;
+  const ang = e => { const r = W.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+  W.addEventListener('pointerdown', e => { e.preventDefault(); W.setPointerCapture(e.pointerId); pid = e.pointerId; a0 = ang(e); acc = 0; W.classList.add('drag'); });
+  W.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid || a0 === null) return;
+    const a = ang(e); let d = a - a0; if (d > 180) d -= 360; if (d < -180) d += 360; a0 = a; acc += d;
+    while (acc >= 55) { const n0 = notch; steer(-1); acc -= 90; if (notch === n0) { acc = Math.min(acc, 20); break; } try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
+    while (acc <= -55) { const n0 = notch; steer(1); acc += 90; if (notch === n0) { acc = Math.max(acc, -20); break; } try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
+    W.style.transform = `rotate(${-notch * 90 + acc}deg)`;
+  });
+  const end = e => { if (e.pointerId !== pid) return; pid = null; a0 = null; acc = 0; W.classList.remove('drag'); W.style.transform = `rotate(${-notch * 90}deg)`; };
+  W.addEventListener('pointerup', end); W.addEventListener('pointercancel', end); W.addEventListener('lostpointercapture', end);
+}
+hold($('bF'), () => drive(1), () => { moving = 0; }); hold($('bB'), () => drive(-1), () => { moving = 0; });
+$('undo').onclick = undo; $('retry').onclick = reset; $('demo').onclick = startDemo; $('cdemo').onclick = startDemo;
+$('cam3').onclick = () => setView3d(!view3d);
+$('guide').onclick = () => { guide = !guide; $('guide').classList.toggle('sel', guide); };
+$('tip').onclick = () => say(st.lesson, 7);
+$('back').onclick = () => { if (!$('clear').hidden) return toMenu(); pause(true); };
+$('presume').onclick = () => pause(false); $('pretry').onclick = () => { pause(false); reset(); }; $('pmenu').onclick = () => { pause(false); toMenu(); }; $('cmenu').onclick = toMenu; $('cretry').onclick = reset;
+$('cnext').onclick = () => run ? play(run.list[run.idx]) : play(st.id + 1);
+function startRun(kind) {
+  const list = kind === 'all' ? stages.map(s => s.id) : FIVE[car.big ? 'bus' : 'normal'];
+  run = {kind, list, idx: 0, total: 0, time: 0, bumps: 0, sid: null, title: kind === 'all' ? '全ステージ通し' : '選ばれし5ステージ'};
+  play(list[0]);
+}
+const K = {};
+addEventListener('keydown', e => {
+  if ($('game').hidden || K[e.code]) return;
+  if (e.code === 'Escape' || e.code === 'KeyP') { if ($('clear').hidden) pause(!paused); e.preventDefault(); return; }
+  if (paused) return; K[e.code] = 1;
+  if (e.code === 'ArrowLeft') steer(1); else if (e.code === 'ArrowRight') steer(-1);
+  else if (e.code === 'ArrowUp') drive(1); else if (e.code === 'ArrowDown') drive(-1);
+  else if (e.code === 'KeyZ') undo(); else if (e.code === 'KeyR') reset(); else return;
+  e.preventDefault();
+});
+addEventListener('keyup', e => { K[e.code] = 0; if (e.code === 'ArrowUp' || e.code === 'ArrowDown') moving = 0; });
+addEventListener('resize', () => { if (st) fit(); });
+document.addEventListener('contextmenu', e => { if (!$('game').hidden) e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (!$('game').hidden) e.preventDefault(); });
+// ---------------- game controller (Switch Pro コントローラー / Joy-Con / PS / Xbox) ----------------
+// 標準配置：0=下(B) 1=右(A) 2=左(Y) 3=上(X) 4=L 5=R 6=ZL 7=ZR 8=− 9=＋ 12〜15=十字キー
+// 運転中：←→（十字キー・スティック）＝ハンドルを1/4回転、A／ZR／スティック上＝前進、B／ZL／スティック下＝バック、
+// L＝1手戻す、−＝やり直し、R＝運転席の視点、X＝予想線、＋＝一時停止。メニューはスティックで選んでA、Bでもどる
+const gp = {prev: [], sx: 0, rep: 0, repFirst: true, focus: null, idx: 0, drive: 0};
+addEventListener('gamepadconnected', () => say('🎮 コントローラーをつなぎました', 2));
+function gpTargets() {
+  const root = !$('pause').hidden ? $('pause') : !$('clear').hidden ? $('clear') : !$('menu').hidden ? $('menu') : null;
+  if (!root) return [];
+  return [...root.querySelectorAll('button, a')].filter(b => b.offsetParent !== null && !b.disabled);
+}
+function gpFocus(b) {
+  if (gp.focus) gp.focus.classList.remove('gpfocus');
+  gp.focus = b; if (b) { b.classList.add('gpfocus'); b.scrollIntoView({block: 'nearest'}); gp.idx = Math.max(0, gpTargets().indexOf(b)); }
+}
+function gpPoll(dt) {
+  const list = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  if (!list.length) return;
+  const B = [], ax = [0, 0];
+  for (const g of list) {
+    g.buttons.forEach((b, i) => { B[i] = B[i] || b.pressed || b.value > .5; });
+    if (Math.abs(g.axes[0] || 0) > Math.abs(ax[0])) ax[0] = g.axes[0] || 0;
+    if (Math.abs(g.axes[1] || 0) > Math.abs(ax[1])) ax[1] = g.axes[1] || 0;
+  }
+  const hit = i => B[i] && !gp.prev[i];
+  const sx = (Math.abs(ax[0]) > .6 ? Math.sign(ax[0]) : 0) || (B[15] ? 1 : B[14] ? -1 : 0);
+  const sy = (Math.abs(ax[1]) > .6 ? Math.sign(ax[1]) : 0) || (B[13] ? 1 : B[12] ? -1 : 0);
+  const playing = !$('game').hidden && $('clear').hidden && !paused;
+  if (playing) {
+    gpFocus(null);
+    if (sx && sx !== gp.sx) steer(-sx);   // one quarter turn per push (← = 左に切る)
+    gp.sx = sx;
+    const d = B[1] || B[7] || (sy < 0 && Math.abs(ax[1]) > .6) ? 1 : B[0] || B[6] || (sy > 0 && Math.abs(ax[1]) > .6) ? -1 : 0;
+    if (d && d !== gp.drive) drive(d);
+    if (!d && gp.drive) moving = 0;
+    gp.drive = d;
+    if (hit(4)) undo(); if (hit(8)) reset(); if (hit(5)) setView3d(!view3d); if (hit(3)) $('guide').click();
+    if (hit(9)) pause(true);
+    gp.prev = B; return;
+  }
+  if (gp.drive) { moving = 0; gp.drive = 0; }
+  gp.sx = sx;
+  if (hit(9) && paused) { pause(false); gp.prev = B; return; }
+  const dir = sy || sx;
+  if (dir) { gp.rep -= dt; if (gp.rep <= 0) { const t = gpTargets(); if (t.length) { let i = t.indexOf(gp.focus); i = i < 0 ? (dir > 0 ? 0 : t.length - 1) : Math.max(0, Math.min(t.length - 1, i + dir)); gpFocus(t[i]); } gp.rep = gp.repFirst ? .32 : .16; gp.repFirst = false; } }
+  else { gp.rep = 0; gp.repFirst = true; }
+  if (hit(1)) { const t = gpTargets(); if (!t.includes(gp.focus)) gpFocus(t.find(b => /^(cnext|presume)$/.test(b.id) && !b.hidden) || t[0]); else gp.focus.click(); }
+  if (hit(0)) { if (paused) pause(false); else if (!$('clear').hidden) toMenu(); }
+  if (gp.focus && !gpTargets().includes(gp.focus)) { const t = gpTargets(); gpFocus(!gp.focus.isConnected && t.length ? t[Math.min(gp.idx, t.length - 1)] : null); }
+  gp.prev = B;
+}
+drawMenu(); requestAnimationFrame(frame);
+window.__park = {get pose() { return pose; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
+})();
+</script>
+</body>
+</html>
