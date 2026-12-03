@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月3日 23:39（Ver.29） -->
+<!-- ミニ・グランプリ 更新：2026年12月3日 23:51（Ver.30） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,6 +58,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn.Y{left:0;top:58px;background:rgba(40,130,255,.5)}
 .btn.K{right:0;bottom:0;width:52px;height:52px;font-size:12px;background:rgba(120,120,130,.55)}
 .nopad .pad{display:none!important}
+.calbtn{margin-left:4px;padding:3px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:12px;cursor:pointer}
 .btn.on{filter:brightness(1.6);transform:scale(.95)}
 .btn.A.lock{background:rgba(255,60,40,.95);box-shadow:0 0 18px rgba(255,90,60,.9);border-color:#fff}.btn small{font-size:11px;font-weight:900;color:#ffe38a}
 .col{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -185,6 +186,7 @@ tr.me td{color:var(--gold);font-weight:800}
     <button class="go" id="resume">つづける</button>
     <button class="go2" id="restart">このレースを最初から</button>
     <button class="go2" id="padToggle">📱 画面のボタンを隠す</button>
+    <button class="go2" id="calBtn2">🎮 コントローラーのボタン位置を合わせる</button>
     <button class="go2" id="quit">タイトルへ</button>
     <details class="how2" style="margin-top:12px"><summary>操作方法</summary><div class="how howtxt"></div></details>
     <details class="how2"><summary>ライバル紹介</summary><div class="rivals" id="rivals2"></div></details>
@@ -197,7 +199,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月3日 23:39（Ver.29）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月3日 23:51（Ver.30）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1222,10 +1224,36 @@ function gpMove(d) {
   let i = t.indexOf(gp.focus); i = i < 0 ? (d > 0 ? 0 : t.length - 1) : Math.max(0, Math.min(t.length - 1, i + d));
   gpFocus(t[i]);
 }
+// 右手の4つのボタンの位置：コントローラーやiPhone/Macで番号の並びがちがうので、実際に押してもらって合わせる
+let FACE = {R: 1, D: 0, L: 2, U: 3}, faceSaved = false;
+try { const f = JSON.parse(localStorage.getItem('mgp_face') || 'null'); if (f && [f.R, f.D, f.L, f.U].every(n => Number.isInteger(n))) { FACE = f; faceSaved = true; } } catch (e) {}
+const CAL_STEPS = [['R', '右'], ['D', '下'], ['L', '左'], ['U', '上']];
+function gpCalStart() {
+  gp.cal = {step: 0, got: {}};
+  let el = $('gpCal');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'gpCal';
+    el.style.cssText = 'position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,10,16,.82);color:#fff;text-align:center;font-weight:800;padding:16px';
+    el.onclick = () => gpCalEnd(false); document.body.appendChild(el);
+  }
+  el.hidden = false; gpCalDraw();
+}
+function gpCalDraw() {
+  const el = $('gpCal'); if (!el || !gp.cal) return;
+  const dots = k => `<span style="display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;margin:2px;border:2px solid #fff;background:${CAL_STEPS[gp.cal.step] && CAL_STEPS[gp.cal.step][0] === k ? '#e0261e' : gp.cal.got[k] !== undefined ? '#3a8f4a' : 'transparent'}">${gp.cal.got[k] !== undefined ? '✓' : ''}</span>`;
+  el.innerHTML = `<div><div style="font-size:15px;color:#ffcf3a;margin-bottom:8px">🎮 ボタンの位置合わせ（${gp.cal.step + 1}／4）</div>
+    <div style="font-size:26px;margin-bottom:14px">右手の4つのボタンのうち<br><b style="color:#ff6b5e;font-size:34px">「${CAL_STEPS[gp.cal.step][1]}」</b>のボタンを押してください</div>
+    <div style="line-height:1">${dots('U')}<br>${dots('L')}<span style="display:inline-block;width:38px"></span>${dots('R')}<br>${dots('D')}</div>
+    <div style="font-size:12px;color:#aab;margin-top:14px">画面をタップするとやめます</div></div>`;
+}
+function gpCalEnd(ok) {
+  if (ok) { FACE = {R: gp.cal.got.R, D: gp.cal.got.D, L: gp.cal.got.L, U: gp.cal.got.U}; faceSaved = true; try { localStorage.setItem('mgp_face', JSON.stringify(FACE)); } catch (e) {} toast('🎮 ボタンの位置を覚えました'); }
+  gp.cal = null; const el = $('gpCal'); if (el) el.hidden = true;
+}
 function gpPoll(dt) {
   const list = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
   const st = !navigator.getGamepads ? '🎮 この開き方ではコントローラーが使えません' : list.length ? '🎮 コントローラー：つながっています（' + list.length + '台）' : (isTouch ? '🎮 コントローラー：まだ見つかりません（つないだらボタンを押してください）' : '');
-  if (st !== gp.stat) { gp.stat = st; const e = $('gpStat'); if (e) e.textContent = st; }
+  if (st !== gp.stat) { gp.stat = st; const e = $('gpStat'); if (e) { e.textContent = st; if (list.length) { const b = document.createElement('button'); b.className = 'calbtn'; b.textContent = 'ボタンの位置を合わせる'; b.onclick = gpCalStart; e.append(' ', b); } } }
   if (!list.length) { gp.steer = gp.gas = gp.brake = gp.back = gp.drift = gp.item = 0; if (gpMode) setGpMode(false); return; }
   // merge every connected controller (a Joy-Con pair can show up as two)
   const B = [], ax = [0, 0];
@@ -1237,8 +1265,17 @@ function gpPoll(dt) {
   const dz = v => Math.abs(v) < .18 ? 0 : (v - Math.sign(v) * .18) / .82;
   const sx = dz(ax[0]) + (B[15] ? 1 : 0) - (B[14] ? 1 : 0), sy = dz(ax[1]) + (B[13] ? 1 : 0) - (B[12] ? 1 : 0);
   const hit = i => B[i] && !gp.prev[i];
+  if (gp.cal) {   // 位置合わせ中：押されたボタンを順番に覚える
+    for (let i = 0; i < 12; i++) if (hit(i) && !Object.values(gp.cal.got).includes(i)) {
+      gp.cal.got[CAL_STEPS[gp.cal.step][0]] = i; gp.cal.step++; audio.beep(660 + gp.cal.step * 110, .08, 'square', .1);
+      if (gp.cal.step >= 4) gpCalEnd(true); else gpCalDraw();
+      break;
+    }
+    gp.steer = gp.gas = gp.brake = gp.back = gp.drift = gp.item = 0; gp.prev = B; return;
+  }
+  if (!faceSaved && !gp.calAsked && B.some(Boolean)) { gp.calAsked = true; gp.prev = B; gpCalStart(); return; }
   // レース中：下＝アクセル 左＝ブレーキ 上＝バック 右＝アイテム、L・R＝ドリフト、ZR＝アクセル ZL＝ブレーキ
-  gp.steer = Math.max(-1, Math.min(1, -sx)); gp.gas = B[0] || B[7] ? 1 : 0; gp.brake = B[2] || B[6] ? 1 : 0; gp.back = B[3] ? 1 : 0; gp.drift = B[4] || B[5] ? 1 : 0; gp.item = B[1] ? 1 : 0;
+  gp.steer = Math.max(-1, Math.min(1, -sx)); gp.gas = B[FACE.D] || B[7] ? 1 : 0; gp.brake = B[FACE.L] || B[6] ? 1 : 0; gp.back = B[FACE.U] ? 1 : 0; gp.drift = B[4] || B[5] ? 1 : 0; gp.item = B[FACE.R] ? 1 : 0;
   if (!gpMode && (B.some(Boolean) || Math.abs(sx) > .5)) setGpMode(true);
   const racing = state === 'race' || state === 'count';
   if (B.some(Boolean)) audio.unlock();
@@ -1257,8 +1294,8 @@ function gpPoll(dt) {
   } else { gp.rep = 0; gp.repFirst = true; }
   if (carStep && hit(4)) viewCar(carView - 1);
   if (carStep && hit(5)) viewCar(carView + 1);
-  if (hit(1)) { const t = gpTargets(); if (!t.includes(gp.focus)) gpFocus(t.find(b => b.classList.contains('go')) || t[0]); else gp.focus.click(); }
-  if (hit(0)) {
+  if (hit(FACE.R)) { const t = gpTargets(); if (!t.includes(gp.focus)) gpFocus(t.find(b => b.classList.contains('go')) || t.find(b => b.classList.contains('mbtn')) || t[0]); else gp.focus.click(); }
+  if (hit(FACE.D)) {
     if (paused) setPause(false);
     else { const back = gpTargets().find(b => b.dataset.back || b.id === 'carBack' || b.id === 'pick'); if (back) back.click(); }
   }
@@ -1995,7 +2032,7 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
       <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く）</span>
       <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦赤信号（トップの車の前に赤信号）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
-      <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下（B）＝アクセル、左（Y）＝ブレーキ、上（X）＝バック、右（A）＝アイテム。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んでA、Bでもどる、車選びはL／Rでも切りかえ</span>
+      <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム（はじめてつないだときに、4つのボタンの位置を押して合わせます）。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んで右のボタンで決定、下のボタンでもどる、車選びはL／Rでも切りかえ</span>
       <b>スマホ</b><span>左の十字キー＋右の4つのボタン、右下の小さいボタンでバック（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>
       <b>一時停止</b><span>⏸ ボタンか Esc / P キー</span>
@@ -2110,6 +2147,7 @@ function setPause(on) {
 }
 $('pauseBtn').onclick = () => setPause(!paused);
 $('padToggle').hidden = !isTouch;
+$('calBtn2').onclick = () => gpCalStart();
 $('padToggle').onclick = () => { if (gpMode || padHide) { gpMode = false; padHide = false; } else padHide = true; try { localStorage.setItem('mgp_padhide', padHide ? '1' : '0'); } catch (e) {} drawPadVis(); };
 drawPadVis();
 // ---------------- view: a second camera in front of your car, looking back at it (and the rivals behind) ----------------
