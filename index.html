@@ -2117,7 +2117,7 @@ function drawGarage() {
       <span class="gpv"></span>
       <span class="gsws">${m.colors.map((k, i) => `<button class="gsw${i === colView ? ' on' : ''}" data-i="${i}" title="${k[0]}" style="background:linear-gradient(180deg,${hex(k.car.roof)} 0 34%,${hex(k.car.body)} 34%)">${owns(k.car) ? '✓' : ''}</button>`).join('')}</span>
       <span class="gcol">${c.cname}</span>
-      <span class="gprice">${owns(c) ? '✓ 持っている車' : own ? (mode === 'ta' ? '⏱ タイムアタックでは自由に使えます' : '👥 対戦では自由に使えます') : '価格 ' + yen(c.price)}${m.colors.length > 1 ? `<small>　色は1台ずつ買う（${nOwn}／${m.colors.length}色）</small>` : ''}</span>
+      <span class="gprice">${owns(c) ? '✓ 持っている車' + (lv && lv.some(x => x) ? '　🔧改造ずみ' : '') : own ? (mode === 'ta' ? '⏱ タイムアタックでは自由に使えます' : '👥 対戦では自由に使えます') : '価格 ' + yen(c.price)}${m.colors.length > 1 ? `<small>　色は1台ずつ買う（${nOwn}／${m.colors.length}色）</small>` : ''}</span>
       <span class="gnote">${m.note}</span>
       <span class="gst"><em>出だし</em><b>${bar(m.start, ts.start)}</b><em>最高速</em><b>${bar(m.spd, ts.spd)}</b><em>曲がり</em><b>${bar(m.hand, ts.hand)}</b></span><span class="gnote" style="color:#ffe38a">${m.trait}</span>
     </div>`;
