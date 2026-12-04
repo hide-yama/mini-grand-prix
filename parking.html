@@ -1103,10 +1103,11 @@ window.__park = {get pose() { return pose; }, get notch() { return notch; }, get
 </script>
 <script>/* ズーム防止（iPhoneのピンチ・ダブルタップ・長押し） */
 (function () {
-  var stop = function (e) { e.preventDefault(); };
+  var zoomed = function () { return window.visualViewport && visualViewport.scale > 1.01; };   // 拡大されているときは、ピンチで縮められるように止めない
+  var stop = function (e) { if (!zoomed()) e.preventDefault(); };
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, {passive: false}); });
-  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive: false});
-  document.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+  document.addEventListener('touchmove', function (e) { if (!zoomed() && (e.touches.length > 1 || (e.scale && e.scale !== 1))) e.preventDefault(); }, {passive: false});
+  document.addEventListener('touchstart', function (e) { if (!zoomed() && e.touches.length > 1) e.preventDefault(); }, {passive: false});
   document.addEventListener('dblclick', stop, {passive: false});
   document.addEventListener('contextmenu', stop);
   var vm = document.querySelector('meta[name=viewport]');
