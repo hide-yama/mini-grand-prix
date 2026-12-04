@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 10:45（Ver.49） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 13:40（Ver.50） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -222,7 +222,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 10:45（Ver.49）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 13:40（Ver.50）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -2194,12 +2194,19 @@ function parkBonusStart() {
   setTimeout(() => {
     if (!PB.on) return;
     const d = document.createElement('div'); d.className = 'pbwrap';
-    d.innerHTML = `<iframe src="parking.html?bonus=1&car=${PARKCAR[myCar.model] || 'picc'}" allow="gamepad"></iframe>`;
+    const vsq = mode === 'vs' && VS.pk ? `&vs=1&stage=${VS.pk.stage}&flip=${VS.pk.flip}` : '';
+    d.innerHTML = `<iframe src="parking.html?bonus=1&car=${PARKCAR[myCar.model] || 'picc'}${vsq}" allow="gamepad"></iframe>`;
     document.body.appendChild(d); PB.el = d;
   }, 1600);
 }
 addEventListener('message', e => {
   const m = e.data; if (!m || m.type !== 'mgp_park_bonus' || !PB.on) return;
+  if (mode === 'vs') {   // 対戦：駐車の結果をみんなに送る（閉じる前に一度だけ）
+    if (!VS.pks[VS.me]) { const r = {t: 'pk', slot: VS.me, ok: !!m.ok, contact: m.contact || 0, sw: m.sw || 0, par: m.par || 0, lat: m.lat || 0, ang: m.ang || 0, tm: m.tm || 0, pt: m.pt || 30}; vsGotPark(r); vsSend(r); }
+    if (!m.close) return;
+    PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
+    finishRace.t = 0; $('msg').textContent = ''; finishRace(); return;
+  }
   PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
   PIT.res = m.ok ? {bonus: true, ok: true, score: m.score, money: m.money, stage: m.stage, sw: m.sw, contact: m.contact, t: m.tm} : {bonus: true, ok: false, skip: true};
   finishRace.t = 0; $('msg').textContent = ''; finishRace();
@@ -2569,7 +2576,7 @@ function step(dt) {
     }
     collide();
     if (player.done && !finishRace.t && !PIT.on && !PB.on) {
-      if (mode !== 'vs' && !AUTO.on && !PIT.used) parkBonusStart();
+      if (!AUTO.on && !PIT.used && (mode !== 'vs' || (VS.park && VS.pk))) parkBonusStart();
       else { finishRace.t = 1; $('msg').textContent = 'ゴール！'; setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, 2200); }
     }
     if (PIT.on) pitTick(dt);
@@ -2652,7 +2659,7 @@ function carsReady() {
 // 部屋をつくった人（ホスト）が4ケタの番号を出し、ほかの人はその番号で参加。ホストが全員の位置を中継する（星型）。
 // 中継サーバーは PeerJS の無料サーバー（アカウント不要）
 const VS_MAX = 8;
-const VS = {tuneOn: true, on: false, ui: 'menu', pick: null, peer: null, bc: null, host: false, code: '', err: '', me: 0,
+const VS = {tuneOn: true, park: false, pk: null, pks: {}, on: false, ui: 'menu', pick: null, peer: null, bc: null, host: false, code: '', err: '', me: 0,
   conns: {},        // ホスト：参加者ごとの接続 {slot: conn}。参加者：{0: ホストへの接続}
   roster: [],       // [{slot, car}] 全員（自分も含む）
   cars: {},         // slot -> 相手の車
@@ -2710,9 +2717,10 @@ function vsHostMsg(slot, o) {
   if (o.t === 'hi') {
     const r = VS.roster.find(x => x.slot === slot); if (r) { r.car = o.car; r.tl = o.tl; }
     audio.beep(660, .12, 'square', .1); setTimeout(() => audio.beep(990, .2, 'square', .1), 120);
-    vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn}); drawVs();
+    vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn, park: VS.park}); drawVs();
   } else if (o.t === 's') { o.slot = slot; vsGotSnap(o); vsBroadcast(o, slot); }
   else if (o.t === 'it') { o.slot = slot; vsGotItem(o); vsBroadcast(o, slot); }
+  else if (o.t === 'pk') { o.slot = slot; vsGotPark(o); vsBroadcast(o, slot); }
   else if (o.t === 'bye') vsDrop(slot);
 }
 function vsBroadcast(o, except) { for (const k in VS.conns) if (+k !== except) { try { VS.conns[k].send(o); } catch (e) {} } }
@@ -2720,7 +2728,7 @@ function vsDrop(slot) {
   if (!VS.conns[slot]) return;
   delete VS.conns[slot];
   if (VS.on) { VS.lostSet[slot] = true; toast(vsName(slot) + 'との接続が切れました'); vsBroadcast({t: 'lost', slot}); if (state === 'result') vsResult(); }
-  else { VS.roster = VS.roster.filter(r => r.slot !== slot); vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn}); drawVs(); }
+  else { VS.roster = VS.roster.filter(r => r.slot !== slot); vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn, park: VS.park}); drawVs(); }
 }
 // ---- guest ----
 function vsJoin(code) {
@@ -2747,10 +2755,11 @@ function vsGuestMsg(o) {
   if (o.t === 'welcome') { VS.me = o.slot; VS.ui = 'joined'; drawVs(); }
   else if (o.t === 'full') vsErr(o.why === 'race' ? 'いまレース中です。終わってからもう一度参加してください' : 'この部屋はもう満員です（8人まで）');
   else if (o.t === 'roster') {
-    const before = VS.roster.length; VS.roster = o.roster; if ('tune' in o) VS.tuneOn = o.tune !== false;
+    const before = VS.roster.length; VS.roster = o.roster; if ('tune' in o) VS.tuneOn = o.tune !== false; VS.park = !!o.park;
     if (VS.roster.length > before && before) audio.beep(660, .1, 'square', .08);
     drawVs();
-  } else if (o.t === 'go') { VS.course = o.course; VS.roster = o.roster; VS.tuneOn = o.tune !== false; vsStart(); }
+  } else if (o.t === 'go') { VS.course = o.course; VS.roster = o.roster; VS.tuneOn = o.tune !== false; VS.park = !!o.park; VS.pk = o.pk || null; vsStart(); }
+  else if (o.t === 'pk') vsGotPark(o);
   else if (o.t === 's') vsGotSnap(o);
   else if (o.t === 'it') vsGotItem(o);
   else if (o.t === 'lost') { VS.lostSet[o.slot] = true; if (VS.on) { toast(vsName(o.slot) + 'との接続が切れました'); if (state === 'result') vsResult(); } }
@@ -2780,10 +2789,11 @@ function vsLeave() {
 }
 function vsGo() {   // ホストがスタート
   VS.course = VS.pCourse || 0; VS.roster = VS.roster.filter(r => r.slot === 0 || VS.conns[r.slot]);
-  vsBroadcast({t: 'go', course: VS.course, roster: VS.roster, tune: VS.tuneOn}); vsStart();
+  VS.pk = {stage: 1 + Math.floor(Math.random() * 18), flip: Math.random() < .5 ? 1 : 0};
+  vsBroadcast({t: 'go', course: VS.course, roster: VS.roster, tune: VS.tuneOn, park: VS.park, pk: VS.pk}); vsStart();
 }
 function vsStart() {
-  VS.on = true; VS.paid = false; VS.prizeHtml = ''; VS.snaps = {}; VS.lostSet = {}; VS.wait = false;
+  VS.on = true; VS.paid = false; VS.prizeHtml = ''; VS.snaps = {}; VS.lostSet = {}; VS.wait = false; VS.pks = {};
   mode = 'vs'; GP.on = false; selectCourse(VS.course);
   vsClearCars();
   for (const r of VS.roster) if (r.slot !== VS.me) {
@@ -2836,6 +2846,7 @@ function vsFinish() {
 // 賞金：1位8万円、ビリ（完走）3万円、そのあいだは順位に応じて
 function vsPrize(rank, n) { if (rank === 1) return 80000; if (rank >= n) return 30000; return Math.round((80000 - (rank - 1) * (50000 / (n - 1))) / 1000) * 1000; }
 function vsResult() {
+  if (VS.park) return vsResultPark();
   const all = [player, ...Object.values(VS.cars)];
   const running = all.filter(c => !c.done && !(c.remote && VS.lostSet[c.slot]));
   const wait = running.length > 0;
@@ -2849,6 +2860,39 @@ function vsResult() {
   const alive = vsConnected();
   const note = wait ? `<p class="newcar">⏳ みんなのゴールを待っています…（あと${running.length}台）</p>` : !alive ? '<p class="newcar">部屋との接続が切れました</p>' : !VS.host ? '<p class="newcar">部屋をつくった人が「もう一度対戦」を押すと、次のレースが始まります</p>' : '';
   $('stdBox').innerHTML = (VS.prizeHtml || '') + note;
+  const b = $('again');
+  b.textContent = !alive ? 'つながっていません' : VS.host ? 'もう一度対戦（全員で）' : '部屋をつくった人を待っています…';
+  b.disabled = wait || !alive || !VS.host;
+  $('pick').textContent = '対戦をやめてタイトルへ';
+}
+// ---- 対戦の駐車あり：レース点＋駐車点 ----
+function vsGotPark(o) { VS.pks[o.slot] = o; if (state === 'result') vsResult(); }
+function vsParkPts(r) {
+  if (!r || !r.ok) return {total: 0, bump: 0, sw: 0, fit: 0, time: 0, ok: false};
+  const bump = -250 * r.contact, sw = -60 * Math.max(0, r.sw - r.par);
+  const fit = Math.round(100 * Math.max(0, 1 - r.lat / .6) + 100 * Math.max(0, 1 - r.ang / 5));
+  const time = Math.round(150 * Math.min(1, r.pt / Math.max(r.tm, .1)));
+  return {total: Math.max(0, 1000 + bump + sw + fit + time), bump, sw, fit, time, ok: true};
+}
+function vsRacePts(t, tmin) { return Math.max(300, Math.round(1000 - 25 * (t - tmin))); }
+function vsResultPark() {
+  const all = [player, ...Object.values(VS.cars)], slotOf = c => c === player ? VS.me : c.slot, lost = c => c.remote && VS.lostSet[c.slot];
+  const waiting = all.filter(c => !lost(c) && (!c.done || !VS.pks[slotOf(c)]));
+  const wait = waiting.length > 0;
+  const fin = all.filter(c => c.done), tmin = fin.length ? Math.min(...fin.map(c => c.finishT)) : 0;
+  const rows = all.map(c => { const rp = c.done ? vsRacePts(c.finishT, tmin) : 0, pp = vsParkPts(VS.pks[slotOf(c)]); return {c, rp, pp, tot: rp + pp.total, ready: c.done && !!VS.pks[slotOf(c)]}; });
+  rows.sort((a, b) => (b.ready - a.ready) || (b.tot - a.tot));
+  const n = all.filter(c => !lost(c)).length, rank = rows.findIndex(r => r.c === player) + 1;
+  const dot = c => `<span class="dot" style="background:#${c.spec.body.toString(16).padStart(6, '0')}"></span>`;
+  $('gpinfo').textContent = `👥 対戦（${all.length}人）🅿️ 駐車あり　${COURSE.name}`;
+  $('rtitle').textContent = wait ? '集計中…' : rank === 1 ? '優勝！🏆' : rank + '位' + (rank === n ? '…もう一回！' : '！');
+  const st = r => { const c = r.c, pk = VS.pks[slotOf(c)]; if (lost(c)) return '接続切れ'; if (!c.done) return '走行中…'; if (!pk) return '駐車中…';
+    return `<b>${r.tot}点</b><br><small>レース ${fmt(c.finishT)}＝${r.rp}　駐車 ${pk.ok ? r.pp.total : '失敗'}${pk.ok ? `（接触${pk.contact}・切り返し${pk.sw}/${pk.par}・仕上がり+${r.pp.fit}・${pk.tm.toFixed(1)}秒）` : ''}</small>`; };
+  $('rtable').innerHTML = rows.map((r, k) => `<tr class="${r.c === player ? 'me' : ''}"><td style="white-space:nowrap">${r.ready && !wait ? (k + 1) + "位" : ""}</td><td>${dot(r.c)}${r.c === player ? 'あなた（' + myCar.name + '）' : r.c.spec.name}</td><td style="text-align:right">${st(r)}</td></tr>`).join('');
+  if (!wait && !VS.paid) { VS.paid = true; VS.prizeHtml = prizeLine(rank + '位の賞金', vsPrize(rank, n)); }
+  const alive = vsConnected();
+  const note = wait ? `<p class="newcar">⏳ みんなのレースと駐車を待っています…（あと${waiting.length}人）</p>` : !alive ? '<p class="newcar">部屋との接続が切れました</p>' : !VS.host ? '<p class="newcar">部屋をつくった人が「もう一度対戦」を押すと、次のレースが始まります</p>' : '';
+  $('stdBox').innerHTML = (VS.prizeHtml || '') + '<p class="newcar" style="font-size:12px">採点：レースはトップ1000点（1秒おくれるごとに−25、最低300）＋駐車1000点（接触−250・余分な切り返し−60・仕上がり最大+200・タイム最大+150）</p>' + note;
   const b = $('again');
   b.textContent = !alive ? 'つながっていません' : VS.host ? 'もう一度対戦（全員で）' : '部屋をつくった人を待っています…';
   b.disabled = wait || !alive || !VS.host;
@@ -2876,6 +2920,8 @@ function drawVs() {
       <p class="vsst">${n > 1 ? `✅ ${n}人そろいました（あと${VS_MAX - n}人入れます）` : '⏳ 参加を待っています…'}</p>${list()}
       <p class="q" style="font-size:16px;margin:10px 0 6px">改造した車の性能は？</p>
       <div class="modes"><button class="mbtn${VS.tuneOn ? ' sel' : ''}" data-t="1">🔧 改造あり<small>カスタムショップで上げた性能で走る</small></button><button class="mbtn${VS.tuneOn ? '' : ' sel'}" data-t="0">⚖️ 改造なし<small>みんなノーマルの性能で勝負</small></button></div>
+      <p class="q" style="font-size:16px;margin:10px 0 6px">ゴールのあとに駐車もする？</p>
+      <div class="modes"><button class="mbtn${VS.park ? '' : ' sel'}" data-k="0">🏁 レースだけ<small>ゴールの順番で勝負</small></button><button class="mbtn${VS.park ? ' sel' : ''}" data-k="1">🅿️ 駐車あり<small>ゴール後に全員同じステージで駐車。レース＋駐車の合計点で勝負</small></button></div>
       <p class="q" style="font-size:16px;margin:10px 0 6px">どのコースで勝負する？</p>
       <div class="courses">${COURSES.map((c, i) => `<button class="cbtn${i === VS.pCourse ? ' sel' : ''}" data-c="${i}"><b>${i + 1}. ${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
       <button class="go" id="vsGo"${n > 1 && VS.pCourse !== null ? '' : ' disabled'}>${n < 2 ? '参加を待っています' : VS.pCourse === null ? 'コースを選んでください' : `${n}人で「${COURSES[VS.pCourse].name}」スタート →`}</button>`;
@@ -2887,14 +2933,15 @@ function drawVs() {
   } else {
     $('vsQ').textContent = '部屋に入りました';
     h = `<p class="vsnum">部屋番号 <b>${VS.code}</b></p>
-      <p class="vsst">✅ 参加しました（いま${VS.roster.length}人）　${VS.tuneOn ? '🔧 改造あり' : '⚖️ 改造なし'}</p>${list()}
+      <p class="vsst">✅ 参加しました（いま${VS.roster.length}人）　${VS.tuneOn ? '🔧 改造あり' : '⚖️ 改造なし'}　${VS.park ? '🅿️ 駐車あり' : '🏁 レースだけ'}</p>${list()}
       <p class="vshelp">部屋をつくった人がコースを選んでスタートします。このまま待っていてください。</p>`;
     back.textContent = '← 部屋から出る';
   }
   box.innerHTML = h;
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { VS.pick = b.dataset.p; VS.err = ''; drawVs(); if (VS.pick === 'join') setTimeout(() => $('vsCode') && $('vsCode').focus(), 50); });
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { VS.pCourse = +b.dataset.c; drawVs(); });
-  box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VS.tuneOn = b.dataset.t === '1'; vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn}); drawVs(); });
+  box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { VS.park = b.dataset.k === '1'; vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn, park: VS.park}); drawVs(); });
+  box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VS.tuneOn = b.dataset.t === '1'; vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn, park: VS.park}); drawVs(); });
   const go = $('vsGo'), code = $('vsCode');
   const sync = () => {
     if (VS.ui !== 'menu') return;

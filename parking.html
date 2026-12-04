@@ -666,7 +666,7 @@ function mirrorStage(S0) {
   return S;
 }
 const getStages = () => flip ? STAGES(car).map(mirrorStage) : STAGES(car);
-const BONUS = new URLSearchParams(location.search).has('bonus');
+const BONUS = new URLSearchParams(location.search).has('bonus'), BONUS_VS = new URLSearchParams(location.search).has('vs') ? {} : null;
 let car = CARS.picc, stages = getStages(), st = null;
 let hard = false; try { hard = localStorage.getItem('mgp_park_hard') === '1'; } catch (e) {}
 const bk = id => (hard ? 'H:' : '') + (flip ? 'F:' : '') + car.id + ':' + id;
@@ -820,7 +820,7 @@ function finish() {
     $('cnext').hidden = last;
   } else $('cnext').hidden = st.id >= stages.length;
   $('clear').hidden = false;
-  if (BONUS) bonusClear(score);
+  if (BONUS) bonusClear(score, {par: parN, lat, ang: angDeg, pt});
 }
 // ---------------- demo (model answer) ----------------
 function startDemo() {
@@ -1102,19 +1102,30 @@ function gpPoll(dt) {
 drawMenu(); requestAnimationFrame(frame);
 // ---- レースのゴール後に呼ばれる「駐車ボーナス」（parking.html?bonus=1&car=…）：ランダムで1ステージ ----
 if (BONUS) {
-  const qc = new URLSearchParams(location.search).get('car'); if (CARS[qc]) car = CARS[qc];
-  flip = Math.random() < .5; hard = false; stages = getStages();
-  const pool = stages.filter(s => s.id <= 18 || car.big);
-  run = null; play(pool[Math.floor(Math.random() * pool.length)].id);
+  const Q = new URLSearchParams(location.search), qc = Q.get('car'); if (CARS[qc]) car = CARS[qc];
+  flip = Q.has('flip') ? Q.get('flip') === '1' : Math.random() < .5; hard = false; stages = getStages();
+  const pool = stages.filter(s => s.id <= 18 || car.big), want = +Q.get('stage');
+  run = null; play((stages.find(s => s.id === want && (s.id <= 18 || car.big)) || pool[Math.floor(Math.random() * pool.length)]).id);
+  if (BONUS_VS) {   // 対戦：90秒以内に入れる
+    const tag = document.createElement('div'); tag.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#c0392b;color:#fff;font-weight:900;padding:4px 12px;border-radius:12px;z-index:50;font-size:15px';
+    document.body.appendChild(tag); const t0 = Date.now();
+    BONUS_VS.iv = setInterval(() => {
+      const left = Math.max(0, 90 - (Date.now() - t0) / 1000); tag.textContent = '🅿️ 対戦の駐車　のこり ' + Math.ceil(left) + '秒';
+      if (left <= 0 && !done) { clearInterval(BONUS_VS.iv); say('時間切れ！', 3); parent.postMessage({type: 'mgp_park_bonus', ok: false, timeout: true, close: true}, '*'); }
+    }, 250);
+  }
   $('pmenu').textContent = '駐車をとばす（レースにもどる）';
-  $('pmenu').onclick = () => { pause(false); parent.postMessage({type: 'mgp_park_bonus', ok: false, skip: true}, '*'); };
+  $('pmenu').onclick = () => { pause(false); parent.postMessage({type: 'mgp_park_bonus', ok: false, skip: true, close: true}, '*'); };
   say('🅿️ 駐車ボーナス！ ' + st.name + '。うまく入れるほど賞金アップ', 5);
 }
-function bonusClear(score) {
+function bonusClear(score, ex) {
+  if (BONUS_VS) clearInterval(BONUS_VS.iv);
   const money = Math.max(0, score) * 30;
   const pz = document.querySelector('#cinfo .prize'); if (pz) pz.innerHTML = `💴 駐車ボーナス <b>+¥${money.toLocaleString('ja-JP')}</b><br><small>レースの賞金に加算されます</small>`;
   $('cnext').hidden = $('cdemo').hidden = $('cretry').hidden = true; $('cmenu').textContent = 'レースにもどる';
-  $('cmenu').onclick = () => parent.postMessage({type: 'mgp_park_bonus', ok: true, score, money, stage: st.name, sw, contact, tm}, '*');
+  const msg = Object.assign({type: 'mgp_park_bonus', ok: true, score, money, stage: st.name, sw, contact, tm}, ex || {});
+  if (BONUS_VS) { if (pz) pz.innerHTML = '🅿️ 駐車完了！ レースの点と合わせて順位が決まります'; parent.postMessage(msg, '*'); $('cmenu').textContent = '結果を見る'; }
+  $('cmenu').onclick = () => parent.postMessage(Object.assign({}, msg, {close: true}), '*');
 }
 
 window.__park = {get pose() { return pose; }, get notch() { return notch; }, get moving() { return moving; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
