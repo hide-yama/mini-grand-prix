@@ -114,16 +114,18 @@ const lin = h => new T.Color(h).convertSRGBToLinear();
 const STD = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({color: lin(c), roughness: .85}, o));
 
 // ---------------- data ----------------
-const OSMQ = `[out:json][timeout:90];
-(way["highway"~"^(${CLS.join('|')})$"](${BB});node["highway"="traffic_signals"](${BB}););out body;>;out skel qt;
-(node["railway"="station"](${BB});nwr["amenity"~"^(townhall|university|college|hospital|police|library|fire_station)$"]["name"](${BB});nwr["leisure"="park"]["name"](${BB});nwr["tourism"~"^(museum|attraction)$"]["name"](${BB}););out tags center bb;`;
-const CACHE = 'mgp_city_koganei_v1';
+const OSMQ = `[out:json][timeout:120];
+way["highway"~"^(${CLS.join('|')})$"](${BB});out body geom qt;
+node["highway"="traffic_signals"](${BB});out skel qt;
+(node["railway"="station"](${BB});nwr["amenity"~"^(townhall|university|college|hospital|police|library|fire_station)$"]["name"](${BB});nwr["leisure"="park"]["name"](${BB});nwr["tourism"~"^(museum|attraction)$"]["name"](${BB}););out tags center bb qt;`;
+const CACHE = 'mgp_city_koganei_v2';
 async function loadOSM() {
   const q = new URLSearchParams(location.search);
   if (q.has('fixture')) return (await fetch('city_fixture.json')).json();
   try { const c = localStorage.getItem(CACHE); if (c) return JSON.parse(c); } catch (e) {}
   let last;
-  for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+  for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter']) {
+    $('loading').firstChild.textContent = last ? '地図を読み込み中…（もう一度ためしています）' : '地図を読み込み中…';
     try {
       const r = await fetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(OSMQ), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -137,7 +139,7 @@ async function loadOSM() {
 // keep only what the game needs (cached in the browser so the next start is instant)
 function compact(j) {
   const nodes = {}, used = new Map(), N = [], W = [], S = [], P = [];
-  for (const e of j.elements) if (e.type === 'node' && e.lat !== undefined) nodes[e.id] = e;
+  for (const e of j.elements) { if (e.type === 'node' && e.lat !== undefined) nodes[e.id] = e; if (e.type === 'way' && e.geometry && e.nodes) e.nodes.forEach((n, i) => { const g = e.geometry[i]; if (g && !nodes[n]) nodes[n] = {lat: g.lat, lon: g.lon}; }); }
   const id = n => { if (!used.has(n)) { used.set(n, N.length); const o = nodes[n]; N.push(proj(o.lat, o.lon).map(v => Math.round(v * 10) / 10)); } return used.get(n); };
   for (const e of j.elements) {
     const t = e.tags || {};
