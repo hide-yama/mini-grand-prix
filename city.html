@@ -400,7 +400,7 @@ function updateLamps(now) {
 
 // ---------------- cars ----------------
 const CAR = (() => { try { return JSON.parse(localStorage.getItem('mgp_city_car') || 'null'); } catch (e) { return null; } })() || {model: 'mini', mid: 'picc', body: 0xb81a16, roof: 0xf2f2ee, name: 'MINI クーパー ピカデリー'};
-const FILES = {mini: 'piccadilly_game.json', rover: 'rover_game.json', vell: 'vell_game.json', hustler: 'hustler_game.json', kei: 'nbox_game.json', hatch: 'fit_game.json', suv: 'harrier_game.json', sedan: 'crown_game.json', gtr: 'gtr_game.json', bus: 'bus_game.json', van: 'nbox_game.json'};
+const FILES = {mini: 'piccadilly_game.json', rover: 'rover_game.json', vell: 'vell_game.json', hustler: 'hustler_game.json', kei: 'nbox_game.json', hatch: 'fit_game.json', suv: 'harrier_game.json', sedan: 'crown_game.json', gtr: 'gtr_game.json', bus: 'bus_game.json', axela: 'axela_game.json', van: 'nbox_game.json'};
 function paint(model, body, roof, mid) {
   model.traverse(o => {
     if (!o.isMesh) return;
