@@ -29,6 +29,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .sign .ar{font-size:26px;width:32px;text-align:center;flex:none}
 .sign .nm small{display:block;font-size:11px;font-weight:600;opacity:.9}
 .sign .hl{color:#ffe14d}
+.sign .jn{text-align:center;font-weight:900;font-size:15px;background:#fff;color:#1652b8;border-radius:4px;margin:-2px -4px 6px;padding:2px 6px}
+.hud .road{margin-top:4px;font-size:14px;color:#fff;font-weight:800}
 .sign .rd{font-size:11px;font-weight:700;opacity:.85;text-align:center;border-top:1px solid rgba(255,255,255,.5);margin-top:4px;padding-top:3px}
 .toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:var(--panel);padding:8px 18px;border-radius:18px;font-weight:800;font-size:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .spd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);font-weight:900;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
@@ -136,8 +138,10 @@ const STD = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({color: lin(
 const OSMQ = `[out:json][timeout:120];
 way["highway"~"^(${CLS.join('|')})$"](${BB});out body geom qt;
 node["highway"="traffic_signals"](${BB});out qt;
-(node["railway"="station"](${BB});nwr["amenity"~"^(townhall|university|college|hospital|police|library|fire_station)$"]["name"](${BB});nwr["leisure"="park"]["name"](${BB});nwr["tourism"~"^(museum|attraction)$"]["name"](${BB}););out tags center bb qt;`;
-const CACHE = 'mgp_city_koganei_v3';
+(node["railway"="station"](${BB});nwr["amenity"~"^(townhall|university|college|hospital|police|library|fire_station)$"]["name"](${BB});nwr["leisure"="park"]["name"](${BB});nwr["tourism"~"^(museum|attraction)$"]["name"](${BB}););out tags center bb qt;
+(nwr["shop"~"^(convenience|supermarket|department_store|mall|car|doityourself|hardware|electronics|furniture|drugstore|chemist)$"]["name"](${BB});nwr["amenity"~"^(fuel|bank|fast_food|restaurant|cafe|post_office|school)$"]["name"](${BB}););out tags center qt;
+node["highway"~"^(traffic_signals|crossing)$"]["name"](${BB});node["junction"]["name"](${BB});out qt;`;
+const CACHE = 'mgp_city_koganei_v4';
 async function loadOSM() {
   const q = new URLSearchParams(location.search);
   if (q.has('fixture')) return (await fetch('city_fixture.json')).json();
@@ -167,14 +171,22 @@ function compact(j) {
       W.push([CLS.indexOf(t.highway), t.oneway === 'yes' || t.junction === 'roundabout' ? 1 : t.oneway === '-1' ? -1 : 0, t.name || '', t.ref || '', e.nodes.map(id)]);
     }
   }
-  for (const e of j.elements) if (e.type === 'node' && e.tags && e.tags.highway === 'traffic_signals' && used.has(e.id)) S.push(used.get(e.id));
+  const JN = {};   // 交差点の名前（信号機の名前）
+  for (const e of j.elements) if (e.type === 'node' && e.tags && e.tags.name && (e.tags.highway === 'traffic_signals' || e.tags.junction || e.tags.highway === 'crossing')) JN[e.id] = e.tags.name.replace(/交差点$/, '');
+  const sset = new Set();
+  for (const e of j.elements) if (e.type === 'node' && e.tags && e.tags.highway === 'traffic_signals' && used.has(e.id) && !sset.has(e.id)) { sset.add(e.id); S.push(used.get(e.id)); }
+  const J = [];
+  for (const id in JN) { const o = nodes[id]; if (o && o.lat !== undefined) J.push([JN[id], ...proj(o.lat, o.lon).map(v => Math.round(v))]); }
+  const L = [], LK = /^(convenience|supermarket|department_store|mall|car|doityourself|hardware|electronics|furniture|drugstore|chemist|fuel|bank|fast_food|restaurant|cafe|post_office|school)$/;
   const seen = new Set();
   for (const e of j.elements) {
-    const t = e.tags || {}; if (!t.name || t.highway) continue;
+    const t = e.tags || {}; if (!t.name || t.highway || t.junction) continue;
     let lat, lon, size = 0;
     if (e.type === 'node') { lat = e.lat; lon = e.lon; }
     else if (e.center) { lat = e.center.lat; lon = e.center.lon; if (e.bounds) size = Math.hypot((e.bounds.maxlat - e.bounds.minlat) * KZ, (e.bounds.maxlon - e.bounds.minlon) * KX); }
     else continue;
+    const lk = t.shop || t.amenity;
+    if (lk && LK.test(lk) && !(t.amenity && /^(townhall|university|college|hospital|police|library|fire_station)$/.test(t.amenity))) { L.push([t.name + (t.branch ? ' ' + t.branch : ''), lk, ...proj(lat, lon).map(v => Math.round(v))]); continue; }
     let kind = t.railway === 'station' ? 'st' : t.leisure === 'park' ? 'park' : t.amenity || t.tourism || 'poi';
     if (kind === 'park' && size < 280) continue;
     if (t.railway === 'station' && t.station === 'subway') continue;
@@ -183,7 +195,7 @@ function compact(j) {
     if (seen.has(name)) continue; seen.add(name);
     P.push([name, kind, ...proj(lat, lon).map(v => Math.round(v))]);
   }
-  return {N, W, S, P};
+  return {N, W, S, P, J, L};
 }
 
 // ---------------- world build ----------------
@@ -212,8 +224,8 @@ function build(D) {
   });
   G = {nodes, segs, grid, CS, key, places: D.P.map(([name, kind, x, z]) => ({name, kind, x, z}))};
   // signals: two phase groups (the busiest road vs. the crossing road)
-  for (const si of D.S) {
-    const n = nodes[si]; if (!n || !n.deg) continue;
+  for (const si0 of D.S) {
+    const si = Array.isArray(si0) ? si0[0] : si0, n = nodes[si]; if (!n || !n.deg) continue;
     const best = n.adj.reduce((p, q) => q.s.c < p.s.c ? q : p);
     const b0 = Math.atan2(nodes[best.to].z - n.z, nodes[best.to].x - n.x);
     const grp = n.adj.map(e => { const b = Math.atan2(nodes[e.to].z - n.z, nodes[e.to].x - n.x); let d = Math.abs(((b - b0) % Math.PI + Math.PI) % Math.PI); d = Math.min(d, Math.PI - d); return d < Math.PI / 4 ? 0 : 1; });
@@ -222,7 +234,19 @@ function build(D) {
   // goal points: the road point nearest each place
   for (const p of G.places) { const r = nearestRoad(p.x, p.z); p.gx = r ? r.qx : p.x; p.gz = r ? r.qz : p.z; p.near = r ? r.d : 1e9; }
   G.places = G.places.filter(p => p.near < 160);
+  // 交差点の名前：近くの交差点（3本以上）に付ける
+  for (const [name, x, z] of D.J || []) {
+    let best = null, bd = 30;
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const si of G.grid.get(G.key(Math.floor(x / G.CS) + di, Math.floor(z / G.CS) + dj)) || []) for (const e of [G.segs[si].a, G.segs[si].b]) {
+      const n = nodes[e]; if (n.deg < 3) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = n; }
+    }
+    if (best && !best.jname) { best.jname = name; best.jx = x; best.jz = z; }
+  }
+  // 大きな交差点は道路が2本に分かれていて、名前が近くの別の点にしかないことがある → 25m以内の交差点にも同じ名前を
+  for (const n of nodes) if (n.jname) for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const si of G.grid.get(G.key(Math.floor(n.x / G.CS) + di, Math.floor(n.z / G.CS) + dj)) || []) for (const e of [G.segs[si].a, G.segs[si].b]) { const m = nodes[e]; if (!m.jname && m.deg >= 3 && Math.hypot(m.x - n.x, m.z - n.z) < 25) m.jname = n.jname; }
+  G.marks = (D.L || []).map(([name, kind, x, z]) => ({name, kind, x, z}));
   buildMeshes();
+  buildLabels();
 }
 function nearestRoad(x, z, maxCells = 1) {
   let best = null;
@@ -323,6 +347,48 @@ function buildMeshes() {
     for (let k = 0; k < 3; k++) { const lp = new T.Vector3((k - 1) * .4, 5.0, .16).applyQuaternion(q).add(new T.Vector3(h.x, 0, h.z)); m4.compose(lp, q, new T.Vector3(1, 1, 1)); sigLamps.setMatrixAt(i * 3 + k, m4); sigLamps.setColorAt(i * 3 + k, col.setHex(0x222222)); }
   });
   scene.add(poles, cases, sigLamps);
+}
+// ---------------- 看板（お店）と交差点名の標識 ----------------
+const MARKCOL = {convenience: ['#ffffff', '#1f8f4e'], supermarket: ['#fff5e0', '#c2410c'], fuel: ['#ffffff', '#c81e1e'], bank: ['#eef4ff', '#1e3a8a'], fast_food: ['#fff3d6', '#b91c1c'], restaurant: ['#fff7ed', '#7c2d12'], cafe: ['#f5efe6', '#4b2e1e'], post_office: ['#ffffff', '#d7261e'], school: ['#f1f5f9', '#334155'], car: ['#f8fafc', '#0f172a'], drugstore: ['#fefce8', '#0369a1'], chemist: ['#fefce8', '#0369a1'], department_store: ['#ffffff', '#6d28d9'], mall: ['#ffffff', '#6d28d9'], doityourself: ['#fff7ed', '#ea580c'], hardware: ['#fff7ed', '#ea580c'], electronics: ['#ffffff', '#dc2626'], furniture: ['#ffffff', '#065f46']};
+const MARKICON = {convenience: '🏪', supermarket: '🛒', fuel: '⛽', bank: '🏦', fast_food: '🍔', restaurant: '🍴', cafe: '☕', post_office: '〒', school: '🏫', car: '🚗', drugstore: '💊', chemist: '💊', department_store: '🏬', mall: '🏬', doityourself: '🔨', hardware: '🔨', electronics: '📺', furniture: '🛋️'};
+function labelSprite(text, bg, fg, border, h, icon) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), F = 44;
+  g.font = `bold ${F}px "Hiragino Sans","Noto Sans JP",sans-serif`;
+  const tw = g.measureText((icon ? icon + ' ' : '') + text).width; c.width = Math.ceil(tw + 36); c.height = 68;
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.lineWidth = 6; g.strokeStyle = border; g.strokeRect(3, 3, c.width - 6, c.height - 6);
+  g.font = `bold ${F}px "Hiragino Sans","Noto Sans JP",sans-serif`; g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText((icon ? icon + ' ' : '') + text, 18, c.height / 2 + 2);
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+  const sp = new T.Sprite(new T.SpriteMaterial({map: t, depthWrite: false, depthTest: false, fog: true})); sp.scale.set(h * c.width / c.height, h, 1); sp.center.set(.5, 0); sp.renderOrder = 5;
+  return sp;
+}
+let LABELS = [];
+function buildLabels() {
+  const poleG = new T.CylinderGeometry(.08, .08, 1, 6); poleG.translate(0, .5, 0); const poleM = STD(0x777b80);
+  // お店の看板：お店の位置からいちばん近い道ばたに、ポール看板を立てる
+  const taken = [];
+  for (const m of G.marks) {
+    const r = nearestRoad(m.x, m.z, 2); if (!r || r.d > 90) continue;
+    const dx = m.x - r.qx, dz = m.z - r.qz, L = Math.hypot(dx, dz) || 1, off = r.s.hw + 1.4;
+    const x = r.qx + dx / L * off, z = r.qz + dz / L * off;
+    if (r.d < 1) continue;
+    if (taken.some(p => Math.hypot(p[0] - x, p[1] - z) < 14)) continue; taken.push([x, z]);
+    const [bg, fg] = MARKCOL[m.kind] || ['#ffffff', '#222222'];
+    const g = new T.Group(); g.position.set(x, 0, z);
+    const pole = new T.Mesh(poleG, poleM); pole.scale.y = 4.2; g.add(pole);
+    const sp = labelSprite(m.name, bg, fg, fg, 1.7, MARKICON[m.kind]); sp.position.y = 4.2; g.add(sp);
+    g.visible = false; scene.add(g); LABELS.push({g, x, z, far: 170});
+  }
+  // 交差点名の標識（青地に白）
+  for (const n of G.nodes) if (n.jname && !n.jdone) {
+    for (const m of G.nodes) if (m.jname === n.jname && Math.hypot(m.x - n.x, m.z - n.z) < 40) m.jdone = true;
+    const sp = labelSprite(n.jname, '#1652b8', '#ffffff', '#ffffff', 1.5); sp.position.set(n.x, 6.2, n.z); sp.visible = false; scene.add(sp);
+    LABELS.push({g: sp, x: n.x, z: n.z, far: 260, near: 16});
+  }
+}
+let labT = 0;
+function updateLabels(dt) {
+  labT -= dt; if (labT > 0) return; labT = .4;
+  for (const l of LABELS) { const d = Math.hypot(l.x - me.x, l.z - me.z); l.g.visible = d < l.far && d > (l.near || 0); }
 }
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const LAMP_ON = [0x2bd67b, 0xffc21a, 0xff3b30].map(lin), LAMP_OFF = lin(0x2a2d31);
@@ -429,7 +495,10 @@ function stepPlayer(dt) {
   me.steer += (steer - me.steer) * Math.min(1, dt * 8);
   const vmax = 25, g = me.gear || 1;   // 90 km/h (watch the limit!)
   let a = 0;
-  if (g > 0) { a += gas * 7.5 * Math.max(0, 1 - me.v / 30); if (gas < .03 && brake < .03 && me.v < 2.2 && me.v > -.5) a += (2.2 - me.v) * 1.4; }   // クリープ（オートマ）
+  // 踏み込み量でスピードの上限が決まる（ペダルの下のほうはゆっくり）：10%≈15km/h、30%≈27km/h、50%≈45km/h、70%≈65km/h、100%≈100km/h
+  const vcap = 3 + 25 * Math.pow(gas, 1.4);
+  if (g > 0 && gas > .03) a += me.v < vcap ? (1.5 + 5 * gas) * Math.min(1, (vcap - me.v) / 3) : -Math.min(1.5, (me.v - vcap) * .25);
+  if (g > 0) { if (gas < .03 && brake < .03 && me.v < 2.2 && me.v > -.5) a += (2.2 - me.v) * 1.4; }   // クリープ（オートマ）
   else { a -= gas * 4 * Math.max(0, 1 + me.v / 6); if (gas < .03 && brake < .03 && me.v > -1.4 && me.v < .5) a -= (1.4 + me.v) * 1.4; }
   me.v += a * dt;
   if (brake > .01) { const d = brake * 11 * dt; me.v = Math.abs(me.v) <= d ? 0 : me.v - Math.sign(me.v) * d; }
@@ -520,7 +589,7 @@ function updateSign() {
   if (!rows.length) { el.style.opacity = 0; return; }
   rows.sort((a, b) => Math.abs(a.rel) - Math.abs(b.rel));
   const here = me.road && me.road.s.name ? me.road.s.name : '';
-  el.innerHTML = rows.slice(0, 4).map(r => r.html).join('') + (here ? `<div class="rd">いま走っている道：${here}</div>` : '');
+  el.innerHTML = (n.jname ? `<div class="jn">${n.jname}</div>` : '') + rows.slice(0, 4).map(r => r.html).join('');
   el.style.opacity = 1;
 }
 
@@ -658,7 +727,7 @@ function step(dt) {
     if (Math.hypot(o.pos.x - me.x, o.pos.z - me.z) > 420) { spawnNPC(o, true); o.pos = npcPos(o); }
     o.g.position.set(o.pos.x, 0, o.pos.z); o.g.rotation.y = Math.atan2(-o.pos.dx, -o.pos.dz);
   }
-  updateLamps(S.now);
+  updateLamps(S.now); updateLabels(dt);
   if (me.g) {
     me.g.position.set(me.x, 0, me.z); me.g.rotation.y = me.h;
     for (const w of me.wheels) w.rotation.z -= me.v * dt / .3;
@@ -674,7 +743,8 @@ function step(dt) {
     updateSign();
     const d = Math.hypot(S.dest.gx - me.x, S.dest.gz - me.z);
     const L = me.road ? LIMIT[me.road.s.c] : 30;
-    $('hud').innerHTML = `目的地 <span class="dest">${S.dest.name}</span><small>直線であと ${(d / 1000).toFixed(2)} km　⏱ ${fmt(S.t)}　違反 ${S.pen.length}</small>`;
+    const rs = me.road && me.road.s, rn = rs ? (rs.name || (rs.c <= 3 ? '名前のない大きな道' : '住宅街の道')) + (rs.ref ? `（${/^\d+$/.test(rs.ref) ? (rs.c === 0 ? '国道' : '都道') + rs.ref + '号' : rs.ref}）` : '') : '';
+    $('hud').innerHTML = `目的地 <span class="dest">${S.dest.name}</span><small>直線であと ${(d / 1000).toFixed(2)} km　⏱ ${fmt(S.t)}　違反 ${S.pen.length}</small><div class="road">📍 いまの道：${rn}</div>`;
     $('spd').innerHTML = `${Math.round(Math.abs(me.v) * 3.6)}<small>km/h</small><span class="lim">${L}</span>`;
     // the light for the junction ahead
     let sg = null;
