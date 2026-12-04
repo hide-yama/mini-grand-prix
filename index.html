@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 21:17（Ver.59） -->
+<!-- ミニ・グランプリ 更新：2026年12月5日 01:16（Ver.60） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,6 +166,7 @@ tr.me td{color:var(--gold);font-weight:800}
 @media (hover:none),(pointer:coarse){.spd{bottom:auto;top:150px;right:14px}.drift{bottom:200px}}
 @media (pointer:coarse) and (orientation:landscape){.spd{top:auto;bottom:10px;right:50%;transform:translateX(50%);text-align:center}.mute{bottom:auto;top:96px}.drift{bottom:64px}}
 @media ((hover:none),(pointer:coarse)) and (orientation:landscape){.spd{top:auto;bottom:10px;right:50%;transform:translateX(50%);text-align:center}.mute{bottom:auto;top:96px}.drift{bottom:64px}}
+body.hzOn .toast{top:calc(50px + 110px)}
 #finalLap{position:fixed;left:0;right:0;top:26%;text-align:center;pointer-events:none;z-index:40;opacity:0;font-weight:900}
 #finalLap b{display:block;white-space:nowrap;font-size:min(11vw,92px);color:#ffd400;text-shadow:3px 0 0 #c8102e,-3px 0 0 #c8102e,0 3px 0 #c8102e,0 -3px 0 #c8102e,2px 2px 0 #c8102e,-2px -2px 0 #c8102e,2px -2px 0 #c8102e,-2px 2px 0 #c8102e,0 7px 0 #8a0010,0 0 24px #ff3b30;letter-spacing:.04em}
 #finalLap span{display:block;font-size:min(5vw,34px);color:#fff;text-shadow:0 0 10px #ff3b30;letter-spacing:.3em}
@@ -230,7 +231,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:17（Ver.59）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 01:16（Ver.60）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -403,16 +404,16 @@ const signTex = canvasTex(512, 256, (g, w, h) => {
   g.font = '900 92px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('近道 ➜', w / 2, h * .38);
   g.font = '800 44px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('ターボで抜けよう', w / 2, h * .74);
 });
-const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', signal: '🚦', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻'};
+const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻'};
 const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '片側交互通行', van: '選挙カー', ghost: 'すり抜け'};
 // what you are likely to get: front runners get defensive items, the back of the pack gets speed
 function pickItem(c, pos) {
   const tbl = c.spec.trait === 'items' ? {oil: 4, cones: 3, horn: 2, shield: 1, foam: 2, wind: 2}
     : pos <= 2 ? {oil: 3, cones: 3, shield: 3, horn: 2, turbo: 1, wind: 1}
     : pos <= 4 ? {turbo: 3, oil: 2, cones: 2, horn: 2, magnet: 2, shield: 1, fuel: 1, foam: 3, camera: 2, wind: 2, fireworks: 1, rain: 2, nav: 2}
-    : {turbo: 3, fuel: 3, magnet: 3, horn: 1, shield: 1, foam: 3, camera: 2, signal: 2, wind: 1, fireworks: 2, rain: 2, nav: 2};
+    : {turbo: 3, fuel: 3, magnet: 3, horn: 1, shield: 1, foam: 3, camera: 2, wind: 1, fireworks: 2, rain: 2, nav: 2};
   if (!c.spec.player) {   // rivals go easy with attack items on the easy levels (教習所: none, 一般道: half)
-    const atk = ['foam', 'camera', 'signal', 'wind', 'horn', 'fireworks', 'rain', 'nav'], k2 = [0, .5, 1, 1.2][diff];
+    const atk = ['foam', 'camera', 'wind', 'horn', 'fireworks', 'rain', 'nav'], k2 = [0, .5, 1, 1.2][diff];
     for (const a of atk) if (tbl[a]) tbl[a] *= k2;
   }
   // 先頭を守る・後ろをじゃまするアイテム（順位が前ほど出やすい）
@@ -421,7 +422,7 @@ function pickItem(c, pos) {
   // 自分の車の地力（改造こみ）で出方を変える：遅い車ほど攻撃・加速、速い車ほど守り・じゃま
   if (c === player && mode !== 'vs') {
     const w = Math.max(-1, Math.min(1, (powRatio() - 1) / .25));
-    const ATK = ['foam', 'camera', 'signal', 'wind', 'horn', 'fireworks', 'rain', 'nav'], SPD = ['turbo', 'fuel', 'magnet'];
+    const ATK = ['foam', 'camera', 'wind', 'horn', 'fireworks', 'rain', 'nav'], SPD = ['turbo', 'fuel', 'magnet'];
     for (const k in tbl) {
       if (ATK.includes(k)) tbl[k] *= w < 0 ? 1 - 2.5 * w : 1 - .75 * w;
       else if (SPD.includes(k)) tbl[k] *= w < 0 ? 1 - 1.2 * w : 1 - .8 * w;
@@ -1679,6 +1680,7 @@ function updateSigs() {
     for (const s of SIGS) {
       if (!sigCrossed(prev, c.idx, s.fi) || s.owner === c) continue;
       if (s.exempt.has(c)) { s.exempt.delete(c); if (c === player) toast('🚦 置かれたときすぐ後ろだったので、今回はセーフ'); continue; }
+      if (sigPhase(s) === 'r') rulePenalty(c, 'sig');
     }
     // 赤で止まっていた車は、青になった瞬間にダッシュ
   }
@@ -1696,13 +1698,71 @@ function sigNext(c, maxD) {
   return best;
 }
 function sigLeft(s) { const C = SIG_G + SIG_Y + SIG_R, u = raceT - s.t0, t = u - Math.floor(u / C) * C; return t < SIG_G ? SIG_G - t : t < SIG_G + SIG_Y ? SIG_G + SIG_Y - t : C - t; }
+// この先の「止まる場面」を150m手前から予告する（信号・一時停止・横断歩道・踏切）
+function sigPhaseAt(s, t) { const C = SIG_G + SIG_Y + SIG_R, u = t - s.t0, k = u - Math.floor(u / C) * C; return k < SIG_G ? 'g' : k < SIG_G + SIG_Y ? 'y' : 'r'; }
+function nextHazard(c) {
+  let best = null;
+  const w = ruleNext(c, 160); if (w && !(w.r.kind === 'stop' && c.ruleOk === w.r)) best = {kind: w.r.kind, r: w.r, d: w.d};
+  const sg = sigNext(c, 160); if (sg && (!best || sg.d < best.d)) best = {kind: 'sig', s: sg.s, d: sg.d};
+  return best;
+}
+function stopHud() {
+  let el = $('stopwarn');
+  if (!el) { el = document.createElement('div'); el.id = 'stopwarn';
+    el.style.cssText = 'position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:30;pointer-events:none;display:none;align-items:center;gap:10px;background:rgba(16,20,28,.88);color:#fff;font-weight:900;border-radius:16px;padding:8px 14px 10px;border:3px solid #555;white-space:nowrap;min-width:250px';
+    el.innerHTML = '<div class="hz-ic" style="width:64px;height:64px;flex:none;position:relative"></div><div style="flex:1"><div class="hz-t" style="font-size:18px"></div><div class="hz-s" style="font-size:15px;margin-top:2px"></div><div style="height:7px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:6px;overflow:hidden"><i class="hz-b" style="display:block;height:100%;width:0;background:#ffd400"></i></div></div>';
+    document.body.appendChild(el); }
+  const p = state === 'race' && player && !player.done && !PB.on && !player.sigWait ? player : null;
+  document.body.classList.toggle('hzOn', false);
+  if (!p) { if (el.style.display !== 'none') el.style.display = 'none'; stopHud.k = null; return; }
+  const ic = el.querySelector('.hz-ic'), tt = el.querySelector('.hz-t'), st = el.querySelector('.hz-s'), bar = el.querySelector('.hz-b');
+  const TRI = '<div style="width:0;height:0;border-left:32px solid transparent;border-right:32px solid transparent;border-top:56px solid #d8141b;margin-top:4px"></div><span style="position:absolute;left:0;top:10px;width:64px;text-align:center;font-size:14px">止まれ</span>';
+  if (p.stopWait) {   // 止まったあと：左右確認
+    document.body.classList.add('hzOn');
+    const t = p.stopWait.t;
+    el.style.display = 'flex'; el.style.borderColor = '#d8141b'; ic.innerHTML = TRI; bar.style.width = Math.min(100, t / STOP_LOOK * 100) + '%'; bar.style.background = t < STOP_LOOK ? '#ffd400' : '#35ff7a';
+    tt.textContent = t < STOP_LOOK / 3 ? '👈 左よし…' : t < STOP_LOOK * 2 / 3 ? '👉 右よし…' : t < STOP_LOOK ? '👀 もう一度…' : '✅ 確認OK！';
+    st.textContent = t < STOP_LOOK ? 'OKが出たらすぐアクセルでダッシュ' : t < STOP_LOOK + .5 ? 'いまアクセル！' : 'アクセルで発進';
+    return;
+  }
+  const h = nextHazard(p);
+  if (!h) { if (el.style.display !== 'none') el.style.display = 'none'; stopHud.k = null; return; }
+  const eta = h.d / Math.max(p.v, 4);
+  let need = false, title = '', sub = '', icon = '';
+  if (h.kind === 'stop') { need = true; title = 'この先 一時停止'; sub = '停止線の手前でいったん止まる'; icon = TRI; }
+  else if (h.kind === 'sig') {
+    const ph = sigPhase(h.s), pa = sigPhaseAt(h.s, raceT + eta), L = Math.ceil(sigLeft(h.s));
+    need = pa !== 'g';
+    const col = {g: '#35ff7a', y: '#ffd21f', r: '#ff2a1a'};
+    icon = '<div style="width:30px;height:62px;margin:1px auto;background:#222;border-radius:8px;display:flex;flex-direction:column;justify-content:space-around;align-items:center">' + ['r', 'y', 'g'].map(k => '<i style="width:18px;height:18px;border-radius:50%;background:' + (k === ph ? col[k] : '#3a3a3a') + ';box-shadow:' + (k === ph ? '0 0 8px ' + col[k] : 'none') + '"></i>').join('') + '</div>';
+    title = 'この先 信号　' + (ph === 'g' ? '🟢 青' : ph === 'y' ? '🟡 黄' : '🔴 赤') + '（あと' + L + '秒）';
+    sub = need ? (pa === 'r' ? '着くころには赤！ 止まる準備' : '黄色になる… 止まる準備') : 'このまま行ける';
+  } else if (h.kind === 'walk') {
+    const on = pedOnRoad(h.r), soon = pedSoon(h.r); need = on || (soon && eta < 3);
+    icon = '<div style="width:60px;height:60px;margin:2px;background:#1e5fd0;border-radius:8px;border:3px solid #fff;font-size:36px;line-height:54px;text-align:center">🚶</div>';
+    title = 'この先 横断歩道'; sub = on ? '🚶 歩行者がわたっている！ 止まる' : soon ? '🚶 歩行者がわたりそう… 注意' : '歩行者なし　このまま行ける';
+  } else if (h.kind === 'xing') {
+    const ph = xingPhase(h.r); need = ph !== 'open';
+    icon = '<div style="width:60px;height:60px;margin:2px;background:#ffd400;border-radius:8px;border:3px solid #111;font-size:30px;line-height:54px;text-align:center;color:#111">✕</div>';
+    title = 'この先 踏切'; sub = ph === 'open' ? '遮断機は上がっている　行ける' : ph === 'warn' ? '🔔 カンカン鳴っている！ 止まる' : '🚃 電車が通過中！ 止まる';
+  }
+  const urgent = need && h.d < 45, k = h.kind + (h.r ? h.r.fi : h.s.fi);
+  if (stopHud.k !== k) { stopHud.k = k; stopHud.u = false; audio.beep(880, .12, 'triangle', .1); }
+  if (urgent && !stopHud.u && p.v > 6) { stopHud.u = true; audio.beep(1250, .1, 'square', .12); setTimeout(() => audio.beep(1250, .1, 'square', .12), 140); }
+  el.style.display = 'flex'; ic.innerHTML = icon; document.body.classList.add('hzOn');
+  tt.textContent = title + '　あと' + Math.round(h.d) + 'm';
+  st.textContent = urgent && p.v > 3 ? '⚠️ ブレーキ！ ' + sub : sub;
+  el.style.borderColor = !need ? '#35ff7a' : urgent ? (Math.floor(raceT * 6) % 2 ? '#ff2a1a' : '#fff') : '#ffd400';
+  bar.style.width = Math.max(0, Math.min(100, (1 - h.d / 160) * 100)) + '%'; bar.style.background = !need ? '#35ff7a' : urgent ? '#ff2a1a' : '#ffd400';
+}
 function sigHud() {
+  stopHud();
   let el = $('sigwarn');
   if (!el) { el = document.createElement('div'); el.id = 'sigwarn'; el.style.cssText = 'position:fixed;left:50%;top:58px;transform:translateX(-50%);background:rgba(20,24,30,.85);color:#fff;font-weight:900;font-size:17px;padding:6px 14px;border-radius:14px;z-index:30;pointer-events:none;white-space:nowrap;display:none;border:3px solid #ff2a1a'; document.body.appendChild(el); }
   const s = state === 'race' && player && !player.done && !PB.on ? player.sigWait : null;
   if (!s) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
   el.style.display = 'block';
-  el.textContent = s.ph === 'r' ? `🔴 信号待ち　青まで ${Math.ceil(sigLeft(s))}…　青になる直前にアクセルでダッシュ！` : '🟡 信号待ち';
+  el.textContent = s.ph === 'r' ? `🚦🔴 信号待ち　青まで ${Math.ceil(sigLeft(s))}…　青になる直前にアクセルでダッシュ！` : '🚦🟡 信号待ち';
 }
 // 赤（と、もう間に合う黄色）なら、停止線の手前で止まる速さの上限
 function sigStopV(c) {
@@ -1717,8 +1777,9 @@ function sigFineHtml() { return ''; }
 // 一時停止：停止線の手前12mで、いったん止まる（5km/h未満）。止まらずに通ると白バイ。
 // 横断歩道：ときどき歩行者がわたる。わたっている間に通ると白バイ。罪の重さで止められる秒数が変わる
 var RULES = RULES || [], PEDS = PEDS || [], POLICE = POLICE || [];   // buildCourse が先に呼ばれることがあるので var
-const RULE_SEC = {stop: 3, roll: 1.5, walk: 5, xing: 6};
-const RULE_NAME = {stop: '一時停止無視', roll: '一時停止（止まりきっていない）', walk: '横断歩行者妨害', xing: '踏切（警報中に進入）'};
+const RULE_SEC = {stop: 3, roll: 1.5, jump: 2, walk: 5, xing: 6};
+const STOP_LOOK = 1.8;   // 一時停止：止まってから「左・右・確認OK」まで
+const RULE_NAME = {sig: '信号無視', stop: '一時停止無視', roll: '一時停止（止まりきっていない）', jump: '一時停止（左右を確認せずに発進）', walk: '横断歩行者妨害', xing: '踏切（警報中に進入）'};
 function ruleSpot(frac) {   // コースのだいたい frac の位置で、前後がいちばんまっすぐな所
   let best = -1, bc = 1e9;
   for (let k = -160; k <= 160; k += 4) {
@@ -1743,9 +1804,11 @@ function signPost(i, side, drawSign, w = 1.1, h = 1.1) {
 function roadMark(i, z0, z1, drawFn, mat) {   // 路面に描く（停止線・しま模様・文字）
   const a = P[i], g = new T.Group(); g.position.copy(a); g.position.y += .045; g.rotation.y = Math.atan2(-TAN[i].x, -TAN[i].z); world.add(g); drawFn(g); return g;
 }
+var COURSE_SIG = COURSE_SIG ?? -1;
 function buildRules() {
   RULES = RULES || []; PEDS = PEDS || []; RULES.length = 0; PEDS.length = 0;
   const sStop = ruleSpot(.32), sWalk = ruleSpot(.7), sXing = ruleSpot(.52);
+  COURSE_SIG = ruleSpot(.14);   // コースに立っている信号（startRace で置く）
   if (sXing >= 0 && Math.abs(sXing - sStop) > 120 && Math.abs(sXing - sWalk) > 120) RULES.push(buildXing(sXing));
   if (sStop >= 0) {
     RULES.push({kind: 'stop', fi: sStop});
@@ -1762,7 +1825,7 @@ function buildRules() {
       tx.rotation.x = -Math.PI / 2; tx.position.set(0, 0, 4); g.add(tx);   // 手前（来る車から読める向き）
     });
   }
-  if (sWalk >= 0) {
+  if (false && sWalk >= 0) {   // 横断歩道はなし（ひでさん 12/4）
     const r = {kind: 'walk', fi: sWalk, next: 4 + Math.random() * 6};
     RULES.push(r);
     for (const sd of [1, -1]) signPost(sWalk, sd, x => {   // 青い四角に歩行者
@@ -1820,6 +1883,11 @@ function ruleNext(c, maxD) {
   return best;
 }
 // ライバル：止まれでは止まり、歩行者がいれば待つ（アイテム好きのジンは、ときどき無視して白バイにつかまる）
+// 交通ルール違反：その場でスピードダウン（白バイは別の出番に）
+function rulePenalty(c, why) {
+  c.v = Math.min(c.v, 4); c.stall = Math.max(c.stall || 0, .9); c.boost = 0;
+  if (c === player) { toast('🚨 ' + RULE_NAME[why] + '！ 反則でスピードダウン'); shake = .25; audio.beep(200, .25, 'square', .12); setTimeout(() => audio.beep(150, .35, 'square', .12), 200); gpVibrate(.8, 300); }
+}
 function ruleLimit(c) {
   if (c.police) return .05;
   const w = ruleNext(c, 80); if (!w) return 1e9;
@@ -1841,7 +1909,10 @@ function updateRules(dt) {
       c.ruleSeen = w.r; c.ruleOk = null; c.ruleMin = 99;
       c.ruleSkip = !c.spec.player && Math.random() < (c.spec.trait === 'items' ? .35 : .06) ? w.r : null;
     }
-    if (w && w.r.kind === 'stop' && w.d < 12) { c.ruleMin = Math.min(c.ruleMin, Math.abs(c.v)); if (Math.abs(c.v) < 1.4) c.ruleOk = w.r; }
+    if (w && w.r.kind === 'stop' && w.d < 20) { c.ruleMin = Math.min(c.ruleMin, Math.abs(c.v)); if (Math.abs(c.v) < 1.4 && c.ruleOk !== w.r) {
+      c.ruleOk = w.r;
+      if (c === player && !AUTO.on && !c.police) { c.stopWait = {r: w.r, t: 0, prev: 1}; setGasLock(false); audio.beep(520, .08, 'square', .08); }
+    } }
     const prev = c.rulePrev ?? c.idx; c.rulePrev = c.idx;
     if (prev !== c.idx && !c.onSC) for (const r of RULES) {
       const at = r.stopAt ?? r.fi;
@@ -1851,7 +1922,7 @@ function updateRules(dt) {
       if (r.kind === 'xing' && (xingPhase(r) === 'train' || (xingPhase(r) === 'warn' && xingTrainU(r) <= 1))) bad = 'xing';
       if (r.kind === 'walk' && pedOnRoad(r)) { bad = 'walk'; PEDS.forEach(p => { if (p.r === r) p.wait = 1.2; }); }
       c.ruleSeen = null; c.ruleOk = null; c.ruleSkip = null;
-      if (bad && !c.police) callPolice(c, bad);
+      if (bad) rulePenalty(c, bad);
     }
   }
   updatePolice(dt);
@@ -3000,6 +3071,7 @@ function startRace() {
   for (const o of shots) scene.remove(o.m); shots.length = 0; for (const o of decos) scene.remove(o.m); decos.length = 0;
   clearRules(); clearFast(); FIREWORKS.length = 0;
   for (const o of SIGS) scene.remove(o.m); SIGS.length = 0; sigFines = {n: 0, yen: 0}; for (const c of cars) c.sigPrev = undefined;
+  if (COURSE_SIG >= 0) placeSignal(null, COURSE_SIG, new Set(), 0);
   for (const b of boxes) { b.t = 0; b.m.visible = true; }
   finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
@@ -3264,7 +3336,7 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
   el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) viewCar(carView + (dx < 0 ? 1 : -1)); }); }
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
       <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く）</span>
-      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦信号（その場所に信号を置く。レース中ずっと残り、ほかの車は赤だと自動で止まる。青になる直前にアクセルを押し直すとダッシュ、早すぎると空ぶかし。自分の信号は青い柱で、自分には効かない）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺片側交互通行（後ろに工事現場。後ろの車は旗で2秒止められる）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>交通ルール</b>：コースの「止まれ」では停止線の前でいったん止まる。横断歩道は歩行者がわたっている間は待つ。守らないと白バイに路肩へ止められる（一時停止無視3秒・止まりきらず1.5秒・歩行者妨害5秒）。踏切はカンカン鳴っている間は入らない（入ると6秒）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
+      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺片側交互通行（後ろに工事現場。後ろの車は旗で2秒止められる）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>交通ルール</b>：信号・一時停止・踏切では自分で止まる（150m手前から画面の上に予告が出る）。赤信号・止まらずに一時停止・警報中の踏切に入ると反則でスピードダウン。信号は青になる直前にアクセルでダッシュ。一時停止は止まると「左・右・確認OK」が出て、OKのあとすぐアクセルでダッシュ（カウント中に押すとエンスト）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
       <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム（はじめてつないだときに、4つのボタンの位置を押して合わせます）。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んで右のボタンで決定、下のボタンでもどる、車選びはL／Rでも切りかえ</span>
       <b>スマホ</b><span>左のハンドルを指でつかんで回す（手を離すとまっすぐに戻る）。下の◀▶を押しっぱなしでも曲がれます。右の4つのボタンはコントローラーと同じ並びで、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム。アイテムの上の青いボタンでドリフト（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>
@@ -3488,7 +3560,16 @@ function step(dt) {
       if (c.spec.player && !AUTO.on && (!c.done || PIT.on)) {
         inp = {steer: Math.max(-1, Math.min(1, key.left - key.right + pad.steer + gp.steer)), gas: key.gas || pad.gas || gasLock || gp.gas, brake: key.brake || pad.brake || gp.brake, back: key.back || gp.back, drift: key.drift || gp.drift};
         if (gp.brake || gp.back) setGasLock(false);
-        const sv = sigLimit(c); if (sv < 1e9 && c.v > sv - .5) { inp.gas = 0; if (c.v > sv + 1) inp.brake = 1; }   // 赤信号：自動ブレーキ
+        const sv = fastStopV(c); if (sv < 1e9 && c.v > sv - .5) { inp.gas = 0; if (c.v > sv + 1) inp.brake = 1; }   // 🦆🦺：自動ブレーキ（信号・一時停止などは自分で止まる）
+        if (c.stopWait) {   // 一時停止：「左・右・確認OK」のあと、すぐアクセルでダッシュ。カウント中に飛び出すと白バイ
+          const W = c.stopWait, g = inp.gas ? 1 : 0; W.t += dt;
+          if (g && !W.prev) {
+            c.stopWait = null;
+            if (W.t < STOP_LOOK) { c.stall = Math.max(c.stall || 0, .8); toast('確認しないで発進… エンスト！'); audio.beep(90, .3, 'square', .12); }
+            else if (W.t < STOP_LOOK + .5) { c.boost = Math.max(c.boost, 1.3); c.v = Math.max(c.v, 10); toast('確認ヨシ！ ダッシュ！'); shake = .22; audio.beep(660, .35, 'sawtooth', .15); }
+          } else { W.prev = g; inp.gas = 0; inp.brake = c.v > .3 ? 1 : 0; inp.back = 0; if (Math.abs(c.v) < .3) c.v = 0; }
+          if (W.t > 12) c.stopWait = null;
+        }
         if (c.police && c.police.hold) inp = {steer: 0, gas: 0, brake: 1, back: 0, drift: 0};
         if (c.sigWait) {   // 信号待ち：押した瞬間の残り時間でダッシュが決まる
           const g = inp.gas ? 1 : 0;
