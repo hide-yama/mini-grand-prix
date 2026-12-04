@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 20:35（Ver.53） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 20:45（Ver.54） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -222,7 +222,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 20:35（Ver.53）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 20:45（Ver.54）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1420,6 +1420,7 @@ function gpPoll(dt) {
   const st = !navigator.getGamepads ? '🎮 この開き方ではコントローラーが使えません' : list.length ? '🎮 コントローラー：つながっています（' + list.length + '台）' : (isTouch ? '🎮 コントローラー：まだ見つかりません（つないだらボタンを押してください）' : '');
   if (st !== gp.stat) { gp.stat = st; const e = $('gpStat'); if (e) { e.textContent = st; if (list.length) { const b = document.createElement('button'); b.className = 'calbtn'; b.textContent = 'ボタンの位置を合わせる'; b.onclick = gpCalStart; e.append(' ', b); } } }
   if (!list.length) { gp.steer = gp.gas = gp.brake = gp.back = gp.drift = gp.item = 0; if (gpMode) setGpMode(false); return; }
+  if (PB.on) { gp.steer = gp.gas = gp.brake = gp.back = gp.drift = gp.item = 0; gp.prev = []; return; }   // 駐車ボーナス中は駐車の画面だけがコントローラーを使う
   // merge every connected controller (a Joy-Con pair can show up as two)
   const B = [], ax = [0, 0];
   for (const g of list) {
@@ -2598,7 +2599,7 @@ function setPause(on) {
   for (const k in key) key[k] = 0;
   pad.steer = 0; pad.gas = 0; pad.brake = 0; setGasLock(false); if (typeof wheelCtl !== 'undefined') wheelCtl.reset();
   document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
-  if (audio.ctx) { try { on ? audio.ctx.suspend() : audio.ctx.resume(); } catch (e) {} }
+  if (audio.ctx && !PB.on) { try { on ? audio.ctx.suspend() : audio.ctx.resume(); } catch (e) {} }
 }
 $('pauseBtn').onclick = () => setPause(!paused);
 $('padToggle').hidden = !isTouch;
