@@ -362,11 +362,14 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' || e.code === 'KeyP') { if ($('clear').hidden) pause(!paused); e.preventDefault(); return; }
   if (paused) return; K[e.code] = 1;
   if (e.code === 'ArrowLeft') steer(1); else if (e.code === 'ArrowRight') steer(-1);
-  else if (e.code === 'ArrowUp') drive(1); else if (e.code === 'ArrowDown') drive(-1);
+  // パソコン：↑↓は一度押すと動き続ける（スマホのアクセルと同じ）。もう一度・反対のキー・スペースで止まる
+  else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (moving) moving = 0; else drive(1); }
+  else if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (moving) moving = 0; else drive(-1); }
+  else if (e.code === 'Space') moving = 0;
   else if (e.code === 'KeyZ') undo(); else if (e.code === 'KeyR') reset(); else return;
   e.preventDefault();
 });
-addEventListener('keyup', e => { K[e.code] = 0; if (e.code === 'ArrowUp' || e.code === 'ArrowDown') moving = 0; });
+addEventListener('keyup', e => { K[e.code] = 0; });
 addEventListener('resize', () => { if (st) fit(); });
 document.addEventListener('contextmenu', e => { if (!$('game').hidden) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!$('game').hidden) e.preventDefault(); });
@@ -439,6 +442,7 @@ if (BONUS) {
   $('pmenu').textContent = '駐車をとばす（レースにもどる）';
   $('pmenu').onclick = () => { pause(false); parent.postMessage({type: 'mgp_park_bonus', ok: false, skip: true, close: true}, '*'); };
   say('🅿️ 駐車ボーナス！ ' + st.name + '。うまく入れるほど賞金アップ', 5);
+  try { window.focus(); } catch (e) {}
 }
 function bonusClear(score, ex) {
   if (BONUS_VS) clearInterval(BONUS_VS.iv);

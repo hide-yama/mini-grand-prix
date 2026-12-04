@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 16:55（Ver.51） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 20:10（Ver.52） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -222,7 +222,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 16:55（Ver.51）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 20:10（Ver.52）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1535,7 +1535,7 @@ const audio = {
     const t = this.ctx.currentTime, f = 45 + v * 3.4 + (boost ? 25 : 0);
     this.eng[0].frequency.setTargetAtTime(f, t, .05); this.eng[1].frequency.setTargetAtTime(f * .5, t, .05);
     this.filter.frequency.setTargetAtTime(400 + v * 30, t, .05);
-    this.gain.gain.setTargetAtTime(this.on && (state === 'race' || state === 'count') ? .022 + v * .0005 : 0, t, .1);
+    this.gain.gain.setTargetAtTime(this.on && (state === 'race' || state === 'count') && !PB.on ? .022 + v * .0005 : 0, t, .1);
   },
   beep(freq, dur, type, vol) {
     if (!this.ctx || !this.on) return;
@@ -1601,9 +1601,9 @@ function makeSignal() {
   return g;
 }
 // ---- 置きっぱなし信号（アイテム🚦）：使った場所にレース中ずっと立つ。使った本人には無効。
-// 置いた時点で50mより近く後ろにいた車は、最初の1回だけセーフ。赤で止まらずに通ると罰金（タイムを取るか、お金を取るか）
-const SIGS = [], SIG_G = 6, SIG_Y = 1.5, SIG_R = 4.5, SIG_SAFE = 50;
-const sigFine = () => mode === 'vs' ? 20000 : 20000 * PRIZE_X[diff];
+// 置いた時点で50mより近く後ろにいた車は、最初の1回だけセーフ。
+// 赤なら（ほかの人は）自動でブレーキがかかって停止線で止まる。150m手前から予告が出て、青になった瞬間は「青信号ダッシュ」
+const SIGS = [], SIG_G = 7, SIG_Y = 1.5, SIG_R = 3.5, SIG_SAFE = 50, SIG_WARN = 150;
 let sigFines = {n: 0, yen: 0};
 function sigPhase(s) { const C = SIG_G + SIG_Y + SIG_R, u = raceT - s.t0, t = u - Math.floor(u / C) * C; return t < SIG_G ? 'g' : t < SIG_G + SIG_Y ? 'y' : 'r'; }
 const sigDim = {g: 0x123a1e, y: 0x3d3510, r: 0x3d0f0c}, sigOn = {g: 0x35ff7a, y: 0xffd21f, r: 0xff2a1a};
@@ -1639,30 +1639,56 @@ function updateSigs() {
   for (const c of cars) {
     if (c.remote) continue;
     const prev = c.sigPrev ?? c.idx; c.sigPrev = c.idx;
+    if (!c.done && !c.onSC) {
+    // スタートと同じ：青になる直前（0.6秒以内）にアクセルを押し直すとダッシュ。早すぎると空ぶかし
+    const w = sigNext(c, 14);
+    if (w && w.s.ph !== 'g' && Math.abs(c.v) < 3) {
+      if (!c.sigWait) { c.sigWait = w.s; c.sigTry = null; if (c === player) { setGasLock(false); c.sigGasPrev = 1; } }
+    } else if (c.sigWait && c.sigWait.ph === 'g') {
+      const ok = c === player ? c.sigTry === 'ok' : Math.random() < .4;
+      if (ok) { c.boost = Math.max(c.boost, 1.3); c.v = Math.max(c.v, 10); if (c === player) { toast('青信号ダッシュ！'); shake = .22; audio.beep(660, .35, 'sawtooth', .15); } }
+      else if (c === player && c.sigTry === 'bad') { c.stall = Math.max(c.stall || 0, .6); toast('空ぶかし…'); }
+      c.sigWait = null; c.sigTry = null;
+    } else if (!w) c.sigWait = null;
+    }
     if (c.done || c.onSC || prev === c.idx) continue;
     for (const s of SIGS) {
       if (!sigCrossed(prev, c.idx, s.fi) || s.owner === c) continue;
       if (s.exempt.has(c)) { s.exempt.delete(c); if (c === player) toast('🚦 置かれたときすぐ後ろだったので、今回はセーフ'); continue; }
-      if (c === player && s.ph === 'r') {
-        const fine = sigFine(); sigFines.n++; sigFines.yen += fine; addMoney(-fine);
-        toast('🚨 信号無視！罰金 ' + yen(fine)); flashScreen(); shake = Math.max(shake, .3); gpVibrate(.8, 300);
-        audio.beep(990, .15, 'square', .14); setTimeout(() => audio.beep(740, .25, 'square', .14), 170);
-      }
     }
+    // 赤で止まっていた車は、青になった瞬間にダッシュ
   }
+  sigHud();
 }
-// AI: 赤（と、遠い黄色）では停止線の手前で止まる
-function sigLimit(c) {
-  let lim = 1e9;
+// 次に来る、自分に効く信号（d = 停止線までのメートル）
+function sigNext(c, maxD) {
+  let best = null;
   for (const s of SIGS) {
     if (!sigApplies(s, c)) continue;
     const d = ((s.fi - c.idx + N) % N) * SEG;
-    if (d > 70 || d < .5) continue;
-    if (s.ph === 'r' || (s.ph === 'y' && d > 18)) lim = Math.min(lim, Math.max(.05, (d - 3.5) * 1.15));
+    if (d < .5 || d > maxD) continue;
+    if (!best || d < best.d) best = {s, d};
   }
-  return lim;
+  return best;
 }
-function sigFineHtml() { return sigFines.n ? `<p class="newcar" style="color:#ffb4a8">🚨 信号無視 ${sigFines.n}回　罰金 −${yen(sigFines.yen)}（その場で払いました）</p>` : ''; }
+function sigLeft(s) { const C = SIG_G + SIG_Y + SIG_R, u = raceT - s.t0, t = u - Math.floor(u / C) * C; return t < SIG_G ? SIG_G - t : t < SIG_G + SIG_Y ? SIG_G + SIG_Y - t : C - t; }
+function sigHud() {
+  let el = $('sigwarn');
+  if (!el) { el = document.createElement('div'); el.id = 'sigwarn'; el.style.cssText = 'position:fixed;left:50%;top:58px;transform:translateX(-50%);background:rgba(20,24,30,.85);color:#fff;font-weight:900;font-size:17px;padding:6px 14px;border-radius:14px;z-index:30;pointer-events:none;white-space:nowrap;display:none;border:3px solid #ff2a1a'; document.body.appendChild(el); }
+  const s = state === 'race' && player && !player.done && !PB.on ? player.sigWait : null;
+  if (!s) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.textContent = s.ph === 'r' ? `🔴 信号待ち　青まで ${Math.ceil(sigLeft(s))}…　青になる直前にアクセルでダッシュ！` : '🟡 信号待ち';
+}
+// 赤（と、もう間に合う黄色）なら、停止線の手前で止まる速さの上限
+function sigStopV(c) {
+  const w = sigNext(c, 90); if (!w) return 1e9;
+  const {s, d} = w;
+  if (s.ph === 'r' || (s.ph === 'y' && d > 14)) return Math.max(.05, (d - 3.5) * 1.15);
+  return 1e9;
+}
+const sigLimit = sigStopV;
+function sigFineHtml() { return ''; }
 function nearestAhead(c, maxD) { let t = null, bd = maxD; for (const o of cars) if (o !== c && progress(o) > progress(c)) { const d = o.pos.distanceTo(c.pos); if (d < bd) { bd = d; t = o; } } return t; }
 // an attack lands on o (shield blocks it). returns true when it hit
 function hitCar(o, by, msg, e) {
@@ -1750,7 +1776,7 @@ function useItem(c) {
     else ex = new Set(cars.filter(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG >= 0 && (progress(c) - progress(o)) * SEG < SIG_SAFE));
     if (tx) { tx.fi = fi; tx.t0 = t0; tx.ex = [...ex].map(slotOf); }
     placeSignal(c, fi, ex, t0);
-    if (c === player) { toast('🚦 信号を置いた！ 50mより後ろの車は、赤で止まらないと罰金'); audio.beep(330, .3, 'square', .12); }
+    if (c === player) { toast('🚦 信号を置いた！ 50mより後ろの車は、赤で止まる'); audio.beep(330, .3, 'square', .12); }
     else if (ex.has(player)) toast('🚦 ' + c.spec.name + 'が信号を置いた（すぐ後ろなので今回はセーフ）');
     else toast('🚦 ' + c.spec.name + 'が信号を置いた！ 赤では止まろう');
   }
@@ -2261,7 +2287,7 @@ function pitEnd() {
 const PB = {on: false, el: null};
 const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc'};
 function parkBonusStart() {
-  PIT.used = true; PB.on = true;
+  PIT.used = true; PB.on = true; setGasLock(false); for (const k in key) key[k] = 0;
   $('msg').textContent = 'ゴール！'; setTimeout(() => { if (PB.on) $('msg').textContent = ''; }, 1500);
   setTimeout(() => {
     if (!PB.on) return;
@@ -2269,6 +2295,7 @@ function parkBonusStart() {
     const vsq = mode === 'vs' && VS.pk ? `&vs=1&stage=${VS.pk.stage}&flip=${VS.pk.flip}` : '';
     d.innerHTML = `<iframe src="parking.html?bonus=1&car=${PARKCAR[myCar.model] || 'picc'}${vsq}" allow="gamepad"></iframe>`;
     document.body.appendChild(d); PB.el = d;
+    const fr = d.querySelector('iframe'); fr.addEventListener('load', () => { try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} });
   }, 1600);
 }
 addEventListener('message', e => {
@@ -2415,7 +2442,7 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
   el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) viewCar(carView + (dx < 0 ? 1 : -1)); }); }
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
       <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く）</span>
-      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦信号（その場所に信号を置く。レース中ずっと残り、ほかの車は赤で止まらないと罰金。自分の信号は青い柱で、自分には効かない）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
+      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦信号（その場所に信号を置く。レース中ずっと残り、ほかの車は赤だと自動で止まる。青になる直前にアクセルを押し直すとダッシュ、早すぎると空ぶかし。自分の信号は青い柱で、自分には効かない）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
       <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム（はじめてつないだときに、4つのボタンの位置を押して合わせます）。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んで右のボタンで決定、下のボタンでもどる、車選びはL／Rでも切りかえ</span>
       <b>スマホ</b><span>左のハンドルを指でつかんで回す（手を離すとまっすぐに戻る）。下の◀▶を押しっぱなしでも曲がれます。右の4つのボタンはコントローラーと同じ並びで、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム。アイテムの上の青いボタンでドリフト（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>
@@ -2612,7 +2639,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  if (state === 'race') { updateShots(dt); updateSigs(); }
+  if (state === 'race') { updateShots(dt); updateSigs(); } else if ($('sigwarn')) $('sigwarn').style.display = 'none';
 
   if (state === 'count') {
     const gasNow = (key.gas || pad.gas || gasLock || gp.gas) && !AUTO.on;
@@ -2639,6 +2666,12 @@ function step(dt) {
       if (c.spec.player && !AUTO.on && (!c.done || PIT.on)) {
         inp = {steer: Math.max(-1, Math.min(1, key.left - key.right + pad.steer + gp.steer)), gas: key.gas || pad.gas || gasLock || gp.gas, brake: key.brake || pad.brake || gp.brake, back: key.back || gp.back, drift: key.drift || gp.drift};
         if (gp.brake || gp.back) setGasLock(false);
+        const sv = sigStopV(c); if (sv < 1e9 && c.v > sv - .5) { inp.gas = 0; if (c.v > sv + 1) inp.brake = 1; }   // 赤信号：自動ブレーキ
+        if (c.sigWait) {   // 信号待ち：押した瞬間の残り時間でダッシュが決まる
+          const g = inp.gas ? 1 : 0;
+          if (g && !c.sigGasPrev) { const L = sigLeft(c.sigWait); c.sigTry = c.sigWait.ph === 'r' && L <= .6 ? 'ok' : c.sigWait.ph === 'r' && L <= 1.2 ? 'meh' : 'bad'; }
+          c.sigGasPrev = g; inp.gas = 0;
+        }
         const itm = key.item || gp.item; if (itm && !itemLatch) useItem(c);
         itemLatch = itm;
       } else if (c.remote) continue;
@@ -2658,7 +2691,7 @@ function step(dt) {
   sparks.update(dt); smoke.update(dt, true);
   updateCamera(dt);
   drawSpeedLines(dt);
-  audio.tickMusic(state === 'race' || state === 'count' || state === 'result'); audio.drift(state === 'race' && player.drifting);
+  audio.tickMusic((state === 'race' || state === 'count' || state === 'result') && !PB.on); audio.drift(state === 'race' && player.drifting && !PB.on);
   audio.engine(Math.abs(player.v), player.boost > 0);
   if (state !== 'title') {
     $('pos').innerHTML = rank(player) + '<small>/' + cars.length + '</small>';

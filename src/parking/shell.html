@@ -47,6 +47,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 #notches{display:flex;gap:2px}#notches i{width:7px;height:10px;border-radius:2px;background:rgba(255,255,255,.18)}#notches i.z{background:rgba(255,255,255,.45)}#notches i.on{background:var(--gold)}
 .drv{display:flex;flex-direction:column;gap:8px}
 .db{width:84px;height:52px;border-radius:14px;border:0;font-weight:900;font-size:15px;touch-action:none;user-select:none}
+#keyhelp{display:none;text-align:center;font-size:12px;color:#ffe38a;padding:2px 8px}@media (hover:hover) and (pointer:fine){#keyhelp{display:block}}
 #bF{background:#2b6fd6}#bB{background:#d6761f}.db.on{filter:brightness(1.35)}
 .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 10px;background:var(--panel);border-top:1px solid rgba(255,255,255,.08)}
 #contact{color:#ff8a8a;font-weight:800;font-size:12px}
@@ -103,7 +104,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <div id="runs" style="display:grid;gap:8px"></div>
   <div class="lbl" id="lblst">ステージごと（ステージ別のベスト記録）</div>
   <div id="stlist"></div>
-  <p class="how">操作：◀ ▶ でハンドルを1/4回転ずつ（止まったままでも切れます）。▲前進・▼バックは押している間だけ動きます。<br>青い線＝前に進んだときの通り道、オレンジ＝バックしたとき。実線は内側の後輪、点線は外側の前の角。黄色い点は後輪の軸（車はここを中心に回ります）。<br>パソコンは矢印キー、Zで1手戻す、Rでやり直し。<br>🎮 コントローラー（Switchのプロコン・Joy-Con、PS、Xbox）：←→ ハンドル、A／ZR 前進、B／ZL バック、L 1手戻す、− やり直し、R 運転席、X 予想線、＋ 一時停止。メニューはスティックで選んでA。</p>
+  <p class="how">操作：◀ ▶ でハンドルを1/4回転ずつ（止まったままでも切れます）。▲前進・▼バックは押している間だけ動きます。<br>青い線＝前に進んだときの通り道、オレンジ＝バックしたとき。実線は内側の後輪、点線は外側の前の角。黄色い点は後輪の軸（車はここを中心に回ります）。<br>パソコンは矢印キー（↑↓は一度押すと動き続け、もう一度押すかスペースで止まる）、Zで1手戻す、Rでやり直し。<br>🎮 コントローラー（Switchのプロコン・Joy-Con、PS、Xbox）：←→ ハンドル、A／ZR 前進、B／ZL バック、L 1手戻す、− やり直し、R 運転席、X 予想線、＋ 一時停止。メニューはスティックで選んでA。</p>
   <a class="backlink" id="raceLink" href="__RACE__">← ミニ・グランプリ（レース）へ戻る</a>
 </div>
 <div id="game" hidden>
@@ -117,6 +118,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <div class="row">
     <button class="sbtn" id="undo">↶ 1手戻す</button><button class="sbtn" id="retry">やり直し</button><button class="sbtn" id="tip">💡 コツ</button><button class="sbtn" id="demo">▶ 模範解答</button>
   </div>
+  <div id="keyhelp">⌨️ ←→ ハンドル　↑ 前進・↓ バック（一度押すと動き続け、もう一度かスペースで止まる）　Z 1手戻す　R やり直し　Esc 一時停止</div>
   <div class="legend"><span><i style="background:#5aaaff"></i>前進</span><span><i style="background:#ffaa3c"></i>バック</span><span>実線＝内側の後輪／点線＝外側の前の角</span></div>
   <div class="ctl">
     <div class="steer"><button class="rb" id="bL">◀</button></div>
