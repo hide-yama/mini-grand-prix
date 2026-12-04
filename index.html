@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 21:01（Ver.57） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 21:09（Ver.58） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -230,7 +230,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:01（Ver.57）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:09（Ver.58）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -403,8 +403,8 @@ const signTex = canvasTex(512, 256, (g, w, h) => {
   g.font = '900 92px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('近道 ➜', w / 2, h * .38);
   g.font = '800 44px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('ターボで抜けよう', w / 2, h * .74);
 });
-const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', signal: '🚦', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️'};
-const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内'};
+const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', signal: '🚦', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻'};
+const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '片側交互通行', van: '選挙カー', ghost: 'すり抜け'};
 // what you are likely to get: front runners get defensive items, the back of the pack gets speed
 function pickItem(c, pos) {
   const tbl = c.spec.trait === 'items' ? {oil: 4, cones: 3, horn: 2, shield: 1, foam: 2, wind: 2}
@@ -414,6 +414,20 @@ function pickItem(c, pos) {
   if (!c.spec.player) {   // rivals go easy with attack items on the easy levels (教習所: none, 一般道: half)
     const atk = ['foam', 'camera', 'signal', 'wind', 'horn', 'fireworks', 'rain', 'nav'], k2 = [0, .5, 1, 1.2][diff];
     for (const a of atk) if (tbl[a]) tbl[a] *= k2;
+  }
+  // 先頭を守る・後ろをじゃまするアイテム（順位が前ほど出やすい）
+  const FAST = ['mirror', 'duck', 'tractor', 'dust', 'work', 'van', 'ghost'];
+  if (c.spec.trait !== 'items') { const b = pos <= 2 ? 1.6 : pos <= 4 ? .6 : .25; for (const a of FAST) tbl[a] = (tbl[a] || 0) + ((a === 'duck' || a === 'van' || a === 'dust') && pos > 4 ? 0 : b); }
+  // 自分の車の地力（改造こみ）で出方を変える：遅い車ほど攻撃・加速、速い車ほど守り・じゃま
+  if (c === player && mode !== 'vs') {
+    const w = Math.max(-1, Math.min(1, (powRatio() - 1) / .25));
+    const ATK = ['foam', 'camera', 'signal', 'wind', 'horn', 'fireworks', 'rain', 'nav'], SPD = ['turbo', 'fuel', 'magnet'];
+    for (const k in tbl) {
+      if (ATK.includes(k)) tbl[k] *= w < 0 ? 1 - 2.5 * w : 1 - .75 * w;
+      else if (SPD.includes(k)) tbl[k] *= w < 0 ? 1 - 1.2 * w : 1 - .8 * w;
+      else tbl[k] *= w > 0 ? 1 + 2 * w : Math.max(.3, 1 + .7 * w);
+    }
+    if (w < -.3) for (const a of ['foam', 'camera', 'rain', 'nav', 'fireworks', 'wind']) if (!tbl[a]) tbl[a] = -w * 1.5;   // 遅い車は1位でも攻撃が出る
   }
   let sum = 0; for (const k in tbl) sum += tbl[k];
   let r = Math.random() * sum; for (const k in tbl) { r -= tbl[k]; if (r <= 0) return k; }
@@ -1697,7 +1711,7 @@ function sigStopV(c) {
   if (s.ph === 'r' || (s.ph === 'y' && d > 14)) return Math.max(.05, (d - 3.5) * 1.15);
   return 1e9;
 }
-const sigLimit = sigStopV;
+const sigLimit = c => Math.min(sigStopV(c), fastStopV(c));
 function sigFineHtml() { return ''; }
 // ================= 交通ルール（コースに立っている「一時停止」と「横断歩道」）と白バイ =================
 // 一時停止：停止線の手前12mで、いったん止まる（5km/h未満）。止まらずに通ると白バイ。
@@ -2053,6 +2067,306 @@ function navScreen() {
   el.innerHTML = '🗺️ ルートを再検索しました<br><span style="font-size:26px;color:#ffd23f">⇄ ハンドルが さかさま！</span><br><small>（5秒間 左右が入れかわります）</small>';
   el.style.display = 'block'; clearTimeout(navScreen.t); navScreen.t = setTimeout(() => el.style.display = 'none', 5000);
 }
+// ================= 速い車向けアイテム：🦆カルガモ・🚜トラクター・🪞カーブミラー・💨砂ぼこり・🦺片側交互通行・📢選挙カー・👻すり抜け =================
+var DUCKS = DUCKS || [], WORKS = WORKS || [], TRACTORS = TRACTORS || [], VANS = VANS || [];
+const DUCK_DUR = 7, WORK_DUR = 20, WORK_LEN = 16, WORK_HOLD = 2.2, TRAC_DUR = 16, TRAC_V = 9, TRAC_W = 2.9;
+const latOf = c => tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]);
+const aheadM = (fi, c) => ((Math.floor(fi) - c.idx + N) % N) * SEG;   // 置いた場所まで、前へ何m
+// 車の地力（改造こみ）とライバルの平均の比。1より大きいほど自分の車が速い
+function powRatio() {
+  if (!player) return 1;
+  const s = playerStats(), mine = 33.5 * (.75 * s.spd + .25 * s.start);
+  const rv = cars.filter(o => o !== player && !o.remote);
+  const sk = rv.length ? rv.reduce((a, o) => a + (o.skill || 1), 0) / rv.length : 1;
+  return mine / (33 * sk);
+}
+// 攻撃を受けたときの守り：🛡️ガード・👻すり抜け・🪞カーブミラー（はね返す）
+function guardOf(o, by) {
+  if (o.shield > 0) { if (o === player) toast('バンパーガードで防いだ！'); return 'shield'; }
+  if (o.ghost > 0) { if (o === player) toast('👻 すり抜けた！'); return 'ghost'; }
+  if (o.mirror > 0 && by && by !== o) {
+    o.mirror = 0; mirrorMesh(o, false);
+    for (let q = 0; q < 16; q++) sparks.emit(o.pos.x, o.pos.y + 2.6, o.pos.z, (Math.random() - .5) * 6, Math.random() * 4, (Math.random() - .5) * 6, .4, 1, .9, .5);
+    if (o === player) { toast('🪞 カーブミラーではね返した！ → ' + by.spec.name); audio.beep(1400, .1, 'sine', .14); setTimeout(() => audio.beep(1800, .15, 'sine', .12), 90); }
+    else if (by === player) toast('🪞 ' + o.spec.name + 'のカーブミラーではね返された！');
+    return 'mirror';
+  }
+  return null;
+}
+// 画面ごと効くアイテムの効き目（はね返しにも使う）
+function fxOn(o, kind, by) {
+  if (!o || o.done) return;
+  if (kind === 'fireworks') { if (o === player) { congratsScreen(); gpVibrate(.6, 400); } else { o.blind = 2.8; if (by === player) FIREWORKS.push({c: o, t: 2.8, next: Math.random() * .2}); } }
+  if (kind === 'rain') { o.rain = 6; if (o === player) { rainScreen(6); toast('🌧️ ゲリラ豪雨！ 道がすべる'); audio.beep(90, .8, 'sawtooth', .05); } }
+  if (kind === 'nav') { o.navRev = o === player ? 5 : 3; if (o === player) { navScreen(); audio.beep(1200, .1, 'sine', .12); setTimeout(() => audio.beep(900, .2, 'sine', .12), 130); } }
+  if (kind === 'dust') { o.dust = 4; if (o === player) { dustScreen(4); toast('💨 砂ぼこりで前が見えない！'); } else o.blind = Math.max(o.blind || 0, 2.6); }
+  if (kind === 'van') { spawnVan(o); if (o === player) { campaignScreen(6); } }
+}
+function fxHit(o, kind, by) { const g = guardOf(o, by); if (g === 'mirror') { fxOn(by, kind, o); return false; } if (g) return false; fxOn(o, kind, by); return true; }
+
+// ---- 🦆 カルガモの親子 ----
+const duckMat = new T.MeshStandardMaterial({color: 0x4e3520, roughness: .85}), duckHead = new T.MeshStandardMaterial({color: 0x2e2216, roughness: .8}),
+  duckBill = new T.MeshStandardMaterial({color: 0xe8b018, roughness: .6}), chickMat = new T.MeshStandardMaterial({color: 0x9a7438, roughness: .9});
+function makeDuck(sc, mom) {
+  const g = new T.Group();
+  const b = new T.Mesh(new T.SphereGeometry(.5, 12, 10), mom ? duckMat : chickMat); b.scale.set(.75, .6, 1.1); b.position.y = .35; g.add(b);
+  const h = new T.Mesh(new T.SphereGeometry(.24, 10, 8), mom ? duckHead : chickMat); h.position.set(0, .78, -.4); g.add(h);
+  const bk = new T.Mesh(new T.BoxGeometry(.14, .07, .26), duckBill); bk.position.set(0, .74, -.66); g.add(bk);
+  const tl = new T.Mesh(new T.ConeGeometry(.16, .3, 6), mom ? duckMat : chickMat); tl.rotation.x = -1.2; tl.position.set(0, .5, .55); g.add(tl);
+  g.scale.setScalar(sc); return g;
+}
+function placeDucks(c, fi, t0, ex, s) {
+  const g = new T.Group(); scene.add(g);
+  const ds = []; for (let k = 0; k < 6; k++) { const d = makeDuck(k ? .85 : 1.7, !k); g.add(d); ds.push(d); }
+  const sign = makeSign('カルガモ注意', '#ffd400', '#111'); sign.position.copy(P[fi]).addScaledVector(SIDE[fi], -s * (HALF + 1.2)); sign.position.y = P[fi].y; sign.rotation.y = Math.atan2(-TAN[fi].x, -TAN[fi].z) + Math.PI; scene.add(sign);
+  DUCKS.push({owner: c, fi, t0, ex, s, g, ds, sign});
+}
+function updateDucks() {
+  for (let k = DUCKS.length - 1; k >= 0; k--) {
+    const D = DUCKS[k], u = (raceT - D.t0) / DUCK_DUR, i = D.fi, h = Math.atan2(-TAN[i].x, -TAN[i].z);
+    if (u > 1.15) { scene.remove(D.g); scene.remove(D.sign); DUCKS.splice(k, 1); continue; }
+    D.ds.forEach((d, j) => {
+      const lat = D.s * (-(HALF + 1.5) + (2 * HALF + 3 + 6) * Math.min(1, u) - j * 1.3);
+      d.position.copy(P[i]).addScaledVector(SIDE[i], lat); d.position.y = P[i].y + Math.abs(Math.sin(raceT * 9 + j)) * .08;
+      d.rotation.y = h + (D.s > 0 ? -Math.PI / 2 : Math.PI / 2) + Math.sin(raceT * 9 + j) * .15;
+      d.visible = Math.abs(lat) < HALF + 1.6;
+    });
+  }
+}
+// ---- 🦺 片側交互通行 ----
+function placeWork(c, fi, t0, ex, s) {
+  const g = new T.Group(); scene.add(g);
+  const a = P[fi], h = Math.atan2(-TAN[fi].x, -TAN[fi].z);
+  const or = new T.MeshStandardMaterial({color: 0xff7a00, roughness: .6}), wt = new T.MeshStandardMaterial({color: 0xf6f6f6, roughness: .6});
+  const n = Math.round(WORK_LEN / SEG);
+  for (let q = 0; q <= n; q += Math.max(1, Math.round(2.6 / SEG))) {   // 道の半分をふさぐバリケードとコーン
+    const j = (fi + q) % N;
+    const cone = new T.Mesh(coneItemGeo, coneItemMat); cone.position.copy(P[j]).addScaledVector(SIDE[j], s * .6); cone.position.y = P[j].y + .55; g.add(cone);
+  }
+  for (const q of [0, n]) {
+    const j = (fi + q) % N;
+    for (let w = 0; w < 3; w++) { const bar = new T.Mesh(new T.BoxGeometry(2.3, .35, .25), w % 2 ? wt : or); bar.position.copy(P[j]).addScaledVector(SIDE[j], s * (1.8 + w * 2.2)); bar.position.y = P[j].y + .95; bar.rotation.y = Math.atan2(-TAN[j].x, -TAN[j].z); g.add(bar);
+      for (const e of [-1, 1]) { const leg = new T.Mesh(new T.BoxGeometry(.12, 1, .12), or); leg.position.copy(bar.position).addScaledVector(SIDE[j], e * 1); leg.position.y = P[j].y + .5; g.add(leg); } }
+  }
+  const mid = (fi + Math.round(n / 2)) % N;   // 工事中の重機（小さなショベル）
+  const ex1 = new T.Mesh(new T.BoxGeometry(2.2, 1.4, 3), new T.MeshStandardMaterial({color: 0xffc400, roughness: .5})); ex1.position.copy(P[mid]).addScaledVector(SIDE[mid], s * 4.6); ex1.position.y = P[mid].y + .9; ex1.rotation.y = h; g.add(ex1);
+  const arm = new T.Mesh(new T.BoxGeometry(.4, .4, 3.4), ex1.material); arm.position.copy(ex1.position).addScaledVector(TAN[mid], 2.2); arm.position.y += 1.2; arm.rotation.y = h; arm.rotation.x = .5; g.add(arm);
+  // 旗をふる誘導員
+  const man = new T.Group(); man.position.copy(P[fi]).addScaledVector(TAN[fi], -2).addScaledVector(SIDE[fi], s * 1.2); man.position.y = P[fi].y; man.rotation.y = h + Math.PI; g.add(man);
+  const legs = new T.Mesh(new T.BoxGeometry(.4, .9, .25), new T.MeshStandardMaterial({color: 0x2a3550})); legs.position.y = .45; man.add(legs);
+  const body = new T.Mesh(new T.BoxGeometry(.5, .7, .3), new T.MeshStandardMaterial({color: 0xc6ff00, emissive: 0x223300})); body.position.y = 1.25; man.add(body);
+  const head = new T.Mesh(new T.SphereGeometry(.17, 10, 8), new T.MeshStandardMaterial({color: 0xf0c8a0})); head.position.y = 1.8; man.add(head);
+  const helm = new T.Mesh(new T.SphereGeometry(.2, 10, 6, 0, 6.3, 0, 1.6), new T.MeshStandardMaterial({color: 0xffffff})); helm.position.y = 1.86; man.add(helm);
+  const armG = new T.Group(); armG.position.set(.3, 1.5, 0); man.add(armG);
+  const stick = new T.Mesh(new T.CylinderGeometry(.025, .025, 1.1, 6), new T.MeshStandardMaterial({color: 0x888888})); stick.position.y = .5; armG.add(stick);
+  const flag = new T.Mesh(new T.PlaneGeometry(.6, .45), new T.MeshBasicMaterial({color: 0xe00000, side: T.DoubleSide})); flag.position.set(.3, .85, 0); armG.add(flag);
+  const sign = makeSign('片側交互通行', '#ffd400', '#111'); sign.position.copy(P[fi]).addScaledVector(TAN[fi], -10).addScaledVector(SIDE[fi], s * (HALF + 1.2)); sign.position.y = P[fi].y; sign.rotation.y = h + Math.PI; g.add(sign);
+  WORKS.push({owner: c, fi, t0, ex, s, g, armG, flag, rel: new Set(), hold: new Map()});
+}
+function updateWorks(dt) {
+  for (let k = WORKS.length - 1; k >= 0; k--) {
+    const W = WORKS[k];
+    if (raceT - W.t0 > WORK_DUR) { scene.remove(W.g); WORKS.splice(k, 1); continue; }
+    const waiting = cars.some(c => W.hold.get(c) > 0 && !W.rel.has(c));
+    W.armG.rotation.z = waiting ? .2 + Math.sin(raceT * 2) * .05 : Math.sin(raceT * 6) * .9;   // 止めるときは旗を横に、通すときは大きく振る
+    W.flag.material.color.setHex(waiting ? 0xe00000 : 0xffffff);
+    for (const c of cars) {
+      if (c === W.owner || c.done || c.remote || W.rel.has(c) || W.ex.has(c)) continue;
+      const d = aheadM(W.fi, c);
+      if (d < 10 && Math.abs(c.v) < 1.3) {
+        const t = (W.hold.get(c) || 0) + dt; W.hold.set(c, t);
+        if (c === player && t < dt * 1.5) toast('🦺 片側交互通行… 旗で止められた');
+        if (t > WORK_HOLD) { W.rel.add(c); if (c === player) toast('🦺 どうぞ！ 通ってください'); }
+      }
+      if (d > N * SEG - 3 || (d < 1 && W.hold.has(c))) W.rel.add(c);
+    }
+    // 工事している側には入れない
+    for (const c of cars) {
+      if (c.done || c.ghost > 0) continue;
+      const din = ((c.idx - W.fi + N) % N) * SEG; if (din > WORK_LEN + 1) continue;
+      const lat = latOf(c); if (W.s * lat > -1.4) { c.pos.addScaledVector(SIDE[c.idx], -W.s * 1.4 - lat); c.v *= .985; }
+    }
+  }
+}
+// ---- 🚜 トラクター ----
+function makeTractor() {
+  const g = new T.Group(), or = new T.MeshStandardMaterial({color: 0xff6a00, roughness: .45, metalness: .1}), dk = new T.MeshStandardMaterial({color: 0x1b1b1b, roughness: .9}), gr = new T.MeshStandardMaterial({color: 0x444a50, roughness: .6, metalness: .4});
+  const hood = new T.Mesh(new T.BoxGeometry(1.1, 1, 2.2), or); hood.position.set(0, 1.25, -1.1); g.add(hood);
+  const body = new T.Mesh(new T.BoxGeometry(1.5, .9, 1.4), or); body.position.set(0, 1.2, .5); g.add(body);
+  const seat = new T.Mesh(new T.BoxGeometry(.6, .5, .5), dk); seat.position.set(0, 1.85, .7); g.add(seat);
+  for (const x of [-.75, .75]) { const p = new T.Mesh(new T.BoxGeometry(.08, 1.7, .08), dk); p.position.set(x, 2.4, .9); g.add(p); }
+  const roof = new T.Mesh(new T.BoxGeometry(1.7, .1, 1.4), or); roof.position.set(0, 3.25, .6); g.add(roof);
+  for (const x of [-1, 1]) {
+    const rw = new T.Mesh(new T.CylinderGeometry(.85, .85, .55, 20), dk); rw.rotation.z = Math.PI / 2; rw.position.set(x * 1.05, .85, .6); g.add(rw);
+    const fw = new T.Mesh(new T.CylinderGeometry(.48, .48, .35, 16), dk); fw.rotation.z = Math.PI / 2; fw.position.set(x * .75, .48, -1.6); g.add(fw);
+  }
+  const rot = new T.Mesh(new T.BoxGeometry(TRAC_W * 2, .8, .9), gr); rot.position.set(0, .55, 2); g.add(rot);   // 後ろの幅広ロータリー
+  const cov = new T.Mesh(new T.BoxGeometry(TRAC_W * 2 + .1, .15, 1.1), or); cov.position.set(0, 1, 2); g.add(cov);
+  const lamp = new T.Mesh(new T.SphereGeometry(.13, 8, 6), new T.MeshBasicMaterial({color: 0xffaa00})); lamp.position.set(0, 3.38, .6); g.add(lamp); g.userData.lamp = lamp;
+  const man = new T.Mesh(new T.CylinderGeometry(.2, .24, .6, 8), new T.MeshStandardMaterial({color: 0x3a5a8a})); man.position.set(0, 2.35, .7); g.add(man);
+  const hat = new T.Mesh(new T.CylinderGeometry(.34, .34, .06, 12), new T.MeshStandardMaterial({color: 0xe9d9a0})); hat.position.set(0, 2.85, .7); g.add(hat);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function placeTractor(c, fi, t0) { const m = makeTractor(); scene.add(m); TRACTORS.push({owner: c, fi, t0, lat: 0, m, warnT: 0}); }
+function updateTractors(dt) {
+  for (let k = TRACTORS.length - 1; k >= 0; k--) {
+    const R = TRACTORS[k];
+    if (raceT - R.t0 > TRAC_DUR) { scene.remove(R.m); TRACTORS.splice(k, 1); continue; }
+    R.fi += TRAC_V * dt / SEG; const i = Math.floor(R.fi) % N;
+    // すぐ後ろの車の前に、ゆっくり寄っていく
+    let tg = null, bd = 45; for (const c of cars) { if (c === R.owner || c.done) continue; const d = ((i - c.idx + N) % N) * SEG; if (d < bd) { bd = d; tg = c; } }
+    const want = tg ? Math.max(-(HALF - TRAC_W - .3), Math.min(HALF - TRAC_W - .3, latOf(tg))) : 0;
+    R.lat += Math.max(-2.4 * dt, Math.min(2.4 * dt, want - R.lat));
+    R.m.position.copy(P[i]).addScaledVector(SIDE[i], R.lat); R.m.position.y = P[i].y + (RAMP[i] || 0) + Math.sin(raceT * 14) * .03;
+    R.m.rotation.y = Math.atan2(-TAN[i].x, -TAN[i].z);
+    R.m.userData.lamp.material.color.setHex(Math.floor(raceT * 3) % 2 ? 0xffaa00 : 0x553300);
+    R.warnT -= dt;
+    for (const c of cars) {
+      if (c === R.owner || c.done || c.ghost > 0) continue;
+      const g = ((i - c.idx + N) % N) * SEG;
+      if (g > 0 && g < 5.5 && Math.abs(latOf(c) - R.lat) < TRAC_W + 1) {
+        if (c.v > TRAC_V) { c.v = TRAC_V + (c.v - TRAC_V) * .3; c.bounce = .2; }
+        if (c === player && R.warnT <= 0) { R.warnT = 3; toast('🚜 トラクターが前をふさいでいる！ 横から抜こう'); audio.beep(90, .3, 'sawtooth', .08); }
+      }
+    }
+  }
+}
+// ---- 📢 選挙カー ----
+function makeVan() {
+  const g = new T.Group(), w = new T.MeshStandardMaterial({color: 0xf7f7f2, roughness: .45}), dk = new T.MeshStandardMaterial({color: 0x1a1a1a, roughness: .8});
+  const b = new T.Mesh(new T.BoxGeometry(1.8, 1.7, 4.6), w); b.position.y = 1.15; g.add(b);
+  const ws = new T.Mesh(new T.BoxGeometry(1.7, .7, .05), new T.MeshStandardMaterial({color: 0x22303a, roughness: .1})); ws.position.set(0, 1.55, -2.31); g.add(ws);
+  for (const z of [-1.5, 1.5]) for (const x of [-.85, .85]) { const t = new T.Mesh(new T.CylinderGeometry(.36, .36, .28, 14), dk); t.rotation.z = Math.PI / 2; t.position.set(x, .36, z); g.add(t); }
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#d0021b'; x.fillRect(0, 0, 512, 16); x.fillRect(0, 112, 512, 16);
+  x.fillStyle = '#0a2a8a'; x.font = '900 70px "Hiragino Sans","Noto Sans JP",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('よろしく！', 256, 66);
+  const board = new T.Mesh(new T.BoxGeometry(.12, .9, 3.6), [new T.MeshBasicMaterial({map: new T.CanvasTexture(cv)}), new T.MeshBasicMaterial({map: new T.CanvasTexture(cv)}), w, w, w, w]);
+  board.position.set(0, 2.5, 0); g.add(board);
+  for (const z of [-1.8, 1.8]) { const sp = new T.Mesh(new T.CylinderGeometry(.08, .32, .5, 12, 1, true), new T.MeshStandardMaterial({color: 0xdddddd, side: T.DoubleSide, metalness: .5})); sp.rotation.x = z < 0 ? Math.PI / 2 : -Math.PI / 2; sp.position.set(0, 2.2, z * 1.05); g.add(sp); }
+  // 窓から手をふる人（白い手ぶくろ）
+  const arm = new T.Group(); arm.position.set(.95, 1.6, -.6); g.add(arm); g.userData.arm = arm;
+  const sl = new T.Mesh(new T.CylinderGeometry(.07, .07, .6, 6), new T.MeshStandardMaterial({color: 0x2a3a6a})); sl.position.y = .3; arm.add(sl);
+  const glove = new T.Mesh(new T.SphereGeometry(.13, 8, 6), new T.MeshStandardMaterial({color: 0xffffff})); glove.position.y = .65; arm.add(glove);
+  return g;
+}
+function spawnVan(o) {
+  const old = VANS.find(v => v.tgt === o); if (old) { old.t = 6; return; }
+  const m = makeVan(); scene.add(m);
+  const lat = latOf(o), side = lat > 0 ? -1 : 1;
+  VANS.push({tgt: o, m, t: 6, side, talk: 0});
+  o.campaign = 6;
+}
+const VAN_TALK = ['よろしくお願いします！', 'ご声援ありがとうございます！', 'このミニ・グランプリを、もっと楽しく！', '最後のお願いにまいりました！', 'お手をふっていただき、ありがとうございます！'];
+function updateVans(dt) {
+  for (let k = VANS.length - 1; k >= 0; k--) {
+    const V = VANS[k], o = V.tgt; V.t -= dt; o.campaign = Math.max(0, V.t);
+    if (V.t <= 0 || o.done) { scene.remove(V.m); VANS.splice(k, 1); o.campaign = 0; continue; }
+    const f = new T.Vector3(-Math.sin(o.h), 0, -Math.cos(o.h));
+    const lat = latOf(o); if (Math.abs(lat + V.side * 3.3) > HALF - .8) V.side = -V.side;
+    V.m.position.copy(o.pos).addScaledVector(SIDE[o.idx], V.side * 3.4).addScaledVector(f, 2.2); V.m.position.y = o.pos.y; V.m.rotation.y = o.h;
+    V.m.userData.arm.rotation.z = Math.sin(raceT * 10) * .5 - (V.side > 0 ? .3 : -.3); V.m.userData.arm.position.x = -V.side * .95;
+    o.pos.addScaledVector(SIDE[o.idx], -V.side * .6 * dt);   // ちょっとずつ寄せられる
+    if (o === player) { V.talk -= dt; if (V.talk <= 0) { V.talk = 2.3; vanSay(VAN_TALK[Math.floor(Math.random() * VAN_TALK.length)]); } }
+  }
+}
+function vanSay(t) {
+  try { if (!audio.on || !window.speechSynthesis) throw 0; const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = 1.25; u.pitch = 1.15; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  catch (e) { for (let q = 0; q < 4; q++) setTimeout(() => audio.beep(300 + Math.random() * 200, .12, 'sawtooth', .1), q * 110); }
+}
+function campaignScreen(sec) {
+  let el = $('vanfx');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'vanfx'; document.body.appendChild(el);
+    const st = document.createElement('style');
+    st.textContent = `#vanfx{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;overflow:hidden}
+#vanfx .vb{position:absolute;background:#fff;color:#0a2a8a;border:4px solid #d0021b;border-radius:22px;font:900 min(5.6vw,34px)/1.25 "Hiragino Sans","Noto Sans JP",sans-serif;padding:10px 18px;max-width:72vw;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:vbPop .35s ease-out}
+#vanfx .vh{position:absolute;font-size:min(30vw,190px);animation:vbWave .35s ease-in-out infinite alternate}
+@keyframes vbPop{from{transform:scale(.3)}to{transform:scale(1)}}@keyframes vbWave{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}`;
+    document.head.appendChild(st);
+  }
+  el.style.display = 'block'; const until = performance.now() + sec * 1000; clearInterval(campaignScreen.iv);
+  const tick = () => {
+    if (performance.now() > until || state !== 'race') { el.style.display = 'none'; el.innerHTML = ''; clearInterval(campaignScreen.iv); return; }
+    const L = Math.random() < .5, b = document.createElement('div'); b.className = 'vb';
+    b.textContent = '📢 ' + VAN_TALK[Math.floor(Math.random() * VAN_TALK.length)];
+    b.style.top = (8 + Math.random() * 55) + '%'; b.style[L ? 'left' : 'right'] = (Math.random() * 12) + '%';
+    el.appendChild(b); while (el.querySelectorAll('.vb').length > 3) el.querySelector('.vb').remove();
+    if (!el.querySelector('.vh')) { const h = document.createElement('div'); h.className = 'vh'; h.textContent = '🙋'; h.style.right = '-2%'; h.style.bottom = '-4%'; el.appendChild(h); }
+  };
+  tick(); campaignScreen.iv = setInterval(tick, 700);
+}
+// ---- 💨 砂ぼこり ----
+function dustScreen(sec) {
+  let el = $('dustfx');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'dustfx';
+    el.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;display:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at 30% 40%,rgba(196,160,110,.95) 0 18%,transparent 34%),radial-gradient(circle at 70% 35%,rgba(180,145,100,.92) 0 20%,transparent 36%),radial-gradient(circle at 50% 70%,rgba(205,175,125,.9) 0 22%,transparent 40%),rgba(170,140,100,.55)';
+    document.body.appendChild(el);
+  }
+  el.style.display = 'block'; requestAnimationFrame(() => el.style.opacity = 1);
+  clearTimeout(dustScreen.t); dustScreen.t = setTimeout(() => { el.style.transition = 'opacity 1.2s'; el.style.opacity = 0; setTimeout(() => { el.style.display = 'none'; el.style.transition = 'opacity .3s'; }, 1200); }, sec * 1000 - 1200);
+}
+// ---- 🪞 カーブミラー（車の上に立つ） ----
+function mirrorMesh(c, on) {
+  if (c.mirrorM) { c.g.remove(c.mirrorM); c.mirrorM = null; }
+  if (!on) return;
+  const g = new T.Group(), or = new T.MeshStandardMaterial({color: 0xff6a00, roughness: .5});
+  const pole = new T.Mesh(new T.CylinderGeometry(.05, .05, 1.2, 6), or); pole.position.y = .6; g.add(pole);
+  const ring = new T.Mesh(new T.TorusGeometry(.42, .07, 8, 24), or); ring.position.y = 1.4; g.add(ring);
+  const glass = new T.Mesh(new T.CircleGeometry(.42, 24), new T.MeshStandardMaterial({color: 0xe8f4ff, metalness: 1, roughness: .05, side: T.DoubleSide})); glass.position.y = 1.4; g.add(glass);
+  g.position.y = 1.6; c.g.add(g); c.mirrorM = g;
+}
+// ---- 👻 すり抜け（車が半透明に） ----
+function ghostLook(c, on) {
+  c.model.traverse(o => {
+    if (!o.isMesh) return;
+    if (on) { if (!o.userData.gm0) { o.userData.gm0 = o.material; const cl = m => { const n = m.clone(); n.transparent = true; n.opacity = .35; n.depthWrite = false; return n; }; o.material = Array.isArray(o.material) ? o.material.map(cl) : cl(o.material); } }
+    else if (o.userData.gm0) { o.material = o.userData.gm0; o.userData.gm0 = null; }
+  });
+}
+function makeSign(txt, bg, fg) {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const x = cv.getContext('2d');
+  x.fillStyle = bg; x.beginPath(); x.moveTo(128, 6); x.lineTo(250, 128); x.lineTo(128, 250); x.lineTo(6, 128); x.closePath(); x.fill(); x.lineWidth = 10; x.strokeStyle = fg; x.stroke();
+  x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 ' + (txt.length > 5 ? 34 : 44) + 'px "Hiragino Sans","Noto Sans JP",sans-serif';
+  if (txt.length > 5) { x.fillText(txt.slice(0, 3), 128, 108); x.fillText(txt.slice(3), 128, 150); } else x.fillText(txt, 128, 130);
+  const g = new T.Group();
+  const p = new T.Mesh(new T.CylinderGeometry(.06, .06, 2.4, 6), new T.MeshStandardMaterial({color: 0x9aa0a8, metalness: .6})); p.position.y = 1.2; g.add(p);
+  const pl = new T.Mesh(new T.PlaneGeometry(1.4, 1.4), new T.MeshBasicMaterial({map: new T.CanvasTexture(cv), transparent: true, side: T.DoubleSide})); pl.position.y = 2.5; g.add(pl);
+  return g;
+}
+// 置かれた🦆と🦺の手前では止まる（信号と同じ自動ブレーキ）
+function fastStopV(c) {
+  if (c.ghost > 0) return 1e9;
+  let v = 1e9;
+  for (const D of DUCKS) {
+    if (D.owner === c || D.ex.has(c) || raceT - D.t0 > DUCK_DUR - .4) continue;
+    const d = aheadM(D.fi, c); if (d > .5 && d < 80) v = Math.min(v, Math.max(.05, (d - 4) * 1.1));
+  }
+  for (const W of WORKS) {
+    if (W.owner === c || W.ex.has(c) || W.rel.has(c)) continue;
+    const d = aheadM(W.fi, c); if (d > .5 && d < 90) v = Math.min(v, Math.max(.05, (d - 3) * 1.1));
+  }
+  return v;
+}
+function updateFast(dt) {
+  updateDucks(); updateWorks(dt); updateTractors(dt); updateVans(dt);
+  for (const c of cars) {
+    if (c.mirror > 0) { c.mirror -= dt; if (c.mirror <= 0) { mirrorMesh(c, false); if (c === player) toast('🪞 カーブミラーがなくなった'); } }
+    if (c.ghost > 0) { c.ghost -= dt; if (c.ghost <= 0) { ghostLook(c, false); if (c === player) toast('👻 すり抜けおわり'); } }
+    if (c.dust > 0) c.dust -= dt;
+    if (c.dustEmit > 0) { c.dustEmit -= dt; const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
+      for (let q = 0; q < 4; q++) sparks.emit(c.pos.x - f.x * (3 + Math.random() * 6) + (Math.random() - .5) * 10, c.pos.y + Math.random() * 3, c.pos.z - f.z * (3 + Math.random() * 6) + (Math.random() - .5) * 10, (Math.random() - .5) * 3, 1 + Math.random(), (Math.random() - .5) * 3, .9, .78, .63, .45); }
+  }
+}
+function clearFast() {
+  for (const D of DUCKS) { scene.remove(D.g); scene.remove(D.sign); } DUCKS.length = 0;
+  for (const W of WORKS) scene.remove(W.g); WORKS.length = 0;
+  for (const R of TRACTORS) scene.remove(R.m); TRACTORS.length = 0;
+  for (const V of VANS) scene.remove(V.m); VANS.length = 0;
+  for (const c of cars) { c.mirror = 0; mirrorMesh(c, false); if (c.ghost > 0) ghostLook(c, false); c.ghost = 0; c.dust = 0; c.dustEmit = 0; c.campaign = 0; }
+  if ($('vanfx')) { clearInterval(campaignScreen.iv); $('vanfx').style.display = 'none'; }
+}
 // ================= 🎆 おめでとう花火：自分以外の全員の画面に「おめでとう！」とクラッカー、しばらく真っ白 =================
 function congratsScreen() {
   let el = $('congrats');
@@ -2061,7 +2375,7 @@ function congratsScreen() {
     el.innerHTML = '<div class="cg-txt">🎉 おめでとう！ 🎉</div><div class="cg-l">🎉</div><div class="cg-r">🎉</div><div class="cg-conf"></div>';
     document.body.appendChild(el);
     const st = document.createElement('style');
-    st.textContent = `#congrats{position:fixed;inset:0;z-index:6;pointer-events:none;background:#fff;opacity:0;overflow:hidden;display:none}
+    st.textContent = `#congrats{position:fixed;inset:0;z-index:6;pointer-events:none;background:rgba(255,255,255,.95);opacity:0;overflow:hidden;display:none}
 #congrats .cg-txt{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.3);font:900 min(13vw,92px)/1.1 "Hiragino Sans","Noto Sans JP",sans-serif;color:#ff3b6b;text-shadow:0 4px 0 #ffd23f,0 8px 18px rgba(0,0,0,.25);white-space:nowrap}
 #congrats.on .cg-txt{animation:cgPop 3s ease-out forwards}
 #congrats .cg-l,#congrats .cg-r{position:absolute;bottom:4%;font-size:min(22vw,150px)}
@@ -2111,7 +2425,7 @@ function updateFireworks(dt) {
 function nearestAhead(c, maxD) { let t = null, bd = maxD; for (const o of cars) if (o !== c && progress(o) > progress(c)) { const d = o.pos.distanceTo(c.pos); if (d < bd) { bd = d; t = o; } } return t; }
 // an attack lands on o (shield blocks it). returns true when it hit
 function hitCar(o, by, msg, e) {
-  if (o.shield > 0) { if (o === player) toast('バンパーガードで防いだ！'); return false; }
+  const gd = guardOf(o, by); if (gd === 'mirror') { if (by) hitCar(by, null, 'はね返された！ ' + msg, e); return false; } if (gd) return false;
   o.v *= e.v; if (e.stall) o.stall = Math.max(o.stall || 0, e.stall); if (e.spin) { o.spin = Math.max(o.spin, e.spin); o.drifting = false; }
   if (o === player) { toast(msg); shake = Math.max(shake, .3); audio.beep(160, .25, 'sawtooth', .12); gpVibrate(.9, 300); }
   return true;
@@ -2203,29 +2517,18 @@ function useItem(c) {
     const pick = RX ? (RX.tg || []).map(carBy).filter(Boolean) : cars.filter(o => o !== c && !o.done);
     if (tx) tx.tg = pick.map(slotOf);
     let n = 0;
-    for (const o of pick) {
-      if (o.shield > 0) { if (o === player) toast('バンパーガードで防いだ！'); continue; }
-      n++;
-      if (o === player) { congratsScreen(); gpVibrate(.6, 400); }
-      else { o.blind = 2.8; if (c === player) FIREWORKS.push({c: o, t: 2.8, next: Math.random() * .2}); }
-    }
+    for (const o of pick) if (fxHit(o, 'fireworks', c)) n++;
     if (c === player) { toast('🎆 おめでとう花火！ ' + n + '台の前で花火が上がった'); audio.beep(880, .2, 'triangle', .12); setTimeout(() => audio.beep(1175, .3, 'triangle', .12), 160); }
   }
   if (it === 'rain') {   // 自分以外の全員の上にゲリラ豪雨：画面が土砂降り、6秒間すべる
     const pick = RX ? (RX.tg || []).map(carBy).filter(Boolean) : cars.filter(o => o !== c && !o.done);
     if (tx) tx.tg = pick.map(slotOf);
-    for (const o of pick) {
-      if (o.shield > 0) continue;
-      o.rain = 6;
-      if (o === player) { rainScreen(6); toast('🌧️ ゲリラ豪雨！ 道がすべる'); audio.beep(90, .8, 'sawtooth', .05); }
-    }
+    for (const o of pick) fxHit(o, 'rain', c);
     if (c === player) { toast('🌧️ ゲリラ豪雨！ みんなの上に雨雲'); audio.beep(200, .4, 'triangle', .1); }
   }
   if (it === 'nav') {   // 前の車のカーナビを狂わせる：5秒間ハンドルが左右さかさま
     const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 120); if (tx) tx.tg = slotOf(tgt);
-    if (tgt && tgt.shield <= 0) {
-      tgt.navRev = tgt === player ? 5 : 3;
-      if (tgt === player) { navScreen(); audio.beep(1200, .1, 'sine', .12); setTimeout(() => audio.beep(900, .2, 'sine', .12), 130); }
+    if (tgt && fxHit(tgt, 'nav', c)) {
       if (c === player) toast('🗺️ カーナビ誤案内！ ' + tgt.spec.name + 'のハンドルがさかさまに');
     } else if (c === player) toast('🗺️ カーナビ誤案内…' + (tgt ? '（ガードされた）' : '前に車がいなかった'));
   }
@@ -2239,10 +2542,39 @@ function useItem(c) {
     ring.rotation.x = -Math.PI / 2; ring.position.copy(c.pos).setY(c.pos.y + .6); scene.add(ring); waves.push({m: ring, t: 0});
     let hit = 0;
     for (const o of cars) if (o !== c && o.pos.distanceTo(c.pos) < 13) {
-      if (o.shield > 0) continue;
+      const gd = guardOf(o, c); if (gd === 'mirror') { c.v *= .55; c.spin = Math.max(c.spin, .45); continue; } if (gd) continue;
       o.v *= .55; const away = new T.Vector3().subVectors(o.pos, c.pos).setY(0).normalize(); o.pos.addScaledVector(away, 1.6); o.spin = Math.max(o.spin, .45); hit++;
     }
     if (c === player) { toast(hit ? 'プップー！ ' + hit + '台ひるんだ' : 'プップー！'); audio.beep(440, .18, 'square', .18); setTimeout(() => audio.beep(554, .25, 'square', .18), 160); }
+  }
+  if (it === 'mirror') { c.mirror = 15; mirrorMesh(c, true); if (c === player) { toast('🪞 カーブミラー！ 次の攻撃をはね返す'); audio.beep(1200, .2, 'sine', .12); } }
+  if (it === 'ghost') { c.ghost = 5; ghostLook(c, true); if (c === player) { toast('👻 すり抜け！ 5秒間なにも当たらない'); audio.beep(500, .5, 'sine', .1); } }
+  if (it === 'duck' || it === 'work') {   // 後ろに置く。置いたときにすぐ後ろ（10m以内）にいた車は通れる
+    const back = it === 'duck' ? 10 : 34, fi = RX && RX.fi !== undefined ? RX.fi : (c.idx - Math.round(back / SEG) + N) % N, t0 = RX && RX.t0 !== undefined ? RX.t0 : raceT;
+    const s = RX && RX.s ? RX.s : (Math.random() < .5 ? 1 : -1);
+    const ex = RX ? new Set((RX.ex || []).map(carBy).filter(Boolean)) : new Set(cars.filter(o => o !== c && aheadM(fi, o) < 10));
+    if (tx) { tx.fi = fi; tx.t0 = t0; tx.s = s; tx.ex = [...ex].map(slotOf); }
+    if (it === 'duck') { placeDucks(c, fi, t0, ex, s); if (c === player) { toast('🦆 カルガモの親子がわたりはじめた！ 後ろの車は通れない'); audio.beep(900, .08, 'square', .08); setTimeout(() => audio.beep(1000, .08, 'square', .08), 120); } else if (!ex.has(player) && aheadM(fi, player) < 200) toast('🦆 ' + c.spec.name + 'の後ろをカルガモがわたっている！'); }
+    else { placeWork(c, fi, t0, ex, s); if (c === player) { toast('🦺 片側交互通行！ 後ろの車は旗で止められる'); audio.beep(400, .2, 'square', .1); } else if (!ex.has(player) && aheadM(fi, player) < 200) toast('🦺 この先 片側交互通行！'); }
+  }
+  if (it === 'tractor') {
+    const fi = RX && RX.fi !== undefined ? RX.fi : (c.idx - Math.round(12 / SEG) + N) % N; if (tx) tx.fi = fi;
+    placeTractor(c, fi, raceT); if (c === player) { toast('🚜 トラクター出動！ 後ろの車の前をふさぐ'); audio.beep(80, .5, 'sawtooth', .1); }
+  }
+  if (it === 'dust') {   // 後ろ100m以内の車に砂ぼこり
+    c.dustEmit = 1.6;
+    const pick = RX ? (RX.tg || []).map(carBy).filter(Boolean) : cars.filter(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 0 && (progress(c) - progress(o)) * SEG < 100);
+    if (tx) tx.tg = pick.map(slotOf);
+    let n = 0; for (const o of pick) if (fxHit(o, 'dust', c)) n++;
+    if (c === player) { toast(n ? '💨 砂ぼこり！ 後ろの' + n + '台が見えなくなった' : '💨 砂ぼこり！（後ろに車がいなかった）'); audio.beep(140, .5, 'sawtooth', .07); }
+  }
+  if (it === 'van') {   // 後ろの車に選挙カーをつける
+    let tgt = null;
+    if (RX) tgt = carBy(RX.tg) || null;
+    else { let bd = 150; for (const o of cars) { if (o === c || o.done) continue; const d = (progress(c) - progress(o)) * SEG; if (d > 0 && d < bd) { bd = d; tgt = o; } } }
+    if (tx) tx.tg = slotOf(tgt);
+    if (tgt && fxHit(tgt, 'van', c)) { if (c === player) toast('📢 選挙カーが' + tgt.spec.name + 'にぴったり！'); }
+    else if (c === player) toast('📢 選挙カー…' + (tgt ? '（ふせがれた）' : '後ろに車がいなかった'));
   }
   if (tx) vsSend(tx);
 }
@@ -2261,6 +2593,8 @@ function aiInput(c, dt) {
     c.lane = tmpV.subVectors(player.pos, P[player.idx]).dot(SIDE[player.idx]);   // move across in front of the player
     c.laneT = Math.max(c.laneT, .4);
   }
+  for (const R of TRACTORS) if (R.owner !== c) { const d = ((Math.floor(R.fi) - c.idx + N) % N) * SEG; if (d < 30 && d > 0) { c.lane = R.lat > 0 ? R.lat - TRAC_W - 2 : R.lat + TRAC_W + 2; c.laneT = Math.max(c.laneT, .3); } }
+  for (const W of WORKS) { const d = aheadM(W.fi, c); if (d < 60 || ((c.idx - W.fi + N) % N) * SEG < WORK_LEN + 2) { c.lane = -W.s * HALF * .5; c.laneT = Math.max(c.laneT, .3); } }
   // steer around oil
   for (const o of oils) {
     const d = o.m.position.distanceTo(c.pos);
@@ -2295,6 +2629,9 @@ function aiInput(c, dt) {
       else if ((c.item === 'foam' || c.item === 'wind') && nearestAhead(c, c.item === 'foam' ? 70 : 150)) useItem(c);
       else if (c.item === 'camera' || c.item === 'fireworks' || c.item === 'rain') useItem(c);
       else if (c.item === 'nav' && nearestAhead(c, 80)) useItem(c);
+      else if (c.item === 'mirror' || c.item === 'ghost') useItem(c);
+      else if ((c.item === 'duck' || c.item === 'work' || c.item === 'tractor' || c.item === 'dust') && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 12 && (progress(c) - progress(o)) * SEG < 70)) useItem(c);
+      else if (c.item === 'van' && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 0 && (progress(c) - progress(o)) * SEG < 150)) useItem(c);
       else if (c.item === 'signal' && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG >= SIG_SAFE)) useItem(c);
       else if (c.itemT < -8) useItem(c);
     }
@@ -2344,6 +2681,7 @@ function physics(c, inp, dt) {
     if (inp.back) c.v -= (c.v > 0 ? 26 : 14) * dt;   // バック：止まってからすぐ後ろへ
     if (!inp.gas && !inp.brake && !inp.back) c.v -= Math.sign(c.v) * 4 * dt;
     if (c.rain > 0) vmax *= .86;
+    if (c.campaign > 0) vmax *= .9;
     if (c.v > vmax) c.v = Math.max(vmax, c.v - 30 * dt);
     if (c.v < -8) c.v = -8;
     // steering
@@ -2433,7 +2771,7 @@ function physics(c, inp, dt) {
   // oil
   if (c.oilImmune > 0) c.oilImmune -= dt;
   for (let k = oils.length - 1; k >= 0; k--) {
-    const o = oils[k];
+    const o = oils[k]; if (c.ghost > 0) break;
     if (o.m.position.distanceToSquared(c.pos) < (o.kind ? 2.6 : 3.2) && !(o.owner === c && o.t > 23.5)) {
       if (o.kind === 'cargo' && c.shield <= 0) {
         scene.remove(o.m); oils.splice(k, 1);
@@ -2462,7 +2800,7 @@ function rank(c) {
 const BUMP = {};
 function collide() {
   for (let a = 0; a < cars.length; a++) for (let b = a + 1; b < cars.length; b++) {
-    const A = cars[a], B = cars[b];
+    const A = cars[a], B = cars[b]; if (A.ghost > 0 || B.ghost > 0) continue;
     const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d2 = dx * dx + dz * dz, R = 1.7 * (carSize(A.spec) + carSize(B.spec));
     if (d2 < R * R && d2 > 1e-6) {
       const mA = A.spec.player ? playerStats().mass : (A.spec.mass || 1), mB = B.spec.player ? playerStats().mass : (B.spec.mass || 1);
@@ -2655,12 +2993,14 @@ function startRace() {
   if (isTouch) { $('padL').hidden = false; $('padR').hidden = false; }
   for (const o of oils) scene.remove(o.m); oils.length = 0;
   for (const o of shots) scene.remove(o.m); shots.length = 0; for (const o of decos) scene.remove(o.m); decos.length = 0;
-  clearRules(); FIREWORKS.length = 0;
+  clearRules(); clearFast(); FIREWORKS.length = 0;
   for (const o of SIGS) scene.remove(o.m); SIGS.length = 0; sigFines = {n: 0, yen: 0}; for (const c of cars) c.sigPrev = undefined;
   for (const b of boxes) { b.t = 0; b.m.visible = true; }
   finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
   for (const c of cars) { c.skill = c.spec.trait === 'steady' ? (D.skill[0] + D.skill[1]) / 2 + .01 : D.skill[0] + Math.random() * (D.skill[1] - D.skill[0]); c.roll = 0; c.ahead = null; c.fuel = 0; c.magnet = 0; c.shield = 0; }
+  // プロだけ：改造で速くなりすぎた車には、ライバルも本気で合わせてくる
+  if (diff === 3 && mode !== 'vs' && mode !== 'ta' && player) { const r = powRatio(); if (r > 1.05) for (const c of cars) if (c !== player) c.skill = Math.min(1.6, c.skill * (1 + (r - 1) * .55)); }
   talkCD = 3; $('talk').style.opacity = 0;
   $('gpinfo').textContent = '';
   placeGrid(); cars.forEach(c => syncCar(c, 0)); updateCamera(0, true);
@@ -2919,7 +3259,7 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
   el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) viewCar(carView + (dx < 0 ? 1 : -1)); }); }
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
       <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く）</span>
-      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦信号（その場所に信号を置く。レース中ずっと残り、ほかの車は赤だと自動で止まる。青になる直前にアクセルを押し直すとダッシュ、早すぎると空ぶかし。自分の信号は青い柱で、自分には効かない）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br><b>交通ルール</b>：コースの「止まれ」では停止線の前でいったん止まる。横断歩道は歩行者がわたっている間は待つ。守らないと白バイに路肩へ止められる（一時停止無視3秒・止まりきらず1.5秒・歩行者妨害5秒）。踏切はカンカン鳴っている間は入らない（入ると6秒）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
+      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🚦信号（その場所に信号を置く。レース中ずっと残り、ほかの車は赤だと自動で止まる。青になる直前にアクセルを押し直すとダッシュ、早すぎると空ぶかし。自分の信号は青い柱で、自分には効かない）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺片側交互通行（後ろに工事現場。後ろの車は旗で2秒止められる）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>交通ルール</b>：コースの「止まれ」では停止線の前でいったん止まる。横断歩道は歩行者がわたっている間は待つ。守らないと白バイに路肩へ止められる（一時停止無視3秒・止まりきらず1.5秒・歩行者妨害5秒）。踏切はカンカン鳴っている間は入らない（入ると6秒）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
       <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム（はじめてつないだときに、4つのボタンの位置を押して合わせます）。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んで右のボタンで決定、下のボタンでもどる、車選びはL／Rでも切りかえ</span>
       <b>スマホ</b><span>左のハンドルを指でつかんで回す（手を離すとまっすぐに戻る）。下の◀▶を押しっぱなしでも曲がれます。右の4つのボタンはコントローラーと同じ並びで、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム。アイテムの上の青いボタンでドリフト（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>
@@ -3116,7 +3456,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
+  if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count') {
     const gasNow = (key.gas || pad.gas || gasLock || gp.gas) && !AUTO.on;
@@ -3143,7 +3483,7 @@ function step(dt) {
       if (c.spec.player && !AUTO.on && (!c.done || PIT.on)) {
         inp = {steer: Math.max(-1, Math.min(1, key.left - key.right + pad.steer + gp.steer)), gas: key.gas || pad.gas || gasLock || gp.gas, brake: key.brake || pad.brake || gp.brake, back: key.back || gp.back, drift: key.drift || gp.drift};
         if (gp.brake || gp.back) setGasLock(false);
-        const sv = sigStopV(c); if (sv < 1e9 && c.v > sv - .5) { inp.gas = 0; if (c.v > sv + 1) inp.brake = 1; }   // 赤信号：自動ブレーキ
+        const sv = sigLimit(c); if (sv < 1e9 && c.v > sv - .5) { inp.gas = 0; if (c.v > sv + 1) inp.brake = 1; }   // 赤信号：自動ブレーキ
         if (c.police && c.police.hold) inp = {steer: 0, gas: 0, brake: 1, back: 0, drift: 0};
         if (c.sigWait) {   // 信号待ち：押した瞬間の残り時間でダッシュが決まる
           const g = inp.gas ? 1 : 0;
