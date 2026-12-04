@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 11:45（Ver.44） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 13:30（Ver.45） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -146,6 +146,7 @@ tr.me td{color:var(--gold);font-weight:800}
 .tpart .tlv{grid-area:l;text-align:right;font-size:12px;color:var(--gold);font-weight:800;white-space:nowrap}
 .tpips{letter-spacing:1px;font-size:13px;color:var(--accent)}
 .gst i.up{background:#4ee08a}
+.parkbtn.city{background:rgba(40,200,120,.14);border-color:rgba(80,210,140,.45)}
 .parkbtn small{display:block;font-weight:500;font-size:12px;color:var(--dim);margin-top:2px}
 .carousel{display:flex;align-items:stretch;gap:8px}.carousel .garage{flex:1;display:block;overflow:visible;margin:0}.carousel .gcar{width:100%;cursor:default}
 .cnav{flex:0 0 44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
@@ -215,7 +216,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 11:45（Ver.44）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 13:30（Ver.45）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -225,6 +226,7 @@ tr.me td{color:var(--gold);font-weight:800}
       </div>
       <div class="shops"><button class="shopbtn" id="toShop">🚗 車屋さん<small>車を買う（色も1台ずつ）</small></button><button class="shopbtn tune" id="toTune">🔧 カスタムショップ<small>持っている車を改造</small></button></div>
       <a class="parkbtn" id="parkLink" href="parking.html">🅿️ 駐車チャレンジ<small>切り返しを練習するパズル。初クリアとベスト更新で賞金</small></a>
+      <a class="parkbtn city" id="cityLink" href="city.html">🗺️ 一般道ドライブ（試作）<small>小金井まわりの本物の道。青看板だけを見て目的地へ</small></a>
       <p class="rec" id="rec"></p>
       <details class="how2"><summary>操作方法</summary><div class="how howtxt"></div></details>
       <details class="how2"><summary>ライバル紹介</summary><div class="rivals" id="rivals"></div></details>
@@ -2443,6 +2445,7 @@ function setPause(on) {
 $('pauseBtn').onclick = () => setPause(!paused);
 $('padToggle').hidden = !isTouch;
 $('calBtn2').onclick = () => gpCalStart();
+$('cityLink').onclick = () => { try { localStorage.setItem('mgp_city_car', JSON.stringify({model: myCar.model, mid: MODELS[myCar.grp].id, body: myCar.body, roof: myCar.roof, name: myCar.name})); } catch (e) {} };
 $('padToggle').onclick = () => { if (gpMode || padHide) { gpMode = false; padHide = false; } else padHide = true; try { localStorage.setItem('mgp_padhide', padHide ? '1' : '0'); } catch (e) {} drawPadVis(); };
 drawPadVis();
 // ---------------- view: a second camera in front of your car, looking back at it (and the rivals behind) ----------------
