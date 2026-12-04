@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 9:55（Ver.39） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 10:10（Ver.40） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -212,7 +212,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 9:55（Ver.39）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 10:10（Ver.40）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -731,7 +731,7 @@ const ROSTER = [
    pass: '最後に笑うのはオレだ！', passed: 'まだまだ追いつくぞ！'},
 ];
 const cars = [];
-let roverTemplate = null, carTemplate = null, vellTemplate = null, husTemplate = null, nboxTemplate = null, fitTemplate = null, harTemplate = null;
+let roverTemplate = null, carTemplate = null, vellTemplate = null, husTemplate = null, nboxTemplate = null, fitTemplate = null, harTemplate = null, crownTemplate = null;
 const BLOB = canvasTex(64, 128, (g, w, h) => {
   const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, h / 2);
   gr.addColorStop(0, 'rgba(0,0,0,.8)'); gr.addColorStop(.6, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1134,6 +1134,7 @@ function buildModel(id) {
   if (id === 'kei' && nboxTemplate) return nboxTemplate.clone(true);   // Blender model (N-BOX 3代目, 2026-12-04)
   if (id === 'hatch' && fitTemplate) return fitTemplate.clone(true);   // Blender model (フィット 4代目, 2026-12-04)
   if (id === 'suv' && harTemplate) return harTemplate.clone(true);   // Blender model (ハリアー 80系, 2026-12-04)
+  if (id === 'sedan' && crownTemplate) return crownTemplate.clone(true);   // Blender model (クラウン 220系, 2026-12-04)
   return SHAPED[id] ? SHAPED[id]() : (id === 'rover' && roverTemplate ? roverTemplate : carTemplate).clone(true);
 }
 const carSize = spec => spec.player ? (myCar.size || 1) : (spec.size || 1);   // collision / camera scale (the bus is huge)
@@ -2425,7 +2426,10 @@ function loadFit() {
   new T.GLTFLoader().load('fit_game.json', g6 => { fitTemplate = g6.scene; loadHar(); }, undefined, err => { console.error(err); loadHar(); });
 }
 function loadHar() {
-  new T.GLTFLoader().load('harrier_game.json', g7 => { harTemplate = g7.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
+  new T.GLTFLoader().load('harrier_game.json', g7 => { harTemplate = g7.scene; loadCrown(); }, undefined, err => { console.error(err); loadCrown(); });
+}
+function loadCrown() {
+  new T.GLTFLoader().load('crown_game.json', g8 => { crownTemplate = g8.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
 }
 function carsReady() {
   // 前のバージョンで遊んだ記録は、一度だけ賞金に換えてお財布に入れる
