@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月5日 01:16（Ver.60） -->
+<!-- ミニ・グランプリ 更新：2026年12月5日 01:33（Ver.61） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -231,7 +231,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 01:16（Ver.60）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 01:33（Ver.61）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -339,6 +339,8 @@ const COURSES = [
   {id: 'pass', name: 'もみじ峠', desc: '上り下り・ジャンプ・ヘアピン。ターボで森の近道へ', autumn: .62,
    ctrl: [[0,0,0],[0,-70,2],[8,-130,7],[40,-172,12],[95,-188,16],[150,-180,17],[195,-196,17],[232,-172,16],[242,-128,15],[218,-96,14],[170,-86,13],[120,-80,10],[80,-66,6],[52,-35,4],[45,10,3],[58,45,3],[100,52,3],[120,62,3],[124,80,3],[110,96,3],[85,103,2],[45,104,1],[12,92,0],[0,60,0]],
    jump: [100, -74], shortcut: [[150,-180],[176,-160],[200,-131],[218,-98]]},
+  {id: 'town', name: '街なかストリート', desc: '商店街→住宅街→国道。一般車にまじって、こっそりレース', flat: true, city: true, sigs: [.11, .66, .9],
+   ctrl: [[0,0,0],[0,-150,0],[4,-170,0],[20,-180,0],[150,-180,0],[168,-176,0],[180,-160,0],[180,-70,0],[186,-50,0],[205,-42,0],[290,-42,0],[308,-34,0],[318,-15,0],[318,70,0],[310,90,0],[290,98,0],[40,98,0],[16,92,0],[2,74,0],[0,40,0]]},
 ];
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
@@ -503,7 +505,7 @@ function disposeWorld() {
 }
 
 function buildCourse(def) {
-  COURSE = def; disposeWorld(); boxes.length = 0; LAKE = null; SC = null; mmB = null;
+  COURSE = def; disposeWorld(); clearTraffic(); boxes.length = 0; LAKE = null; SC = null; mmB = null;
   // ---- centre line ----
   const curve = new T.CatmullRomCurve3(def.ctrl.map(p => new T.Vector3(p[0], p[2], p[1])), true, 'centripetal');
   const pts = curve.getSpacedPoints(N);
@@ -548,10 +550,10 @@ function buildCourse(def) {
   if (SC) SC.p.forEach((q, k) => { if (k % 2 === 0) RS.push({x: q.x, z: q.z, y: q.y}); });
 
   // ---- ground ----
-  if (def.flat) {
+  if (def.flat && !def.city) {
     const ground = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshStandardMaterial({map: grassTex, roughness: 1}));
     ground.rotation.x = -Math.PI / 2; ground.position.set(150, -.02, -40); ground.receiveShadow = true; world.add(ground);
-  } else {
+  } else if (!def.city) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     const M = 230, W = x1 - x0 + 2 * M, H = z1 - z0 + 2 * M, sx = Math.round(W / 3.6), sz = Math.round(H / 3.6);
@@ -566,11 +568,13 @@ function buildCourse(def) {
     const terr = new T.Mesh(g, new T.MeshStandardMaterial({map: tex, roughness: 1})); terr.receiveShadow = true; world.add(terr);
   }
   // ---- road ----
-  ribbon(-HALF, HALF, .02, new T.MeshStandardMaterial({map: roadTex, roughness: .85}), 24);
+  ribbon(-HALF, HALF, .02, new T.MeshStandardMaterial({map: def.city ? townRoadTex : roadTex, roughness: .85}), 24);
+  if (!def.city) {
   ribbon(-HALF - 1.4, -HALF, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(HALF, HALF + 1.4, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(-HALF - 7, -HALF - 1.4, .01, new T.MeshStandardMaterial({color: 0x8f8266, roughness: 1}), 10);
   ribbon(HALF + 1.4, HALF + 7, .01, new T.MeshStandardMaterial({color: 0x8f8266, roughness: 1}), 10);
+  }
   if (SC) strip(SC.p, SC.s, SC.d, false, -4.2, 4.2, .045, new T.MeshStandardMaterial({map: dirtTex, roughness: 1}), 14);
   if (def._ramp) {
     const [a, b] = def._ramp, idx = [];
@@ -588,7 +592,7 @@ function buildCourse(def) {
     const line = new T.Mesh(new T.PlaneGeometry(ROAD_W, 2), new T.MeshStandardMaterial({map: chkTex, roughness: .8}));
     line.rotation.x = -Math.PI / 2; line.rotation.z = Math.atan2(-TAN[0].x, -TAN[0].z);
     line.position.copy(P[0]).setY(P[0].y + .04); line.receiveShadow = true; world.add(line);
-    const g = new T.Group();
+    const g = new T.Group(); g.visible = !def.city;   // 街の道では門は立てない（こっそりレース）
     const postM = new T.MeshStandardMaterial({color: 0x2b2d33, roughness: .5, metalness: .4});
     for (const s of [-1, 1]) {
       const post = new T.Mesh(new T.BoxGeometry(.6, 7, .6), postM); post.position.set(s * (HALF + 2), 3.5, 0); post.castShadow = true; g.add(post);
@@ -600,6 +604,7 @@ function buildCourse(def) {
   }
 
   // ---- nature ----
+  if (def.city) buildTown(def); else {
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (def.lake) for (let k = 0; k < 400 && !LAKE; k++) { const x = 30 + Math.random() * 260, z = -160 + Math.random() * 230, r = 22; if (distToTrack(x, z) > r + HALF + 10) LAKE = {x, z, r}; }
   let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
@@ -714,6 +719,7 @@ function buildCourse(def) {
     const a = i / 14 * Math.PI * 2 + .2, r = 560 + Math.random() * 60, hgt = (def.flat ? 130 : 190) + Math.random() * 90;
     const m = new T.Mesh(new T.ConeGeometry(110 + Math.random() * 50, hgt, 6), mtnM); m.position.set(ccx + Math.cos(a) * r, hgt / 2 - 10, ccz + Math.sin(a) * r); world.add(m);
     const cap = new T.Mesh(new T.ConeGeometry(32, hgt * .28, 6), snowM); cap.position.set(m.position.x, hgt - 10 - hgt * .14, m.position.z); world.add(cap);
+  }
   }
   // ---- item boxes ----
   const fr = SC ? [.07, (SC.si - 60 / SEG) / N, .66] : [.2, .47, .74];
@@ -1736,7 +1742,7 @@ function stopHud() {
     const col = {g: '#35ff7a', y: '#ffd21f', r: '#ff2a1a'};
     icon = '<div style="width:30px;height:62px;margin:1px auto;background:#222;border-radius:8px;display:flex;flex-direction:column;justify-content:space-around;align-items:center">' + ['r', 'y', 'g'].map(k => '<i style="width:18px;height:18px;border-radius:50%;background:' + (k === ph ? col[k] : '#3a3a3a') + ';box-shadow:' + (k === ph ? '0 0 8px ' + col[k] : 'none') + '"></i>').join('') + '</div>';
     title = 'この先 信号　' + (ph === 'g' ? '🟢 青' : ph === 'y' ? '🟡 黄' : '🔴 赤') + '（あと' + L + '秒）';
-    sub = need ? (pa === 'r' ? '着くころには赤！ 止まる準備' : '黄色になる… 止まる準備') : 'このまま行ける';
+    sub = need ? (pa === 'r' ? '着くころには赤！ 止まる準備' : '黄色になる… 止まる準備') : ph !== 'g' ? '着くころには青　このまま行ける' : 'このまま行ける';
   } else if (h.kind === 'walk') {
     const on = pedOnRoad(h.r), soon = pedSoon(h.r); need = on || (soon && eta < 3);
     icon = '<div style="width:60px;height:60px;margin:2px;background:#1e5fd0;border-radius:8px;border:3px solid #fff;font-size:36px;line-height:54px;text-align:center">🚶</div>';
@@ -1804,11 +1810,11 @@ function signPost(i, side, drawSign, w = 1.1, h = 1.1) {
 function roadMark(i, z0, z1, drawFn, mat) {   // 路面に描く（停止線・しま模様・文字）
   const a = P[i], g = new T.Group(); g.position.copy(a); g.position.y += .045; g.rotation.y = Math.atan2(-TAN[i].x, -TAN[i].z); world.add(g); drawFn(g); return g;
 }
-var COURSE_SIG = COURSE_SIG ?? -1;
+var COURSE_SIGS = COURSE_SIGS || [];
 function buildRules() {
   RULES = RULES || []; PEDS = PEDS || []; RULES.length = 0; PEDS.length = 0;
   const sStop = ruleSpot(.32), sWalk = ruleSpot(.7), sXing = ruleSpot(.52);
-  COURSE_SIG = ruleSpot(.14);   // コースに立っている信号（startRace で置く）
+  COURSE_SIGS = []; for (const f of COURSE.sigs || [.14]) { const i = ruleSpot(f); if (i >= 0 && COURSE_SIGS.every(j => Math.abs(((i - j + N + N / 2) % N) - N / 2) * SEG > 90) && [sStop, sXing].every(j => j < 0 || Math.abs(((i - j + N + N / 2) % N) - N / 2) * SEG > 60)) COURSE_SIGS.push(i); }   // コースに立っている信号（startRace で置く）
   if (sXing >= 0 && Math.abs(sXing - sStop) > 120 && Math.abs(sXing - sWalk) > 120) RULES.push(buildXing(sXing));
   if (sStop >= 0) {
     RULES.push({kind: 'stop', fi: sStop});
@@ -2443,6 +2449,275 @@ function clearFast() {
   for (const c of cars) { c.mirror = 0; mirrorMesh(c, false); if (c.ghost > 0) ghostLook(c, false); c.ghost = 0; c.dust = 0; c.dustEmit = 0; c.campaign = 0; }
   if ($('vanfx')) { clearInterval(campaignScreen.iv); $('vanfx').style.display = 'none'; }
 }
+// ================= 🏙️ 街の道ステージ：一方通行の3車線を、一般車にまじってこっそりレース =================
+function rngOf(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const LANES = [-5.3, 0, 5.3];
+const townRoadTex = canvasTex(256, 512, (g, w, h) => {
+  noise(g, w, h, '#46484d', 34, 9000);
+  g.fillStyle = '#f2f2ee'; g.fillRect(5, 0, 5, h); g.fillRect(w - 10, 0, 5, h);
+  for (const x of [w / 3, 2 * w / 3]) for (let y = 0; y < h; y += 128) g.fillRect(x - 2.5, y, 5, 64);
+}, true);
+const walkTex = canvasTex(128, 128, (g, w, h) => {
+  noise(g, w, h, '#a7a49c', 26, 2500); g.strokeStyle = 'rgba(80,76,70,.35)'; g.lineWidth = 2;
+  for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke(); g.beginPath(); g.moveTo(k * 32 + (k % 2) * 16, 0); g.lineTo(k * 32 + (k % 2) * 16, h); g.stroke(); }
+}, true);
+function facadeTex(kind) {
+  return canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#f2f0ea'; g.fillRect(0, 0, w, h);
+    if (kind === 'shop') {
+      for (let y = 18; y < 150; y += 62) for (let x = 20; x < w - 30; x += 58) { g.fillStyle = '#5d7486'; g.fillRect(x, y, 38, 36); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, 38, 6); }
+      g.fillStyle = '#3a3e44'; g.fillRect(0, 168, w, 88);   // 1階：店先
+      g.fillStyle = '#9fc3d8'; g.fillRect(14, 182, w - 28, 74); g.fillStyle = 'rgba(255,240,200,.55)'; g.fillRect(14, 182, w - 28, 74);
+      g.fillStyle = '#c8c8c0'; for (let x = 14; x < w; x += 46) g.fillRect(x, 182, 4, 74);
+    } else if (kind === 'house') {
+      for (const [x, y] of [[40, 40], [150, 40], [40, 150]]) { g.fillStyle = '#7d96a8'; g.fillRect(x, y, 64, 56); g.strokeStyle = '#eee'; g.lineWidth = 4; g.strokeRect(x, y, 64, 56); g.beginPath(); g.moveTo(x + 32, y); g.lineTo(x + 32, y + 56); g.stroke(); }
+      g.fillStyle = '#6b4a2c'; g.fillRect(160, 150, 46, 106);   // 玄関
+    } else {
+      for (let y = 10; y < h; y += 32) for (let x = 10; x < w; x += 30) { g.fillStyle = (x * 7 + y * 3) % 5 ? '#4f6a80' : '#8fb2c8'; g.fillRect(x, y, 22, 22); }
+    }
+  });
+}
+const FAC = {shop: facadeTex('shop'), house: facadeTex('house'), office: facadeTex('office')};
+function textPlane(txt, bg, fg, w, h, font) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.round(512 * h / w); const x = cv.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = (font || '900 ') + Math.round(cv.height * .62) + 'px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillText(txt, cv.width / 2, cv.height / 2 + 2, cv.width - 16);
+  const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding;
+  return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: t, side: T.DoubleSide}));
+}
+const townZone = i => { const f = i / N; return f < .3 ? 'shop' : f < .62 ? 'house' : 'road'; };
+function townAt(i, sd, off, y) { return P[i].clone().addScaledVector(SIDE[i], sd * off).setY((P[i].y || 0) + (y || 0)); }
+const hdg = i => Math.atan2(-TAN[i].x, -TAN[i].z);
+// 縦の帯（ガードレールなど）
+function vstrip(i0, i1, off, y0, y1, mat) {
+  const pos = [], idx = []; let k = 0;
+  for (let i = i0; i <= i1; i++) { const j = (i + N) % N, p = P[j], s = SIDE[j]; pos.push(p.x + s.x * off, p.y + y0, p.z + s.z * off, p.x + s.x * off, p.y + y1, p.z + s.z * off); if (i < i1) idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); k += 2; }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  mat.side = T.DoubleSide; const m = new T.Mesh(g, mat); world.add(m); return m;
+}
+function buildTown(def) {
+  const R = rngOf(20261205), rnd = (a, b) => a + R() * (b - a);
+  const g0 = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshStandardMaterial({color: 0x8a8c86, roughness: 1}));
+  g0.rotation.x = -Math.PI / 2; g0.position.set(160, -.03, -40); g0.receiveShadow = true; world.add(g0);
+  const W0 = HALF + .35, W1 = HALF + 4.2;
+  ribbon(HALF, W0, .16, new T.MeshStandardMaterial({color: 0xc9c7c0, roughness: .8}), 3); ribbon(-W0, -HALF, .16, new T.MeshStandardMaterial({color: 0xc9c7c0, roughness: .8}), 3);
+  ribbon(W0, W1, .15, new T.MeshStandardMaterial({map: walkTex, roughness: .9}), 4); ribbon(-W1, -W0, .15, new T.MeshStandardMaterial({map: walkTex, roughness: .9}), 4);
+  // 交差点（信号の場所）と踏切のまわりは建物を置かない
+  const gaps = [...COURSE_SIGS.map(fi => ({fi, r: 14, cross: true})), ...RULES.filter(r => r.kind === 'xing').map(r => ({fi: r.fi, r: 16}))];
+  const nearGap = (i, extra) => gaps.some(q => { const d = Math.abs(((i - q.fi + N + N / 2) % N) - N / 2) * SEG; return d < q.r + (extra || 0); });
+  // 横の道（交差点）
+  const crossM = new T.MeshStandardMaterial({color: 0x4a4c51, roughness: .9}), zebraM = new T.MeshBasicMaterial({color: 0xeeeeea});
+  for (const q of gaps) if (q.cross) {
+    const i = q.fi, a = P[i];
+    const cr = new T.Mesh(new T.PlaneGeometry(10, 120), crossM); cr.rotation.x = -Math.PI / 2; cr.rotation.z = hdg(i) + Math.PI / 2; cr.position.copy(a).setY(a.y + .01); cr.receiveShadow = true; world.add(cr);
+    for (const sgn of [-1, 1]) for (let k = -7; k <= 7; k++) {   // 横断歩道のしま（飾り）
+      const z = new T.Mesh(new T.PlaneGeometry(.5, 3), zebraM); z.rotation.x = -Math.PI / 2; z.rotation.z = hdg(i);
+      z.position.copy(a).addScaledVector(TAN[i], sgn * 7.5).addScaledVector(SIDE[i], k * 1.05); z.position.y = a.y + .04; world.add(z);
+    }
+  }
+  // ---- 建物 ----
+  const bx = new T.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
+  const L = {shop: [], house: [], office: [], roof: [], awn: [], wall: [], tree: [], gray: []};
+  const signs = ['八百屋', 'コロッケ', '本屋', '喫茶 ミニ', 'くすり', '豆腐店', 'パン', '肉のまるや', '和菓子', '銭湯', 'ラーメン', 'クリーニング', '花屋', '金物店', 'たい焼き', '自転車'];
+  let sk = 0;
+  for (const sd of [-1, 1]) {
+    let i = 6;
+    while (i < N - 6) {
+      const z = townZone(i);
+      const w = z === 'shop' ? rnd(6, 9) : z === 'house' ? rnd(8, 11) : rnd(12, 22), dep = z === 'shop' ? rnd(8, 11) : z === 'house' ? rnd(8, 10) : rnd(12, 20);
+      const step = Math.max(2, Math.round((w + (z === 'house' ? 3 : .6)) / SEG));
+      const mid = (i + Math.round(step / 2)) % N;
+      if (nearGap(mid, w / 2) || CURV[mid] > .25) { i += step; continue; }
+      const off = W1 + (z === 'house' ? 3.2 : .5) + dep / 2, c = townAt(mid, sd, off);
+      // コーナーで道にはみ出さないか
+      const fr = [townAt(mid, sd, off - dep / 2), c.clone().addScaledVector(TAN[mid], w / 2).addScaledVector(SIDE[mid], -sd * dep / 2), c.clone().addScaledVector(TAN[mid], -w / 2).addScaledVector(SIDE[mid], -sd * dep / 2)];
+      if (fr.some(p => distToTrack(p.x, p.z) < W1 + .3) || distToTrack(c.x, c.z) < off - .5) { i += step; continue; }
+      const h = z === 'shop' ? rnd(6.5, 10) : z === 'house' ? rnd(5.5, 6.5) : rnd(10, 34), ry = hdg(mid) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const col = z === 'house' ? new T.Color().setHSL(rnd(.06, .12), rnd(.1, .35), rnd(.72, .88)) : z === 'shop' ? new T.Color().setHSL(rnd(0, 1), rnd(.05, .25), rnd(.7, .9)) : new T.Color().setHSL(rnd(.55, .62), rnd(0, .12), rnd(.6, .85));
+      (z === 'shop' ? L.shop : z === 'house' ? L.house : L.office).push({x: c.x, z: c.z, y: c.y, sx: w, sy: h, sz: dep, ry: hdg(mid), col, face: ry});
+      if (z === 'house') {
+        L.roof.push({x: c.x, z: c.z, y: c.y + h, sx: w * .78, sy: 2.6, sz: dep * .78, ry: hdg(mid) + Math.PI / 4, col: new T.Color().setHSL(rnd(0, 1) < .5 ? .6 : .02, rnd(.2, .5), rnd(.18, .35))});
+        const wc = townAt(mid, sd, W1 + .3);   // ブロック塀
+        L.wall.push({x: wc.x, z: wc.z, y: wc.y, sx: w + 2.6, sy: 1.3, sz: .22, ry: hdg(mid), col: new T.Color(0xb7b4ac)});
+        if (R() < .5) { const tc = townAt(mid, sd, W1 + 1.6).addScaledVector(TAN[mid], w / 2 - .5); L.tree.push({x: tc.x, z: tc.z, y: tc.y, s: rnd(.7, 1.1)}); }
+      }
+      if (z === 'shop') {
+        const ac = townAt(mid, sd, W1 + .5 - 1.1, 3.1);
+        L.awn.push({x: ac.x, z: ac.z, y: ac.y, sx: w * .92, sy: .55, sz: 2, ry: hdg(mid), col: new T.Color().setHSL(rnd(0, 1), .7, .48), tilt: sd});
+        if (sk < signs.length * 2 && R() < .7) {   // 店の看板
+          const sp = textPlane(signs[sk++ % signs.length], ['#c8102e', '#1d4fa8', '#1f6b34', '#f2f2ee', '#ffcf1a'][sk % 5], sk % 5 === 3 || sk % 5 === 4 ? '#111' : '#fff', Math.min(w * .8, 5.2), 1.1);
+          sp.position.copy(townAt(mid, sd, W1 + .5 - .02, 4.1)); sp.rotation.y = ry; world.add(sp);
+        }
+      }
+      i += step;
+    }
+  }
+  const inst = (list, geo, mat, fn) => {
+    if (!list.length) return null;
+    const im = new T.InstancedMesh(geo, mat, list.length), m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    list.forEach((b, k) => { q.setFromAxisAngle(up, b.ry || 0); if (fn) fn(b, q); m4.compose(new T.Vector3(b.x, b.y, b.z), q, new T.Vector3(b.sx || b.s, b.sy || b.s, b.sz || b.s)); im.setMatrixAt(k, m4); if (b.col) im.setColorAt(k, b.col); });
+    im.castShadow = true; im.receiveShadow = true; world.add(im); return im;
+  };
+  inst(L.shop, bx, new T.MeshStandardMaterial({map: FAC.shop, roughness: .8}));
+  inst(L.house, bx, new T.MeshStandardMaterial({map: FAC.house, roughness: .85}));
+  inst(L.office, bx, new T.MeshStandardMaterial({map: FAC.office, roughness: .5, metalness: .1}));
+  const roofG = new T.ConeGeometry(.72, 1, 4); roofG.translate(0, .5, 0);
+  inst(L.roof, roofG, new T.MeshStandardMaterial({color: 0xffffff, roughness: .8, flatShading: true}));
+  inst(L.awn, bx, new T.MeshStandardMaterial({color: 0xffffff, roughness: .7}), (b, q) => q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), 0)));
+  inst(L.wall, bx, new T.MeshStandardMaterial({color: 0xffffff, roughness: 1}));
+  const treeG = new T.IcosahedronGeometry(1.6, 0); treeG.translate(0, 3.2, 0);
+  inst(L.tree, treeG, new T.MeshStandardMaterial({color: 0x3f7a35, roughness: .9, flatShading: true}));
+  // ---- 電柱と電線（商店街・住宅街） ----
+  const poleM = new T.MeshStandardMaterial({color: 0x9b9a94, roughness: .9}), poles = [];
+  for (const sd of [-1, 1]) for (let i = 0; i < N * .62; i += Math.round(32 / SEG)) {
+    if (nearGap(i, 2) || CURV[i] > .3) continue;
+    const p = townAt(i, sd, W1 - .5); if (distToTrack(p.x, p.z) < W1 - .9) continue;
+    const pl = new T.Mesh(new T.CylinderGeometry(.16, .22, 10, 8), poleM); pl.position.copy(p).setY(p.y + 5); pl.castShadow = true; world.add(pl);
+    const arm = new T.Mesh(new T.BoxGeometry(1.8, .12, .12), poleM); arm.position.copy(p).setY(p.y + 9.2); arm.rotation.y = hdg(i) + Math.PI / 2; world.add(arm);
+    const tr = new T.Mesh(new T.CylinderGeometry(.32, .32, .9, 10), new T.MeshStandardMaterial({color: 0x7c8086})); tr.position.copy(p).addScaledVector(SIDE[i], sd * .45).setY(p.y + 7.4); world.add(tr);
+    poles.push({sd, i, p});
+  }
+  const wire = [];
+  for (const sd of [-1, 1]) { const ps = poles.filter(o => o.sd === sd); for (let k = 1; k < ps.length; k++) { const a = ps[k - 1], b = ps[k]; if (b.i - a.i > Math.round(40 / SEG)) continue;
+    for (const o of [-.7, 0, .7]) { const A = a.p.clone().addScaledVector(TAN[a.i], 0).addScaledVector(SIDE[a.i], o), B = b.p.clone().addScaledVector(SIDE[b.i], o); A.y += 9.2; B.y += 9.2; const M = A.clone().lerp(B, .5); M.y -= .6; wire.push(A, M, M, B); } } }
+  if (wire.length) world.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(wire), new T.LineBasicMaterial({color: 0x222222})));
+  // ---- 国道：ガードレール・街灯・青看板・コンビニ・ガソリンスタンド ----
+  const i0 = Math.floor(N * .62), grM = new T.MeshStandardMaterial({color: 0xdcdcd6, roughness: .5, metalness: 0, emissive: 0x6a6a66});
+  let run = null;
+  for (let i = i0; i <= N; i++) {
+    const ok = i < N && !nearGap(i, 4);
+    if (ok && run === null) run = i;
+    if (!ok && run !== null) { if (i - run > 6) for (const sd of [-1, 1]) { vstrip(run, i - 1, sd * (W0 + .1), .5, .85, grM); for (let q = run; q < i; q += Math.max(1, Math.round(4 / SEG))) { const pp = townAt(q % N, sd, W0 + .2); const po = new T.Mesh(new T.BoxGeometry(.12, .85, .12), grM); po.position.copy(pp).setY(pp.y + .42); world.add(po); } } run = null; }
+  }
+  const lampM = new T.MeshStandardMaterial({color: 0x8d9196, metalness: .6, roughness: .4}), bulbM = new T.MeshBasicMaterial({color: 0xfff6d8});
+  for (let i = i0; i < N - 4; i += Math.round(40 / SEG)) for (const sd of [-1, 1]) {
+    if (nearGap(i, 2)) continue;
+    const p = townAt(i, sd, W0 + .6); const pl = new T.Mesh(new T.CylinderGeometry(.12, .16, 9, 8), lampM); pl.position.copy(p).setY(p.y + 4.5); world.add(pl);
+    const arm = new T.Mesh(new T.BoxGeometry(.1, .1, 3), lampM); arm.position.copy(townAt(i, sd, W0 - .9, 8.9)); arm.rotation.y = hdg(i) + Math.PI / 2; world.add(arm);
+    const lb = new T.Mesh(new T.BoxGeometry(.5, .16, .9), bulbM); lb.position.copy(townAt(i, sd, W0 - 2.3, 8.8)); lb.rotation.y = hdg(i); world.add(lb);
+  }
+  const blueSign = (i, lines) => {   // 道の上の青看板
+    const g = new T.Group(); g.position.copy(P[i]); g.rotation.y = hdg(i); world.add(g);
+    for (const s of [-1, 1]) { const pl = new T.Mesh(new T.CylinderGeometry(.18, .2, 7.2, 10), lampM); pl.position.set(s * (W0 + .6), 3.6, 0); g.add(pl); }
+    const beam = new T.Mesh(new T.BoxGeometry(ROAD_W + 2, .3, .3), lampM); beam.position.set(0, 6.9, 0); g.add(beam);
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 340; const x = cv.getContext('2d');
+    x.fillStyle = '#1a4fb8'; x.fillRect(0, 0, 1024, 340); x.strokeStyle = '#fff'; x.lineWidth = 10; x.strokeRect(12, 12, 1000, 316);
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 72px "Hiragino Sans","Noto Sans JP",sans-serif';
+    x.fillText(lines[0], 512, 90); x.font = '800 62px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillText(lines[1], 250, 240); x.fillText(lines[2], 774, 240);
+    x.fillRect(500, 150, 24, 150); x.beginPath(); x.moveTo(470, 165); x.lineTo(512, 120); x.lineTo(554, 165); x.fill();
+    const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding;
+    const bd = new T.Mesh(new T.PlaneGeometry(10, 3.3), new T.MeshBasicMaterial({map: t, side: T.DoubleSide})); bd.position.set(0, 8.6, .2); bd.rotation.y = Math.PI; g.add(bd);
+  };
+  blueSign(Math.floor(N * .66), ['↑ 府中・国立', '← 小金井', '調布 →']);
+  blueSign(Math.floor(N * .93), ['↑ 中央駅', '← 公園', 'みなと町 →']);
+  // コンビニとガソリンスタンド（国道ぞい）
+  const place = (frac, sd, fn) => { for (let k = 0; k < 40; k++) { const i = (Math.floor(N * frac) + k * 3) % N; if (!nearGap(i, 12) && CURV[i] < .12) { fn(i, sd); return; } } };
+  place(.74, 1, (i, sd) => {
+    const g = new T.Group(); g.position.copy(townAt(i, sd, W1 + 14)); g.rotation.y = hdg(i) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2); world.add(g);
+    const b = new T.Mesh(new T.BoxGeometry(16, 4.6, 12), new T.MeshStandardMaterial({color: 0xf6f6f2, roughness: .6})); b.position.y = 2.3; b.castShadow = true; g.add(b);
+    for (const [c, y] of [[0x1d8f4a, 3.9], [0x2a62d6, 3.4]]) { const st = new T.Mesh(new T.BoxGeometry(16.1, .4, 12.1), new T.MeshStandardMaterial({color: c})); st.position.y = y; g.add(st); }
+    const gl = new T.Mesh(new T.PlaneGeometry(13, 2.4), new T.MeshStandardMaterial({color: 0xbfe3ff, roughness: .05, emissive: 0x334455})); gl.position.set(0, 1.4, 6.05); g.add(gl);
+    const sg = textPlane('ミニマート 24h', '#ffffff', '#1d8f4a', 7, 1.1); sg.position.set(0, 5.4, 6.1); g.add(sg);
+    const lot = new T.Mesh(new T.PlaneGeometry(16, 10), new T.MeshStandardMaterial({color: 0x505257})); lot.rotation.x = -Math.PI / 2; lot.position.set(0, .02, 11); g.add(lot);
+  });
+  place(.84, -1, (i, sd) => {
+    const g = new T.Group(); g.position.copy(townAt(i, sd, W1 + 11)); g.rotation.y = hdg(i) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2); world.add(g);
+    const roof = new T.Mesh(new T.BoxGeometry(18, .8, 12), new T.MeshStandardMaterial({color: 0xf2f2ee})); roof.position.y = 5.6; roof.castShadow = true; g.add(roof);
+    const band = new T.Mesh(new T.BoxGeometry(18.1, .5, 12.1), new T.MeshStandardMaterial({color: 0xe23a1c})); band.position.y = 5.5; g.add(band);
+    for (const x of [-4, 4]) { const c = new T.Mesh(new T.BoxGeometry(.5, 5.2, .5), new T.MeshStandardMaterial({color: 0xdddddd})); c.position.set(x, 2.6, 0); g.add(c);
+      const pm = new T.Mesh(new T.BoxGeometry(.9, 1.6, .6), new T.MeshStandardMaterial({color: 0xe23a1c})); pm.position.set(x, .8, 1.4); g.add(pm); }
+    const sg = textPlane('セルフ ガソリン', '#e23a1c', '#ffffff', 6, 1); sg.position.set(0, 6.6, 6.1); g.add(sg);
+    const lot = new T.Mesh(new T.PlaneGeometry(22, 16), new T.MeshStandardMaterial({color: 0x55575c})); lot.rotation.x = -Math.PI / 2; lot.position.set(0, .02, 2); g.add(lot);
+  });
+  // ---- 商店街のアーチ ----
+  {
+    const i = Math.round(14 / SEG), g = new T.Group(); g.position.copy(P[i]); g.rotation.y = hdg(i); world.add(g);
+    const am = new T.MeshStandardMaterial({color: 0xc8102e, roughness: .5});
+    for (const s of [-1, 1]) { const pl = new T.Mesh(new T.BoxGeometry(.6, 7.5, .6), am); pl.position.set(s * (W1 - .4), 3.75, 0); g.add(pl); }
+    const tp = textPlane('ミニ銀座商店街', '#c8102e', '#fff6d0', 13, 1.8); tp.position.set(0, 7.4, 0); tp.rotation.y = Math.PI; g.add(tp);
+    for (let k = -6; k <= 6; k++) { const ch = new T.Mesh(new T.SphereGeometry(.32, 10, 8), new T.MeshStandardMaterial({color: 0xff3b2a, emissive: 0x551100})); ch.scale.y = 1.3; ch.position.set(k * 1.2, 6.1, 0); g.add(ch); }
+  }
+  // 商店街の旗（のぼり）
+  const flagC = [0xe23a1c, 0x1d4fa8, 0x2b8a3e, 0xffcf1a];
+  for (let i = 20; i < N * .3; i += Math.round(11 / SEG)) for (const sd of [-1, 1]) { if (nearGap(i, 1)) continue;
+    const p = townAt(i, sd, W1 - .8); const st = new T.Mesh(new T.CylinderGeometry(.03, .03, 3, 5), poleM); st.position.copy(p).setY(p.y + 1.5); world.add(st);
+    const fl = new T.Mesh(new T.PlaneGeometry(.55, 1.8), new T.MeshStandardMaterial({color: flagC[(i + (sd > 0 ? 1 : 0)) % 4], side: T.DoubleSide})); fl.position.copy(p).addScaledVector(TAN[i], .3).setY(p.y + 2); fl.rotation.y = hdg(i) + Math.PI / 2; world.add(fl); }
+  // 一方通行の標識
+  for (const f of [.04, .35, .64]) { const i = Math.floor(N * f) % N; signPost(i, 1, x => { x.fillStyle = '#1a4fb8'; x.fillRect(8, 70, 240, 116); x.fillStyle = '#fff'; x.fillRect(30, 118, 150, 22); x.beginPath(); x.moveTo(178, 96); x.lineTo(232, 129); x.lineTo(178, 162); x.fill(); x.font = '900 28px sans-serif'; x.textAlign = 'center'; x.fillText('一方通行', 128, 100); }, 1.4, 1.4); }
+  // 遠くの街並みと富士山
+  const ccx = P.reduce((a, p) => a + p.x, 0) / N, ccz = P.reduce((a, p) => a + p.z, 0) / N;
+  const sky = [];
+  for (let k = 0; k < 80; k++) { const a = k / 80 * Math.PI * 2, r = 380 + R() * 80; sky.push({x: ccx + Math.cos(a) * r, z: ccz + Math.sin(a) * r, y: 0, sx: rnd(20, 50), sy: rnd(15, 70), sz: rnd(20, 40), ry: a, col: new T.Color().setHSL(.58, .08, rnd(.55, .72))}); }
+  inst(sky, bx, new T.MeshStandardMaterial({color: 0xffffff, roughness: 1}));
+  const fuji = new T.Mesh(new T.ConeGeometry(260, 230, 24), new T.MeshStandardMaterial({color: 0x6f86a6, roughness: 1})); fuji.position.set(ccx - 300, 95, ccz - 820); world.add(fuji);
+  const cap = new T.Mesh(new T.ConeGeometry(82, 72, 24), new T.MeshStandardMaterial({color: 0xf4f7fa, roughness: .9})); cap.position.set(fuji.position.x, 95 + 115 - 36 + 1, fuji.position.z); world.add(cap);
+}
+// ---- 道の住人：一般車・バス・トラック（同じ向きに走るだけ。名前なし、順位にも入らない） ----
+var TRAFFIC = TRAFFIC || [];
+const TRAF_KIND = [
+  {m: 'kei', len: 3.4, wid: 1.5, w: 3}, {m: 'hatch', len: 4.1, wid: 1.7, w: 3}, {m: 'sedan', len: 4.9, wid: 1.8, w: 2}, {m: 'suv', len: 4.7, wid: 1.85, w: 2},
+  {m: 'van', len: 3.4, wid: 1.5, w: 2}, {m: 'hustler', len: 3.4, wid: 1.5, w: 1}, {m: 'axela', len: 4.5, wid: 1.8, w: 1}, {m: 'vell', len: 5, wid: 1.85, w: 1},
+  {m: 'bus', len: 10.5, wid: 2.5, w: 1.3, vt: 8.5}, {m: 'truck', len: 9, wid: 2.5, w: 1, vt: 9.5}];
+const TRAF_COL = [0xf4f4f0, 0xf4f4f0, 0xc0c4c8, 0x1b1c1f, 0x6a6e74, 0x23345a, 0x9b1b1b, 0xe8e2d0];
+function clearTraffic() { if (!TRAFFIC) return; for (const t of TRAFFIC) scene.remove(t.g); TRAFFIC.length = 0; }
+function spawnTraffic() {
+  clearTraffic(); if (!COURSE.city) return;
+  const R = rngOf(4242), n = 12, tw = TRAF_KIND.reduce((a, k) => a + k.w, 0);
+  for (let k = 0; k < n; k++) {
+    let r = R() * tw, K = TRAF_KIND[0]; for (const q of TRAF_KIND) { r -= q.w; if (r <= 0) { K = q; break; } }
+    let model;
+    if (K.m === 'truck') { model = makeTruck(); convertColors(model); }
+    else { model = buildModel(K.m); const col = K.m === 'bus' ? 0xf2f2ee : TRAF_COL[Math.floor(R() * TRAF_COL.length)]; paintModel(model, {body: col, roof: col}); model.rotation.y = Math.PI / 2; }
+    const g = new T.Group(); g.add(model); scene.add(g);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const fi = (Math.round(45 / SEG) + Math.floor(k * (N - 90 / SEG) / n) + Math.floor(R() * 12)) % N;
+    TRAFFIC.push({g, K, fi, lat: LANES[Math.floor(R() * 3)], v: 0, vt: (K.vt || 11) + R() * 3, stopW: 0, stopDone: null, len: K.len, wid: K.wid});
+  }
+  updateTraffic(0);
+}
+function updateTraffic(dt) {
+  for (const t of TRAFFIC) {
+    const i = Math.floor(t.fi) % N, front = t.len / 2;
+    let want = state === 'race' ? t.vt : 0;
+    const lim = d => Math.max(0, (d - 2.5) * .9);
+    for (const s of SIGS) { const d = ((s.fi - i + N) % N) * SEG - front; if (d > .5 && d < 70) { const ph = sigPhase(s); if (ph === 'r' || (ph === 'y' && d > 8)) want = Math.min(want, lim(d)); } }
+    for (const r of RULES) {
+      const d = (((r.stopAt ?? r.fi) - i + N) % N) * SEG - front; if (d < -2 || d > 70) { if (t.stopDone === r && d > 70) t.stopDone = null; continue; }
+      if (r.kind === 'stop' && t.stopDone !== r && d > 0) { want = Math.min(want, lim(d)); if (t.v < .4 && d < 6) { t.stopW += dt; if (t.stopW > 1.3) { t.stopDone = r; t.stopW = 0; } } }
+      if (r.kind === 'xing' && d > 0 && xingPhase(r) !== 'open') want = Math.min(want, lim(d));
+    }
+    for (const o of TRAFFIC) { if (o === t || Math.abs(o.lat - t.lat) > 2.5) continue; const g = ((Math.floor(o.fi) - i + N) % N) * SEG; if (g > 0 && g < 60) want = Math.min(want, Math.max(0, (g - (o.len + t.len) / 2 - 3) * .7)); }
+    t.v += Math.max(-7 * dt, Math.min(2.4 * dt, want - t.v));
+    t.fi = (t.fi + t.v * dt / SEG) % N;
+    const j = Math.floor(t.fi) % N, k2 = (j + 1) % N, u = t.fi - Math.floor(t.fi);
+    t.g.position.copy(P[j]).lerp(P[k2], u).addScaledVector(SIDE[j], t.lat); t.g.position.y = P[j].y + (RAMP[j] || 0);
+    t.g.rotation.y = hdg(j);
+  }
+  // レースの車とぶつかる
+  for (const c of cars) {
+    if (c.remote || c.done || c.ghost > 0 || c.onSC) continue;
+    for (const t of TRAFFIC) {
+      let al = ((c.idx - Math.floor(t.fi) + N) % N); if (al > N / 2) al -= N; al *= SEG;
+      const lat = latOf(c) - t.lat, hl = t.len / 2 + 2.2 * carSize(c.spec), hw = t.wid / 2 + .95 * carSize(c.spec);
+      if (Math.abs(al) >= hl || Math.abs(lat) >= hw) continue;
+      const pa = hl - Math.abs(al), pl = hw - Math.abs(lat);
+      if (pl < pa * .7) { c.pos.addScaledVector(SIDE[c.idx], Math.sign(lat || 1) * pl); c.v *= .985; }
+      else if (al < 0) { c.pos.addScaledVector(TAN[c.idx], -pa); c.v = Math.min(c.v, t.v * .8); }
+      else { c.pos.addScaledVector(TAN[c.idx], pa); c.v = Math.max(c.v, t.v); }
+      if (!(c.trafCD > raceT)) { c.trafCD = raceT + .8; c.bounce = .3;
+        if (c === player) { toast(['ぶつかった！ すみません…', '一般車に追突！', 'あぶない！'][Math.floor(Math.random() * 3)]); shake = .3; audio.beep(160, .15, 'square', .12); gpVibrate(.7, 150); } }
+    }
+  }
+}
+// ライバルは一般車をよけて、すいている車線へ
+function trafficLane(c) {
+  if (!TRAFFIC.length) return;
+  const cl = c.lane;
+  const blocked = lat => TRAFFIC.some(t => { const g = ((Math.floor(t.fi) - c.idx + N) % N) * SEG; return g > -6 && g < 45 && Math.abs(t.lat - lat) < 2.8; });
+  if (!blocked(cl)) return;
+  const free = LANES.filter(l => !blocked(l)).sort((a, b) => Math.abs(a - cl) - Math.abs(b - cl));
+  if (free.length) { c.lane = free[0]; c.laneT = Math.max(c.laneT, .6); }
+}
 // ================= 🎆 おめでとう花火：自分以外の全員の画面に「おめでとう！」とクラッカー、しばらく真っ白 =================
 function congratsScreen() {
   let el = $('congrats');
@@ -2671,6 +2946,7 @@ function aiInput(c, dt) {
   }
   for (const R of TRACTORS) if (R.owner !== c) { const d = ((Math.floor(R.fi) - c.idx + N) % N) * SEG; if (d < 30 && d > 0) { c.lane = R.lat > 0 ? R.lat - TRAC_W - 2 : R.lat + TRAC_W + 2; c.laneT = Math.max(c.laneT, .3); } }
   for (const W of WORKS) { const d = aheadM(W.fi, c); if (d < 60 || ((c.idx - W.fi + N) % N) * SEG < WORK_LEN + 2) { c.lane = -W.s * HALF * .5; c.laneT = Math.max(c.laneT, .3); } }
+  trafficLane(c);
   // steer around oil
   for (const o of oils) {
     const d = o.m.position.distanceTo(c.pos);
@@ -3071,7 +3347,8 @@ function startRace() {
   for (const o of shots) scene.remove(o.m); shots.length = 0; for (const o of decos) scene.remove(o.m); decos.length = 0;
   clearRules(); clearFast(); FIREWORKS.length = 0;
   for (const o of SIGS) scene.remove(o.m); SIGS.length = 0; sigFines = {n: 0, yen: 0}; for (const c of cars) c.sigPrev = undefined;
-  if (COURSE_SIG >= 0) placeSignal(null, COURSE_SIG, new Set(), 0);
+  COURSE_SIGS.forEach((fi, k) => placeSignal(null, fi, new Set(), k * 4.5));
+  spawnTraffic();
   for (const b of boxes) { b.t = 0; b.m.visible = true; }
   finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
@@ -3258,7 +3535,7 @@ function prizeLine(label, n) {
   const now = MODELS.filter(x => x.colors.some(k => !owns(k.car)) && x.price > before && x.price <= m).map(x => x.name);
   return `<p class="newcar">💴 ${label} <b>+${yen(n)}</b>　所持金 ${yen(m)}${now.length ? '<br>🚗 買えるようになった：' + now.join('・') : ''}</p>`;
 }
-const GP_COURSES = [0, 1];
+const GP_COURSES = [0, 1, 2];
 const GP = {on: false, race: 0, pts: new Map()};
 let mode = 'gp', diff = 1;
 let RECORD = {};
@@ -3533,7 +3810,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
+  if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count') {
     const gasNow = (key.gas || pad.gas || gasLock || gp.gas) && !AUTO.on;
