@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 21:09（Ver.58） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 21:17（Ver.59） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -230,7 +230,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:09（Ver.58）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:17（Ver.59）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1858,6 +1858,11 @@ function updateRules(dt) {
 }
 // ---- 白バイ ----
 function makeBike() {
+  if (bikeTpl) {
+    const g = bikeTpl.clone(true), lamps = [];
+    g.traverse(o => { if (o.isMesh && /^Lamp_/.test(o.name)) { o.material = o.material.clone(); lamps.push(o); } });
+    g.userData.lamps = lamps; return g;
+  }
   const g = new T.Group(), wh = new T.MeshStandardMaterial({color: 0xf4f6f8, roughness: .35}), dk = new T.MeshStandardMaterial({color: 0x1d2026, roughness: .6}), bl = new T.MeshStandardMaterial({color: 0x1d4fa8, roughness: .5});
   for (const z of [-.75, .75]) { const t = new T.Mesh(new T.TorusGeometry(.32, .1, 8, 20), dk); t.rotation.y = Math.PI / 2; t.position.set(0, .42, z); g.add(t); }
   const b = new T.Mesh(new T.BoxGeometry(.5, .55, 1.5), wh); b.position.set(0, .8, 0); g.add(b);
@@ -1884,7 +1889,7 @@ function updatePolice(dt) {
     const c = POLICE[k], p = c.police; if (!p) { POLICE.splice(k, 1); continue; }
     p.t += dt;
     const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h)), sd = SIDE[c.idx];
-    p.m.userData.lamps.forEach((l, j) => l.material.color.setHex((Math.floor(p.t * 6) + j) % 2 ? 0xff1a1a : 0x330000));
+    p.m.userData.lamps.forEach((l, j) => { const on = (Math.floor(p.t * 6) + j) % 2; l.material.color.setHex(on ? 0xff1a1a : 0x330000); if (l.material.emissive) l.material.emissive.setHex(on ? 0xff2010 : 0x000000); });
     if (!p.hold) {   // 追いかける
       const tgt = tmpV.copy(c.pos).addScaledVector(sd, p.side * -2.4).addScaledVector(f, 1.5);   // 横に並ぶ
       const d = p.m.position.distanceTo(tgt); p.m.position.lerp(tgt, Math.min(1, dt * (2.2 + 30 / Math.max(d, 1))));
@@ -3567,7 +3572,10 @@ function loadGtr() {
 function loadBus() {
   new T.GLTFLoader().load('bus_game.json', g10 => { busTemplate = g10.scene; loadAxela(); }, undefined, err => { console.error(err); loadAxela(); });
 }
+let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
+function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 function loadAxela() {
+  loadBike();
   new T.GLTFLoader().load('axela_game.json', g11 => { axelaTemplate = g11.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
 }
 function carsReady() {
