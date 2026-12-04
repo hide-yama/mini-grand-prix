@@ -120,9 +120,9 @@ const STD = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({color: lin(
 // ---------------- data ----------------
 const OSMQ = `[out:json][timeout:120];
 way["highway"~"^(${CLS.join('|')})$"](${BB});out body geom qt;
-node["highway"="traffic_signals"](${BB});out skel qt;
+node["highway"="traffic_signals"](${BB});out qt;
 (node["railway"="station"](${BB});nwr["amenity"~"^(townhall|university|college|hospital|police|library|fire_station)$"]["name"](${BB});nwr["leisure"="park"]["name"](${BB});nwr["tourism"~"^(museum|attraction)$"]["name"](${BB}););out tags center bb qt;`;
-const CACHE = 'mgp_city_koganei_v2';
+const CACHE = 'mgp_city_koganei_v3';
 async function loadOSM() {
   const q = new URLSearchParams(location.search);
   if (q.has('fixture')) return (await fetch('city_fixture.json')).json();
@@ -163,6 +163,7 @@ function compact(j) {
     let kind = t.railway === 'station' ? 'st' : t.leisure === 'park' ? 'park' : t.amenity || t.tourism || 'poi';
     if (kind === 'park' && size < 280) continue;
     if (t.railway === 'station' && t.station === 'subway') continue;
+    if (/交番|駐在所|出張所|分室|分館|分署|出張/.test(t.name)) continue;   // 小さい施設は目的地にしない
     let name = t.name; if (kind === 'st' && !/駅$/.test(name)) name += '駅';
     if (seen.has(name)) continue; seen.add(name);
     P.push([name, kind, ...proj(lat, lon).map(v => Math.round(v))]);
@@ -311,7 +312,7 @@ function buildMeshes() {
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const LAMP_ON = [0x2bd67b, 0xffc21a, 0xff3b30].map(lin), LAMP_OFF = lin(0x2a2d31);
 function updateLamps(now) {
-  if (!sigLamps) return;
+  if (!sigLamps || !sigLamps.instanceColor) return;
   SIGHEADS.forEach((h, i) => { const s = sigState(h.n, h.gi, now); for (let k = 0; k < 3; k++) sigLamps.setColorAt(i * 3 + k, k === s ? LAMP_ON[k] : LAMP_OFF); });
   sigLamps.instanceColor.needsUpdate = true;
 }
@@ -529,7 +530,8 @@ let pickDest = null;
 function showMenu() {
   S.state = 'menu'; $('menu').hidden = false; $('result').hidden = true; setHud(false);
   const here = G.places.filter(p => Math.hypot(p.gx - me.x, p.gz - me.z) > 450);
-  const list = here.sort((a, b) => (a.kind === 'st' ? -1 : 0) - (b.kind === 'st' ? -1 : 0) || a.name.localeCompare(b.name, 'ja')).slice(0, 16);
+  const RANK = {st: 0, townhall: 1, university: 2, park: 3, museum: 4, attraction: 4, library: 5, hospital: 6, police: 7, fire_station: 8, college: 9}, rk = p => RANK[p.kind] ?? 10;
+  const list = here.sort((a, b) => rk(a) - rk(b) || a.name.localeCompare(b.name, 'ja')).slice(0, 16);
   const KIND = {st: '駅', park: '公園', townhall: '市役所', university: '大学', college: '学校', hospital: '病院', police: '警察', library: '図書館', fire_station: '消防署', museum: '博物館', attraction: '名所'};
   $('dests').innerHTML = list.map((p, i) => `<button class="chip" data-i="${G.places.indexOf(p)}">${p.name}<small>${KIND[p.kind] || ''}　いまの場所から約${(Math.hypot(p.gx - me.x, p.gz - me.z) / 1000).toFixed(1)}km</small></button>`).join('') +
     `<button class="chip" data-i="-1">🎲 おまかせ<small>どこへ行くかはスタートしてからのお楽しみ</small></button>`;
