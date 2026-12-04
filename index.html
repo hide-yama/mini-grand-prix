@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 21:40（Ver.56） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 21:01（Ver.57） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,6 +166,13 @@ tr.me td{color:var(--gold);font-weight:800}
 @media (hover:none),(pointer:coarse){.spd{bottom:auto;top:150px;right:14px}.drift{bottom:200px}}
 @media (pointer:coarse) and (orientation:landscape){.spd{top:auto;bottom:10px;right:50%;transform:translateX(50%);text-align:center}.mute{bottom:auto;top:96px}.drift{bottom:64px}}
 @media ((hover:none),(pointer:coarse)) and (orientation:landscape){.spd{top:auto;bottom:10px;right:50%;transform:translateX(50%);text-align:center}.mute{bottom:auto;top:96px}.drift{bottom:64px}}
+#finalLap{position:fixed;left:0;right:0;top:26%;text-align:center;pointer-events:none;z-index:40;opacity:0;font-weight:900}
+#finalLap b{display:block;white-space:nowrap;font-size:min(11vw,92px);color:#ffd400;text-shadow:3px 0 0 #c8102e,-3px 0 0 #c8102e,0 3px 0 #c8102e,0 -3px 0 #c8102e,2px 2px 0 #c8102e,-2px -2px 0 #c8102e,2px -2px 0 #c8102e,-2px 2px 0 #c8102e,0 7px 0 #8a0010,0 0 24px #ff3b30;letter-spacing:.04em}
+#finalLap span{display:block;font-size:min(5vw,34px);color:#fff;text-shadow:0 0 10px #ff3b30;letter-spacing:.3em}
+#finalLap.flgo{animation:flap 3s ease-out forwards}
+@keyframes flap{0%{opacity:0;transform:scale(2.6)}10%{opacity:1;transform:scale(.92)}16%{transform:scale(1.06)}22%{transform:scale(1)}30%,42%,54%{opacity:1}36%,48%{opacity:.35}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1) translateY(-30px)}}
+.lap.final{font-size:22px!important;color:#ffd400!important;text-shadow:0 0 8px #ff3b30;font-weight:900;animation:lapPulse 1s ease-in-out infinite}
+@keyframes lapPulse{50%{color:#ff5a4f}}
 </style>
 </head>
 <body>
@@ -181,6 +188,7 @@ tr.me td{color:var(--gold);font-weight:800}
   <div class="drift" id="drift"><i></i></div>
   <div class="msg" id="msg"></div>
   <div class="toast" id="toast"></div>
+  <div id="finalLap"><b>ファイナルラップ！</b><span>FINAL LAP</span></div>
   <div class="talk" id="talk"></div>
   <div class="warn" id="warn" hidden>ぎゃく走しています</div>
 </div>
@@ -222,7 +230,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:40（Ver.56）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 21:01（Ver.57）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1508,7 +1516,7 @@ const audio = {
     const want = this.on && play ? .045 : 0;
     this.music.gain.setTargetAtTime(want, this.ctx.currentTime, .3);
     if (!want) { this.nextNote = this.ctx.currentTime + .1; return; }
-    const st = 60 / 150 / 4;
+    const st = 60 / (this.bpm || 150) / 4;
     while (this.nextNote < this.ctx.currentTime + .15) {
       const i = this.step16 % 64, t = this.nextNote;
       const note = (n, type, dur, vol) => {
@@ -2407,7 +2415,7 @@ function physics(c, inp, dt) {
   if (c.idx > N * .9 && ni < N * .1) {
     c.lap++;
     if (c.lap > LAPS && !c.done) { c.done = true; c.finishT = raceT; finishOrder.push(c); }
-    else if (c === player && c.lap >= 1) { toast(c.lap === LAPS ? 'ファイナルラップ！' : 'LAP ' + c.lap + '/' + LAPS); if (c.lap > 1) audio.beep(660, .2, 'square', .12); }
+    else if (c === player && c.lap >= 1) { if (c.lap === LAPS && LAPS > 1) finalLapFx(); else toast('LAP ' + c.lap + '/' + LAPS); if (c.lap > 1 && c.lap < LAPS) audio.beep(660, .2, 'square', .12); }
   } else if (c.idx < N * .1 && ni > N * .9) c.lap--;
   c.idx = ni;
   // wrong way
@@ -2634,7 +2642,13 @@ function refreshRivals() {
     if (ALL) ALL[ALL.indexOf(c)] = nc; const j = cars.indexOf(c); if (j >= 0) cars[j] = nc;
   });
 }
+function finalLapFx() {
+  const el = $('finalLap'); el.classList.remove('flgo'); void el.offsetWidth; el.classList.add('flgo');
+  audio.bpm = 180; // music speeds up on the final lap
+  [880, 1175, 1568].forEach((f, i) => setTimeout(() => audio.beep(f, .16, 'square', .13), i * 130));
+}
 function startRace() {
+  audio.bpm = 150; $('finalLap').classList.remove('flgo');
   refreshRivals(); audio.unlock(); solo(!GP.on && (mode === 'ta' || mode === 'vs')); setGasLock(false);
   if (mode === 'vs' && VS.on) vsGrid();
   $('title').hidden = true; $('result').hidden = true; $('hud').hidden = false; $('mute').hidden = false; $('pauseBtn').hidden = false; $('viewBtn').hidden = false; setPause(false);
@@ -3159,7 +3173,7 @@ function step(dt) {
   audio.engine(Math.abs(player.v), player.boost > 0);
   if (state !== 'title') {
     $('pos').innerHTML = rank(player) + '<small>/' + cars.length + '</small>';
-    $('lap').textContent = 'LAP ' + Math.min(LAPS, Math.max(1, player.lap)) + '/' + LAPS;
+    $('lap').textContent = (LAPS > 1 && player.lap >= LAPS ? 'FINAL ' : 'LAP ') + Math.min(LAPS, Math.max(1, player.lap)) + '/' + LAPS; $('lap').classList.toggle('final', LAPS > 1 && player.lap >= LAPS);
     $('time').textContent = fmt(raceT);
     $('spd').textContent = Math.round(Math.abs(player.v) * 3.6);
     const it = $('item');
