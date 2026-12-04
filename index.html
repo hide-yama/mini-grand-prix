@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 20:10（Ver.52） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 20:35（Ver.53） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -222,7 +222,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 20:10（Ver.52）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 20:35（Ver.53）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1477,7 +1477,7 @@ function gpPoll(dt) {
 const audio = {
   ctx: null, on: true, eng: null, gain: null,
   unlock() {
-    if (this.ctx) { this.ctx.resume && this.ctx.resume(); return; }
+    if (this.ctx) { if (!PB.on) this.ctx.resume && this.ctx.resume(); return; }
     try {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       this.ctx = new C();
@@ -2188,7 +2188,7 @@ function startRace() {
   for (const o of shots) scene.remove(o.m); shots.length = 0; for (const o of decos) scene.remove(o.m); decos.length = 0;
   for (const o of SIGS) scene.remove(o.m); SIGS.length = 0; sigFines = {n: 0, yen: 0}; for (const c of cars) c.sigPrev = undefined;
   for (const b of boxes) { b.t = 0; b.m.visible = true; }
-  finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
+  finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
   for (const c of cars) { c.skill = c.spec.trait === 'steady' ? (D.skill[0] + D.skill[1]) / 2 + .01 : D.skill[0] + Math.random() * (D.skill[1] - D.skill[0]); c.roll = 0; c.ahead = null; c.fuel = 0; c.magnet = 0; c.shield = 0; }
   talkCD = 3; $('talk').style.opacity = 0;
@@ -2286,8 +2286,15 @@ function pitEnd() {
 // ---- ゴール後の駐車ボーナス：いつもの駐車チャレンジからランダムで1ステージ（parking.html を上に重ねる） ----
 const PB = {on: false, el: null};
 const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc'};
+// 駐車ボーナスの間は、レースの音（エンジン・音楽・タイヤ）を完全に止める
+function pbAudio(stop) {
+  const a = audio; if (!a.ctx) return;
+  try { const t = a.ctx.currentTime; for (const g of [a.gain, a.music, a.squeal]) if (g) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); } } catch (e) {}
+  try { stop ? a.ctx.suspend() : a.ctx.resume(); } catch (e) {}
+}
 function parkBonusStart() {
   PIT.used = true; PB.on = true; setGasLock(false); for (const k in key) key[k] = 0;
+  pbAudio(true);
   $('msg').textContent = 'ゴール！'; setTimeout(() => { if (PB.on) $('msg').textContent = ''; }, 1500);
   setTimeout(() => {
     if (!PB.on) return;
@@ -2303,10 +2310,10 @@ addEventListener('message', e => {
   if (mode === 'vs') {   // 対戦：駐車の結果をみんなに送る（閉じる前に一度だけ）
     if (!VS.pks[VS.me]) { const r = {t: 'pk', slot: VS.me, ok: !!m.ok, contact: m.contact || 0, sw: m.sw || 0, par: m.par || 0, lat: m.lat || 0, ang: m.ang || 0, tm: m.tm || 0, pt: m.pt || 30}; vsGotPark(r); vsSend(r); }
     if (!m.close) return;
-    PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
+    PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
     finishRace.t = 0; $('msg').textContent = ''; finishRace(); return;
   }
-  PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
+  PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   PIT.res = m.ok ? {bonus: true, ok: true, score: m.score, money: m.money, stage: m.stage, sw: m.sw, contact: m.contact, t: m.tm} : {bonus: true, ok: false, skip: true};
   finishRace.t = 0; $('msg').textContent = ''; finishRace();
 });
