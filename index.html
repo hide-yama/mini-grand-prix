@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月5日 09:40（Ver.67） -->
+<!-- ミニ・グランプリ 更新：2026年12月5日 10:00（Ver.68） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,6 +105,14 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #opOv .cap{position:absolute;left:6vw;bottom:14vh;color:#fff;font-weight:900;font-size:clamp(18px,3vw,30px);text-shadow:0 2px 10px rgba(0,0,0,.8);letter-spacing:.06em}
 #opSkip{position:absolute;right:16px;bottom:calc(11vh + 10px);pointer-events:auto;background:rgba(0,0,0,.45);color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px}
 #opOv.out #opSkip{display:none}
+.introOn #hud,.introOn .pad,.introOn .topbtns,.introOn #stopwarn{visibility:hidden}
+#introCap{position:fixed;left:0;bottom:12%;z-index:40;pointer-events:none;padding:14px 28px 14px max(24px,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(8,12,24,.88) 70%,rgba(8,12,24,0));color:#fff;opacity:0;transform:translateX(-40px);min-width:min(80vw,520px)}
+#introCap.on{animation:icIn .6s ease-out forwards}#introCap.off{opacity:0;transform:translateX(-40px);transition:all .4s}
+#introCap small{display:block;color:#ffd23f;font-weight:900;font-size:14px;letter-spacing:.08em}
+#introCap b{display:block;font-size:clamp(26px,5vw,44px);font-weight:900;margin:2px 0;letter-spacing:.04em}
+#introCap span{display:block;font-size:14px;opacity:.85}
+#introCap em{display:block;font-style:normal;font-size:12px;opacity:.6;margin-top:6px}
+@keyframes icIn{to{opacity:1;transform:none}}
 .screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(10,14,24,.15),rgba(10,14,24,.65));pointer-events:auto}
 .card{max-height:94vh;overflow:auto;width:min(92vw,520px);background:rgba(16,18,26,.82);border-radius:20px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 h1{margin:0 0 4px;font-size:34px;letter-spacing:.04em}
@@ -268,7 +276,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 09:40（Ver.67）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:00（Ver.68）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -3377,7 +3385,7 @@ function drawSpeedLines(dt) {
 const camPos = new T.Vector3(), camLook = new T.Vector3();
 function updateCamera(dt, snap) {
   const c = player;
-  if (opTick(dt)) return;
+  if (opTick(dt) || introCam(dt) || goalCam(dt)) return;
   if (state === 'title') {
     titleT += dt;
     const a = titleT * .25;
@@ -3462,7 +3470,7 @@ function startRace() {
   if (diff === 3 && mode !== 'vs' && mode !== 'ta' && player) { const r = powRatio(); if (r > 1.05) for (const c of cars) if (c !== player) c.skill = Math.min(1.6, c.skill * (1 + (r - 1) * .55)); }
   talkCD = 3; $('talk').style.opacity = 0;
   $('gpinfo').textContent = '';
-  placeGrid(); cars.forEach(c => syncCar(c, 0)); updateCamera(0, true);
+  placeGrid(); cars.forEach(c => syncCar(c, 0)); GOALCAM.on = false; GOALCAM.done = false; INTRO.on = false; document.body.classList.remove('introOn'); updateCamera(0, true); introStart();
 }
 // ---------------- ゴール後のピット駐車（レースから駐車チャレンジへ） ----------------
 const PIT = {on: false, used: false, g: null, res: null, hidden: []};
@@ -4037,7 +4045,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !pa
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   try { gpPoll(dt); } catch (e) {}
-  if (!paused) step(dt);
+  if (!paused) step(GOALCAM.on ? dt * .35 : dt);
   if (PODIUM.on && $('result').hidden) PODIUM.stop();
   if (PODIUM.on) { PODIUM.tick(dt); PODIUM.render(); }
   else { renderer.render(scene, camera); renderView(); }
@@ -4050,7 +4058,7 @@ function step(dt) {
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
   if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
-  if (state === 'count') {
+  if (state === 'count' && !INTRO.on) {
     const gasNow = (key.gas || pad.gas || gasLock || gp.gas) && !AUTO.on;
     if (gasNow && rocket.downAt === null) rocket.downAt = countT;
     if (!gasNow) rocket.downAt = null;
@@ -4099,7 +4107,8 @@ function step(dt) {
       physics(c, inp, dt);
     }
     collide();
-    if (player.done && !finishRace.t && !PIT.on && !PB.on) {
+    if (player.done && !GOALCAM.done && !AUTO.on && mode !== 'vs') { GOALCAM.done = true; goalCamStart(); }
+    if (player.done && !finishRace.t && !PIT.on && !PB.on && !GOALCAM.on) {
       if (!AUTO.on && !PIT.used && (mode !== 'vs' || (VS.park && VS.pk))) parkBonusStart();
       else { finishRace.t = 1; $('msg').textContent = 'ゴール！'; setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, 2200); }
     }
@@ -4247,6 +4256,57 @@ function opTick(dt) {
   if (audio.ctx) { const tt = audio.ctx.currentTime, fq = 45 + OP.v * 3.4; audio.eng[0].frequency.setTargetAtTime(fq, tt, .05); audio.eng[1].frequency.setTargetAtTime(fq * .5, tt, .05); audio.filter.frequency.setTargetAtTime(400 + OP.v * 30, tt, .05);
     const near = Math.max(0, 1 - c.pos.distanceTo(cp) / 30); audio.gain.gain.setTargetAtTime(audio.on ? .01 + .05 * near + OP.v * .0004 : 0, tt, .08); }
   if (t > OP.end) opEnd();
+  return true;
+}
+// ================= 🎥 レース前のコース紹介 ＆ ゴールのスローモーション =================
+const INTRO = {on: false, t: 0, len: 4.6};
+function introStart() {
+  if (mode === 'vs' || AUTO.on || (OP_SKIP && !/[?&]intro/.test(location.search))) return;
+  Object.assign(INTRO, {on: true, t: 0});
+  let el = $('introCap');
+  if (!el) { el = document.createElement('div'); el.id = 'introCap'; document.body.appendChild(el);
+    addEventListener('pointerdown', () => { if (INTRO.on && INTRO.t > .4) introEnd(); }, true); }
+  const gp = GP.on ? `グランプリ 第${GP.race + 1}戦／全${GP_COURSES.length}戦` : mode === 'ta' ? 'タイムアタック' : 'レース';
+  el.innerHTML = `<small>${gp}　${DIFFS[diff].name}</small><b>${COURSE.name}</b><span>${COURSE.desc || ''}</span><em>タップでスキップ</em>`;
+  el.className = ''; void el.offsetWidth; el.className = 'on';
+  document.body.classList.add('introOn');
+}
+function introEnd() {
+  if (!INTRO.on) return;
+  INTRO.on = false; document.body.classList.remove('introOn');
+  const el = $('introCap'); if (el) el.className = 'off';
+  updateCamera(0, true); camera.fov = innerWidth < innerHeight ? 78 : 62; camera.updateProjectionMatrix();
+}
+function introCam(dt) {
+  if (!INTRO.on) return false;
+  const t = INTRO.t += dt, c = player;
+  const front = cars.reduce((a, b) => (b.idx - c.idx + N) % N < N / 2 && (b.idx - c.idx + N) % N > (a.idx - c.idx + N) % N ? b : a, c);
+  const mid = new T.Vector3().addVectors(c.pos, front.pos).multiplyScalar(.5), i = front.idx, fw = TAN[i], sd = SIDE[i];
+  const cp = camera.position, at = new T.Vector3();
+  if (t < 2.4) {   // ① 上空からスタートの列をなめる
+    const u = t / 2.4; cp.copy(front.pos).addScaledVector(fw, 30 - u * 18).addScaledVector(sd, 14 - u * 6); cp.y = front.pos.y + 16 - u * 7;
+    at.copy(mid); camera.fov = 52;
+  } else {   // ② 自分の車の前から、うしろへまわりこむ
+    const u = Math.min(1, (t - 2.4) / (INTRO.len - 2.4)), e = u * u * (3 - 2 * u), f2 = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h)), a = e * Math.PI;
+    const r = 6.5 + e * .7; cp.copy(c.pos).addScaledVector(f2, Math.cos(a) * r).addScaledVector(SIDE[c.idx], Math.sin(a) * r * .9); cp.y = c.pos.y + 1.0 + e * 1.7;
+    at.copy(c.pos).addScaledVector(f2, e * 5); at.y += .8; camera.fov = 50 + e * ((innerWidth < innerHeight ? 78 : 62) - 50);
+  }
+  cp.y = Math.max(cp.y, terrainH(cp.x, cp.z) + .6);
+  camera.lookAt(at); camera.updateProjectionMatrix(); camPos.copy(cp); camLook.copy(at);
+  sun.position.copy(c.pos).addScaledVector(SUN_DIR, 80); sun.target.position.copy(c.pos);
+  if (t >= INTRO.len) introEnd();
+  return true;
+}
+// ゴールした瞬間：スローモーションで横から映す
+const GOALCAM = {on: false, t: 0, len: 2.4, side: 1};
+function goalCamStart() { if (AUTO.on || mode === 'vs') return; Object.assign(GOALCAM, {on: true, t: 0, side: Math.random() < .5 ? 1 : -1}); document.body.classList.add('introOn'); $('msg').textContent = 'ゴール！'; audio.beep(784, .25, 'square', .12); setTimeout(() => audio.beep(1047, .5, 'square', .12), 180); }
+function goalCam(dt) {
+  if (!GOALCAM.on) return false;
+  const t = GOALCAM.t += dt / .35, c = player, f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h)), u = Math.min(1, t / GOALCAM.len), a = -.6 + u * 1.9;
+  camera.position.copy(c.pos).addScaledVector(f, Math.cos(a) * 6).addScaledVector(SIDE[c.idx], Math.sin(a) * 6 * GOALCAM.side); camera.position.y = c.pos.y + .8 + u * .8;
+  camera.position.y = Math.max(camera.position.y, terrainH(camera.position.x, camera.position.z) + .4);
+  camera.lookAt(c.pos.x, c.pos.y + .7, c.pos.z); camera.fov = 48; camera.updateProjectionMatrix(); camPos.copy(camera.position);
+  if (t >= GOALCAM.len) { GOALCAM.on = false; document.body.classList.remove('introOn'); $('msg').textContent = ''; updateCamera(0, true); }
   return true;
 }
 function carsReady() {
