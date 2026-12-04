@@ -608,7 +608,12 @@ function step(dt) {
 (async () => {
   let D;
   try { D = await loadOSM(); }
-  catch (e) { $('loading').innerHTML = '地図を読み込めませんでした。<br><small style="color:#aeb6c2">電波のよいところで、もう一度開いてください（' + (e && e.message || e) + '）</small><br><br><a class="go2" href="index.html" style="max-width:240px;margin:auto">← タイトルへ</a>'; return; }
+  catch (e) {
+    $('loading').innerHTML = '小金井の地図を読み込めませんでした。<br><small style="color:#aeb6c2">地図サーバー（OpenStreetMap）が混んでいるようです（' + (e && e.message || e) + '）。少し待ってからもう一度ためすか、練習用の街で遊べます。</small><br><br>' +
+      '<button class="go" id="retry" style="max-width:260px;margin:8px auto">もう一度ためす</button><button class="go2" id="practice" style="max-width:260px;margin:8px auto;background:none">練習用の街で走る</button><a class="go2" href="index.html" style="max-width:260px;margin:8px auto">← タイトルへ</a>';
+    $('retry').onclick = () => location.reload();
+    D = await new Promise(res => $('practice').onclick = async () => { $('loading').textContent = '練習用の街を読み込み中…'; res(await (await fetch('city_fixture.json')).json()); });
+  }
   build(D);
   spawnPlayer();
   for (let i = 0; i < 38; i++) { const o = spawnNPC({}, false); o.g = simpleCar(NPC_COL[i % NPC_COL.length]); scene.add(o.g); o.pos = npcPos(o); npcs.push(o); }
