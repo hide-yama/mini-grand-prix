@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月5日 09:10（Ver.66） -->
+<!-- ミニ・グランプリ 更新：2026年12月5日 09:40（Ver.67） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,6 +83,28 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (min-aspect-ratio:1/1){#pdBanner{right:46vw}}
 @media (max-aspect-ratio:1/1){#pdBanner{bottom:auto;top:7%}}
 @keyframes pdIn{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+.opOn #title,.opOn .mute,.opOn .topbtns{display:none!important}
+#opSplash{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 40%,#1b2747,#05070d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer;touch-action:none}
+#opSplash p{color:#cfd6e6;font-weight:900;font-size:18px;letter-spacing:.1em}
+#opSplash.ready p{animation:opBlink 1.2s infinite;color:#fff}
+@keyframes opBlink{50%{opacity:.35}}
+.opl b{display:block;font:900 clamp(34px,8vw,84px)/1 "Arial Black","Helvetica Neue",sans-serif;font-style:italic;letter-spacing:.02em;color:#fff;text-shadow:0 0 22px rgba(255,200,60,.55),0 4px 0 #c0392b,0 8px 18px rgba(0,0,0,.6);text-align:center}
+.opl span{display:block;text-align:center;font-weight:900;font-size:clamp(16px,3vw,28px);color:#ffd23f;margin-top:10px;letter-spacing:.3em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#opOv{position:fixed;inset:0;z-index:55;pointer-events:none;display:none}
+#opOv.on,#opOv.out{display:block}
+#opOv .bar{position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform .9s}
+#opOv .bar.t{top:0}#opOv .bar.b{bottom:0}
+#opOv.out .bar.t{transform:translateY(-100%)}#opOv.out .bar.b{transform:translateY(100%)}
+#opOv .flash{position:absolute;inset:0;background:#fff;opacity:0}
+#opOv.logo .flash{animation:opFlash .7s ease-out}
+@keyframes opFlash{0%{opacity:.95}100%{opacity:0}}
+#opOv .opl.big{position:absolute;left:0;right:0;top:14%;opacity:0;transform:scale(2.6)}
+#opOv.logo .opl.big{animation:opLogo .8s cubic-bezier(.2,1.5,.4,1) forwards}
+#opOv.out .opl.big{opacity:0;transition:opacity .6s}
+@keyframes opLogo{0%{opacity:0;transform:scale(2.6)}60%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+#opOv .cap{position:absolute;left:6vw;bottom:14vh;color:#fff;font-weight:900;font-size:clamp(18px,3vw,30px);text-shadow:0 2px 10px rgba(0,0,0,.8);letter-spacing:.06em}
+#opSkip{position:absolute;right:16px;bottom:calc(11vh + 10px);pointer-events:auto;background:rgba(0,0,0,.45);color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px}
+#opOv.out #opSkip{display:none}
 .screen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(10,14,24,.15),rgba(10,14,24,.65));pointer-events:auto}
 .card{max-height:94vh;overflow:auto;width:min(92vw,520px);background:rgba(16,18,26,.82);border-radius:20px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 h1{margin:0 0 4px;font-size:34px;letter-spacing:.04em}
@@ -246,7 +268,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 09:10（Ver.66）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 09:40（Ver.67）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1598,6 +1620,7 @@ const audio = {
     const t = this.ctx.currentTime, f = 45 + v * 3.4 + (boost ? 25 : 0);
     this.eng[0].frequency.setTargetAtTime(f, t, .05); this.eng[1].frequency.setTargetAtTime(f * .5, t, .05);
     this.filter.frequency.setTargetAtTime(400 + v * 30, t, .05);
+    if (OP.on) return;
     this.gain.gain.setTargetAtTime(this.on && (state === 'race' || state === 'count') && !PB.on ? .022 + v * .0005 : 0, t, .1);
   },
   beep(freq, dur, type, vol) {
@@ -3354,6 +3377,7 @@ function drawSpeedLines(dt) {
 const camPos = new T.Vector3(), camLook = new T.Vector3();
 function updateCamera(dt, snap) {
   const c = player;
+  if (opTick(dt)) return;
   if (state === 'title') {
     titleT += dt;
     const a = titleT * .25;
@@ -4150,6 +4174,81 @@ function loadAxela() {
   loadBike();
   new T.GLTFLoader().load('axela_game.json', g11 => { axelaTemplate = g11.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
 }
+// ================= 🎬 オープニング（タップ → 自分の車がコースを駆けぬけて、タイトルロゴがドン） =================
+const OP = {on: false, t: 0, s: 0, v: 0, i0: 0, k1: 0, done: false, logo: false, end: 11.6};
+const OP_SKIP = /[?&]noop/.test(location.search);
+function opSplash(ready) {
+  let el = $('opSplash');
+  if (OP_SKIP || OP.done) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'opSplash';
+    el.innerHTML = '<div class="opl"><b>MINI GRAND PRIX</b><span>ミニ・グランプリ</span></div><p id="opTap">読み込み中…</p>';
+    document.body.appendChild(el);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); });
+  }
+  if (ready) { el.classList.add('ready'); $('opTap').textContent = 'タップしてスタート'; }
+}
+opSplash(false);
+function opStart() {
+  if (!player || !P.length) { OP.done = true; return; }
+  // いちばんまっすぐな 330m を探して、そこを走る
+  const L = Math.round(330 / SEG); let best = 0, bc = 1e9;
+  for (let i = 0; i < N; i += 8) { let c = 0; for (let j = 0; j < L; j += 6) c += CURV[(i + j) % N]; if (c < bc) { bc = c; best = i; } }
+  Object.assign(OP, {on: true, t: 0, s: best, v: 30, i0: best, k1: (best + Math.round(62 / SEG)) % N, logo: false});
+  for (const c of cars) if (c !== player) c.g.visible = false;
+  document.body.classList.add('opOn');
+  let ov = $('opOv');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'opOv'; ov.innerHTML = '<i class="bar t"></i><i class="bar b"></i><div class="flash"></div><div class="opl big"><b>MINI GRAND PRIX</b><span>ミニ・グランプリ</span></div><div class="cap"></div><button id="opSkip">スキップ ▶</button>'; document.body.appendChild(ov);
+    $('opSkip').onclick = e => { e.stopPropagation(); opEnd(); }; }
+  ov.className = 'on'; ov.querySelector('.cap').textContent = '';
+  camera.fov = 50; camera.updateProjectionMatrix();
+}
+function opEnd() {
+  if (!OP.on) return;
+  OP.on = false; OP.done = true;
+  for (const c of cars) c.g.visible = true;
+  placeGrid(); cars.forEach(c => syncCar(c, 0)); titleT = 0;
+  const ov = $('opOv'); if (ov) { ov.className = 'out'; setTimeout(() => { if (!OP.on) ov.className = ''; }, 900); }
+  document.body.classList.remove('opOn');
+}
+function opTick(dt) {
+  if (!OP.on) return false;
+  const t = OP.t += dt, c = player;
+  // 速さ：最初は 30→36m/s、7.6秒からブレーキで止まる
+  OP.v = t < 7.6 ? 30 + Math.min(6, t * 1.2) : Math.max(0, 36 * (1 - (t - 7.6) / 1.5));
+  OP.s += OP.v * dt / SEG;
+  const i = Math.floor(OP.s) % N, j = (i + 1) % N, f = OP.s - Math.floor(OP.s);
+  c.pos.copy(P[i]).lerp(P[j], f); c.gy = c.pos.y; c.h = Math.atan2(-TAN[i].x, -TAN[i].z); c.v = OP.v; c.idx = i; c.pitch = t > 7.6 && t < 9.1 ? -.03 : 0;
+  c.steerVis = Math.sin(t * .8) * .15;
+  const fw = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h)), sd = SIDE[i], cp = camera.position, at = new T.Vector3();
+  const ov = $('opOv'), cap = ov && ov.querySelector('.cap');
+  if (t < 2.7) {   // ① 道ばたの低いカメラの前を、ゴーッと通りすぎる
+    const k = OP.k1; cp.copy(P[k]).addScaledVector(SIDE[k], -5.2); cp.y = P[k].y + .45;
+    at.copy(c.pos); at.y += .6; camera.fov = 42;
+    if (!OP.wh && c.pos.distanceTo(cp) < 9) { OP.wh = 1; audio.beep(110, .6, 'sawtooth', .1); shake = .3; }
+  } else if (t < 5.2) {   // ② 横にならんで走る
+    const u = (t - 2.7) / 2.5; cp.copy(c.pos).addScaledVector(sd, 5.4 - u * 1.2).addScaledVector(fw, 2.6 - u * 3.5); cp.y = c.pos.y + .9 + u * .3;
+    at.copy(c.pos).addScaledVector(fw, .6); at.y += .55; camera.fov = 46;
+  } else if (t < 7.6) {   // ③ 正面の低いところから、迫ってくる車
+    const u = (t - 5.2) / 2.4; cp.copy(c.pos).addScaledVector(fw, 6.5 - u * 1.2).addScaledVector(sd, -.6); cp.y = c.pos.y + .55;
+    at.copy(c.pos); at.y += .7; camera.fov = 52 - u * 6;
+  } else {   // ④ 止まる車の上からまわりこんで、ロゴ
+    const u = Math.min(1, (t - 7.6) / 2.2), e = u * u * (3 - 2 * u), a = -2.4 + e * 3.0, r = 9 - e * 2.2;
+    cp.copy(c.pos).addScaledVector(fw, Math.cos(a) * r).addScaledVector(sd, Math.sin(a) * r); cp.y = c.pos.y + 6 - e * 4.4;
+    at.copy(c.pos); at.y += .7 + e * .4; camera.fov = 44;
+    if (!OP.logo && t > 9.0) { OP.logo = true; ov.classList.add('logo'); audio.beep(196, .9, 'sawtooth', .14); audio.beep(98, 1.2, 'square', .12); shake = .35; }
+  }
+  if (cap) cap.textContent = t < 2.7 ? '' : t < 5.2 ? myCar.name : '';
+  if (shake > 0) { cp.x += (Math.random() - .5) * shake; cp.y += (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 1.5); }
+  cp.y = Math.max(cp.y, terrainH(cp.x, cp.z) + .3);
+  camera.lookAt(at); camera.updateProjectionMatrix();
+  camPos.copy(cp); camLook.copy(at);
+  sun.position.copy(c.pos).addScaledVector(SUN_DIR, 80); sun.target.position.copy(c.pos);
+  if (audio.ctx) { const tt = audio.ctx.currentTime, fq = 45 + OP.v * 3.4; audio.eng[0].frequency.setTargetAtTime(fq, tt, .05); audio.eng[1].frequency.setTargetAtTime(fq * .5, tt, .05); audio.filter.frequency.setTargetAtTime(400 + OP.v * 30, tt, .05);
+    const near = Math.max(0, 1 - c.pos.distanceTo(cp) / 30); audio.gain.gain.setTargetAtTime(audio.on ? .01 + .05 * near + OP.v * .0004 : 0, tt, .08); }
+  if (t > OP.end) opEnd();
+  return true;
+}
 function carsReady() {
   // 前のバージョンで遊んだ記録は、一度だけ賞金に換えてお財布に入れる
   try { if (localStorage.getItem('mgp_gift_race') === null) { let g = 0; for (const d in RECORD) { const r = RECORD[d]; g += ((GP_BONUS[r - 1] || 0) + (PRIZE[r - 1] || 0) * 2) * PRIZE_X[d]; } localStorage.setItem('mgp_gift_race', String(g)); addMoney(g); } } catch (e) {}
@@ -4159,7 +4258,7 @@ function carsReady() {
   // player is the last on the grid (starts at the back)
   const p = cars.shift(); cars.push(p); player = p;
   placeGrid(); cars.forEach(c => syncCar(c, 0));
-  $('start').disabled = false; drawTitle();
+  $('start').disabled = false; drawTitle(); opSplash(true);
 }
 // ---------------- 対戦（それぞれのスマホをつないで走る、最大8台） ----------------
 // 部屋をつくった人（ホスト）が4ケタの番号を出し、ほかの人はその番号で参加。ホストが全員の位置を中継する（星型）。
