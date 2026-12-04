@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 10:40（Ver.48） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 10:45（Ver.49） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -129,6 +129,7 @@ tr.me td{color:var(--gold);font-weight:800}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
 .mute{position:fixed;left:12px;bottom:190px;pointer-events:auto;font-size:20px;background:var(--panel);border:0;border-radius:10px;color:#fff;padding:6px 10px}
 .topbtns{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;pointer-events:none}
+.pbwrap{position:fixed;inset:0;z-index:60;background:#000}.pbwrap iframe{width:100%;height:100%;border:0;display:block}
 .pithud{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--panel);color:#fff;font-weight:800;font-size:17px;padding:6px 14px;border-radius:14px;white-space:nowrap;text-align:center;pointer-events:none}
 .pithud small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .pausebtn{pointer-events:auto;font-size:15px;font-weight:800;background:var(--panel);border:0;border-radius:12px;color:#fff;padding:8px 14px;white-space:nowrap;cursor:pointer}
@@ -221,7 +222,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 10:40（Ver.48）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 10:45（Ver.49）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -2089,7 +2090,7 @@ function startRace() {
   for (const o of oils) scene.remove(o.m); oils.length = 0;
   for (const o of shots) scene.remove(o.m); shots.length = 0; for (const o of decos) scene.remove(o.m); decos.length = 0;
   for (const b of boxes) { b.t = 0; b.m.visible = true; }
-  finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null;
+  finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
   for (const c of cars) { c.skill = c.spec.trait === 'steady' ? (D.skill[0] + D.skill[1]) / 2 + .01 : D.skill[0] + Math.random() * (D.skill[1] - D.skill[0]); c.roll = 0; c.ahead = null; c.fuel = 0; c.magnet = 0; c.shield = 0; }
   talkCD = 3; $('talk').style.opacity = 0;
@@ -2184,9 +2185,29 @@ function pitEnd() {
   finishRace.t = 1; $('msg').textContent = PIT.res && PIT.res.ok ? '駐車完了！' : '';
   setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, PIT.res && PIT.res.ok ? 1200 : 10);
 }
+// ---- ゴール後の駐車ボーナス：いつもの駐車チャレンジからランダムで1ステージ（parking.html を上に重ねる） ----
+const PB = {on: false, el: null};
+const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan'};
+function parkBonusStart() {
+  PIT.used = true; PB.on = true;
+  $('msg').textContent = 'ゴール！'; setTimeout(() => { if (PB.on) $('msg').textContent = ''; }, 1500);
+  setTimeout(() => {
+    if (!PB.on) return;
+    const d = document.createElement('div'); d.className = 'pbwrap';
+    d.innerHTML = `<iframe src="parking.html?bonus=1&car=${PARKCAR[myCar.model] || 'picc'}" allow="gamepad"></iframe>`;
+    document.body.appendChild(d); PB.el = d;
+  }, 1600);
+}
+addEventListener('message', e => {
+  const m = e.data; if (!m || m.type !== 'mgp_park_bonus' || !PB.on) return;
+  PB.on = false; if (PB.el) { PB.el.remove(); PB.el = null; }
+  PIT.res = m.ok ? {bonus: true, ok: true, score: m.score, money: m.money, stage: m.stage, sw: m.sw, contact: m.contact, t: m.tm} : {bonus: true, ok: false, skip: true};
+  finishRace.t = 0; $('msg').textContent = ''; finishRace();
+});
 function pitResultHtml() {
   const r = PIT.res; PIT.res = null;
   if (!r) return '';
+  if (r.bonus) return r.ok ? prizeLine('🅿️ 駐車ボーナス', r.money) + `<p class="newcar" style="margin-top:-4px;font-size:13px">「${r.stage}」${r.score}点（切り返し${r.sw}回・接触${r.contact}回・${(r.t || 0).toFixed(1)}秒）</p>` : '<p class="newcar">🅿️ 駐車ボーナスはとばしました</p>';
   if (!r.ok) return `<p class="newcar">🅿️ 駐車 ${r.skip ? 'はとばしました' : 'できませんでした（時間切れ）'}</p>`;
   const star = r.hits ? '' : r.acc > .8 ? '　🌟 ぴったり！' : '';
   return prizeLine('🅿️ 駐車ボーナス', r.money) + `<p class="newcar" style="margin-top:-4px;font-size:13px">駐車 ${r.t.toFixed(1)}秒（+${yen(r.tb)}）　まっすぐ度 ${Math.round(r.acc * 100)}点（+${yen(r.ab)}）${r.hits ? `　コーン${r.hits}本（−${yen(r.pen)}）` : ''}${star}</p>`;
@@ -2547,8 +2568,8 @@ function step(dt) {
       physics(c, inp, dt);
     }
     collide();
-    if (player.done && !finishRace.t && !PIT.on) {
-      if (mode !== 'vs' && !AUTO.on && !PIT.used) pitStart();
+    if (player.done && !finishRace.t && !PIT.on && !PB.on) {
+      if (mode !== 'vs' && !AUTO.on && !PIT.used) parkBonusStart();
       else { finishRace.t = 1; $('msg').textContent = 'ゴール！'; setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, 2200); }
     }
     if (PIT.on) pitTick(dt);

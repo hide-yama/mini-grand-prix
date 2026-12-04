@@ -666,6 +666,7 @@ function mirrorStage(S0) {
   return S;
 }
 const getStages = () => flip ? STAGES(car).map(mirrorStage) : STAGES(car);
+const BONUS = new URLSearchParams(location.search).has('bonus');
 let car = CARS.picc, stages = getStages(), st = null;
 let hard = false; try { hard = localStorage.getItem('mgp_park_hard') === '1'; } catch (e) {}
 const bk = id => (hard ? 'H:' : '') + (flip ? 'F:' : '') + car.id + ':' + id;
@@ -690,7 +691,7 @@ function reset() {
   pose = {...st.start}; notch = 0; sw = 0; lastDir = 0; contact = 0; trail = []; hist = []; v = 0; moving = 0; done = false; demo = null; tm = 0; started = false;
   if (keep) { tm = keep.tm; contact = keep.contact; started = tm > 0; }
   if (run) run.sid = st.id;
-  $('demo').hidden = !!run;
+  $('demo').hidden = !!run || BONUS;
   $('clear').hidden = true; say(st.lesson, 6); hud();
 }
 function snapshot() { hist.push({pose: {...pose}, notch, sw, lastDir, trail: trail.length, contact}); if (hist.length > 60) hist.shift(); }
@@ -797,7 +798,7 @@ function finish() {
   const pos = Math.max(0, score), hx = hard ? 2 : 1;
   const prize = (prev === null ? pos * 50 : isBest ? (score - Math.max(0, prev)) * 50 + pos * 5 : pos * 5) * hx;
   const prizeWhy = prev === null ? '初クリア' : isBest ? 'ベスト更新' : 'クリア';
-  let money = addMoney(prize);
+  let money = BONUS ? getMoney() : addMoney(prize);
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
   $('cinfo').innerHTML = `<div class="score">${score}<small>点</small>${isBest ? '<span class="nb">ベスト更新！</span>' : `<span class="pb">ベスト ${prev}点</span>`}</div>` +
     `<table class="sc"><tr><td>基本点</td><td>1000</td></tr><tr><td>切り返し ${sw}回（目標 ${par}回）</td><td>${sg(pSw)}</td></tr><tr><td>接触 ${contact}回</td><td>${sg(pBump)}</td></tr><tr><td>仕上がり（中央から${Math.round(lat * 100)}cm・傾き${angDeg.toFixed(1)}°）</td><td>${sg(pFit)}</td></tr><tr><td>タイム ${tm.toFixed(2)}秒（目安 ${pt.toFixed(1)}秒＝300点）</td><td>${sg(pTime)}</td></tr></table>` +
@@ -819,6 +820,7 @@ function finish() {
     $('cnext').hidden = last;
   } else $('cnext').hidden = st.id >= stages.length;
   $('clear').hidden = false;
+  if (BONUS) bonusClear(score);
 }
 // ---------------- demo (model answer) ----------------
 function startDemo() {
@@ -1098,6 +1100,23 @@ function gpPoll(dt) {
   gp.prev = B;
 }
 drawMenu(); requestAnimationFrame(frame);
+// ---- レースのゴール後に呼ばれる「駐車ボーナス」（parking.html?bonus=1&car=…）：ランダムで1ステージ ----
+if (BONUS) {
+  const qc = new URLSearchParams(location.search).get('car'); if (CARS[qc]) car = CARS[qc];
+  flip = Math.random() < .5; hard = false; stages = getStages();
+  const pool = stages.filter(s => s.id <= 18 || car.big);
+  run = null; play(pool[Math.floor(Math.random() * pool.length)].id);
+  $('pmenu').textContent = '駐車をとばす（レースにもどる）';
+  $('pmenu').onclick = () => { pause(false); parent.postMessage({type: 'mgp_park_bonus', ok: false, skip: true}, '*'); };
+  say('🅿️ 駐車ボーナス！ ' + st.name + '。うまく入れるほど賞金アップ', 5);
+}
+function bonusClear(score) {
+  const money = Math.max(0, score) * 30;
+  const pz = document.querySelector('#cinfo .prize'); if (pz) pz.innerHTML = `💴 駐車ボーナス <b>+¥${money.toLocaleString('ja-JP')}</b><br><small>レースの賞金に加算されます</small>`;
+  $('cnext').hidden = $('cdemo').hidden = $('cretry').hidden = true; $('cmenu').textContent = 'レースにもどる';
+  $('cmenu').onclick = () => parent.postMessage({type: 'mgp_park_bonus', ok: true, score, money, stage: st.name, sw, contact, tm}, '*');
+}
+
 window.__park = {get pose() { return pose; }, get notch() { return notch; }, get moving() { return moving; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
 })();
 </script>
