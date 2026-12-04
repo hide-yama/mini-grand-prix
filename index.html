@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 10:45（Ver.42） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 11:20（Ver.43） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -123,6 +123,8 @@ tr.me td{color:var(--gold);font-weight:800}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
 .mute{position:fixed;left:12px;bottom:190px;pointer-events:auto;font-size:20px;background:var(--panel);border:0;border-radius:10px;color:#fff;padding:6px 10px}
 .topbtns{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;pointer-events:none}
+.pithud{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--panel);color:#fff;font-weight:800;font-size:17px;padding:6px 14px;border-radius:14px;white-space:nowrap;text-align:center;pointer-events:none}
+.pithud small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .pausebtn{pointer-events:auto;font-size:15px;font-weight:800;background:var(--panel);border:0;border-radius:12px;color:#fff;padding:8px 14px;white-space:nowrap;cursor:pointer}
 .pausebtn.on{background:rgba(255,207,58,.4);color:#fff}
 #viewbox{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:min(38vw,340px);aspect-ratio:16/10;border:3px solid rgba(255,255,255,.9);border-radius:10px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:4}
@@ -189,7 +191,8 @@ tr.me td{color:var(--gold);font-weight:800}
   </div>
 </div>
 <button class="mute" id="mute" hidden>🔊</button>
-<div class="topbtns"><button class="pausebtn" id="pauseBtn" hidden >⏸ 一時停止</button><button class="pausebtn" id="viewBtn" hidden>📷 ビュー</button></div>
+<div class="topbtns"><button class="pausebtn" id="pauseBtn" hidden >⏸ 一時停止</button><button class="pausebtn" id="viewBtn" hidden>📷 ビュー</button><button class="pausebtn" id="pitSkip" hidden>駐車をとばす ▶</button></div>
+<div class="pithud" id="pitHud" hidden></div>
 <div id="viewbox" hidden><span>前から見たところ</span></div>
 <div class="screen" id="pause" hidden>
   <div class="card">
@@ -212,7 +215,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 10:45（Ver.42）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 11:20（Ver.43）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1752,7 +1755,7 @@ function physics(c, inp, dt) {
   if (c.drifting) c.pos.addScaledVector(SIDE[c.idx], 0);  // keep line (arcade)
   // walls
   const lat2 = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]);
-  const lim = HALF + 9;
+  const lim = HALF + 9 + (PIT.on && c === player ? PIT.extra : 0);
   // shortcut corridor through the woods
   let scD = 1e9, scK = 0;
   if (SC) [scD, scK] = scNear(c.pos.x, c.pos.z);
@@ -1959,6 +1962,9 @@ function updateCamera(dt, snap) {
     const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
     const cz = myCar.cam || [0, 0], dist = 7.2 + cz[0] + Math.min(2, c.v / 20), tgt = new T.Vector3().copy(c.pos).addScaledVector(f, -dist).setY(c.pos.y + 2.7 + cz[1]);
     const look = new T.Vector3().copy(c.pos).addScaledVector(f, 5).setY(c.pos.y + 1.0);
+    if (PIT.on && c.pos.distanceTo(PIT.C) < 28) {   // 駐車中は高めから見下ろす
+      const sz = Math.max(1, PIT.len / 4.2); tgt.copy(c.pos).addScaledVector(f, -5.5 * sz).setY(c.pos.y + 6.5 * sz); look.copy(c.pos).addScaledVector(f, 1.5 * sz).setY(c.pos.y);
+    }
     const k = snap ? 1 : 1 - Math.pow(.0008, dt);
     camPos.lerp(tgt, k); camLook.lerp(look, snap ? 1 : 1 - Math.pow(.0001, dt));
     camPos.y = Math.max(camPos.y, terrainH(camPos.x, camPos.z) + 1.2);
@@ -2014,13 +2020,109 @@ function startRace() {
   for (const o of oils) scene.remove(o.m); oils.length = 0;
   for (const o of shots) scene.remove(o.m); shots.length = 0; for (const o of decos) scene.remove(o.m); decos.length = 0;
   for (const b of boxes) { b.t = 0; b.m.visible = true; }
-  finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null;
+  finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null;
   const D = DIFFS[diff];
   for (const c of cars) { c.skill = c.spec.trait === 'steady' ? (D.skill[0] + D.skill[1]) / 2 + .01 : D.skill[0] + Math.random() * (D.skill[1] - D.skill[0]); c.roll = 0; c.ahead = null; c.fuel = 0; c.magnet = 0; c.shield = 0; }
   talkCD = 3; $('talk').style.opacity = 0;
   $('gpinfo').textContent = '';
   placeGrid(); cars.forEach(c => syncCar(c, 0)); updateCamera(0, true);
 }
+// ---------------- ゴール後のピット駐車（レースから駐車チャレンジへ） ----------------
+const PIT = {on: false, used: false, g: null, res: null, hidden: []};
+function pitClear() {
+  if (PIT.g) { scene.remove(PIT.g); PIT.g = null; }
+  for (const o of PIT.hidden) o.visible = true; PIT.hidden = [];
+  PIT.on = false; $('pitHud').hidden = true; $('pitSkip').hidden = true;
+}
+function pitStart() {
+  // car size from the model itself (the bus needs a much bigger bay)
+  const ry = player.g.rotation.y, rx = player.g.rotation.x; player.g.rotation.set(0, 0, 0); player.g.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(player.model), sz = bb.getSize(new T.Vector3());
+  player.g.rotation.order = 'YXZ'; player.g.rotation.y = ry; player.g.rotation.x = rx;
+  const len = Math.max(3.2, sz.z), wid = Math.max(1.4, Math.min(2.6, sz.x));
+  // the straightest stretch a little after the finish line
+  let bi = (player.idx + 50) % N, bs = 1e9;
+  for (let k = 30; k < 120; k++) {
+    let sc = 0; for (let j = -10; j <= 10; j++) { const i = (player.idx + k + j + N) % N; sc += Math.abs(CURV[i] || 0) * 50 + (RAMP[i] > 0 ? 99 : 0); }
+    if (sc < bs) { bs = sc; bi = (player.idx + k) % N; }
+  }
+  const sd = (CURV[bi] || 0) > 0 ? -1 : 1;
+  const L = len + 1.7, Wb = wid + 1.2, U = SIDE[bi].clone().multiplyScalar(sd).setY(0).normalize(), Wd = TAN[bi].clone().setY(0).normalize();
+  const C = P[bi].clone().addScaledVector(U, HALF + 1.8 + L / 2); C.y = P[bi].y;
+  Object.assign(PIT, {on: true, used: true, t: 0, hold: 0, hits: 0, C, U, Wd, L, Wb, len, wid, bi, res: null, extra: Math.max(0, 1.8 + L + 1.5 - 9)});
+  // hide roadside decorations that would stand in the car park
+  const R = Math.hypot(L + 5, Wb + 6) / 2 + 1;
+  for (const o of world.children) {
+    if (!o.visible) continue;
+    const b = new T.Box3().setFromObject(o); if (b.isEmpty()) continue;
+    const sph = b.getBoundingSphere(new T.Sphere());
+    if (sph.radius < 9 && Math.hypot(sph.center.x - C.x, sph.center.z - C.z) < R + sph.radius * .5) { o.visible = false; PIT.hidden.push(o); }
+  }
+  const g = new T.Group(); g.position.copy(C); g.rotation.y = Math.atan2(U.x, U.z); scene.add(g); PIT.g = g;
+  // local axes of g: +z = U (outward), +x = along the track
+  const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  const pad = add(new T.BoxGeometry(Wb + 6, .06, L + 3.8), new T.MeshStandardMaterial({color: 0x55595f, roughness: .9}), 0, .01, -.2); pad.receiveShadow = true;
+  const lineM = new T.MeshBasicMaterial({color: 0xffffff});
+  for (const sx of [-1, 1]) add(new T.BoxGeometry(.14, .02, L), lineM, sx * Wb / 2, .05, 0);
+  add(new T.BoxGeometry(Wb + .14, .02, .14), lineM, 0, .05, L / 2);
+  // big "P" painted in the bay
+  const ptex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16); x.fillStyle = '#fff'; x.font = '900 90px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P', w / 2, h / 2 + 4); });
+  const pm = add(new T.PlaneGeometry(Math.min(1.6, Wb * .6), Math.min(1.6, Wb * .6)), new T.MeshBasicMaterial({map: ptex, transparent: true, opacity: .75, depthWrite: false}), 0, .06, L * .18); pm.rotation.x = -Math.PI / 2; pm.rotation.z = Math.PI;
+  // sign at the back
+  const post = add(new T.BoxGeometry(.12, 2.6, .12), new T.MeshStandardMaterial({color: 0x9aa0a8}), 0, 1.3, L / 2 + 1.1);
+  const stex = canvasTex(256, 160, (x, w, h) => { x.fillStyle = '#1f5fbf'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '900 100px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P', 70, h / 2 + 4); x.font = '800 30px sans-serif'; x.fillText('ピット', 180, h / 2 - 18); x.fillText('駐車', 180, h / 2 + 22); });
+  const sign = add(new T.PlaneGeometry(1.6, 1), new T.MeshBasicMaterial({map: stex, side: T.DoubleSide}), 0, 2.4, L / 2 + 1.05); sign.rotation.y = Math.PI;
+  // cones along both sides and the back
+  PIT.cones = [];
+  const coneG = new T.ConeGeometry(.28, .75, 14), coneM = new T.MeshStandardMaterial({color: 0xff6a1a, roughness: .5});
+  const cone = (x, z) => { const m = add(coneG, coneM, x, .4, z); m.castShadow = true; PIT.cones.push({m, x, z, hit: false}); };
+  const nz = Math.max(3, Math.round(L / 1.6));
+  for (let k = 0; k <= nz; k++) { const z = -L / 2 + .5 + (L - .5) * k / nz; cone(-Wb / 2 - .5, z); cone(Wb / 2 + .5, z); }
+  const nx = Math.max(2, Math.round(Wb / 1.3));
+  for (let k = 1; k < nx; k++) cone(-Wb / 2 - .5 + (Wb + 1) * k / nx, L / 2 + .5);
+  convertColors(g);
+  $('pitHud').hidden = false; $('pitSkip').hidden = false;
+  $('msg').textContent = ''; toast('ゴール！ 🅿️ピットに止めよう');
+  audio.beep(660, .25, 'square', .12);
+}
+function pitTick(dt) {
+  PIT.t += dt;
+  const d = tmpV.subVectors(player.pos, PIT.C), u = d.dot(PIT.U), w = d.dot(PIT.Wd);
+  const f = new T.Vector3(-Math.sin(player.h), 0, -Math.cos(player.h)), al = Math.abs(f.dot(PIT.U));
+  const slackU = (PIT.L - PIT.len) / 2 + .2, slackW = (PIT.Wb - PIT.wid) / 2 + .15;
+  const inside = Math.abs(u) < slackU && Math.abs(w) < slackW && al > .97;
+  // cones: oriented-box test against the car
+  const rt = new T.Vector3(-f.z, 0, f.x);
+  for (const c of PIT.cones) if (!c.hit) {
+    const wp = c.m.getWorldPosition(new T.Vector3()), r = wp.sub(player.pos);
+    if (Math.abs(r.dot(f)) < PIT.len / 2 + .25 && Math.abs(r.dot(rt)) < PIT.wid / 2 + .25) {
+      c.hit = true; PIT.hits++; c.m.rotation.z = 1.4 * Math.sign(c.x || 1); c.m.position.y = .2; c.m.position.x += Math.sign(c.x || 1) * .5;
+      audio.beep(120, .18, 'square', .14); toast('コーンに当たった！ −1万円'); shake = Math.max(shake, .15);
+    }
+  }
+  if (inside && Math.abs(player.v) < .5) PIT.hold += dt; else PIT.hold = 0;
+  const left = Math.max(0, 60 - PIT.t);
+  $('pitHud').innerHTML = (inside ? (Math.abs(player.v) < .5 ? '✅ そのまま止まって…' : '🅿️ 枠に入った！ 止まろう') : '🅿️ 白い枠の中にまっすぐ止めよう') + `<small>駐車タイム ${PIT.t.toFixed(1)}秒　コーン ${PIT.hits}本　のこり ${Math.ceil(left)}秒</small>`;
+  if (PIT.hold > .9) {
+    const acc = Math.max(0, 1 - (Math.abs(u) / slackU * .5 + Math.abs(w) / slackW * .5 + (1 - al) * 15) / 1.6);
+    const base = 30000, tb = Math.round(Math.max(0, 30 - PIT.t)) * 1000, ab = Math.round(acc * 20) * 1000, pen = PIT.hits * 10000;
+    PIT.res = {ok: true, t: PIT.t, hits: PIT.hits, acc, money: Math.max(0, base + tb + ab - pen), base, tb, ab, pen};
+    audio.beep(880, .4, 'square', .14); pitEnd();
+  } else if (left <= 0) { PIT.res = {ok: false, t: PIT.t, hits: PIT.hits, money: 0}; pitEnd(); }
+}
+function pitEnd() {
+  pitClear(); player.v = 0;
+  finishRace.t = 1; $('msg').textContent = PIT.res && PIT.res.ok ? '駐車完了！' : '';
+  setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, PIT.res && PIT.res.ok ? 1200 : 10);
+}
+function pitResultHtml() {
+  const r = PIT.res; PIT.res = null;
+  if (!r) return '';
+  if (!r.ok) return `<p class="newcar">🅿️ 駐車 ${r.skip ? 'はとばしました' : 'できませんでした（時間切れ）'}</p>`;
+  const star = r.hits ? '' : r.acc > .8 ? '　🌟 ぴったり！' : '';
+  return prizeLine('🅿️ 駐車ボーナス', r.money) + `<p class="newcar" style="margin-top:-4px;font-size:13px">駐車 ${r.t.toFixed(1)}秒（+${yen(r.tb)}）　まっすぐ度 ${Math.round(r.acc * 100)}点（+${yen(r.ab)}）${r.hits ? `　コーン${r.hits}本（−${yen(r.pen)}）` : ''}${star}</p>`;
+}
+$('pitSkip').onclick = () => { if (!PIT.on) return; PIT.res = {ok: false, skip: true, t: PIT.t, hits: PIT.hits, money: 0}; pitEnd(); };
 function finishRace() {
   if (mode === 'vs' && VS.on) return vsFinish();
   state = 'result'; setGasLock(false);
@@ -2048,6 +2150,7 @@ function finishRace() {
       $('stdBox').innerHTML = prizeLine(nb ? '完走＋ベスト更新の賞金' : '完走の賞金', nb ? 50000 : 20000) + `<p class="newcar">${COURSE.name}・${myCar.name}<br>タイム <b>${fmt(player.finishT)}</b>　ベスト ${fmt(TA[k])}${prev && nb ? '（' + (prev - player.finishT).toFixed(2) + '秒短縮）' : ''}</p>`;
     }
   }
+  $('stdBox').innerHTML += pitResultHtml();
   $('result').hidden = false; $('padL').hidden = true; $('padR').hidden = true; $('pauseBtn').hidden = true; $('viewBtn').hidden = true;
 }
 // ---------------- grand prix ----------------
@@ -2363,18 +2466,22 @@ function step(dt) {
     raceT += dt;
     for (const c of cars) {
       let inp;
-      if (c.spec.player && !AUTO.on && !c.done) {
+      if (c.spec.player && !AUTO.on && (!c.done || PIT.on)) {
         inp = {steer: Math.max(-1, Math.min(1, key.left - key.right + pad.steer + gp.steer)), gas: key.gas || pad.gas || gasLock || gp.gas, brake: key.brake || pad.brake || gp.brake, back: key.back || gp.back, drift: key.drift || gp.drift};
         if (gp.brake || gp.back) setGasLock(false);
         const itm = key.item || gp.item; if (itm && !itemLatch) useItem(c);
         itemLatch = itm;
       } else if (c.remote) continue;
       else inp = aiInput(c, dt);
-      if (c.done && c.spec.player) inp = aiInput(c, dt);
+      if (c.done && c.spec.player && !PIT.on) inp = aiInput(c, dt);
       physics(c, inp, dt);
     }
     collide();
-    if (player.done && !finishRace.t) { finishRace.t = 1; $('msg').textContent = 'ゴール！'; setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, 2200); }
+    if (player.done && !finishRace.t && !PIT.on) {
+      if (mode !== 'vs' && !AUTO.on && !PIT.used) pitStart();
+      else { finishRace.t = 1; $('msg').textContent = 'ゴール！'; setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, 2200); }
+    }
+    if (PIT.on) pitTick(dt);
   }
   vsTick(dt);
   for (const c of cars) { syncCar(c, dt); if (state === 'race') carFx(c, dt); }
