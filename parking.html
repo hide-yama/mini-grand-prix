@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>駐車チャレンジ</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <!-- ミニ・グランプリ 駐車チャレンジ 更新：2026-12-04 01:00 JST（Ver.23） -->
 <style>
+*{touch-action:manipulation}
 :root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -1098,6 +1099,25 @@ function gpPoll(dt) {
 }
 drawMenu(); requestAnimationFrame(frame);
 window.__park = {get pose() { return pose; }, get notch() { return notch; }, get moving() { return moving; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
+})();
+</script>
+<script>/* ズーム防止（iPhoneのピンチ・ダブルタップ・長押し） */
+(function () {
+  var stop = function (e) { e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, {passive: false}); });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive: false});
+  document.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+  document.addEventListener('dblclick', stop, {passive: false});
+  document.addEventListener('contextmenu', stop);
+  var vm = document.querySelector('meta[name=viewport]');
+  var fix = function () {   // もし拡大されてしまったら、1倍に戻す
+    if (window.visualViewport && visualViewport.scale > 1.01 && vm) {
+      vm.setAttribute('content', 'width=device-width,initial-scale=1.01,maximum-scale=1.01,user-scalable=no,viewport-fit=cover');
+      setTimeout(function () { vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'); }, 60);
+    }
+  };
+  if (window.visualViewport) visualViewport.addEventListener('resize', fix);
+  setInterval(fix, 800);
 })();
 </script>
 </body>

@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 13:30（Ver.45） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 10:20（Ver.46） -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <title>ミニ・グランプリ</title>
 <style>
+*{touch-action:manipulation}
 :root{--ink:#fff;--dim:rgba(255,255,255,.75);--panel:rgba(12,14,20,.55);--accent:#e0261e;--gold:#ffcf3a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#87b9e6;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -216,7 +217,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 13:30（Ver.45）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 10:20（Ver.46）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1169,7 +1170,10 @@ function paintModel(model, spec, locked) {
 // MINIのグレードごとの見た目：細いストライプはピカデリーだけ。クーパーSは太いボンネットストライプ＋ボンネットのエアインテーク
 function miniTrim(model, spec, mats, locked) {
   const mid = spec.mid || (spec.grp !== undefined ? MODELS[spec.grp].id : 'picc');
-  if (mid !== 'picc') model.traverse(o => { if (o.isMesh && o.material && o.material.name.startsWith('Stripe_White')) o.visible = false; });
+  if (mid !== 'picc') {   // ピカデリー以外は線なし：線の部分はボディと同じ色で塗る（消すとすき間が黒く見える）
+    let bodyMat = null; model.traverse(o => { if (!bodyMat && o.isMesh && o.material && o.material.name.startsWith('Paint_ChiliRed')) bodyMat = o.material; });
+    model.traverse(o => { if (o.isMesh && o.material && o.material.name.startsWith('Stripe_White')) { if (bodyMat) { o.material = bodyMat; o.visible = true; } else o.visible = false; } });
+  }
   if (mid !== 'cooper_s') return;
   model.updateMatrixWorld(true);
   const meshes = []; model.traverse(o => { if (o.isMesh && o.visible && !/^Wheel_/.test((o.parent && o.parent.name) || '') && !/^Wheel_/.test(o.name)) meshes.push(o); });
@@ -2875,6 +2879,25 @@ requestAnimationFrame(frame);
 // test hooks
 window.__sc = () => SC;
 window.__mgp = {get state() { return state; }, get player() { return player; }, cars, AUTO, step, startRace, get raceT() { return raceT; }, pick(id) { selectCar(GARAGE.find(x => x.id === id), true); }, setDiff(d) { diff = d; }, setMode(m) { mode = m; }};
+</script>
+<script>/* ズーム防止（iPhoneのピンチ・ダブルタップ・長押し） */
+(function () {
+  var stop = function (e) { e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, {passive: false}); });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive: false});
+  document.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+  document.addEventListener('dblclick', stop, {passive: false});
+  document.addEventListener('contextmenu', stop);
+  var vm = document.querySelector('meta[name=viewport]');
+  var fix = function () {   // もし拡大されてしまったら、1倍に戻す
+    if (window.visualViewport && visualViewport.scale > 1.01 && vm) {
+      vm.setAttribute('content', 'width=device-width,initial-scale=1.01,maximum-scale=1.01,user-scalable=no,viewport-fit=cover');
+      setTimeout(function () { vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'); }, 60);
+    }
+  };
+  if (window.visualViewport) visualViewport.addEventListener('resize', fix);
+  setInterval(fix, 800);
+})();
 </script>
 </body>
 </html>

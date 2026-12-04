@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>一般道ドライブ</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <!-- ミニ・グランプリ 一般道ドライブ 更新：2026-12-04 12:30 JST（Ver.1 試作） -->
 <style>
+*{touch-action:manipulation}
 :root{--panel:rgba(18,22,30,.86);--dim:#aeb6c2;--gold:#ffcf3a;--blue:#1652b8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -53,6 +54,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn.A{left:50px;bottom:-4px;width:78px;height:78px;background:rgba(224,38,30,.6)}
 .btn.B{left:0;top:58px}.btn.K{left:54px;top:0}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
+.spd{z-index:2}
+@media (max-width:700px){.sign{top:calc(72px + env(safe-area-inset-top));min-width:0;width:calc(100% - 20px);font-size:15px}.hud{max-width:calc(100% - 100px)}
+  .spd{bottom:calc(200px + env(safe-area-inset-bottom));font-size:28px}.sig{bottom:calc(250px + env(safe-area-inset-bottom))}}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:#14171c;font-weight:800;font-size:16px;text-align:center;padding:20px}
 </style>
 </head>
@@ -321,7 +325,7 @@ function paint(model, body, roof, mid) {
     const m = o.material.clone(), nm = m.name || '';
     if (nm.startsWith('Paint_ChiliRed') || nm.startsWith('Paint_Body')) m.color.setHex(body).convertSRGBToLinear();
     if (nm.startsWith('Paint_White') || nm.startsWith('Paint_Roof')) m.color.setHex(roof ?? body).convertSRGBToLinear();
-    if (nm.startsWith('Stripe_White')) { if (mid && mid !== 'picc') o.visible = false; m.color.setHex(roof ?? 0xffffff).convertSRGBToLinear(); }
+    if (nm.startsWith('Stripe_White')) m.color.setHex(mid && mid !== 'picc' ? body : (roof ?? 0xffffff)).convertSRGBToLinear();
     o.material = m;
   });
 }
@@ -564,10 +568,20 @@ const camPos = new T.Vector3(), camLook = new T.Vector3();
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (G) step(dt);
-  R.render(scene, camera);
   requestAnimationFrame(frame);
+  try { if (G) step(dt); } catch (e) { showErr(e); }
+  try { R.render(scene, camera); } catch (e) { showErr(e); }
 }
+let errShown = false;
+function showErr(e) {   // 不具合が起きたら画面に出す（スクショで教えてもらう用）
+  if (errShown) return; errShown = true;
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:10px;right:10px;top:45%;background:#b00020;color:#fff;padding:10px;border-radius:10px;font-size:12px;z-index:99;white-space:pre-wrap';
+  d.textContent = 'エラー（この画面をスクショで送ってください）\n' + (e && (e.message + '\n' + (e.stack || '').split('\n').slice(0, 3).join('\n')) || e);
+  document.body.appendChild(d);
+}
+addEventListener('error', e => showErr(e.error || e.message));
+R.domElement.addEventListener('webglcontextlost', () => showErr('WebGL context lost（メモリ不足の可能性）'));
 function step(dt) {
   S.now += dt; pollPad();
   if (S.state === 'drive') { S.t += dt; stepPlayer(dt); }
@@ -631,6 +645,25 @@ function step(dt) {
 })();
 requestAnimationFrame(frame);
 window.__city = {S, me, npcs, camera, scene, R, camPos, camLook, get G() { return G; }, key, step, startDrive, arrive};
+</script>
+<script>/* ズーム防止（iPhoneのピンチ・ダブルタップ・長押し） */
+(function () {
+  var stop = function (e) { e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, {passive: false}); });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive: false});
+  document.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+  document.addEventListener('dblclick', stop, {passive: false});
+  document.addEventListener('contextmenu', stop);
+  var vm = document.querySelector('meta[name=viewport]');
+  var fix = function () {   // もし拡大されてしまったら、1倍に戻す
+    if (window.visualViewport && visualViewport.scale > 1.01 && vm) {
+      vm.setAttribute('content', 'width=device-width,initial-scale=1.01,maximum-scale=1.01,user-scalable=no,viewport-fit=cover');
+      setTimeout(function () { vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'); }, 60);
+    }
+  };
+  if (window.visualViewport) visualViewport.addEventListener('resize', fix);
+  setInterval(fix, 800);
+})();
 </script>
 </body>
 </html>
