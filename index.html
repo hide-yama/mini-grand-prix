@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月4日 11:20（Ver.43） -->
+<!-- ミニ・グランプリ 更新：2026年12月4日 11:45（Ver.44） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -215,7 +215,7 @@ tr.me td{color:var(--gold);font-weight:800}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 11:20（Ver.43）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月4日 11:45（Ver.44）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1161,7 +1161,50 @@ function paintModel(model, spec, locked) {
     }
     o.material = mats[key];
   });
+  if (spec.model === 'mini') miniTrim(model, spec, mats, locked);
   return mats;
+}
+// MINIのグレードごとの見た目：細いストライプはピカデリーだけ。クーパーSは太いボンネットストライプ＋ボンネットのエアインテーク
+function miniTrim(model, spec, mats, locked) {
+  const mid = spec.mid || (spec.grp !== undefined ? MODELS[spec.grp].id : 'picc');
+  if (mid !== 'picc') model.traverse(o => { if (o.isMesh && o.material && o.material.name.startsWith('Stripe_White')) o.visible = false; });
+  if (mid !== 'cooper_s') return;
+  model.updateMatrixWorld(true);
+  const meshes = []; model.traverse(o => { if (o.isMesh && o.visible && !/^Wheel_/.test((o.parent && o.parent.name) || '') && !/^Wheel_/.test(o.name)) meshes.push(o); });
+  const bb = new T.Box3().setFromObject(model), ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0), top = bb.max.y + 1;
+  const cast = (x, z) => { ray.set(new T.Vector3(x, top, z), down); const h = ray.intersectObjects(meshes, false)[0]; if (!h) return null; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); return {p: h.point, n, m: h.object.material.name || ''}; };
+  // find the bonnet: from the front, the first painted surface facing up, back to the windscreen glass
+  let xF = null, xB = null;
+  for (let x = bb.max.x; x > bb.min.x + 1; x -= .01) {
+    const h = cast(x, .3); if (!h) continue;
+    if (xF === null) { if (h.m.startsWith('Paint') && h.n.y > .7) xF = x; }
+    else if (/Glass/.test(h.m)) { xB = x + .03; break; }
+  }
+  if (xF === null || xB === null || xF - xB < .4) return;
+  const sc = new T.Color(locked ? 0x05060a : (spec.roof ?? 0x111111)).convertSRGBToLinear();
+  const smat = new T.MeshStandardMaterial({color: sc, roughness: .35, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  smat.name = 'Bonnet_Stripe';
+  const strip = (z0, z1) => {
+    const NX = 36, NZ = 4, pos = [], idx = [];
+    for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
+      const x = xF - .02 - (xF - xB - .04) * i / NX, z = z0 + (z1 - z0) * j / NZ, h = cast(x, z);
+      const q = h ? h.p.clone().addScaledVector(h.n, .004) : new T.Vector3(x, pos.length ? pos[pos.length - 2] : top - 1, z);
+      pos.push(q.x, q.y, q.z);
+    }
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const a = i * (NZ + 1) + j, b = a + NZ + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new T.Mesh(g, smat); m.castShadow = false; m.material.side = T.DoubleSide; model.add(m);
+  };
+  for (const sd of [-1, 1]) strip(sd * .20, sd * .38);
+  // bonnet scoop (body colour) with a black slot facing forward
+  const h = cast(xF - .24, 0);
+  if (h) {
+    const paint = mats['Paint_ChiliRed'] || Object.values(mats).find(m => m.name && m.name.startsWith('Paint'));
+    const g = new T.Group(); g.position.copy(h.p); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), h.n);
+    const body = new T.Mesh(new T.BoxGeometry(.30, .05, .36), paint); body.position.set(0, .006, 0); body.rotation.z = .1; body.castShadow = true; g.add(body);
+    const slot = new T.Mesh(new T.BoxGeometry(.02, .026, .30), new T.MeshStandardMaterial({color: 0x050505, roughness: .6})); slot.position.set(.145, .022, 0); slot.rotation.z = .1; g.add(slot);
+    model.add(g);
+  }
 }
 // spinning 3D picture of the car on the car-select card
 const PV = (() => {
@@ -2180,7 +2223,7 @@ function drawRecord() {
   const md = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r ? r + '位' : '—';
   $('rec').textContent = 'グランプリの記録：' + DIFFS.map((d, i) => d.name + ' ' + md(RECORD[i])).join('　');
 }
-function playerSpec() { return {name: 'あなた（' + myCar.name + '）', body: myCar.body, roof: myCar.roof, model: myCar.model, player: true}; }
+function playerSpec() { return {name: 'あなた（' + myCar.name + '）', body: myCar.body, roof: myCar.roof, model: myCar.model, mid: MODELS[myCar.grp].id, player: true}; }
 function selectCar(car, force) {
   if (!car || (!force && !usable(car))) return;
   myCar = car; if (owns(car)) try { localStorage.setItem('mgp_car', car.id); } catch (e) {}
@@ -2697,7 +2740,7 @@ function vsStart() {
   vsClearCars();
   for (const r of VS.roster) if (r.slot !== VS.me) {
     const o = vsCarOf(r.slot);
-    const c = makeCar({name: 'P' + (r.slot + 1) + '（' + o.name + '）', body: o.body, roof: o.roof, model: o.model, size: o.size, mass: o.mass, tl: VS.tuneOn ? r.tl : null}, 1);
+    const c = makeCar({name: 'P' + (r.slot + 1) + '（' + o.name + '）', body: o.body, roof: o.roof, model: o.model, mid: MODELS[o.grp].id, size: o.size, mass: o.mass, tl: VS.tuneOn ? r.tl : null}, 1);
     c.remote = true; c.slot = r.slot; VS.cars[r.slot] = c;
   }
   $('restart').hidden = true; $('again').disabled = false;
