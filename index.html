@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 20:00（Ver.89） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 20:30（Ver.90） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,11 +315,11 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 20:00（Ver.89）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 20:30（Ver.90）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
-        <button class="mbtn" data-m="gp">🏆 グランプリ<small>6台のライバルと7コース連戦・順位で賞金</small></button>
+        <button class="mbtn" data-m="gp">🏆 グランプリ<small>6台のライバルと8コース連戦・順位で賞金</small></button>
         <button class="mbtn" data-m="ta">⏱ タイムアタック<small>ひとりで走って、ベストタイムに挑戦</small></button>
         <button class="mbtn vsbtn" data-m="vs">👥 対戦（2〜8人）<small>それぞれのスマホをつないで勝負（部屋番号で参加）</small></button>
       </div>
@@ -438,6 +438,10 @@ const COURSES = [
   {id: 'sea', name: '海沿いシーサイドライン', desc: '青い海と白い砂浜。ヤシ並木、岬の灯台、海の上の橋。海ぞいの踏切もある', autumn: 0, sea: true, sigs: [],
    shore: [22, 3, 60], bay: [66, 118, 70], cape: [-262, 30, 48],
    ctrl: [[0,0,4],[0,-70,4],[1,-140,4],[4,-200,5],[1,-250,6],[-18,-288,8],[-62,-300,11],[-110,-278,14],[-138,-228,16],[-134,-172,17],[-155,-125,15],[-198,-100,13],[-225,-48,11],[-210,8,9],[-168,40,7],[-118,45,6],[-78,70,5],[-52,108,4],[-18,138,4],[8,122,4],[8,85,4],[3,40,4]]},
+  {id: 'air', name: 'MINI国際空港', desc: '滑走路のとなりを飛行機と競走。誘導路の橋の下をくぐり、離陸するジェットの真下を走りぬける', flat: true, air: true, autumn: 0, sigs: [],
+   runway: [95, -330, 80], apron: [-135, -20, -300, -40], gates: [-270, -225, -180, -135], terminal: [-148, -290, -110], taxiBridge: [-60, -30, 30, 9],
+   tower: [-70, 25], hangars: [[185, -240], [185, -180], [185, -120]], sock: [125, 60], hotel: [-275, -230],
+   ctrl: [[0,0,0],[0,-80,0],[0,-160,0],[0,-240,0],[6,-300,0],[30,-345,0],[75,-372,0],[120,-385,0],[158,-405,0],[165,-445,0],[135,-475,0],[85,-482,0],[35,-470,0],[-10,-440,0],[-60,-430,0],[-120,-410,0],[-175,-380,0],[-210,-330,0],[-220,-270,0],[-215,-200,0],[-225,-140,0],[-250,-95,0],[-245,-40,0],[-215,-5,0],[-180,20,0],[-150,55,0],[-110,85,0],[-60,95,0],[-25,80,0],[-5,40,0]]},
 ];
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
@@ -650,8 +654,8 @@ function buildCourse(def) {
 
   // ---- ground ----
   if (def.flat && !def.city && !def.hw && !def.park) {
-    const ground = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshStandardMaterial({map: grassTex, roughness: 1}));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(150, -.02, -40); ground.receiveShadow = true; world.add(ground);
+    const ground = new T.Mesh(new T.PlaneGeometry(2400, 2400, 48, 48), new T.MeshStandardMaterial({map: grassTex, roughness: 1}));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(150, def.air ? -.06 : -.02, -40); ground.receiveShadow = true; world.add(ground);
   } else if (!def.city && !def.hw && !def.park) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
@@ -727,6 +731,7 @@ function buildCourse(def) {
     if (dd > 40 && Math.random() < .45) continue;
     if (LAKE && Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 4) continue;
     if (def.sea && (terrainH(x, z) < 2.8 || x > seaShore(z) - 45)) continue;
+    if (def.air && airBlock(x, z)) continue;
     spots.push([x, z, terrainH(x, z)]);
   }
   // trees that line the shortcut, so it reads as a path through the woods
@@ -769,7 +774,7 @@ function buildCourse(def) {
     for (;;) {
       const i = Math.floor(Math.random() * N), side = Math.random() < .5 ? -1 : 1, dd = HALF + rnd(minD, maxD);
       const x = P[i].x + SIDE[i].x * side * dd, z = P[i].z + SIDE[i].z * side * dd;
-      if (distToTrack(x, z) > HALF + 6.8 && !(def.sea && (terrainH(x, z) < 1.4 || x > seaShore(z) - 6.5))) return [x, z];
+      if (distToTrack(x, z) > HALF + 6.8 && !(def.sea && (terrainH(x, z) < 1.4 || x > seaShore(z) - 6.5)) && !(def.air && airBlock(x, z))) return [x, z];
     }
   };
   for (let k = 0; k < NB; k++) { const [x, z] = edge(7.5, 20); const s = rnd(.6, 1.5); put(bush, k, x, terrainH(x, z) + .4 * s, z, s, rnd(0, 6), .7); bush.setColorAt(k, Math.random() < def.autumn * .5 ? new T.Color().setHSL(rnd(.02, .08), .7, .38) : new T.Color().setHSL(rnd(.24, .32), .5, rnd(.2, .3))); }
@@ -821,7 +826,7 @@ function buildCourse(def) {
   if (def.flat) {
     const hillM = new T.MeshStandardMaterial({color: 0x5f8f45, roughness: 1, flatShading: true});
     for (let i = 0; i < 26; i++) {
-      const a = i / 26 * Math.PI * 2, r = 330 + Math.random() * 60;
+      const a = i / 26 * Math.PI * 2, r = (def.air ? 640 : 330) + Math.random() * 60;
       const h = new T.Mesh(new T.IcosahedronGeometry(1, 1), hillM);
       h.scale.set(70 + Math.random() * 50, 25 + Math.random() * 25, 70 + Math.random() * 50); h.position.set(ccx + Math.cos(a) * r, -6, ccz + Math.sin(a) * r); world.add(h);
     }
@@ -835,6 +840,7 @@ function buildCourse(def) {
   }
   if (def.snow) { try { buildSnow(def); } catch (e) { console.error(e); } } else { ICE = []; SNOWFX = null; }
   if (def.sea) { try { buildSea(def); } catch (e) { console.error(e); } } else SEAFX = null;
+  if (def.air) { try { buildAirport(def); } catch (e) { console.error(e); } } else AIRFX = null;
   // ---- item boxes ----
   const fr = SC ? [.07, (SC.si - 60 / SEG) / N, .66] : [.2, .47, .74];
   for (const f of fr) {
@@ -3186,6 +3192,209 @@ function updateSea(dt) {
   for (const b of SEAFX.boats) { b.g.position.y = Math.sin(t * 1.1 + b.ph) * .18; b.g.rotation.z = Math.sin(t * .8 + b.ph) * .06; }
   for (const g of SEAFX.gulls) { const a = t * g.w + g.ph; g.s.position.set(g.cx + Math.cos(a) * g.r, g.h + Math.sin(t * 2 + g.ph) * .6, g.cz + Math.sin(a) * g.r); g.s.scale.y = .8 * (.75 + .25 * Math.sin(t * 6 + g.ph)); }
 }
+// ---- 空港コース ----
+var AIRFX = null;
+function airBlock(x, z) {   // 木や草を置かない場所（滑走路・エプロン・ターミナル・格納庫）
+  if (x > -203 && x < 255 && z > -355 && z < 125) return true;
+  if (x > 70 && x < 120 && z > 120 && z < 330) return true;
+  return false;
+}
+function makeJet(tailC, lineC, label) {
+  const g = new T.Group(), std = (c, o) => new T.MeshStandardMaterial(Object.assign({color: c, roughness: .45, metalness: .1}, o || {}));
+  const white = std(0xf7f7f4), grey = std(0xb8bcc2, {metalness: .4, roughness: .4}), dark = std(0x1c2430, {roughness: .2, metalness: .3}), tail = std(tailC);
+  const fus = new T.Mesh(new T.CylinderGeometry(2, 2, 28, 22), white); fus.rotation.x = Math.PI / 2; g.add(fus);
+  const nose = new T.Mesh(new T.SphereGeometry(2, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), white); nose.rotation.x = Math.PI / 2; nose.scale.set(1, 2.3, 1); nose.position.z = 14; g.add(nose);
+  const ck = new T.Mesh(new T.BoxGeometry(2.2, .55, 1.4), dark); ck.position.set(0, .95, 16.6); ck.rotation.x = -.35; g.add(ck);
+  const tc = new T.Mesh(new T.CylinderGeometry(2, .45, 9, 22), white); tc.rotation.x = -Math.PI / 2; tc.position.set(0, .55, -18.5); tc.scale.set(1, 1, .82); g.add(tc);
+  // 窓とライン（両側）
+  const sideT = canvasTex(1024, 128, (x, w, h) => { x.clearRect(0, 0, w, h);
+    x.fillStyle = '#' + new T.Color(lineC).getHexString(); x.fillRect(0, 92, w, 18);
+    x.fillStyle = '#26303c'; for (let k = 0; k < 44; k++) { const px = 60 + k * 20; if (k === 3 || k === 30) { x.fillRect(px, 34, 12, 52); continue; } x.beginPath(); x.roundRect ? x.roundRect(px, 46, 10, 15, 4) : x.rect(px, 46, 10, 15); x.fill(); }
+    x.font = '900 34px sans-serif'; x.fillStyle = '#' + new T.Color(tailC).getHexString(); x.textBaseline = 'middle'; x.fillText(label, 560, 20); });
+  for (const s of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(27, 3.4), new T.MeshStandardMaterial({map: sideT, transparent: true, roughness: .5, side: T.FrontSide}));
+    m.position.set(s * 2.03, .1, .5); m.rotation.y = s * Math.PI / 2; if (s < 0) m.scale.x = -1; g.add(m); }
+  // 主翼（低翼・後退角）
+  const ws = new T.Shape(); ws.moveTo(0, 4); ws.lineTo(17, -5.5); ws.lineTo(17, -7.3); ws.lineTo(0, -4); ws.lineTo(0, 4);
+  const wg = new T.ExtrudeGeometry(ws, {depth: .4, bevelEnabled: false}); wg.rotateX(Math.PI / 2);
+  for (const s of [-1, 1]) { const w = new T.Mesh(wg, grey); w.scale.x = s; w.position.set(0, -1.05, 0); w.rotation.z = s * .07; g.add(w);
+    const wl = new T.Mesh(new T.BoxGeometry(.25, 1.8, 1.3), tail); wl.position.set(s * 17.1, -.1, -6.6); g.add(wl);
+    const en = new T.Mesh(new T.CylinderGeometry(1.05, .85, 4.2, 18), white); en.rotation.x = Math.PI / 2; en.position.set(s * 6, -2.3, 2.6); g.add(en);
+    const inl = new T.Mesh(new T.CircleGeometry(.95, 18), dark); inl.position.set(s * 6, -2.3, 4.72); g.add(inl);
+    const py = new T.Mesh(new T.BoxGeometry(.3, 1, 2.4), grey); py.position.set(s * 6, -1.5, 1.6); g.add(py);
+    const hs = new T.Mesh(new T.BoxGeometry(6.2, .25, 2.4), grey); hs.position.set(s * 3.4, 1.1, -19.2); hs.rotation.y = s * .3; g.add(hs); }
+  // 垂直尾翼
+  const vs = new T.Shape(); vs.moveTo(0, 0); vs.lineTo(-7.5, 0); vs.lineTo(-9.5, 8.2); vs.lineTo(-6.6, 8.2); vs.lineTo(0, 0);
+  const vg = new T.ExtrudeGeometry(vs, {depth: .35, bevelEnabled: false}); vg.rotateY(-Math.PI / 2); vg.translate(.17, 0, 0);
+  const fin = new T.Mesh(vg, tail); fin.position.set(0, 1.6, -13.5); g.add(fin);
+  // 脚
+  const gear = new T.Group(); g.add(gear);
+  const wM = std(0x1a1a1a, {roughness: .8}), wG = new T.CylinderGeometry(.55, .55, .45, 12); wG.rotateZ(Math.PI / 2);
+  for (const [x, z] of [[0, 12], [-3, -1.5], [3, -1.5]]) { const st = new T.Mesh(new T.CylinderGeometry(.12, .12, 2.2, 6), grey); st.position.set(x, -2.6, z); gear.add(st);
+    for (const o of [-.35, .35]) { const w = new T.Mesh(wG, wM); w.position.set(x + o, -3.55, z); gear.add(w); } }
+  // 衝突防止灯
+  const bc = glowSprite(0xff3020, 2.2, .9); bc.position.set(0, 2.2, -2); g.add(bc);
+  const sl = glowSprite(0xffffff, 1.8, .9); sl.position.set(0, 9.6, -22.5); g.add(sl);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.userData = {gear, bc, sl}; return g;
+}
+function buildAirport(def) {
+  const R = rngOf(3636), rnd = (a, b) => a + R() * (b - a);
+  const std = (color, o) => new T.MeshStandardMaterial(Object.assign({color, roughness: .8}, o || {}));
+  const RW = def.runway, rx = RW[0], rz0 = RW[1], rz1 = RW[2], rwW = 45, rwL = rz1 - rz0;
+  const flat = (w, h, x, z, mat, y, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; if (ry) m.rotation.z = ry; m.position.set(x, y || .012, z); m.receiveShadow = true; world.add(m); return m; };
+  // 滑走路（白線・センターライン・番号）
+  const rwT = canvasTex(256, 2048, (x, w, h) => { x.fillStyle = '#3c3f44'; x.fillRect(0, 0, w, h);
+    for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(${R() < .5 ? '20,20,24' : '90,92,96'},.25)`; x.fillRect(R() * w, R() * h, 2, 2); }
+    x.fillStyle = '#f2f2ee'; x.fillRect(6, 0, 5, h); x.fillRect(w - 11, 0, 5, h);
+    for (let y = 150; y < h - 150; y += 52) x.fillRect(w / 2 - 2, y, 4, 30);
+    for (const e of [0, 1]) { for (let k = 0; k < 12; k++) { const px = 18 + k * 19 + (k >= 6 ? 6 : 0); x.fillRect(px, e ? h - 70 : 10, 10, 60); }
+      x.save(); x.translate(w / 2, e ? h - 120 : 120); if (!e) x.rotate(Math.PI); x.font = '900 70px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e ? '36' : '18', 0, 0); x.restore();
+      for (const o of [-1, 1]) for (let k = 0; k < 3; k++) x.fillRect(w / 2 + o * 50 - 10, e ? h - 260 - k * 70 : 230 + k * 70, 20, 40); } });
+  flat(rwW + 16, rwL + 30, rx, (rz0 + rz1) / 2, std(0x7a7c72, {roughness: 1}), .008);
+  flat(rwW, rwL, rx, (rz0 + rz1) / 2, std(0xffffff, {map: rwT, roughness: .85}), .014);
+  // 滑走路の灯り
+  const lights = [];
+  for (let z = rz0; z <= rz1; z += 30) for (const s of [-1, 1]) lights.push([rx + s * (rwW / 2 + 1), z]);
+  for (let z = rz1 + 30; z < rz1 + 260; z += 20) for (let o = -6; o <= 6; o += 3) lights.push([rx + o * (Math.abs(z - rz1 - 60) < 4 ? 2.2 : 1), z]);
+  const lG = new T.SphereGeometry(.28, 6, 4), lIm = new T.InstancedMesh(lG, new T.MeshBasicMaterial({color: 0xfff2c0}), lights.length), m4 = new T.Matrix4();
+  lights.forEach(([x, z], k) => { m4.makeTranslation(x, .35, z); lIm.setMatrixAt(k, m4); }); world.add(lIm);
+  for (let z = rz1 + 40; z < rz1 + 260; z += 40) { const p = new T.Mesh(new T.BoxGeometry(.3, 1.6, .3), std(0xd03a2a)); p.position.set(rx, .8, z); world.add(p); }
+  // 誘導路とエプロン
+  const apT = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#b9bab4'; x.fillRect(0, 0, w, h);
+    for (let k = 0; k < 2500; k++) { x.fillStyle = `rgba(${R() < .5 ? '120,120,116' : '220,220,214'},.18)`; x.fillRect(R() * w, R() * h, 2, 2); }
+    x.strokeStyle = 'rgba(90,90,90,.35)'; x.lineWidth = 2; for (let k = 0; k <= 8; k++) { x.beginPath(); x.moveTo(k * 64, 0); x.lineTo(k * 64, h); x.stroke(); x.beginPath(); x.moveTo(0, k * 64); x.lineTo(w, k * 64); x.stroke(); } }, true);
+  apT.repeat.set(6, 8);
+  const AP = def.apron; // [x0, x1, z0, z1]
+  flat(AP[1] - AP[0], AP[3] - AP[2], (AP[0] + AP[1]) / 2, (AP[2] + AP[3]) / 2, std(0xffffff, {map: apT, roughness: .9}), .01);
+  const yel = std(0xf2c230, {roughness: .7});
+  const gates = def.gates;
+  for (const gz of gates) { const ln = flat(.5, 70, AP[0] + 35, gz, yel, .02); ln.rotation.z = Math.PI / 2; }
+  { const ln = flat(.6, AP[3] - AP[2] - 10, AP[0] + 80, (AP[2] + AP[3]) / 2, yel, .02); }
+  const BZ = def.taxiBridge, bz = BZ[0], bx0 = BZ[1], bx1 = BZ[2], bh = BZ[3], rl = 40;   // 道路をまたぐ誘導路の橋
+  const twM = std(0x55585c, {roughness: .85});
+  // 橋とスロープ
+  const conc = std(0xd8d6d0, {roughness: .85}), deckM = std(0x5a5d62, {roughness: .85});
+  const deck = new T.Mesh(new T.BoxGeometry(bx1 - bx0, 1.4, 26), [conc, conc, deckM, conc, conc, conc]); deck.position.set((bx0 + bx1) / 2, bh - .7, bz); deck.castShadow = deck.receiveShadow = true; world.add(deck);
+  const ang = Math.atan2(bh, rl), rlen = Math.hypot(bh, rl);
+  for (const s of [-1, 1]) { const rp = new T.Mesh(new T.BoxGeometry(rlen, 1.4, 26), [conc, conc, deckM, conc, conc, conc]);
+    rp.position.set(s < 0 ? bx0 - rl / 2 : bx1 + rl / 2, bh / 2 - .7, bz); rp.rotation.z = s < 0 ? ang : -ang; rp.castShadow = true; world.add(rp);
+ }
+  for (const x of [bx0 + 2, bx1 - 2]) for (const z of [bz - 9, bz + 9]) { const pl = new T.Mesh(new T.BoxGeometry(2.4, bh - 1.4, 2.4), conc); pl.position.set(x, (bh - 1.4) / 2, z); pl.castShadow = true; world.add(pl); }
+  for (const z of [bz - 12.6, bz + 12.6]) { const pr = new T.Mesh(new T.BoxGeometry(bx1 - bx0, 1.1, .4), conc); pr.position.set((bx0 + bx1) / 2, bh + .55, z); world.add(pr); }
+  { const sg = textPlane('ようこそ　MINI国際空港へ', '#1d4f9a', '#ffffff', 26, 2.6); sg.material.side = T.FrontSide; sg.position.set(0, bh - 1.3, bz + 13.25); world.add(sg);
+    const sb = textPlane('WELCOME TO MINI AIRPORT', '#1d4f9a', '#ffffff', 26, 2.6); sb.material.side = T.FrontSide; sb.position.set(0, bh - 1.3, bz - 13.25); sb.rotation.y = Math.PI; world.add(sb); }
+  const edgeL = []; for (let x = bx0; x <= bx1; x += 6) for (const z of [bz - 11.5, bz + 11.5]) edgeL.push([x, z]);
+  const eIm = new T.InstancedMesh(lG, new T.MeshBasicMaterial({color: 0x3a7aff}), edgeL.length); edgeL.forEach(([x, z], k) => { m4.makeTranslation(x, bh + .3, z); eIm.setMatrixAt(k, m4); }); world.add(eIm);
+  // ターミナルビル
+  const TM = def.terminal, tx = TM[0], tz0 = TM[1], tz1 = TM[2], tl = tz1 - tz0, td = 26;
+  const glassT = canvasTex(512, 128, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9cc6e4'); gr.addColorStop(1, '#3d6f96'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k <= 32; k++) x.fillRect(k * 16, 0, 2, h); x.fillRect(0, 60, w, 3);
+    x.fillStyle = 'rgba(255,240,200,.35)'; for (let k = 0; k < 18; k++) x.fillRect(R() * w, 70 + R() * 40, 10, 12); }, true);
+  glassT.repeat.set(6, 1);
+  const gM = std(0xffffff, {map: glassT, roughness: .15, metalness: .35});
+  const body = new T.Mesh(new T.BoxGeometry(td, 14, tl), [gM, gM, conc, conc, conc, conc]); body.position.set(tx, 7, (tz0 + tz1) / 2); body.castShadow = body.receiveShadow = true; world.add(body);
+  const roofG = new T.CylinderGeometry(40, 40, tl + 8, 40, 1, false, Math.PI - .36, .72); roofG.rotateX(Math.PI / 2);
+  const roof = new T.Mesh(roofG, std(0xe6e8ea, {metalness: .5, roughness: .35, side: T.DoubleSide})); roof.position.set(tx, 14.4 - 40 * Math.cos(.36), (tz0 + tz1) / 2); roof.scale.set(.92, 1, 1); world.add(roof);
+  for (const s of [-1, 1]) { const sg = textPlane(s > 0 ? 'MINI国際空港　MINI INTERNATIONAL AIRPORT' : 'MINI国際空港　出発 DEPARTURES', '#ffffff', '#1d3f7a', 70, 4.2); sg.material.side = T.FrontSide;
+    sg.position.set(tx + s * (td / 2 + .1), 16.2, (tz0 + tz1) / 2); sg.rotation.y = s * Math.PI / 2; world.add(sg); }
+  const tw = new T.Mesh(new T.BoxGeometry(8, 3, 8), conc); tw.position.set(tx, 15.5, tz0 + 12); world.add(tw);
+  // 駐機中の飛行機とボーディングブリッジ
+  const LIV = [[0xc8102e, 0xc8102e, 'MINI AIR'], [0x1d4f9a, 0x2ba0d8, 'MINI AIRWAYS'], [0x1f8a4c, 0xf2c230, 'GP JET'], [0xff7a1a, 0x7a3ad0, 'SKY MINI'], [0x1b2a50, 0xc8102e, 'MINI AIR']];
+  const planes = [];
+  gates.forEach((gz, k) => { const L = LIV[k % LIV.length], j = makeJet(L[0], L[1], L[2]); j.position.set(tx + td / 2 + 26, 3.8, gz); j.rotation.y = -Math.PI / 2; world.add(j);
+    const br = new T.Mesh(new T.BoxGeometry(14, 3, 3.2), std(0xc9ccd0, {metalness: .4, roughness: .45})); br.position.set(tx + td / 2 + 7, 4.4, gz + 2.6); br.castShadow = true; world.add(br);
+    const leg = new T.Mesh(new T.BoxGeometry(.6, 3, .6), std(0x6a6e74)); leg.position.set(tx + td / 2 + 10, 1.5, gz + 2.6); world.add(leg);
+    // 作業車：トーイングカー・コンテナ車・給油車
+    const tug = new T.Mesh(new T.BoxGeometry(2.4, 1.2, 4.2), std(0xf2c230)); tug.position.set(tx + td / 2 + 12, .7, gz - 6); world.add(tug);
+    for (let c = 0; c < 3; c++) { const ct = new T.Mesh(new T.BoxGeometry(1.8, 1.7, 1.8), std(0xb0b4b8, {metalness: .5, roughness: .4})); ct.position.set(tx + td / 2 + 30 + c * 2.4, 1.1, gz - 11); ct.castShadow = true; world.add(ct); }
+    if (k % 2 === 0) { const ft = new T.Group(); ft.position.set(tx + td / 2 + 24, 0, gz + 9); world.add(ft);
+      const cab = new T.Mesh(new T.BoxGeometry(2.4, 2.2, 2.2), std(0xf4f4f0)); cab.position.set(0, 1.5, 3.4); ft.add(cab);
+      const tank = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 5.2, 14), std(0xd8dade, {metalness: .5, roughness: .3})); tank.rotation.x = Math.PI / 2; tank.position.set(0, 1.8, -.6); ft.add(tank); }
+  });
+  // 動くトーイングカー（エプロンを回る）
+  const tugs = [];
+  for (let k = 0; k < 4; k++) { const g = new T.Group(); world.add(g);
+    const b = new T.Mesh(new T.BoxGeometry(1.8, 1, 3), std([0xf2c230, 0xffffff, 0xff7a1a, 0x2b8fd8][k])); b.position.y = .8; g.add(b);
+    const c = new T.Mesh(new T.BoxGeometry(1.6, 1, 1.3), std(0x2a3a4a, {roughness: .3})); c.position.set(0, 1.7, -.6); g.add(c);
+    for (let w = 1; w <= 3; w++) { const cart = new T.Mesh(new T.BoxGeometry(1.6, 1.3, 2.4), std(w % 2 ? 0x8a8e94 : 0x5a7a9a)); cart.position.set(0, .9, -1.5 - w * 3); g.add(cart); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    tugs.push({g, cx: AP[0] + 80 + (k % 2) * 10, cz: (AP[2] + AP[3]) / 2, rx: 14 + k * 3, rz: (AP[3] - AP[2]) / 2 - 20 - k * 6, w: (k % 2 ? -1 : 1) * (.05 + k * .01), ph: k * 1.7}); }
+  // 管制塔
+  { const [cx, cz] = def.tower, g = new T.Group(); g.position.set(cx, 0, cz); world.add(g);
+    const sh = new T.Mesh(new T.CylinderGeometry(2.6, 3.6, 40, 16), conc); sh.position.y = 20; sh.castShadow = true; g.add(sh);
+    const fl = new T.Mesh(new T.CylinderGeometry(6.2, 3.4, 3, 8), std(0xf0f0ec)); fl.position.y = 41.5; g.add(fl);
+    const cab = new T.Mesh(new T.CylinderGeometry(7, 6.2, 5, 8), std(0x2a4a6a, {roughness: .1, metalness: .6})); cab.position.y = 45.5; g.add(cab);
+    const rf = new T.Mesh(new T.CylinderGeometry(6.4, 7.4, 1.2, 8), std(0xf0f0ec)); rf.position.y = 48.6; g.add(rf);
+    const ant = new T.Mesh(new T.CylinderGeometry(.15, .15, 8, 6), std(0x9a9a9a)); ant.position.y = 53; g.add(ant);
+    const rd = new T.Mesh(new T.BoxGeometry(5, .8, .5), std(0x9a9a9a)); rd.position.y = 50.8; g.add(rd); AIRFX_RADAR = rd;
+    const top = glowSprite(0xff2a1a, 5, 1); top.position.y = 57; g.add(top); AIRFX_TOP = top; }
+  // 格納庫
+  def.hangars.forEach(([hx, hz], k) => { const g = new T.Group(); g.position.set(hx, 0, hz); world.add(g);
+    const w = 52, d = 46, sideM = std([0xd8dce0, 0xc8ccd0, 0xe0e2e4][k % 3], {metalness: .3, roughness: .5});
+    const rf = new T.CylinderGeometry(w / 2, w / 2, d, 28, 1, true, 0, Math.PI); rf.rotateZ(Math.PI / 2);
+    const roofM = new T.Mesh(rf, std(0x9aa2aa, {metalness: .5, roughness: .4, side: T.DoubleSide})); roofM.scale.set(1, .5, 1); roofM.position.y = 12; g.add(roofM);
+    const wl = new T.Mesh(new T.BoxGeometry(d, 12, w), sideM); wl.position.set(0, 6, 0); wl.scale.set(1, 1, 1); g.add(wl);
+    const door = new T.Mesh(new T.PlaneGeometry(w - 6, 11), std(0x24282e)); door.position.set(-d / 2 - .05, 5.6, 0); door.rotation.y = -Math.PI / 2; g.add(door);
+    const sg = textPlane(['MGP CARGO', 'MINI AIR', 'HANGAR 3'][k % 3], '#1d3f7a', '#ffffff', 22, 2.6); sg.material.side = T.FrontSide; sg.position.set(-d / 2 - .1, 14, 0); sg.rotation.y = -Math.PI / 2; g.add(sg);
+    g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    if (k === 1) { const j = makeJet(0x1d4f9a, 0x2ba0d8, 'MINI AIRWAYS'); j.position.set(hx - d / 2 - 22, 3.8, hz); j.rotation.y = -Math.PI / 2; world.add(j); } });
+  // 吹き流し
+  { const [wx, wz] = def.sock, g = new T.Group(); g.position.set(wx, 0, wz); world.add(g);
+    const p = new T.Mesh(new T.CylinderGeometry(.12, .15, 7, 6), std(0xdddddd)); p.position.y = 3.5; g.add(p);
+    const sock = new T.Group(); sock.position.y = 6.8; g.add(sock);
+    for (let k = 0; k < 5; k++) { const c = new T.Mesh(new T.CylinderGeometry(.6 - k * .08, .6 - (k + 1) * .08, 1, 10, 1, true), std(k % 2 ? 0xffffff : 0xff5a1a, {side: T.DoubleSide})); c.rotation.z = Math.PI / 2; c.position.x = .5 + k; sock.add(c); }
+    AIRFX_SOCK = sock; }
+  // フェンス（滑走路側とエプロン側）
+  const fT = canvasTex(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(200,205,210,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); x.fillStyle = 'rgba(160,165,170,1)'; x.fillRect(0, 0, w, 3); }, true);
+  const fM = new T.MeshStandardMaterial({map: fT, transparent: true, opacity: .55, depthWrite: false, side: T.DoubleSide, roughness: .6, metalness: .3});
+  const near = (i, x0, x1, z0, z1) => P[i].x > x0 && P[i].x < x1 && P[i].z > z0 && P[i].z < z1;
+  let f0 = null;
+  for (let i = 0; i <= N; i++) { const ok = i < N && near(i, -30, 30, AP[2] - 60, 40) && Math.abs(P[i].z - bz) > 16; if (ok && f0 === null) f0 = i; if (!ok && f0 !== null) { if (i - f0 > 4) for (const s of [-1, 1]) world.add(vstrip(f0, i - 1, s * (HALF + 9), 0, 2.6, fM)); f0 = null; } }
+  // 空港ホテルと立体駐車場（陸側）
+  { const g = new T.Group(); g.position.set(def.hotel[0], 0, def.hotel[1]); world.add(g);
+    const hT = canvasTex(128, 256, (x, w, h) => { x.fillStyle = '#e6e2d8'; x.fillRect(0, 0, w, h); for (let r = 0; r < 22; r++) for (let c = 0; c < 8; c++) { x.fillStyle = R() < .3 ? '#ffe9a8' : '#4a6a88'; x.fillRect(6 + c * 15, 8 + r * 11, 10, 7); } }, true);
+    const ht = new T.Mesh(new T.BoxGeometry(22, 48, 22), std(0xffffff, {map: hT})); ht.position.y = 24; ht.castShadow = true; g.add(ht);
+    const sg = textPlane('AIRPORT HOTEL', '#1d3f7a', '#ffffff', 20, 2.6); sg.material.side = T.FrontSide; sg.position.set(11.1, 45, 0); sg.rotation.y = Math.PI / 2; g.add(sg);
+    const pk = new T.Group(); pk.position.set(0, 0, 60); g.add(pk);
+    for (let f = 0; f < 4; f++) { const s = new T.Mesh(new T.BoxGeometry(34, .8, 70), conc); s.position.y = f * 3.4 + .4; pk.add(s);
+      for (let c = 0; c < 10; c++) { const car = new T.Mesh(new T.BoxGeometry(1.8, 1.3, 4.2), std(TRAF_COL[(c + f) % TRAF_COL.length], {roughness: .4})); car.position.set(14, f * 3.4 + 1.5, -30 + c * 6.5); pk.add(car); } }
+    for (const z of [-34, 34]) for (const x of [-16, 16]) { const p = new T.Mesh(new T.BoxGeometry(1, 13.6, 1), conc); p.position.set(x, 6.8, z); pk.add(p); }
+    const ps = textPlane('P 立体駐車場', '#1f5fb0', '#ffffff', 14, 2.4); ps.material.side = T.FrontSide; ps.position.set(17.2, 15, 0); ps.rotation.y = Math.PI / 2; pk.add(ps); }
+  // 青看板
+  { const i = Math.round(N * .02), sd = -1, p = P[i].clone().addScaledVector(SIDE[i], sd * (HALF + 3));
+    const g = new T.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = hdg(i) + Math.PI; world.add(g);
+    const post = new T.Mesh(new T.CylinderGeometry(.12, .12, 5, 6), std(0x888888)); post.position.y = 2.5; g.add(post);
+    const b = textPlane('✈ 国際線ターミナル ←　P →', '#1f5fb0', '#ffffff', 7, 1.4); b.material.side = T.FrontSide; b.position.set(0, 4.6, .15); g.add(b); }
+  // 動く飛行機：離陸・着陸・橋を渡る
+  const toff = makeJet(0xc8102e, 0xc8102e, 'MINI AIR'), land = makeJet(0x1d4f9a, 0x2ba0d8, 'MINI AIRWAYS'), taxi = makeJet(0x1f8a4c, 0xf2c230, 'GP JET');
+  world.add(toff, land, taxi);
+  AIRFX = {toff, land, taxi, tugs, rx, rz0, rz1, bz, bx0, bx1, bh, rl, ap: AP};
+  updateAirport(0);
+}
+var AIRFX_RADAR = null, AIRFX_TOP = null, AIRFX_SOCK = null;
+function updateAirport(dt) {
+  if (!AIRFX) return;
+  const A = AIRFX, t = performance.now() / 1000;
+  // 離陸（36秒ごと、北向き＝-z、加速して浮き上がり、裏の道の上を低く飛ぶ）
+  { const c = t % 36, j = A.toff, a = 2.3, s = .5 * a * c * c, lift = 330, z = A.rz1 - 20 - s, alt = s > lift ? (s - lift) * .12 + ((s - lift) ** 2) * .0004 : 0;
+    j.visible = c < 33; j.position.set(A.rx, 3.8 + alt, z); j.rotation.set(0, Math.PI, 0); j.rotation.x = Math.min(.2, alt * .02); j.userData.gear.visible = alt < 30; }
+  // 着陸（18秒ずらし、南から降りてきて止まる）
+  { const c = (t + 18) % 36, j = A.land; let z, alt, v;
+    const td = 15, z0 = A.rz1 - 40;   // td 秒で接地
+    if (c < td) { const k = td - c; z = z0 + k * 70; alt = k * 70 * .055; }
+    else { const u = Math.min(c - td, 10.7); z = z0 - (60 * u - 2.8 * u * u); alt = 0; }
+    const w = Math.max(0, c - td - 10.7), x = A.rx + Math.max(0, w - 1) * 8;
+    j.visible = c < 34; j.position.set(x, 3.8 + alt, z); j.rotation.set(alt > 0 ? .05 : 0, Math.PI - Math.PI / 2 * Math.min(1, w / 2), 0); j.userData.gear.visible = true; }
+  // 橋を渡るジェット（40秒ごと、エプロン→滑走路）
+  { const c = t % 40, j = A.taxi, x = Math.min(50, A.bx0 - A.rl - 35 + c * 6.5);
+    let y = 0; if (x > A.bx0 - A.rl && x < A.bx0) y = (x - (A.bx0 - A.rl)) / A.rl * A.bh; else if (x >= A.bx0 && x <= A.bx1) y = A.bh; else if (x > A.bx1 && x < A.bx1 + A.rl) y = (1 - (x - A.bx1) / A.rl) * A.bh;
+    j.visible = c < 30; j.position.set(x, 3.8 + y, A.bz); j.rotation.set(0, Math.PI / 2, 0); }
+  const blink = (t % 1.2) < .12; for (const j of [A.toff, A.land, A.taxi]) { j.userData.bc.visible = blink; j.userData.sl.visible = ((t + .5) % 1.4) < .1; }
+  for (const g of A.tugs) { const a = t * g.w + g.ph; g.g.position.set(g.cx + Math.cos(a) * g.rx, 0, g.cz + Math.sin(a) * g.rz); g.g.rotation.y = Math.atan2(-Math.sin(a) * g.rx * Math.sign(g.w), Math.cos(a) * g.rz * Math.sign(g.w)); }
+  if (AIRFX_RADAR) AIRFX_RADAR.rotation.y = t * 2;
+  if (AIRFX_TOP) AIRFX_TOP.material.opacity = (t % 1.5) < .5 ? 1 : .15;
+  if (AIRFX_SOCK) AIRFX_SOCK.rotation.y = Math.sin(t * .3) * .3 + .6;
+}
 function buildSnow(def) {
   const R = rngOf(2412), rnd = (a, b) => a + R() * (b - a);
   const std = (color, o) => new T.MeshStandardMaterial(Object.assign({color, roughness: .8}, o || {}));
@@ -3658,9 +3867,9 @@ const TRAF_KIND = [
 const TRAF_COL = [0xf4f4f0, 0xf4f4f0, 0xc0c4c8, 0x1b1c1f, 0x6a6e74, 0x23345a, 0x9b1b1b, 0xe8e2d0];
 function clearTraffic() { if (!TRAFFIC) return; for (const t of TRAFFIC) scene.remove(t.g); TRAFFIC.length = 0; }
 function spawnTraffic() {
-  clearTraffic(); if (!COURSE.hw) { TOLL = null; JAM = null; } if (!COURSE.city && !COURSE.hw && !COURSE.park && !COURSE.sea) return;
+  clearTraffic(); if (!COURSE.hw) { TOLL = null; JAM = null; } if (!COURSE.city && !COURSE.hw && !COURSE.park && !COURSE.sea && !COURSE.air) return;
   if (COURSE.park) { const R = rngOf(777); for (let k = 0; k < 7; k++) { const g = makeFloat(k, R); convertColors(g); scene.add(g); const fi = (Math.round(60 / SEG) + Math.floor(k * (N - 100 / SEG) / 7)) % N; TRAFFIC.push({g, K: {m: 'float', len: 8.5, wid: 3.4}, fi, lat: LANES[k % 3], v: 0, vt: 6.5 + R() * 2, stopW: 0, stopDone: null, len: 8.5, wid: 3.4}); } updateTraffic(0); return; }
-  const R = rngOf(4242), n = COURSE.hw ? 20 : COURSE.sea ? 9 : 12, tw = TRAF_KIND.reduce((a, k) => a + k.w, 0);
+  const R = rngOf(4242), n = COURSE.hw ? 20 : COURSE.sea ? 9 : COURSE.air ? 10 : 12, tw = TRAF_KIND.reduce((a, k) => a + k.w, 0);
   for (let k = 0; k < n; k++) {
     let r = R() * tw, K = TRAF_KIND[0]; for (const q of TRAF_KIND) { r -= q.w; if (r <= 0) { K = q; break; } }
     let model;
@@ -5031,7 +5240,7 @@ function prizeLine(label, n) {
   const now = MODELS.filter(x => x.colors.some(k => !owns(k.car)) && x.price > before && x.price <= m).map(x => x.name);
   return `<p class="newcar">💴 ${label} <b>+${yen(n)}</b>　所持金 ${yen(m)}${now.length ? '<br>🚗 買えるようになった：' + now.join('・') : ''}</p>`;
 }
-const GP_COURSES = [0, 1, 5, 2, 6, 4, 3];
+const GP_COURSES = [0, 1, 5, 2, 6, 7, 4, 3];
 const GP = {on: false, race: 0, pts: new Map()};
 let mode = 'gp', diff = 1;
 let RECORD = {};
@@ -5314,7 +5523,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  updateNight(dt); if (COURSE.snow) updateSnow(dt); if (COURSE.sea) updateSea(dt); if (state === 'race') tollTick(dt);
+  updateNight(dt); if (COURSE.snow) updateSnow(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (state === 'race') tollTick(dt);
   if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
@@ -5456,7 +5665,7 @@ function loadAxela() {
 // ================= 🎬 オープニング（タップ → 自分の車がコースを駆けぬけて、タイトルロゴがドン） =================
 // ================= 🎵 SUNOの曲（music/ または Mac版は 音楽/ フォルダのMP3。なければ今までの電子音） =================
 const BGM = {el: null, cur: null, bases: ['music/', '音楽/'], bi: 0, ok: null, res: null, vol: .5, fade: 1,
-  RACE: {forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic', snow: 'race_snow', sea: 'race_sea'}, ONCE: {opening: 1, win: 1, lose: 1}, miss: {}, FB: {race_snow: 'race_pass', race_sea: 'race_forest'}};
+  RACE: {forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic', snow: 'race_snow', sea: 'race_sea', air: 'race_air'}, ONCE: {opening: 1, win: 1, lose: 1}, miss: {}, FB: {race_snow: 'race_pass', race_sea: 'race_forest', race_air: 'race_town'}};
 function bgmWant() {
   if (PB.on || paused) return null;
   if (typeof OP !== 'undefined' && OP.on) return 'opening';
