@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 10:25（Ver.74） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 10:35（Ver.75） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -291,7 +291,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:25（Ver.74）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:35（Ver.75）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -4028,7 +4028,7 @@ function finishRace() {
     }
   }
   $('stdBox').innerHTML += pitResultHtml() + sigFineHtml();
-  if (cars.length > 1 && mode !== 'ta') { PODIUM.start(order); $('result').classList.add('pdm'); }
+  if (cars.length > 1 && mode === 'vs') { PODIUM.start(order); $('result').classList.add('pdm'); }   // 表彰台はグランプリの全レースが終わったあと（と対戦）だけ
   $('result').hidden = false; $('padL').hidden = true; $('padR').hidden = true; $('pauseBtn').hidden = true; $('viewBtn').hidden = true;
 }
 // ---------------- grand prix ----------------
