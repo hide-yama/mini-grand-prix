@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 23:20（Ver.97） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 23:35（Ver.98） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 23:20（Ver.97）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 23:35（Ver.98）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -5317,7 +5317,8 @@ var SHOP = (() => {
     cam.updateProjectionMatrix();
     renderer.render(sc, cam);
   }
-  return {enter, exit, tick, render, setCar, out, get on() { return on; }, get busy() { return on && phase !== 'browse'; }};
+  let pend = null;   // ガレージから走り出すアニメは、お店を出るときに1回だけ（買う・改造をくり返してもその場では出ない）
+  return {enter, exit, tick, render, setCar, out, say: (t, ms) => talk(t, ms), queue(c, k, lv) { pend = {c, k, lv}; }, take() { const p = pend; pend = null; return p; }, get pending() { return !!pend; }, get on() { return on; }, get busy() { return on && phase !== 'browse'; }};
 })();
 function finishRace() {
   if (mode === 'vs' && VS.on) return vsFinish();
@@ -5461,7 +5462,8 @@ drawRivals();
 const DIFF_NOTE = ['ライバルはのんびり。まずはここから', 'ふつうの速さ。軽バンだと少し大変', 'ライバルが本気。優勝でローバーMINI', 'すべてが鬼。腕だめしに'];
 function showStep(id) {
   for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune']) $(s).hidden = s !== id;
-  if (window.SHOP) { if ((id === 'stCar' && mode === 'shop') || id === 'stTune') SHOP.enter(id === 'stTune' ? 'tune' : 'shop'); else SHOP.exit(); }
+  if (window.SHOP) { if ((id === 'stCar' && mode === 'shop') || id === 'stTune') SHOP.enter(id === 'stTune' ? 'tune' : 'shop'); else if (SHOP.on && SHOP.pending) { for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune']) $(s).hidden = s !== (SHOP.lastStep || 'stTune'); const p = SHOP.take(); SHOP.out(p.c, p.k, p.lv, () => showStep(id)); return; } else SHOP.exit(); }
+  if (window.SHOP) SHOP.lastStep = id;
   if (id === 'stTune') { tuneSel = null; tuneAsk = false; drawTune(); }
   if (id === 'stVs') drawVs();
   $('title').classList.toggle('carstep', id === 'stCar');
@@ -5515,7 +5517,7 @@ $('tuneGo').onclick = () => {
   tuneAsk = false; addMoney(-pr); lv[tuneSel] = L + 1; TUNE[c.id] = lv; saveTune();
   audio.beep(784, .12, 'square', .1); setTimeout(() => audio.beep(1047, .25, 'square', .1), 120);
   selectCar(c, true); drawTune();
-  if (window.SHOP && SHOP.on) SHOP.out(c, 'tune', lv);
+  if (window.SHOP && SHOP.on) { SHOP.queue(c, 'tune', lv); const T2 = ['よし、取りつけ完了。見ちがえるほど速くなったぞ', 'いい仕上がりだ。次はどこをいじる？', 'バッチリだ。走らせるのが楽しみだね']; SHOP.say(T2[(Math.random() * T2.length) | 0], 3200); }
 };
 $('tPrev').onclick = () => tuneNav(-1); $('tNext').onclick = () => tuneNav(1);
 // ---- time attack: race alone against the clock ----
@@ -5551,7 +5553,7 @@ $('start').onclick = () => {
   if (mode === 'shop') {
     if (owns(c)) return;
     if (!buyAsk) { buyAsk = true; drawGarage(); return; }
-    buyAsk = false; if (buyCar(c)) { selectCar(c); audio.beep(784, .12, 'square', .1); setTimeout(() => audio.beep(1047, .25, 'square', .1), 120); if (window.SHOP && SHOP.on) SHOP.out(c, 'buy', null); }
+    buyAsk = false; if (buyCar(c)) { selectCar(c); audio.beep(784, .12, 'square', .1); setTimeout(() => audio.beep(1047, .25, 'square', .1), 120); if (window.SHOP && SHOP.on) { SHOP.queue(c, 'buy', null); SHOP.say('毎度あり！ 帰るときにガレージから出してやるよ', 3600); } }
     drawGarage(); return;
   }
   if (!usable(c)) return;
