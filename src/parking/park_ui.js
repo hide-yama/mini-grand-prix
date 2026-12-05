@@ -350,7 +350,9 @@ $('undo').onclick = undo; $('retry').onclick = reset; $('demo').onclick = startD
 $('cam3').onclick = () => setView3d(!view3d);
 $('guide').onclick = () => { guide = !guide; $('guide').classList.toggle('sel', guide); };
 $('tip').onclick = () => say(st.lesson, 7);
-$('back').onclick = () => { if (!$('clear').hidden) return toMenu(); pause(true); };
+$('back').onclick = () => { if (!$('clear').hidden) return clearBack(); pause(true); };
+// クリア画面で「もどる」：駐車ボーナスのときは駐車のメニューへ行かず、レースにもどる（直前の押しっぱなしは無視）
+function clearBack() { if (BONUS) { if (Date.now() - (bonusClear.t || 0) > 1200) $('cmenu').click(); return; } toMenu(); }
 $('presume').onclick = () => pause(false); $('pretry').onclick = () => { pause(false); reset(); }; $('pmenu').onclick = () => { pause(false); toMenu(); }; $('cmenu').onclick = toMenu; $('cretry').onclick = reset;
 $('cnext').onclick = () => run ? play(run.list[run.idx]) : play(st.id + 1);
 function startRun(kind) {
@@ -445,6 +447,7 @@ if (BONUS) {
 }
 function bonusClear(score, ex) {
   if (BONUS_VS) clearInterval(BONUS_VS.iv);
+  bonusClear.t = Date.now();
   const money = Math.max(0, score) * 30;
   const pz = document.querySelector('#cinfo .prize'); if (pz) pz.innerHTML = `💴 駐車ボーナス <b>+¥${money.toLocaleString('ja-JP')}</b><br><small>レースの賞金に加算されます</small>`;
   $('cnext').hidden = $('cdemo').hidden = $('cretry').hidden = true; $('cmenu').textContent = 'レースにもどる';

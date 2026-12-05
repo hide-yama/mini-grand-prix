@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="MINI GP">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<!-- MINI・グランプリ 駐車チャレンジ 更新：2026-12-05 10:50 JST（Ver.26） -->
+<!-- MINI・グランプリ 駐車チャレンジ 更新：2026-12-05 12:50 JST（Ver.27） -->
 <style>
 *{touch-action:manipulation}
 :root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
@@ -99,7 +99,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 <div id="menu">
   <h1>🅿️ 駐車<span>チャレンジ</span></h1>
   <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
-  <p class="stamp">更新：2026年12月5日 10:50（Ver.26）</p>
+  <p class="stamp">更新：2026年12月5日 12:50（Ver.27）</p>
   <p class="wallet" id="wallet"></p>
   <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
   <div id="carsel"></div>
@@ -1002,7 +1002,9 @@ $('undo').onclick = undo; $('retry').onclick = reset; $('demo').onclick = startD
 $('cam3').onclick = () => setView3d(!view3d);
 $('guide').onclick = () => { guide = !guide; $('guide').classList.toggle('sel', guide); };
 $('tip').onclick = () => say(st.lesson, 7);
-$('back').onclick = () => { if (!$('clear').hidden) return toMenu(); pause(true); };
+$('back').onclick = () => { if (!$('clear').hidden) return clearBack(); pause(true); };
+// クリア画面で「もどる」：駐車ボーナスのときは駐車のメニューへ行かず、レースにもどる（直前の押しっぱなしは無視）
+function clearBack() { if (BONUS) { if (Date.now() - (bonusClear.t || 0) > 1200) $('cmenu').click(); return; } toMenu(); }
 $('presume').onclick = () => pause(false); $('pretry').onclick = () => { pause(false); reset(); }; $('pmenu').onclick = () => { pause(false); toMenu(); }; $('cmenu').onclick = toMenu; $('cretry').onclick = reset;
 $('cnext').onclick = () => run ? play(run.list[run.idx]) : play(st.id + 1);
 function startRun(kind) {
@@ -1099,7 +1101,7 @@ function gpPoll(dt) {
   if (dir) { gp.rep -= dt; if (gp.rep <= 0) { const t = gpTargets(); if (t.length) { let i = t.indexOf(gp.focus); i = i < 0 ? (dir > 0 ? 0 : t.length - 1) : Math.max(0, Math.min(t.length - 1, i + dir)); gpFocus(t[i]); } gp.rep = gp.repFirst ? .32 : .16; gp.repFirst = false; } }
   else { gp.rep = 0; gp.repFirst = true; }
   if (hit(FACE.R)) { const t = gpTargets(); if (!t.includes(gp.focus)) gpFocus(t.find(b => /^(cnext|presume)$/.test(b.id) && !b.hidden) || t[0]); else gp.focus.click(); }
-  if (hit(FACE.D)) { if (paused) pause(false); else if (!$('clear').hidden) toMenu(); }
+  if (hit(FACE.D)) { if (paused) pause(false); else if (!$('clear').hidden) clearBack(); }
   if (gp.focus && !gpTargets().includes(gp.focus)) { const t = gpTargets(); gpFocus(!gp.focus.isConnected && t.length ? t[Math.min(gp.idx, t.length - 1)] : null); }
   gp.prev = B;
 }
@@ -1125,6 +1127,7 @@ if (BONUS) {
 }
 function bonusClear(score, ex) {
   if (BONUS_VS) clearInterval(BONUS_VS.iv);
+  bonusClear.t = Date.now();
   const money = Math.max(0, score) * 30;
   const pz = document.querySelector('#cinfo .prize'); if (pz) pz.innerHTML = `💴 駐車ボーナス <b>+¥${money.toLocaleString('ja-JP')}</b><br><small>レースの賞金に加算されます</small>`;
   $('cnext').hidden = $('cdemo').hidden = $('cretry').hidden = true; $('cmenu').textContent = 'レースにもどる';
