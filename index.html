@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 20:50（Ver.101） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 21:00（Ver.102） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 20:50（Ver.101）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 21:00（Ver.102）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -419,7 +419,7 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 // ---------------- courses ----------------
-var GEN_TALK = {"van": ["エブリイは軽バンの定番。荷室がまっ平らで、車中泊する人も多いんだ", "仕事の現場でいちばん見る軽バンだよ。丈夫で壊れにくいのがスズキのいいところさ", "ターボなしでも街乗りなら十分。荷物を積んでもへこたれないよ"], "nbox": ["N-BOXは何年も続けて売り上げ日本一の軽だよ", "燃料タンクを前の席の下に置いてるから、軽とは思えない広さなんだ", "スライドドアは子育て世代の味方。ベビーカーもひょいと積めるよ"], "hustler": ["軽なのにSUV。最低地上高が180mmあるから、雪道もキャンプも行けるよ", "丸い目と2トーンの色。遊び心のかたまりだね", "ハスラーはね、乗ってると出かけたくなる車なんだよ"], "fit": ["燃料タンクが前の席の下にあるから、後ろの席が驚くほど広いんだ", "4代目はフロントの柱が細くて、見晴らしが抜群さ", "e:HEVはほとんどモーターで走る。静かでスルスル進むよ"], "rover": ["イシゴニスの傑作さ。タイヤを四隅に置いて、小さな車体で室内を広くした", "これが元祖ゴーカートフィーリングだ。ハンドルを切ったぶんだけ曲がる", "1964年のモンテカルロ・ラリーで優勝した、小さな巨人だよ"], "cooper": ["クーパーはジョン・クーパーの名前さ。MINIを速くした男だよ", "BMWになっても、ゴーカートフィーリングはちゃんと生きてる", "5ドアなら後ろの席も使える。家族で乗るMINIだね"], "picc": ["ピカデリーはロンドンの大通りの名前さ。洒落てるだろう", "ユニオンジャックのテールランプ、後ろ姿まで抜かりないね", "赤いボディに白い屋根。これぞMINIって色の組み合わせだ"], "harrier": ["初代ハリアーが「高級クロスオーバーSUV」ってジャンルを作ったんだ", "80系は後ろのランプが横一本につながってる。夜の後ろ姿がきれいだよ", "調光パノラマルーフ、あれはしびれるね"], "sedan": ["「いつかはクラウン」…昔のCMの名文句さ", "220系はニュルブルクリンクで走りを鍛えたクラウンなんだ", "窓が6枚に見える低い屋根、クーペみたいで渋いだろう"], "vell": ["後ろの席はまるで飛行機のファーストクラスだね", "40系は顔の迫力がまた一段と増したね", "大きいからね、車庫入れだけは気をつけな"], "axela": ["ソウルレッドは何層も塗り重ねた特別な赤。光で表情が変わるんだ", "魂動デザイン。止まっていても走り出しそうな形だろう", "人馬一体ってやつさ。ハンドルを切った瞬間の気持ちよさが違う"], "ae86": ["ハチロク！ 峠の漫画で一躍有名になった、FRの名車だよ", "リトラクタブルライトはトレノの証。レビンはライトが開かないんだ", "4A-Gエンジンで後輪駆動。軽くて振り回せる、峠の申し子さ"], "roadster": ["世界にライトウェイトスポーツを思い出させた車さ", "パカッと開くリトラクタブルライト、笑った顔に見えるだろう", "世界でいちばん売れた2人乗りオープンカーとしてギネスに載ったんだ"], "beat": ["ミッドシップでオープンの軽。本田宗一郎さんが最後に見届けた一台だ", "エンジンは8,100回転で最高出力。高回転まで回して楽しむ車さ", "ゼブラ柄のシート、一度見たら忘れないね"], "jimny": ["はしご形のフレームにリジッドアクスル。小さくても本物のオフローダーだ", "納車まで1年以上待った人もいたくらいの人気さ", "世界中にファンがいる。小さいのに本気で山を登るよ"], "prius": ["60系はスポーツカーみたいに低くなった。プリウスが化けたね", "初代は世界初の量産ハイブリッド車だったんだ", "2.0Lのハイブリッドは、0-100km/hが7秒台。案外速いよ"], "carry": ["キャリイは1961年から続くロングセラー。日本の農家の相棒さ", "荷台のあおりが三方とも開く。これが便利なんだ", "軽トラはどこでも入れて、なんでも積める。最強の働き者だよ"], "fiat500": ["ルパン三世の愛車といえばチンクエチェント。色はやっぱり、あの薄い黄色だね", "カリオストロの城の追いかけっこ、覚えてるかい？ 小さな黄色い500が崖を駆け上がるんだ。こいつはその孫みたいなもんさ", "チンクエチェントはイタリア語で「500」。ルパンが乗った初代の丸い顔を、ちゃんと受け継いでるだろう"], "beetle": ["フェルディナント・ポルシェの設計で、2,100万台以上作られたんだ", "エンジンは後ろで空冷。バタバタって音がたまらないね", "ビートルは英語で「カブトムシ」。ドイツじゃ「ケーファー」って呼ぶよ"], "passo": ["ダイハツと一緒に作ったコンパクトさ。小回りがよく利くよ", "1.0Lで軽くて燃費がいい。毎日の足にちょうどいい", "パッソは「すぐそこへ」がうまい車。狭い道もへっちゃらだ"], "gtr": ["16年ぶりに復活したGT-R。グループAで29戦全勝だ", "RB26ツインターボに4WD。海の向こうじゃ「ゴジラ」と呼ばれたんだ", "丸いテールランプが4つ。スカイラインの伝統だね"], "bus": ["いすゞのエルガ、街の路線バスの顔だよ", "ノンステップで乗り降りが楽。みんなの足さ", "これでレースに出るのかい？ あんたも好きだねえ"]};
+var GEN_TALK = {"van": ["エブリイは軽バンの定番。荷室がまっ平らで、車中泊する人も多いんだ", "仕事の現場でいちばん見る軽バンだよ。丈夫で壊れにくいのがスズキのいいところさ", "ターボなしでも街乗りなら十分。荷物を積んでもへこたれないよ"], "nbox": ["N-BOXは何年も続けて売り上げ日本一の軽だよ", "燃料タンクを前の席の下に置いてるから、軽とは思えない広さなんだ", "スライドドアは子育て世代の味方。ベビーカーもひょいと積めるよ"], "hustler": ["軽なのにSUV。最低地上高が180mmあるから、雪道もキャンプも行けるよ", "丸い目と2トーンの色。遊び心のかたまりだね", "ハスラーはね、乗ってると出かけたくなる車なんだよ"], "fit": ["燃料タンクが前の席の下にあるから、後ろの席が驚くほど広いんだ", "4代目はフロントの柱が細くて、見晴らしが抜群さ", "e:HEVはほとんどモーターで走る。静かでスルスル進むよ"], "rover": ["イシゴニスの傑作さ。タイヤを四隅に置いて、小さな車体で室内を広くした", "これが元祖ゴーカートフィーリングだ。ハンドルを切ったぶんだけ曲がる", "1964年のモンテカルロ・ラリーで優勝した、小さな巨人だよ"], "cooper": ["クーパーはジョン・クーパーの名前さ。MINIを速くした男だよ", "BMWになっても、ゴーカートフィーリングはちゃんと生きてる", "5ドアなら後ろの席も使える。家族で乗るMINIだね"], "picc": ["ピカデリーはロンドンの大通りの名前さ。洒落てるだろう", "ユニオンジャックのテールランプ、後ろ姿まで抜かりないね", "赤いボディに白い屋根。これぞMINIって色の組み合わせだ"], "harrier": ["初代ハリアーが「高級クロスオーバーSUV」ってジャンルを作ったんだ", "80系は後ろのランプが横一本につながってる。夜の後ろ姿がきれいだよ", "調光パノラマルーフ、あれはしびれるね"], "sedan": ["「いつかはクラウン」…昔のCMの名文句さ", "220系はニュルブルクリンクで走りを鍛えたクラウンなんだ", "窓が6枚に見える低い屋根、クーペみたいで渋いだろう"], "vell": ["後ろの席はまるで飛行機のファーストクラスだね", "40系は顔の迫力がまた一段と増したね", "大きいからね、車庫入れだけは気をつけな"], "axela": ["ソウルレッドは何層も塗り重ねた特別な赤。光で表情が変わるんだ", "魂動デザイン。止まっていても走り出しそうな形だろう", "人馬一体ってやつさ。ハンドルを切った瞬間の気持ちよさが違う"], "ae86": ["ハチロク！ 峠の漫画で一躍有名になった、FRの名車だよ", "リトラクタブルライトはトレノの証。レビンはライトが開かないんだ", "4A-Gエンジンで後輪駆動。軽くて振り回せる、峠の申し子さ"], "roadster": ["世界にライトウェイトスポーツを思い出させた車さ", "パカッと開くリトラクタブルライト、笑った顔に見えるだろう", "世界でいちばん売れた2人乗りオープンカーとしてギネスに載ったんだ"], "beat": ["ミッドシップでオープンの軽。本田宗一郎さんが最後に見届けた一台だ", "エンジンは8,100回転で最高出力。高回転まで回して楽しむ車さ", "ゼブラ柄のシート、一度見たら忘れないね"], "jimny": ["はしご形のフレームにリジッドアクスル。小さくても本物のオフローダーだ", "納車まで1年以上待った人もいたくらいの人気さ", "世界中にファンがいる。小さいのに本気で山を登るよ"], "prius": ["60系はスポーツカーみたいに低くなった。プリウスが化けたね", "初代は世界初の量産ハイブリッド車だったんだ", "2.0Lのハイブリッドは、0-100km/hが7秒台。案外速いよ"], "carry": ["キャリイは1961年から続くロングセラー。日本の農家の相棒さ", "荷台のあおりが三方とも開く。これが便利なんだ", "軽トラはどこでも入れて、なんでも積める。最強の働き者だよ"], "fiat500": ["ルパン三世の愛車といえばチンクエチェント。色はやっぱり、あの薄い黄色だね", "カリオストロの城の追いかけっこ、覚えてるかい？ 小さな黄色い500が崖を駆け上がるんだ。こいつはその孫みたいなもんさ", "チンクエチェントはイタリア語で「500」。ルパンが乗った初代の丸い顔を、ちゃんと受け継いでるだろう"], "beetle": ["フェルディナント・ポルシェの設計で、2,100万台以上作られたんだ", "エンジンは後ろで空冷。バタバタって音がたまらないね", "ビートルは英語で「カブトムシ」。ドイツじゃ「ケーファー」って呼ぶよ"], "passo": ["ダイハツと一緒に作ったコンパクトさ。小回りがよく利くよ", "1.0Lで軽くて燃費がいい。毎日の足にちょうどいい", "パッソは「すぐそこへ」がうまい車。狭い道もへっちゃらだ"], "gtr": ["16年ぶりに復活したGT-R。グループAで29戦全勝だ", "RB26ツインターボに4WD。海の向こうじゃ「ゴジラ」と呼ばれたんだ", "丸いテールランプが4つ。スカイラインの伝統だね"],  "raleigh": ["ラレーは1887年創業、ノッティンガムの自転車屋さ。クロモリのしなる乗り心地がたまらないんだ", "ドロップハンドルは下を握れば風をよけて速く走れる。上を握ればのんびりだ", "車の中に自転車が一台。これで勝ったら伝説だね"], "bus": ["いすゞのエルガ、街の路線バスの顔だよ", "ノンステップで乗り降りが楽。みんなの足さ", "これでレースに出るのかい？ あんたも好きだねえ"]};
 const COURSES = [
   {id: 'forest', name: 'みどりの森サーキット', desc: '湖と森をめぐる平らなコース', flat: true, autumn: .12, lake: true, stand: true,
    ctrl: [[0,0,0],[0,-120,0],[15,-172,0],[60,-192,0],[110,-172,0],[130,-132,0],[112,-96,0],[82,-80,0],[74,-50,0],[100,-24,0],[150,-20,0],[185,-46,0],[205,-96,0],[250,-112,0],[290,-82,0],[296,-20,0],[270,30,0],[220,56,0],[160,62,0],[110,86,0],[60,112,0],[14,96,0],[0,50,0]]},
@@ -1266,15 +1266,24 @@ const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
 function getMoney() { try { return Math.max(0, +localStorage.getItem('mgp_money') || 0); } catch (e) { return MONEY0; } }
 let MONEY0 = 0;
 function addMoney(n) { const m = getMoney() + Math.round(n); MONEY0 = m; try { localStorage.setItem('mgp_money', String(m)); } catch (e) {} return m; }
+// 裏メニュー：ラレーのロードバイク。車屋で ◀◀▶▶◀▶◀▶ と押すと源さんが裏から出してくれる。保存しないのでリロードすると消える
+const SECRET_BIKE = {id: 'raleigh', name: 'ラレー ロードバイク（ドロップハンドル）', price: 98000, note: '英国の老舗ラレーのクロモリ・ロードバイク。人力・約0.3馬力・約10kg。乗り手つき', model: 'raleigh', start: .97, spd: .66, hand: 1.2, mass: .3, size: .62, cam: [-3.0, -1.3], blob: [.32, .42],
+  trait: '裏メニュー。最高速は低いけど、出だしと小回りは一級品。リロードすると消える', colors: [['クラブグリーン', 0x1d4a36, 0xefe6cc], ['ブラック', 0x16171a, 0xd4a948], ['シルバー', 0xb9bcc0, 0x1d3a6a], ['ブリティッシュレッド', 0x8e1c1f, 0xefe6cc]]};
+function addSecretBike() {
+  if (MODELS.includes(SECRET_BIKE)) return false;
+  const mi = MODELS.length; MODELS.push(SECRET_BIKE);
+  SECRET_BIKE.colors.forEach(([cname, body, roof], i) => { const c = Object.assign({}, SECRET_BIKE, {id: i ? 'raleigh_' + i : 'raleigh', grp: mi, ci: i, cname, body, roof}); delete c.colors; SECRET_BIKE.colors[i].car = c; GARAGE.push(c); OWNED.push(c.id); });
+  return true;
+}
 let OWNED = ['van'];
-try { const o = JSON.parse(localStorage.getItem('mgp_owned') || 'null'); if (Array.isArray(o) && o.length) OWNED = o; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem('mgp_owned') || 'null'); if (Array.isArray(o) && o.length) OWNED = o.filter(x => !/^raleigh/.test(x)); } catch (e) {}
 const owns = c => OWNED.includes(c.id);
 // 対戦とタイムアタックでは、持っていない車・色も自由に選べる
 const usable = c => mode === 'vs' || mode === 'ta' || owns(c);
 function ownedFallback() { if (owns(myCar)) return; let c = null; try { const id = localStorage.getItem('mgp_car'); c = GARAGE.find(x => x.id === id && owns(x)); } catch (e) {} selectCar(c || GARAGE.find(owns) || GARAGE[0], true); }
 function buyCar(c) {
   if (owns(c) || getMoney() < c.price) return false;
-  addMoney(-c.price); OWNED.push(c.id); try { localStorage.setItem('mgp_owned', JSON.stringify(OWNED)); } catch (e) {}
+  addMoney(-c.price); OWNED.push(c.id); try { localStorage.setItem('mgp_owned', JSON.stringify(OWNED.filter(x => !/^raleigh/.test(x)))); } catch (e) {}
   return true;
 }
 let myCar = GARAGE[0];
@@ -1292,13 +1301,14 @@ const tuneOf = c => { const t = TUNE[c.id]; return Array.isArray(t) && t.length 
 function saveTune() { try { localStorage.setItem('mgp_tune', JSON.stringify(TUNE)); } catch (e) {} }
 function tunedStats(c, lv) {
   const [e, t, ti, su, l] = lv || [0, 0, 0, 0, 0];
-  return {start: c.start + .08 * t + .02 * l, spd: c.spd + .075 * e + .02 * l, hand: c.hand + .07 * ti + .02 * l,
+  let spd = c.spd + .075 * e + .02 * l; try { if (mode === 'vs') spd = 1 + (spd - 1) * .12; } catch (er) {}   // 対戦では最高速をほぼそろえる（いろんな車を使ってほしい）
+  return {start: c.start + .08 * t + .02 * l, spd, hand: c.hand + .07 * ti + .02 * l,
     rough: !!c.rough || su >= 2, offB: su * 1.6, mass: (c.mass || 1) * (1 - .05 * l), susp: su};
 }
 const tuneActive = () => mode !== 'vs' || VS.tuneOn;
 let PSKEY = '', PS = null;
 function playerStats() {
-  const lv = tuneActive() ? tuneOf(myCar) : null, k = myCar.id + ':' + (lv ? lv.join('') : '-');
+  const lv = tuneActive() ? tuneOf(myCar) : null, k = myCar.id + ':' + (lv ? lv.join('') : '-') + ':' + mode;
   if (k !== PSKEY) { PSKEY = k; PS = tunedStats(myCar, lv); }
   return PS;
 }
@@ -1333,8 +1343,36 @@ function applyTuneLook(model, lv) {
   }
 }
 function rivalName(r, m) { return CARNAME[m || (r.tiers || [])[diff] || r.model]; }
-const CARNAME = {passo: 'パッソ', beetle: 'ビートル', fiat500: 'チンクエチェント', carry: '軽トラ', prius: 'プリウス', jimny: 'ジムニー', beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
+const CARNAME = {raleigh: 'ロードバイク', passo: 'パッソ', beetle: 'ビートル', fiat500: 'チンクエチェント', carry: '軽トラ', prius: 'プリウス', jimny: 'ジムニー', beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
 const SHAPED = {van: makeVanModel, sedan: makeSedanModel, vell: makeVellModel, bus: makeBusModel, kei: makeKeiModel, hatch: makeHatchModel, coupe: makeCoupeModel, suv: makeSuvModel, hustler: makeHustlerModel, gtr: makeGtrModel};
+// ---- ロードバイクの乗り手の脚（ペダルに合わせて2本の骨で曲げる） ----
+const BIKE = {bx: -.08, by: .27, cr: .17, hx: -.305, hy: 1.0, A: .47, B: .475};
+function bikeLegs(m) {
+  const cr = m.getObjectByName('Crank'); if (!cr) return;
+  const lin = h => new T.Color(h).convertSRGBToLinear();
+  const mS = new T.MeshStandardMaterial({color: lin(0x111216), roughness: .6}), mK = new T.MeshStandardMaterial({color: lin(0xe0b48f), roughness: .6}), mF = new T.MeshStandardMaterial({color: lin(0xf2f0ea), roughness: .5});
+  mS.name = 'Shorts'; mK.name = 'Skin'; mF.name = 'Shoe';
+  const bone = (L, r0, r1, mat) => { const g = new T.CylinderGeometry(r1, r0, L, 10); g.rotateZ(-Math.PI / 2); g.translate(L / 2, 0, 0); const o = new T.Mesh(g, mat); o.castShadow = true; return o; };
+  const legs = [];
+  for (const sd of [1, -1]) {
+    const th = bone(BIKE.A, .068, .05, mS), sh = bone(BIKE.B, .046, .032, mK), kn = new T.Mesh(new T.SphereGeometry(.05, 10, 8), mS);
+    const ft = new T.Mesh(new T.BoxGeometry(.24, .07, .08), mF); ft.castShadow = true;
+    th.position.set(BIKE.hx, BIKE.hy, sd * .09); m.add(th, sh, kn, ft);
+    legs.push({th, sh, kn, ft, z: sd * .09, zf: sd * .125, a0: sd > 0 ? 0 : Math.PI});
+  }
+  m.userData.bike = {cr, legs}; bikePose(m.userData.bike, 0);
+}
+function bikePose(b, th) {
+  b.cr.rotation.z = th; const {bx, by, cr, hx, hy, A, B} = BIKE;
+  for (const L of b.legs) {
+    const a = L.a0 + th, px = bx + cr * Math.cos(a), py = by + cr * Math.sin(a) + .05;
+    const dx = px - hx, dy = py - hy, d = Math.min(Math.hypot(dx, dy), A + B - .003), base = Math.atan2(dy, dx);
+    const al = Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d)))), k1 = base + al, k2 = base - al, ka = Math.cos(k1) > Math.cos(k2) ? k1 : k2;
+    const kx = hx + A * Math.cos(ka), ky = hy + A * Math.sin(ka);
+    L.th.rotation.z = ka; L.kn.position.set(kx, ky, (L.z + L.zf) / 2); L.sh.position.set(kx, ky, (L.z + L.zf) / 2); L.sh.rotation.z = Math.atan2(py - ky, px - kx);
+    L.ft.position.set(px + .035, py - .03, L.zf);
+  }
+}
 function buildModel(id) {
   if (id === 'vell' && vellTemplate) return vellTemplate.clone(true);   // Blender model (40系, 2026-12-03)
   if (id === 'hustler' && husTemplate) return husTemplate.clone(true);   // Blender model (2代目, 2026-12-04)
@@ -1344,7 +1382,7 @@ function buildModel(id) {
   if (id === 'sedan' && crownTemplate) return crownTemplate.clone(true);   // Blender model (クラウン 220系, 2026-12-04)
   if (id === 'gtr' && gtrTemplate) return gtrTemplate.clone(true);   // Blender model (スカイラインGT-R R32, 2026-12-04)
   if (id === 'axela' && axelaTemplate) return axelaTemplate.clone(true);   // Blender model (アクセラスポーツ BM型, 2026-12-04)
-  if (XT && XT[id]) return XT[id].clone(true);   // Blender models added later (AE86 など)
+  if (XT && XT[id]) { const m = XT[id].clone(true); if (id === 'raleigh') bikeLegs(m); return m; }   // Blender models added later (AE86 など)
   if (id === 'bus' && busTemplate) return busTemplate.clone(true);   // Blender model (いすゞ エルガ, 2026-12-04)
   return SHAPED[id] ? SHAPED[id]() : (id === 'rover' && roverTemplate ? roverTemplate : carTemplate).clone(true);
 }
@@ -1465,7 +1503,7 @@ function makeCar(spec, i) {
   if (spec.col) spec.name = rivalName(spec, mid);
   const mats = paintModel(model, spec);
   applyTuneLook(model, spec.player ? (tuneActive() ? tuneOf(myCar) : null) : spec.tl);
-  model.rotation.y = Math.PI / 2;
+  model.rotation.y = Math.PI / 2; if (model.userData.bike) model.rotation.order = 'YXZ';
   const wheels = {};
   model.traverse(o => { if (/^Wheel_/.test(o.name)) { o.rotation.order = 'YZX'; wheels[o.name.slice(6)] = o; } });
   // simple blob shadow for distant cars/readability
@@ -1483,7 +1521,7 @@ function makeCar(spec, i) {
     const tag = new T.Sprite(new T.SpriteMaterial({map: tex, depthWrite: false, transparent: true}));
     tag.scale.set(5.1, .85, 1); tag.position.y = 2.5; g.add(tag); var nameTag = tag;
   }
-  return {spec, modelId: mid, bubble, fuel: 0, magnet: 0, shield: 0, tag: nameTag, roll: 0, ahead: null, g, model, wheels, mats, i, blob, vy: 0, air: false, pitch: 0, gy: 0, onSC: false, pos: new T.Vector3(), h: 0, v: 0, slip: 0, steerVis: 0, wheelRot: 0,
+  return {spec, modelId: mid, bike: model.userData.bike || null, bubble, fuel: 0, magnet: 0, shield: 0, tag: nameTag, roll: 0, ahead: null, g, model, wheels, mats, i, blob, vy: 0, air: false, pitch: 0, gy: 0, onSC: false, pos: new T.Vector3(), h: 0, v: 0, slip: 0, steerVis: 0, wheelRot: 0,
     idx: 0, lap: 0, done: false, finishT: 0, item: null, itemT: 0, boost: 0, spin: 0, drifting: false, driftDir: 0, driftCharge: 0,
     lane: (Math.random() - .5) * 8, laneT: 0, skill: .93 + Math.random() * .06, wrong: 0, lastBoxT: 0, oilImmune: 0};
 }
@@ -4537,6 +4575,7 @@ function syncCar(c, dt) {
   c.g.rotation.y = c.h + c.slip;
   c.model.rotation.z = -c.steerVis * Math.min(1, c.v / 30) * .035;  // body roll
   c.wheelRot += c.v * dt / .302;
+  if (c.bike) { c.model.rotation.z = 0; c.model.rotation.x = -c.steerVis * Math.min(1, c.v / 12) * .32; bikePose(c.bike, -c.wheelRot / 2.6); }
   for (const k in c.wheels) {
     const w = c.wheels[k];
     w.rotation.z = -c.wheelRot;
@@ -4798,7 +4837,7 @@ function pitEnd() {
 }
 // ---- ゴール後の駐車ボーナス：いつもの駐車チャレンジからランダムで1ステージ（parking.html を上に重ねる） ----
 const PB = {on: false, el: null};
-const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc', jimny: 'van', prius: 'picc', carry: 'van', fiat500: 'picc', beetle: 'picc', passo: 'picc'};
+const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc', jimny: 'van', prius: 'picc', carry: 'van', fiat500: 'picc', beetle: 'picc', passo: 'picc', raleigh: 'picc'};
 // 駐車ボーナスの間は、レースの音（エンジン・音楽・タイヤ）を完全に止める
 function pbAudio(stop) {
   const a = audio; if (!a.ctx) return;
@@ -5439,7 +5478,17 @@ function drawGarage() {
   const slot = $('garage').querySelector('.gpv'); if (slot && !(window.SHOP && SHOP.on)) slot.appendChild(PV.show(c, false, lv));
   if (window.SHOP && SHOP.on && mode === 'shop') SHOP.setCar(c, lv);
 }
+const SECRET_SEQ = 'LLRRLRLR'; let secretKeys = '', secretT = 0;
+function secretPress(k) {
+  if (mode !== 'shop') return; const now = performance.now(); if (now - secretT > 2500) secretKeys = ''; secretT = now;
+  secretKeys = (secretKeys + k).slice(-SECRET_SEQ.length);
+  if (secretKeys !== SECRET_SEQ) return; secretKeys = '';
+  const fresh = addSecretBike(); try { audio.beep(660, .1, 'triangle', .06); setTimeout(() => audio.beep(990, .16, 'triangle', .06), 120); } catch (e) {}
+  carView = MODELS.indexOf(SECRET_BIKE); colView = 0; buyAsk = false; selectCar(viewedCar(), true); drawGarage();
+  if (window.SHOP && SHOP.on) SHOP.say(fresh ? '…おっと、その合図を知ってるとは。ちょっと待ってな。裏にとっておきがあるんだ。英国ラレーのロードバイク、持っていきな' : 'ラレーならそこにあるよ。気をつけて乗りな', 0);
+}
 function viewCar(i) {
+  if (i === carView - 1) secretPress('L'); else if (i === carView + 1) secretPress('R');
   carView = (i + MODELS.length) % MODELS.length; buyAsk = false;
   const m = MODELS[carView], o = m.colors.findIndex(k => k.car === myCar), f = m.colors.findIndex(k => owns(k.car));
   colView = o >= 0 ? o : f >= 0 ? f : 0;
@@ -5785,7 +5834,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json'}, XT = {};
+var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', raleigh: 'raleigh_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
@@ -6293,7 +6342,7 @@ function vsStart() {
   vsClearCars();
   for (const r of VS.roster) if (r.slot !== VS.me) {
     const o = vsCarOf(r.slot);
-    const c = makeCar({name: 'P' + (r.slot + 1) + '（' + o.name + '）', body: o.body, roof: o.roof, model: o.model, mid: MODELS[o.grp].id, size: o.size, mass: o.mass, tl: VS.tuneOn ? r.tl : null}, 1);
+    const c = makeCar({name: 'P' + (r.slot + 1) + '（' + o.name + '）', body: o.body, roof: o.roof, model: o.model, mid: (MODELS[o.grp] || SECRET_BIKE).id, size: o.size, mass: o.mass, tl: VS.tuneOn ? r.tl : null}, 1);
     c.remote = true; c.slot = r.slot; VS.cars[r.slot] = c;
   }
   $('restart').hidden = true; $('again').disabled = false;
