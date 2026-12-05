@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 14:05（Ver.82） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 16:30（Ver.83） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -295,7 +295,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 14:05（Ver.82）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 16:30（Ver.83）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -412,6 +412,9 @@ const COURSES = [
   {id: 'park', name: 'おとぎの国パレード', desc: '夜のテーマパーク。お城・メリーゴーラウンド・観覧車、花火の下で光るパレードの山車を抜いていく', flat: true, night: true, park: true, sigs: [],
    castle: [-5, -315], fountain: [40, -290], carousel: [-115, -300], wheel: [-95, -195], teacup: [-75, -95], main: [0, -15, 0, -200], gate: [-45, 68],
    ctrl: [[0,0,0],[0,-60,0],[0,-130,0],[0,-200,0],[22,-238,0],[62,-262,0],[80,-300,0],[68,-345,0],[32,-374,0],[-20,-382,0],[-70,-376,0],[-130,-386,0],[-182,-362,0],[-208,-315,0],[-202,-262,0],[-172,-222,0],[-170,-170,0],[-205,-130,0],[-215,-80,0],[-190,-35,0],[-140,-10,0],[-112,30,0],[-82,62,0],[-40,70,0],[-8,45,0]]},
+  {id: 'snow', name: '雪の峠スキー場', desc: '雪の山道を登って下る。リフトとロッジ、かまくら。青く光る凍った路面はよくすべる', autumn: 0, snow: true, sigs: [],
+   lodge: [-48, 10, Math.PI / 2], lift: [-60, -30, -95, -230], kamakura: [.18, .42, .74], ice: [[.5, .6], [.82, .87]],
+   ctrl: [[0,0,0],[0,-80,2],[10,-140,6],[45,-175,10],[95,-180,13],[130,-155,15],[125,-115,17],[90,-95,19],[70,-60,21],[95,-25,23],[150,-15,25],[200,-40,26],[225,-90,26],[260,-120,24],[300,-105,21],[315,-60,18],[300,-10,15],[260,25,12],[210,40,9],[160,60,6],[110,90,4],[60,100,2],[20,80,0],[0,40,0]]},
 ];
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
@@ -636,7 +639,7 @@ function buildCourse(def) {
       pa.setXYZ(i, x, terrainH(x, z), z); uv.setXY(i, x / 17, z / 17);
     }
     g.computeVertexNormals();
-    const tex = grassTex.clone(); tex.needsUpdate = true; tex.repeat.set(1, 1);
+    const tex = (def.snow ? snowTex : grassTex).clone(); tex.needsUpdate = true; tex.repeat.set(1, 1);
     const terr = new T.Mesh(g, new T.MeshStandardMaterial({map: tex, roughness: 1})); terr.receiveShadow = true; world.add(terr);
   }
   // ---- road ----
@@ -644,8 +647,8 @@ function buildCourse(def) {
   if (!def.city && !def.hw && !def.park) {
   ribbon(-HALF - 1.4, -HALF, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(HALF, HALF + 1.4, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
-  ribbon(-HALF - 7, -HALF - 1.4, .01, new T.MeshStandardMaterial({color: 0x8f8266, roughness: 1}), 10);
-  ribbon(HALF + 1.4, HALF + 7, .01, new T.MeshStandardMaterial({color: 0x8f8266, roughness: 1}), 10);
+  ribbon(-HALF - 7, -HALF - 1.4, .01, new T.MeshStandardMaterial({color: def.snow ? 0xdfe6ee : 0x8f8266, roughness: 1}), 10);
+  ribbon(HALF + 1.4, HALF + 7, .01, new T.MeshStandardMaterial({color: def.snow ? 0xdfe6ee : 0x8f8266, roughness: 1}), 10);
   }
   if (SC) strip(SC.p, SC.s, SC.d, false, -4.2, 4.2, .045, new T.MeshStandardMaterial({map: dirtTex, roughness: 1}), 14);
   if (def._ramp) {
@@ -709,7 +712,7 @@ function buildCourse(def) {
     const s = rnd(.8, 1.7), ry = rnd(0, 6);
     put(c1, k, x, y + (2 + 2.1) * s, z, s, ry); put(c2, k, x, y + (2 + 4.6) * s, z, s, ry); put(tr1, k, x, y + 1.1 * s, z, s);
     const col = new T.Color().setHSL(rnd(.29, .36), rnd(.35, .55), rnd(.16, .26));
-    c1.setColorAt(k, col); c2.setColorAt(k, col.clone().offsetHSL(0, 0, .03));
+    c1.setColorAt(k, col); c2.setColorAt(k, def.snow ? new T.Color(0xf2f6fa) : col.clone().offsetHSL(0, 0, .03));
   });
   const blobG = new T.IcosahedronGeometry(2.3, 0);
   const b1 = new T.InstancedMesh(blobG, leafA, broad.length), b2 = new T.InstancedMesh(blobG, leafA, broad.length);
@@ -720,11 +723,12 @@ function buildCourse(def) {
     const autumn = Math.random() < def.autumn, r = Math.random();
     const col = autumn ? (r < .45 ? new T.Color().setHSL(rnd(.0, .03), .75, .42) : r < .8 ? new T.Color().setHSL(rnd(.05, .09), .8, .47) : new T.Color().setHSL(rnd(.11, .14), .8, .5))
                        : new T.Color().setHSL(rnd(.22, .3), rnd(.4, .6), rnd(.24, .34));
-    b1.setColorAt(k, col); b2.setColorAt(k, col.clone().offsetHSL(0, 0, .05));
+    if (def.snow) { col.setHSL(.58, .15, rnd(.7, .86)); }
+    b1.setColorAt(k, col); b2.setColorAt(k, def.snow ? new T.Color(0xf6f9fc) : col.clone().offsetHSL(0, 0, .05));
   });
   for (const im of [c1, c2, tr1, b1, b2]) { im.castShadow = true; world.add(im); }
   const bushG = new T.IcosahedronGeometry(1, 0), rockG = new T.DodecahedronGeometry(1, 0), flowerG = new T.BoxGeometry(.28, .28, .28);
-  const NB = 520, NR = def.flat ? 140 : 260, NF = 2600;
+  const NB = def.snow ? 200 : 520, NR = def.flat ? 140 : 260, NF = def.snow ? 0 : 2600;
   const bush = new T.InstancedMesh(bushG, leafA, NB), rock = new T.InstancedMesh(rockG, new T.MeshStandardMaterial({color: 0x8c8a86, roughness: .95, flatShading: true}), NR);
   const flower = new T.InstancedMesh(flowerG, new T.MeshStandardMaterial({color: 0xffffff, roughness: .8}), NF);
   const edge = (minD, maxD) => {
@@ -735,6 +739,7 @@ function buildCourse(def) {
     }
   };
   for (let k = 0; k < NB; k++) { const [x, z] = edge(7.5, 20); const s = rnd(.6, 1.5); put(bush, k, x, terrainH(x, z) + .4 * s, z, s, rnd(0, 6), .7); bush.setColorAt(k, Math.random() < def.autumn * .5 ? new T.Color().setHSL(rnd(.02, .08), .7, .38) : new T.Color().setHSL(rnd(.24, .32), .5, rnd(.2, .3))); }
+  if (def.snow) for (let k = 0; k < NB; k++) bush.setColorAt(k, new T.Color(0xf0f4f8));
   for (let k = 0; k < NR; k++) { const [x, z] = edge(8, 40); const s = rnd(.4, def.flat ? 1.6 : 2.4); put(rock, k, x, terrainH(x, z) + .2 * s, z, s, rnd(0, 6), .6); }
   const FC = def.flat ? [0xffffff, 0xfff176, 0xff8fb1, 0xb39ddb, 0xffb74d] : [0xffffff, 0xfff176, 0xffb74d, 0xd84315, 0xb39ddb];
   for (let k = 0; k < NF; k++) {
@@ -793,6 +798,7 @@ function buildCourse(def) {
     const cap = new T.Mesh(new T.ConeGeometry(32, hgt * .28, 6), snowM); cap.position.set(m.position.x, hgt - 10 - hgt * .14, m.position.z); world.add(cap);
   }
   }
+  if (def.snow) { try { buildSnow(def); } catch (e) { console.error(e); } } else { ICE = []; SNOWFX = null; }
   // ---- item boxes ----
   const fr = SC ? [.07, (SC.si - 60 / SEG) / N, .66] : [.2, .47, .74];
   for (const f of fr) {
@@ -804,7 +810,7 @@ function buildCourse(def) {
     }
   }
   convertColors(world);
-  try { setNight(!!def.night); if (def.park) { scene.background = new T.Color(0x140c34); scene.fog.color.set(0x1c1240); scene.fog.near = 120; scene.fog.far = 900; hemiL.color.set(0x7a6ad0); hemiL.groundColor.set(0x1a1420); hemiL.intensity = .55; sun.color.set(0xc0b0ff); sun.intensity = .45; } } catch (e) {}
+  try { setNight(!!def.night); if (def.snow) { scene.background = new T.Color(0xc9d6e2); scene.fog.color.set(0xd6e0ea); scene.fog.near = 60; scene.fog.far = 480; hemiL.color.set(0xeef4ff); hemiL.groundColor.set(0xb8c4d0); hemiL.intensity = .65; sun.color.set(0xf0f4ff); sun.intensity = .9; } if (def.park) { scene.background = new T.Color(0x140c34); scene.fog.color.set(0x1c1240); scene.fog.near = 120; scene.fog.far = 900; hemiL.color.set(0x7a6ad0); hemiL.groundColor.set(0x1a1420); hemiL.intensity = .55; sun.color.set(0xc0b0ff); sun.intensity = .45; } } catch (e) {}
 }
 // hex colours above are sRGB, renderer works in linear
 const CONVERTED = new WeakSet();
@@ -2966,6 +2972,88 @@ function draftTick(c, dt) {
     if (c.draft < .05) c.draftTold = false;
   }
 }
+// ================= ❄ 雪の峠スキー場（雪の山道・リフト・ロッジ・かまくら・雪だるま・凍った路面・雪が降る） =================
+const snowTex = canvasTex(256, 256, (g, w, h) => {
+  noise(g, w, h, '#e9eef4', 14, 9000);
+  for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(170,190,215,.18)'; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 0, 7); g.fill(); }
+}, true);
+const iceTex = canvasTex(128, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(190,225,255,.15)'); gr.addColorStop(.5, 'rgba(210,240,255,.55)'); gr.addColorStop(1, 'rgba(190,225,255,.15)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 30; i++) { g.lineWidth = Math.random() * 2; g.beginPath(); const x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 40, y + Math.random() * 60); g.stroke(); }
+}, true);
+var ICE = [], SNOWFX = null;
+const onIce = c => ICE.some(([a, b]) => c.idx >= a && c.idx <= b);
+function buildSnow(def) {
+  const R = rngOf(2412), rnd = (a, b) => a + R() * (b - a);
+  const std = (color, o) => new T.MeshStandardMaterial(Object.assign({color, roughness: .8}, o || {}));
+  const at = (x, z) => terrainH(x, z);
+  // 凍った区間（青白く光る路面）
+  ICE = (def.ice || []).map(([f0, f1]) => [Math.floor(f0 * N), Math.floor(f1 * N)]);
+  for (const [a, b] of ICE) {
+    const idx = []; for (let i = a; i <= b; i++) idx.push(i % N);
+    strip(idx.map(i => P[i]), idx.map(i => SIDE[i]), idx.map((_, k) => k * SEG), false, -HALF + .2, HALF - .2, .05, new T.MeshStandardMaterial({map: iceTex, transparent: true, roughness: .05, metalness: .3, depthWrite: false}), 12);
+    const j = (a - Math.round(60 / SEG) + N) % N, sg = textPlane('凍結注意', '#1a5fb4', '#ffffff', 5, 1.4); sg.material.side = T.FrontSide;
+    for (const sd of [-1, 1]) { const g = new T.Group(), p = P[j].clone().addScaledVector(SIDE[j], sd * (HALF + 3)); g.position.set(p.x, at(p.x, p.z), p.z); g.rotation.y = hdg(j); world.add(g);
+      const post = new T.Mesh(new T.CylinderGeometry(.1, .1, 3, 6), std(0x888888)); post.position.y = 1.5; g.add(post); const s2 = sg.clone(); s2.position.y = 3.2; g.add(s2); }
+  }
+  // 道の両わきの雪の壁（除雪のあと）
+  const bankM = std(0xf4f8fc, {roughness: .95});
+  for (const sd of [-1, 1]) { ribbon(sd > 0 ? HALF + 1.4 : -HALF - 3.2, sd > 0 ? HALF + 3.2 : -HALF - 1.4, .55, bankM, 6); }
+  // ロッジ（スタートの横）
+  const L = def.lodge, lg = new T.Group(); lg.position.set(L[0], at(L[0], L[1]), L[1]); lg.rotation.y = L[2] || 0; world.add(lg);
+  const wood = std(0x7a4a2a), roofS = std(0xf6f9ff, {roughness: .9});
+  const body = new T.Mesh(new T.BoxGeometry(22, 8, 14), wood); body.position.y = 4; body.castShadow = true; lg.add(body);
+  const roof = new T.Mesh(new T.CylinderGeometry(.01, 12.5, 7, 4, 1), roofS); roof.rotation.y = Math.PI / 4; roof.scale.set(1.25, 1, .8); roof.position.y = 11.5; lg.add(roof);
+  for (let k = -2; k <= 2; k++) { const w = new T.Mesh(new T.PlaneGeometry(2.4, 2.2), new T.MeshBasicMaterial({color: 0xffc46a})); w.position.set(k * 4, 4.5, 7.02); lg.add(w); }
+  const ch = new T.Mesh(new T.BoxGeometry(1.6, 6, 1.6), std(0x8a8480)); ch.position.set(6, 13, 0); lg.add(ch);
+  const ls = textPlane('ゆきやま ロッジ', '#7a2a1a', '#fff4dc', 9, 1.4); ls.material.side = T.FrontSide; ls.position.set(0, 7.3, 7.05); lg.add(ls);
+  // スキーリフト（動くいす）
+  const [lx0, lz0, lx1, lz1] = def.lift, y0 = at(lx0, lz0), y1 = at(lx1, lz1) + 40, n = 9, towers = [];
+  const towM = std(0x9aa3ad, {metalness: .5, roughness: .5});
+  for (let k = 0; k <= n; k++) { const u = k / n, x = lx0 + (lx1 - lx0) * u, z = lz0 + (lz1 - lz0) * u, gy = at(x, z) + u * 40, top = gy + 9;
+    const t = new T.Mesh(new T.CylinderGeometry(.35, .5, top - at(x, z), 8), towM); t.position.set(x, (top + at(x, z)) / 2, z); world.add(t);
+    const arm = new T.Mesh(new T.BoxGeometry(5, .4, .4), towM); arm.position.set(x, top, z); arm.rotation.y = Math.atan2(lx1 - lx0, lz1 - lz0) + Math.PI / 2; world.add(arm); towers.push(new T.Vector3(x, top, z)); }
+  // 斜面（リフトの下はゲレンデ）
+  const slope = new T.Mesh(new T.PlaneGeometry(40, Math.hypot(lx1 - lx0, lz1 - lz0) + 20), std(0xffffff, {roughness: .9}));
+  slope.position.set((lx0 + lx1) / 2, (y0 + y1 - 40) / 2 + 20 - 9.5, (lz0 + lz1) / 2); slope.rotation.order = 'YXZ'; slope.rotation.y = Math.atan2(lx1 - lx0, lz1 - lz0); slope.rotation.x = -Math.PI / 2 + Math.atan2(40, Math.hypot(lx1 - lx0, lz1 - lz0)); world.add(slope);
+  const chairs = []; const chairM = std(0xd8301c);
+  for (let k = 0; k < 18; k++) { const c = new T.Group(); const seat = new T.Mesh(new T.BoxGeometry(1.8, .3, .9), chairM); c.add(seat); const back = new T.Mesh(new T.BoxGeometry(1.8, 1, .15), chairM); back.position.set(0, .6, -.4); c.add(back);
+    const bar = new T.Mesh(new T.CylinderGeometry(.04, .04, 2.6, 4), towM); bar.position.y = 1.4; c.add(bar); world.add(c); chairs.push({c, u: k / 18}); }
+  // かまくら・雪だるま
+  const snowM = std(0xffffff, {roughness: .85}), glowWin = new T.MeshBasicMaterial({color: 0xffb860});
+  for (const f of def.kamakura || []) { const i = Math.floor(f * N), sd = (i % 2) ? 1 : -1, p = P[i].clone().addScaledVector(SIDE[i], sd * (HALF + 9)), y = at(p.x, p.z);
+    const d = new T.Mesh(new T.SphereGeometry(3.2, 20, 12, 0, 6.283, 0, Math.PI / 2), snowM); d.position.set(p.x, y, p.z); d.castShadow = true; world.add(d);
+    const door = new T.Mesh(new T.CircleGeometry(1.1, 16, 0, Math.PI), glowWin); door.position.set(p.x - SIDE[i].x * sd * 3.15, y, p.z - SIDE[i].z * sd * 3.15); door.rotation.y = Math.atan2(-SIDE[i].x * sd, -SIDE[i].z * sd); world.add(door);
+    const gl = glowSprite(0xffa040, 5, .5); gl.position.set(door.position.x, y + .8, door.position.z); world.add(gl); }
+  for (let k = 0; k < 14; k++) { const i = Math.floor(R() * N), sd = R() < .5 ? -1 : 1, p = P[i].clone().addScaledVector(SIDE[i], sd * (HALF + rnd(4, 7))), y = at(p.x, p.z);
+    if (ICE.some(([a, b]) => i > a - 30 && i < b + 30)) continue;
+    const g = new T.Group(); g.position.set(p.x, y, p.z); g.rotation.y = hdg(i) + (sd > 0 ? -1 : 1) * Math.PI / 2; world.add(g);
+    const b1 = new T.Mesh(new T.SphereGeometry(1, 14, 10), snowM); b1.position.y = .9; g.add(b1); const b2 = new T.Mesh(new T.SphereGeometry(.7, 14, 10), snowM); b2.position.y = 2.2; g.add(b2);
+    const nose = new T.Mesh(new T.ConeGeometry(.12, .6, 8), std(0xff7a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.2, .75); g.add(nose);
+    for (const s of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(.08, 6, 4), std(0x111111)); e.position.set(s * .22, 2.42, .62); g.add(e); }
+    const hat = new T.Mesh(new T.CylinderGeometry(.55, .6, .5, 12), std([0xd8301c, 0x2050c0, 0x20a050][k % 3])); hat.position.y = 2.95; g.add(hat);
+    const sc = new T.Mesh(new T.TorusGeometry(.55, .12, 6, 14), std([0x2050c0, 0xd8301c, 0xffc020][k % 3])); sc.rotation.x = Math.PI / 2; sc.position.y = 1.65; g.add(sc); }
+  // 降る雪
+  const NS = 1400, pos = new Float32Array(NS * 3); for (let k = 0; k < NS * 3; k++) pos[k] = (Math.random() - .5) * 120;
+  const sg2 = new T.BufferGeometry(); sg2.setAttribute('position', new T.BufferAttribute(pos, 3));
+  const flakes = new T.Points(sg2, new T.PointsMaterial({size: .35, map: glowTex, color: 0xffffff, transparent: true, depthWrite: false, opacity: .9})); flakes.frustumCulled = false; world.add(flakes);
+  SNOWFX = {flakes, chairs, towers, wob: Array.from({length: NS}, () => Math.random() * 6.283)};
+}
+function updateSnow(dt) {
+  if (!SNOWFX) return;
+  const a = SNOWFX.flakes.geometry.attributes.position, arr = a.array, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, t = performance.now() / 1000;
+  for (let k = 0; k < arr.length; k += 3) {
+    arr[k + 1] -= dt * 2.6; arr[k] += Math.sin(t + SNOWFX.wob[k / 3]) * dt * .6;
+    const dx = arr[k] - cx, dy = arr[k + 1] - cy, dz = arr[k + 2] - cz;
+    if (dy < -15) arr[k + 1] += 50; if (dy > 35) arr[k + 1] -= 50;
+    if (dx > 60) arr[k] -= 120; if (dx < -60) arr[k] += 120; if (dz > 60) arr[k + 2] -= 120; if (dz < -60) arr[k + 2] += 120;
+  }
+  a.needsUpdate = true;
+  const T0 = SNOWFX.towers, L = T0.length - 1;
+  for (const ch of SNOWFX.chairs) { ch.u = (ch.u + dt * .012) % 1; const up = ch.u < .5, u = up ? ch.u * 2 : 2 - ch.u * 2, f = u * L, k = Math.min(L - 1, Math.floor(f)), r = f - k;
+    const p = T0[k].clone().lerp(T0[k + 1], r); const side = new T.Vector3(T0[L].z - T0[0].z, 0, -(T0[L].x - T0[0].x)).normalize().multiplyScalar(up ? 2.2 : -2.2);
+    ch.c.position.set(p.x + side.x, p.y - 2.8, p.z + side.z); ch.c.rotation.y = Math.atan2(T0[L].x - T0[0].x, T0[L].z - T0[0].z) + (up ? Math.PI : 0); }
+}
 // ================= 🏰 おとぎの国パレード（夜のテーマパーク・お城・噴水・メリーゴーラウンド・観覧車・パレードの山車・花火） =================
 const parkRoadTex = canvasTex(256, 512, (g, w, h) => {
   g.fillStyle = '#4a3f44'; g.fillRect(0, 0, w, h);
@@ -3773,6 +3861,7 @@ function physics(c, inp, dt) {
       }
     }
     if (c.rain > 0) { yaw *= .6; c.slip += Math.sin(raceT * 6 + c.idx) * .25 * dt; }
+    if (ICE.length && !c.air && onIce(c)) { yaw *= .55; c.slip += (Math.sin(raceT * 3.1 + c.idx) * .5 + inp.steer * .6) * dt; if (c === player && !c.iceTold) { c.iceTold = true; toast('❄ 路面凍結！ハンドルはゆっくり'); } } else if (c.iceTold && !onIce(c)) c.iceTold = false;
     c.h += yaw * dt;
     // tyre scrub: cornering harder than the car's grip bleeds speed (poor handling = more scrub)
     if (ST && !c.air && !c.drifting) { const lat = Math.abs(yaw * c.v), G = 9 * hd * hd; if (lat > G * .6) c.v -= (lat - G * .6) * .55 * dt; }
@@ -4387,7 +4476,7 @@ function prizeLine(label, n) {
   const now = MODELS.filter(x => x.colors.some(k => !owns(k.car)) && x.price > before && x.price <= m).map(x => x.name);
   return `<p class="newcar">💴 ${label} <b>+${yen(n)}</b>　所持金 ${yen(m)}${now.length ? '<br>🚗 買えるようになった：' + now.join('・') : ''}</p>`;
 }
-const GP_COURSES = [0, 1, 2, 3, 4];
+const GP_COURSES = [0, 1, 5, 2, 4, 3];
 const GP = {on: false, race: 0, pts: new Map()};
 let mode = 'gp', diff = 1;
 let RECORD = {};
@@ -4665,7 +4754,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  updateNight(dt); if (state === 'race') tollTick(dt);
+  updateNight(dt); if (COURSE.snow) updateSnow(dt); if (state === 'race') tollTick(dt);
   if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
@@ -4799,7 +4888,7 @@ function loadAxela() {
 // ================= 🎬 オープニング（タップ → 自分の車がコースを駆けぬけて、タイトルロゴがドン） =================
 // ================= 🎵 SUNOの曲（music/ または Mac版は 音楽/ フォルダのMP3。なければ今までの電子音） =================
 const BGM = {el: null, cur: null, bases: ['music/', '音楽/'], bi: 0, ok: null, res: null, vol: .5, fade: 1,
-  RACE: {forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic'}, ONCE: {opening: 1, win: 1, lose: 1}};
+  RACE: {forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic', snow: 'race_snow'}, ONCE: {opening: 1, win: 1, lose: 1}, miss: {}, FB: {race_snow: 'race_pass'}};
 function bgmWant() {
   if (PB.on || paused) return null;
   if (typeof OP !== 'undefined' && OP.on) return 'opening';
@@ -4812,9 +4901,9 @@ function bgmWant() {
 function bgmTick() {
   if (BGM.ok === false) return;
   if (!BGM.el) { const a = new Audio(); a.preload = 'auto'; BGM.el = a;
-    a.addEventListener('error', () => { if (!BGM.cur) return; if (BGM.ok) return; if (++BGM.bi < BGM.bases.length) { const c = BGM.cur; BGM.cur = null; bgmPlay(c); } else BGM.ok = false; });
+    a.addEventListener('error', () => { const c = BGM.cur; if (!c) return; if (!BGM.ok && ++BGM.bi < BGM.bases.length) { BGM.cur = null; bgmPlay(c); return; } if (!BGM.ok) { BGM.ok = false; return; } BGM.miss[c] = 1; BGM.cur = null; });
     a.addEventListener('playing', () => { BGM.ok = true; }); }
-  const w = audio.on ? bgmWant() : null;
+  let w = audio.on ? bgmWant() : null; if (w && BGM.miss[w]) w = BGM.FB[w] || null;
   if (w !== BGM.cur) bgmPlay(w);
   const a = BGM.el; if (!a || !BGM.cur) return;
   a.playbackRate = state === 'race' && audio.bpm > 150 ? 1.05 : 1;
