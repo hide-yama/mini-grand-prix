@@ -172,5 +172,21 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   if (window.visualViewport) visualViewport.addEventListener('resize', fix);
 })();
 </script>
+<button id="bgmBtn" style="position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;width:42px;height:42px;border-radius:21px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px">🔊</button>
+<script>
+// 🎵 駐車の曲（music/parking.mp3、Mac版は 音楽/parking.mp3）。最初のタップで鳴りはじめる
+(function () {
+  const bases = ['music/', '音楽/']; let bi = 0, on = true, started = false; const a = new Audio(); a.loop = true; a.volume = .45;
+  try { on = localStorage.getItem('mgp_pk_bgm') !== '0'; } catch (e) {}
+  const btn = document.getElementById('bgmBtn'); const show = () => { btn.textContent = on ? '🔊' : '🔇'; }; show();
+  a.addEventListener('error', () => { if (++bi < bases.length) { a.src = bases[bi] + 'parking.mp3'; if (on && started) a.play().catch(() => {}); } else btn.hidden = true; });
+  a.src = bases[0] + 'parking.mp3';
+  const go = () => { started = true; if (on) a.play().catch(() => {}); };
+  addEventListener('pointerdown', go, {capture: true}); addEventListener('keydown', go, {capture: true});
+  go();
+  btn.onclick = e => { e.stopPropagation(); on = !on; try { localStorage.setItem('mgp_pk_bgm', on ? '1' : '0'); } catch (e2) {} on ? a.play().catch(() => {}) : a.pause(); show(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (on && started) a.play().catch(() => {}); });
+})();
+</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 12:55（Ver.80） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 14:00（Ver.81） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -295,7 +295,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 12:55（Ver.80）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 14:00（Ver.81）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -409,6 +409,9 @@ const COURSES = [
    bay: [150, -420, 460, -150], tower: [300, 380], wheel: [690, -120, 1.2], toll: [570, -110], jam: [300, -228, 420, -228], bridge: null, tunnel: null,
    ctrl: [[0,0,12],[0,-35,12],[13,-72,12],[-11,-112,12],[0,-150,12],[10,-195,12],[40,-220,13],[110,-228,17],[200,-228,26],[305,-228,29],[410,-228,26],[490,-224,18],[545,-205,13],[568,-165,12],[570,-95,12],[562,-40,8],[545,0,4],[515,32,3],[460,48,3],[380,50,3],[300,50,3],[250,62,6],[225,92,10],[232,125,12],[208,150,12],[165,154,12],[130,178,12],[98,205,12],[70,230,12],[40,236,12],[20,218,12],[22,190,12],[40,165,12],[32,130,12],[10,95,12],[0,50,12]],
    signs: [[.03, 'ベイブリッジ 1km', '湾岸線 ↑ みなと町・空港'], [.5, 'ベイトンネル', '↑ 都心・環状線'], [.8, '出口 2km', 'タワー前・中央公園']]},
+  {id: 'park', name: 'おとぎの国パレード', desc: '夜のテーマパーク。お城・メリーゴーラウンド・観覧車、花火の下で光るパレードの山車を抜いていく', flat: true, night: true, park: true, sigs: [],
+   castle: [-5, -315], fountain: [40, -290], carousel: [-115, -300], wheel: [-95, -195], teacup: [-75, -95], main: [0, -15, 0, -200], gate: [-45, 68],
+   ctrl: [[0,0,0],[0,-60,0],[0,-130,0],[0,-200,0],[22,-238,0],[62,-262,0],[80,-300,0],[68,-345,0],[32,-374,0],[-20,-382,0],[-70,-376,0],[-130,-386,0],[-182,-362,0],[-208,-315,0],[-202,-262,0],[-172,-222,0],[-170,-170,0],[-205,-130,0],[-215,-80,0],[-190,-35,0],[-140,-10,0],[-112,30,0],[-82,62,0],[-40,70,0],[-8,45,0]]},
 ];
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
@@ -573,6 +576,7 @@ function disposeWorld() {
 }
 
 function buildCourse(def) {
+  try { clearFireworks(); } catch (e) {}
   COURSE = def; disposeWorld(); clearTraffic(); boxes.length = 0; LAKE = null; SC = null; mmB = null;
   // ---- centre line ----
   const curve = new T.CatmullRomCurve3(def.ctrl.map(p => new T.Vector3(p[0], p[2], p[1])), true, 'centripetal');
@@ -618,10 +622,10 @@ function buildCourse(def) {
   if (SC) SC.p.forEach((q, k) => { if (k % 2 === 0) RS.push({x: q.x, z: q.z, y: q.y}); });
 
   // ---- ground ----
-  if (def.flat && !def.city && !def.hw) {
+  if (def.flat && !def.city && !def.hw && !def.park) {
     const ground = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshStandardMaterial({map: grassTex, roughness: 1}));
     ground.rotation.x = -Math.PI / 2; ground.position.set(150, -.02, -40); ground.receiveShadow = true; world.add(ground);
-  } else if (!def.city && !def.hw) {
+  } else if (!def.city && !def.hw && !def.park) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     const M = 230, W = x1 - x0 + 2 * M, H = z1 - z0 + 2 * M, sx = Math.round(W / 3.6), sz = Math.round(H / 3.6);
@@ -636,8 +640,8 @@ function buildCourse(def) {
     const terr = new T.Mesh(g, new T.MeshStandardMaterial({map: tex, roughness: 1})); terr.receiveShadow = true; world.add(terr);
   }
   // ---- road ----
-  ribbon(-HALF, HALF, .02, new T.MeshStandardMaterial({map: def.hw ? hwRoadTex : def.city ? townRoadTex : roadTex, roughness: def.hw ? .55 : .85}), 24);
-  if (!def.city && !def.hw) {
+  ribbon(-HALF, HALF, .02, new T.MeshStandardMaterial({map: def.hw ? hwRoadTex : def.park ? parkRoadTex : def.city ? townRoadTex : roadTex, roughness: def.hw ? .55 : .85}), 24);
+  if (!def.city && !def.hw && !def.park) {
   ribbon(-HALF - 1.4, -HALF, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(HALF, HALF + 1.4, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(-HALF - 7, -HALF - 1.4, .01, new T.MeshStandardMaterial({color: 0x8f8266, roughness: 1}), 10);
@@ -660,7 +664,7 @@ function buildCourse(def) {
     const line = new T.Mesh(new T.PlaneGeometry(ROAD_W, 2), new T.MeshStandardMaterial({map: chkTex, roughness: .8}));
     line.rotation.x = -Math.PI / 2; line.rotation.z = Math.atan2(-TAN[0].x, -TAN[0].z);
     line.position.copy(P[0]).setY(P[0].y + .04); line.receiveShadow = true; world.add(line);
-    const g = new T.Group(); g.visible = !def.city;   // 街の道では門は立てない（こっそりレース）
+    const g = new T.Group(); g.visible = !def.city && !def.park;   // 街の道では門は立てない（こっそりレース）
     const postM = new T.MeshStandardMaterial({color: 0x2b2d33, roughness: .5, metalness: .4});
     for (const s of [-1, 1]) {
       const post = new T.Mesh(new T.BoxGeometry(.6, 7, .6), postM); post.position.set(s * (HALF + 2), 3.5, 0); post.castShadow = true; g.add(post);
@@ -672,7 +676,7 @@ function buildCourse(def) {
   }
 
   // ---- nature ----
-  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.city) buildTown(def); else {
+  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.city) buildTown(def); else {
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (def.lake) for (let k = 0; k < 400 && !LAKE; k++) { const x = 30 + Math.random() * 260, z = -160 + Math.random() * 230, r = 22; if (distToTrack(x, z) > r + HALF + 10) LAKE = {x, z, r}; }
   let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
@@ -800,7 +804,7 @@ function buildCourse(def) {
     }
   }
   convertColors(world);
-  try { setNight(!!def.night); } catch (e) {}
+  try { setNight(!!def.night); if (def.park) { scene.background = new T.Color(0x140c34); scene.fog.color.set(0x1c1240); scene.fog.near = 120; scene.fog.far = 900; hemiL.color.set(0x7a6ad0); hemiL.groundColor.set(0x1a1420); hemiL.intensity = .55; sun.color.set(0xc0b0ff); sun.intensity = .45; } } catch (e) {}
 }
 // hex colours above are sRGB, renderer works in linear
 const CONVERTED = new WeakSet();
@@ -1903,7 +1907,7 @@ function roadMark(i, z0, z1, drawFn, mat) {   // 路面に描く（停止線・�
 var COURSE_SIGS = COURSE_SIGS || [];
 function buildRules() {
   RULES = RULES || []; PEDS = PEDS || []; RULES.length = 0; PEDS.length = 0;
-  if (COURSE.hw) { COURSE_SIGS = []; return; }   // 高速道路には信号も踏切もない
+  if (COURSE.hw || COURSE.park) { COURSE_SIGS = []; return; }   // 高速道路には信号も踏切もない
   const sStop = ruleSpot(.32), sWalk = ruleSpot(.7), sXing = ruleSpot(.52);
   COURSE_SIGS = []; for (const f of COURSE.sigs || [.14]) { const i = ruleSpot(f); if (i >= 0 && COURSE_SIGS.every(j => Math.abs(((i - j + N + N / 2) % N) - N / 2) * SEG > 90) && [sStop, sXing].every(j => j < 0 || Math.abs(((i - j + N + N / 2) % N) - N / 2) * SEG > 60)) COURSE_SIGS.push(i); }   // コースに立っている信号（startRace で置く）
   if (sXing >= 0 && Math.abs(sXing - sStop) > 120 && Math.abs(sXing - sWalk) > 120) RULES.push(buildXing(sXing));
@@ -2962,8 +2966,237 @@ function draftTick(c, dt) {
     if (c.draft < .05) c.draftTold = false;
   }
 }
+// ================= 🏰 おとぎの国パレード（夜のテーマパーク・お城・噴水・メリーゴーラウンド・観覧車・パレードの山車・花火） =================
+const parkRoadTex = canvasTex(256, 512, (g, w, h) => {
+  g.fillStyle = '#4a3f44'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 16) for (let x = -(y / 16 % 2) * 12; x < w; x += 24) { const v = 78 + Math.random() * 26; g.fillStyle = `rgb(${v + 14},${v},${v + 6})`; g.fillRect(x + 1, y + 1, 22, 14); }
+  g.fillStyle = '#f4d98a'; g.fillRect(4, 0, 4, h); g.fillRect(w - 8, 0, 4, h);
+  for (const x of [w / 3, 2 * w / 3]) for (let y = 0; y < h; y += 64) { g.beginPath(); g.arc(x, y + 32, 4, 0, 7); g.fill(); }
+});
+function pRange(i0, i1, off0, off1, y, mat) {   // 道の一部だけの帯
+  const idx = []; for (let i = i0; i <= i1; i++) idx.push((i + N) % N);
+  return strip(idx.map(i => P[i]), idx.map(i => SIDE[i]), idx.map((_, k) => k * SEG), false, off0, off1, y, mat, 4);
+}
+function lightPoints(list, size) {   // 電球のつぶつぶ [x,y,z,color]
+  const pos = [], col = [], c = new T.Color();
+  for (const [x, y, z, h] of list) { pos.push(x, y, z); c.set(h); col.push(c.r, c.g, c.b); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  const m = new T.Points(g, new T.PointsMaterial({size: size || 1.1, map: glowTex, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false}));
+  m.userData.noConv = 1; world.add(m); return m;
+}
+const BULB = [0xfff1b0, 0xffb3d9, 0xa8e6ff, 0xc9b3ff, 0xfff1b0];
+function buildPark(def) {
+  const R = rngOf(31415), rnd = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
+  NIGHT.blink = []; NIGHT.wheel = null; NIGHT.spin = []; NIGHT.castle = []; NIGHT.fw = {t: 1, list: [], c: new T.Vector3(def.castle[0], 0, def.castle[1])};
+  const std = (color, o) => new T.MeshStandardMaterial(Object.assign({color, roughness: .7}, o || {}));
+  const add = (m, x, y, z, p) => { m.position.set(x, y, z); (p || world).add(m); m.castShadow = true; return m; };
+  // ---- 地面・歩道・生け垣 ----
+  const g0 = new T.Mesh(new T.PlaneGeometry(2400, 2400), std(0x24402c, {roughness: 1})); g0.rotation.x = -Math.PI / 2; g0.position.set(-80, -.25, -150); g0.receiveShadow = true; world.add(g0);
+  const walkM = std(0xd9c2ae, {roughness: .9});
+  ribbon(HALF, HALF + 2.5, .1, walkM, 4); ribbon(-HALF - 2.5, -HALF, .1, walkM, 4);
+  const hedgeM = std(0x2f6b3a, {roughness: 1});
+  for (const sd of [-1, 1]) { vstrip(0, N, sd * (HALF + 2.6), 0, 1.1, hedgeM); vstrip(0, N, sd * (HALF + 3.3), 0, 1.1, hedgeM); ribbon(sd > 0 ? HALF + 2.6 : -HALF - 3.3, sd > 0 ? HALF + 3.3 : -HALF - 2.6, 1.1, hedgeM, 4); }
+  // 生け垣の上の電球・ガス灯
+  const bulbs = [], lampHeads = [], posts = [];
+  for (let i = 0; i < N; i += 2) for (const sd of [-1, 1]) { const p = P[i], s = SIDE[i]; bulbs.push([p.x + s.x * sd * (HALF + 2.95), 1.3, p.z + s.z * sd * (HALF + 2.95), BULB[(i / 2) % 5]]); }
+  for (let i = 0; i < N; i += Math.round(22 / SEG)) for (const sd of [-1, 1]) { const p = P[i], s = SIDE[i], x = p.x + s.x * sd * (HALF + 4.3), z = p.z + s.z * sd * (HALF + 4.3); posts.push([x, z]); lampHeads.push([x, 5, z, 0xffd58a]); }
+  lightPoints(bulbs, .9); lightPoints(lampHeads, 4.2);
+  { const im = new T.InstancedMesh(new T.CylinderGeometry(.12, .18, 5, 6), std(0x2a2a40, {metalness: .6}), posts.length), m4 = new T.Matrix4();
+    posts.forEach(([x, z], k) => im.setMatrixAt(k, m4.makeTranslation(x, 2.5, z))); world.add(im); }
+  // ---- メインストリート（お店） ----
+  const ms0 = nearestTrack(def.main[0], def.main[1], 1), ms1 = nearestTrack(def.main[2], def.main[3], 1);
+  const PAST = [0xffc9de, 0xc9e6ff, 0xfff0b8, 0xd8f5d0, 0xe5d4ff, 0xffd9b8, 0xffffff];
+  const SHOPS = [['おかし', '#e85a8a'], ['ぼうし', '#5a7de8'], ['おもちゃ', '#e8a23a'], ['カフェ', '#7a4a2a'], ['ガラス細工', '#3aa8a0'], ['アイス', '#e86a6a'], ['パン', '#b0782a'], ['写真館', '#4a4a7a'], ['ぬいぐるみ', '#d05aa8'], ['オルゴール', '#6a5ad0']];
+  let shopK = 0;
+  for (let i = ms0; i < ms1; i += Math.round(13 / SEG)) for (const sd of [-1, 1]) {
+    const g = new T.Group(); g.position.copy(P[i]).addScaledVector(SIDE[i], sd * (HALF + 12)); g.rotation.y = hdg(i); world.add(g);
+    const h = rnd(7, 12), col = pick(PAST), face = -sd;
+    const body = add(new T.Mesh(new T.BoxGeometry(10, h, 12), std(col, {emissive: new T.Color(col).multiplyScalar(.08)})), 0, h / 2, 0, g);
+    const roof = new T.Mesh(new T.ConeGeometry(8.4, 5, 4), std(pick([0x5a7de8, 0xe85a8a, 0x3aa8a0, 0x8a5ad0]), {roughness: .5})); roof.rotation.y = Math.PI / 4; roof.scale.set(.85, 1, 1.0); add(roof, 0, h + 2.5, 0, g);
+    for (let w = -1; w <= 1; w++) for (const yy of [h * .45, h * .78]) { const win = new T.Mesh(new T.PlaneGeometry(1.8, 1.6), new T.MeshBasicMaterial({color: 0xffd98a})); win.position.set(face * 5.02, yy, w * 3.6); win.rotation.y = face * Math.PI / 2; g.add(win); }
+    const aw = new T.Mesh(new T.BoxGeometry(2.2, .2, 11), std(pick([0xe85a8a, 0x5a7de8, 0xe8a23a, 0x3aa8a0]))); aw.rotation.z = face * -.35; add(aw, face * 5.9, 3.2, 0, g);
+    const [nm, bg] = SHOPS[shopK++ % SHOPS.length], sg = textPlane(nm, bg, '#fff8e0', 6, 1.3); sg.material.side = T.FrontSide; sg.position.set(face * 5.15, 4.3, 0); sg.rotation.y = face * Math.PI / 2; g.add(sg);
+    const eave = []; for (let k = -5; k <= 5; k++) eave.push([0, 0, 0, 0]); 
+  }
+  // 道の上をわたる電球のひも
+  const over = [];
+  for (let i = ms0; i < ms1; i += Math.round(16 / SEG)) { const p = P[i], s = SIDE[i]; for (let k = 0; k <= 24; k++) { const u = k / 24 * 2 - 1, o = u * (HALF + 4.3); over.push([p.x + s.x * o, 6.3 - 1.6 * (1 - u * u), p.z + s.z * o, BULB[k % 5]]); } }
+  lightPoints(over, 1.0);
+  // ---- お城 ----
+  const [cx, cz] = def.castle, cg = new T.Group(); cg.position.set(cx, 0, cz); world.add(cg);
+  const wallM = std(0xf3e6f0, {emissive: 0x2a1a34}), stoneM = std(0xcfc3b4, {roughness: .9}), roofB = std(0x3f6fe0, {roughness: .4, metalness: .2, emissive: 0x0a1440}), goldM = std(0xffd24a, {metalness: .8, roughness: .3, emissive: 0x4a3000});
+  NIGHT.castle.push(wallM);
+  add(new T.Mesh(new T.BoxGeometry(64, 6, 42), stoneM), 0, 3, 0, cg);
+  add(new T.Mesh(new T.BoxGeometry(34, 18, 22), wallM), 0, 15, 0, cg);
+  add(new T.Mesh(new T.BoxGeometry(20, 12, 16), wallM), 0, 30, -2, cg);
+  const tower = (x, z, r, h, y0, rh) => { add(new T.Mesh(new T.CylinderGeometry(r, r * 1.05, h, 16), wallM), x, y0 + h / 2, z, cg); add(new T.Mesh(new T.ConeGeometry(r * 1.3, rh, 16), roofB), x, y0 + h + rh / 2, z, cg); add(new T.Mesh(new T.SphereGeometry(r * .22, 8, 6), goldM), x, y0 + h + rh + .3, z, cg);
+    const fl = new T.Mesh(new T.PlaneGeometry(2.2, 1.2), std(0xff5a8a, {side: T.DoubleSide, emissive: 0x401020})); fl.position.set(x + 1.1, y0 + h + rh + 1.6, z); cg.add(fl); };
+  for (const [x, z] of [[-24, 16], [24, 16], [-24, -16], [24, -16]]) tower(x, z, 4, 26, 0, 12);
+  for (const [x, z] of [[-14, 10], [14, 10]]) tower(x, z, 3, 34, 0, 11);
+  for (const [x, z] of [[-8, -4], [8, -4]]) tower(x, z, 2.6, 42, 0, 10);
+  tower(0, -6, 5, 48, 0, 20);
+  const gate = new T.Mesh(new T.PlaneGeometry(8, 11), new T.MeshBasicMaterial({color: 0xffc86a})); gate.position.set(0, 11.5, 11.05); cg.add(gate);
+  for (let k = 0; k < 40; k++) { const w = new T.Mesh(new T.PlaneGeometry(1.2, 2), new T.MeshBasicMaterial({color: 0xffe2a0})); const fr = k % 2; w.position.set(rnd(-15, 15), rnd(12, 34), fr ? 11.05 : 6.05); if (w.position.y > 24) w.position.z = 6.05; if (Math.abs(w.position.x) < 5 && w.position.y < 18) continue; cg.add(w); }
+  const castleLights = []; for (let k = 0; k <= 60; k++) { const a = k / 60; castleLights.push([cx - 32 + a * 64, 6.3, cz + 21.2, BULB[k % 5]]); }
+  lightPoints(castleLights, 1.4);
+  const spot = glowSprite(0xffb0e0, 70, .35); spot.position.set(cx, 30, cz + 10); world.add(spot);
+  // ---- 噴水 ----
+  { const [fx, fz] = def.fountain, fg = new T.Group(); fg.position.set(fx, 0, fz); world.add(fg);
+    add(new T.Mesh(new T.CylinderGeometry(9, 9.5, 1.2, 32), stoneM), 0, .6, 0, fg);
+    const wat = new T.Mesh(new T.CylinderGeometry(8.3, 8.3, .2, 32), new T.MeshStandardMaterial({color: 0x3a8ad0, emissive: 0x1a4a90, roughness: .1, metalness: .3})); add(wat, 0, 1.1, 0, fg);
+    add(new T.Mesh(new T.CylinderGeometry(3, 3.4, .8, 24), stoneM), 0, 3.2, 0, fg); add(new T.Mesh(new T.CylinderGeometry(.6, .8, 3, 12), stoneM), 0, 1.8, 0, fg);
+    const jet = new T.Mesh(new T.ConeGeometry(2.6, 7, 16, 1, true), new T.MeshBasicMaterial({color: 0x9fe0ff, transparent: true, opacity: .45, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide})); jet.rotation.x = Math.PI; add(jet, 0, 7, 0, fg); NIGHT.spin.push([jet, 'pulse']);
+    const fl = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; fl.push([fx + Math.cos(a) * 8.8, 1.4, fz + Math.sin(a) * 8.8, BULB[k % 4 + 1]]); } lightPoints(fl, 1.3); }
+  // ---- メリーゴーラウンド ----
+  { const [mx, mz] = def.carousel, mg = new T.Group(); mg.position.set(mx, 0, mz); world.add(mg);
+    add(new T.Mesh(new T.CylinderGeometry(11, 11.5, 1, 32), std(0xf6e6c8)), 0, .5, 0, mg);
+    const rot = new T.Group(); rot.position.y = 1; mg.add(rot); NIGHT.spin.push([rot, .5]);
+    const stripes = canvasTex(256, 64, (g, w, h) => { for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? '#ff7aa8' : '#fff4e0'; g.fillRect(k * 16, 0, 16, h); } });
+    add(new T.Mesh(new T.ConeGeometry(12.5, 5, 32), std(0xffffff, {map: stripes, emissive: 0x301020})), 0, 9.5, 0, rot);
+    add(new T.Mesh(new T.CylinderGeometry(12.3, 12.3, 1.2, 32), std(0xffd24a, {emissive: 0x403000})), 0, 6.6, 0, rot);
+    add(new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 6, 16), std(0xffe8f0, {emissive: 0x302030})), 0, 3.5, 0, rot);
+    for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, r = 8.4, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      add(new T.Mesh(new T.CylinderGeometry(.1, .1, 6, 6), goldM), x, 3, z, rot);
+      const h = new T.Group(); h.position.set(x, 2.2, z); h.rotation.y = -a; rot.add(h); NIGHT.spin.push([h, 'bob', k]);
+      const hc = pick([0xffffff, 0xf6e0c0, 0xd8c8ff, 0xffd0e0]);
+      add(new T.Mesh(new T.BoxGeometry(.7, .9, 2.2), std(hc)), 0, 0, 0, h); add(new T.Mesh(new T.BoxGeometry(.6, 1.2, .6), std(hc)), 0, .8, -1.1, h).rotation.x = -.4;
+      for (const [lx, lz] of [[-.25, -.8], [.25, -.8], [-.25, .8], [.25, .8]]) add(new T.Mesh(new T.BoxGeometry(.18, .9, .18), std(hc)), lx, -.75, lz, h); }
+    const cl = []; for (let k = 0; k < 48; k++) { const a = k / 48 * 6.283; cl.push([Math.cos(a) * 12.4, 7.4, Math.sin(a) * 12.4, BULB[k % 5]]); }
+    const lp = lightPoints(cl, 1.4); world.remove(lp); rot.add(lp); }
+  // ---- 観覧車 ----
+  { const [wx, wz] = def.wheel, R0 = 22, wg = new T.Group(); wg.position.set(wx, R0 + 4, wz); wg.rotation.y = .5; world.add(wg);
+    const legM = std(0xe8e8f0, {metalness: .4});
+    for (const s of [-1, 1]) for (const z of [-3, 3]) { const leg = new T.Mesh(new T.CylinderGeometry(.4, .5, R0 + 6, 8), legM); leg.position.set(s * 7, -(R0 + 4) / 2, z); leg.rotation.z = s * .3; wg.add(leg); }
+    const rim = new T.Group(); wg.add(rim); NIGHT.wheel = rim;
+    for (const z of [-1.5, 1.5]) { const t = new T.Mesh(new T.TorusGeometry(R0, .35, 8, 64), std(0xffffff, {emissive: 0x303040})); t.position.z = z; rim.add(t); }
+    const wl = [];
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, x = Math.cos(a) * R0, y = Math.sin(a) * R0;
+      const sp = new T.Mesh(new T.BoxGeometry(.25, R0, .25), legM); sp.position.set(x / 2, y / 2, 0); sp.rotation.z = a - Math.PI / 2; rim.add(sp);
+      const gnd = new T.Mesh(new T.BoxGeometry(2.4, 2.6, 2.4), std([0xff7aa8, 0x7ac8ff, 0xffd24a, 0xb07aff][k % 4], {emissive: 0x201020})); gnd.position.set(x, y - 2, 0); rim.add(gnd); NIGHT.spin.push([gnd, 'level']); }
+    for (let k = 0; k < 96; k++) { const a = k / 96 * 6.283; wl.push([Math.cos(a) * R0, Math.sin(a) * R0, 1.8, BULB[(k >> 3) % 5]]); }
+    const lp = lightPoints(wl, 1.5); world.remove(lp); rim.add(lp); }
+  // ---- ティーカップ ----
+  { const [tx, tz] = def.teacup, tg = new T.Group(); tg.position.set(tx, 0, tz); world.add(tg);
+    add(new T.Mesh(new T.CylinderGeometry(14, 14, .4, 32), std(0xf0e8ff)), 0, .2, 0, tg);
+    const plate = new T.Group(); tg.add(plate); NIGHT.spin.push([plate, .25]);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, cup = new T.Group(); cup.position.set(Math.cos(a) * 8.5, .4, Math.sin(a) * 8.5); plate.add(cup); NIGHT.spin.push([cup, 1.1 + k * .15]);
+      const c = [0xff9ac0, 0x9ad8ff, 0xffe08a, 0xc8a8ff, 0xa8f0c0, 0xffb88a][k];
+      add(new T.Mesh(new T.CylinderGeometry(2.4, 1.6, 2.2, 20, 1, true), std(c, {side: T.DoubleSide, emissive: new T.Color(c).multiplyScalar(.12)})), 0, 1.3, 0, cup);
+      add(new T.Mesh(new T.TorusGeometry(.8, .2, 8, 16), std(c)), 2.5, 1.4, 0, cup); }
+    const tl = []; for (let k = 0; k < 50; k++) { const a = k / 50 * 6.283; tl.push([tx + Math.cos(a) * 14, .6, tz + Math.sin(a) * 14, BULB[k % 5]]); } lightPoints(tl, 1.2); }
+  // ---- 入場ゲート（スタート） ----
+  { const g = new T.Group(); g.position.copy(P[3]); g.rotation.y = hdg(3); world.add(g);
+    const pm = std(0xffe8f2, {emissive: 0x302030});
+    for (const s of [-1, 1]) { add(new T.Mesh(new T.CylinderGeometry(1.4, 1.6, 10, 16), pm), s * (HALF + 2.2), 5, 0, g); add(new T.Mesh(new T.ConeGeometry(2, 4, 16), roofB), s * (HALF + 2.2), 12, 0, g); add(new T.Mesh(new T.SphereGeometry(.5, 8, 6), goldM), s * (HALF + 2.2), 14.2, 0, g); }
+    const arch = new T.Mesh(new T.TorusGeometry(HALF + 2.2, .8, 10, 40, Math.PI), std(0xffd24a, {metalness: .6, roughness: .35, emissive: 0x403000})); arch.position.y = 6; g.add(arch);
+    for (const r of [0, Math.PI]) { const t = textPlane('おとぎの国パレード', '#7a3ab8', '#fff4c0', 14, 2.2); t.material.side = T.FrontSide; t.position.set(0, 9.5, r ? -.3 : .3); t.rotation.y = r; g.add(t); }
+    const al = []; for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI, rr = HALF + 2.2; al.push([Math.cos(a) * rr, 6 + Math.sin(a) * rr, 0, BULB[k % 5]]); }
+    const lp = lightPoints(al, 1.3); world.remove(lp); g.add(lp); }
+  // ---- 最後の城門トンネル ----
+  { const gi = nearestTrack(def.gate[0], def.gate[1], 1), L = Math.round(10 / SEG), i0 = gi - L, i1 = gi + L, gM = std(0xbfb2a2, {roughness: .9});
+    for (const sd of [-1, 1]) { vstrip(i0, i1, sd * (HALF + .9), 0, 9, gM); }
+    pRange(i0, i1, -HALF - 1.2, HALF + 1.2, 9, std(0x8a7e70, {roughness: .9, side: T.DoubleSide}));
+    const tl = []; for (let i = i0; i <= i1; i += 2) for (const sd of [-1, 1]) { const j = (i + N) % N; tl.push([P[j].x + SIDE[j].x * sd * HALF, 7.5, P[j].z + SIDE[j].z * sd * HALF, 0xffd58a]); } lightPoints(tl, 2.2);
+    for (const [ii, r] of [[i0, 0], [i1, Math.PI]]) { const j = (ii + N) % N, g = new T.Group(); g.position.copy(P[j]); g.rotation.y = hdg(j) + r; world.add(g);
+      add(new T.Mesh(new T.BoxGeometry(ROAD_W + 6, 5, 2), gM), 0, 11.5, 0, g);
+      for (const s of [-1, 1]) { add(new T.Mesh(new T.CylinderGeometry(3, 3.2, 18, 16), gM), s * (HALF + 3.5), 9, 0, g); add(new T.Mesh(new T.ConeGeometry(3.8, 7, 16), roofB), s * (HALF + 3.5), 21.5, 0, g); }
+      for (let k = -4; k <= 4; k++) add(new T.Mesh(new T.BoxGeometry(1.4, 1.4, 2), gM), k * 2.4, 14.7, 0, g);
+      const t = textPlane(r ? 'ようこそ' : 'ゴールはこの先', '#3a2a6a', '#ffe08a', 10, 1.6); t.material.side = T.FrontSide; t.position.set(0, 11.5, 1.05); g.add(t); } }
+  // ---- 後半のゾーン：おかしの森・光るきのこの森・風船の丘 ----
+  { const zone = (f0, f1, stepM, fn) => { for (let i = Math.floor(f0 * N); i < f1 * N; i += Math.round(stepM / SEG)) for (const sd of [-1, 1]) { const j = i % N, o = HALF + rnd(6, 14), p = P[j].clone().addScaledVector(SIDE[j], sd * o); fn(p.x, p.z, sd, j); } };
+    const candyTex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8304a'; for (let y = -64; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 32); g.lineTo(w, y + 52); g.lineTo(0, y + 20); g.fill(); } });
+    const caneM = std(0xffffff, {map: candyTex, emissive: 0x302028}), lolC = [0xff7aa8, 0x7ad0ff, 0xffd24a, 0xa8f07a, 0xc08aff];
+    zone(.27, .42, 9, (x, z, sd, j) => { if (R() < .5) { const h = rnd(5, 9), c = add(new T.Mesh(new T.CylinderGeometry(.45, .45, h, 10), caneM), x, h / 2, z); const hk = new T.Mesh(new T.TorusGeometry(1.2, .45, 8, 16, Math.PI), caneM); hk.position.set(x, h, z); hk.rotation.y = rnd(0, 6); world.add(hk); }
+      else { const h = rnd(4, 7), col = pick(lolC); add(new T.Mesh(new T.CylinderGeometry(.12, .12, h, 6), std(0xffffff)), x, h / 2, z); const d = new T.Mesh(new T.CylinderGeometry(1.8, 1.8, .4, 24), std(col, {emissive: new T.Color(col).multiplyScalar(.25)})); d.rotation.x = Math.PI / 2; d.rotation.z = hdg(j); add(d, x, h + 1.6, z); } });
+    const capC = [0xff5a8a, 0x5ad0ff, 0xb07aff, 0xffb84a];
+    zone(.44, .7, 8, (x, z) => { const s = rnd(.8, 2), col = pick(capC);
+      add(new T.Mesh(new T.CylinderGeometry(.5 * s, .7 * s, 3 * s, 10), std(0xfff4e0, {emissive: 0x403830})), x, 1.5 * s, z);
+      const cap = new T.Mesh(new T.SphereGeometry(2 * s, 16, 10, 0, 6.283, 0, Math.PI / 2), new T.MeshStandardMaterial({color: col, emissive: col, emissiveIntensity: .55, roughness: .4})); add(cap, x, 3 * s - .2, z);
+      if (R() < .4) { const gl = glowSprite(col, 7 * s, .35); gl.position.set(x, 3 * s, z); world.add(gl); } });
+    const balloons = [];
+    zone(.72, .9, 7, (x, z) => { const y = rnd(7, 16), col = pick(lolC); const bl = new T.Mesh(new T.SphereGeometry(1.1, 14, 10), new T.MeshStandardMaterial({color: col, emissive: col, emissiveIntensity: .4, roughness: .3})); bl.scale.y = 1.2; add(bl, x, y, z); NIGHT.spin.push([bl, 'float', R() * 6]);
+      const str = new T.Mesh(new T.CylinderGeometry(.02, .02, y - 1, 3), std(0xffffff)); str.position.set(x, (y - 1) / 2, z); world.add(str); });
+  }
+  // ---- 木（外側） ----
+  { const spots = []; let tries = 0;
+    while (spots.length < 500 && tries++ < 20000) { const x = rnd(-420, 260), z = rnd(-560, 260); if (distToTrack(x, z) < HALF + 22) continue; if ([def.castle, def.fountain, def.carousel, def.wheel, def.teacup].some(([a, b]) => Math.hypot(x - a, z - b) < 40)) continue; spots.push([x, z]); }
+    const blob = new T.InstancedMesh(new T.IcosahedronGeometry(3, 0), std(0xffffff, {flatShading: true, roughness: .9}), spots.length), trunk = new T.InstancedMesh(new T.CylinderGeometry(.3, .4, 3, 6), std(0x4a3424), spots.length), m4 = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color();
+    spots.forEach(([x, z], k) => { const s = rnd(.8, 1.6); m4.compose(new T.Vector3(x, 4.5 * s, z), q, new T.Vector3(s, s * 1.2, s)); blob.setMatrixAt(k, m4); m4.compose(new T.Vector3(x, 1.5 * s, z), q, new T.Vector3(s, s, s)); trunk.setMatrixAt(k, m4); blob.setColorAt(k, c.setHSL(rnd(.28, .4), .45, rnd(.18, .28))); });
+    world.add(blob, trunk); }
+  // 遠くの星
+  { const st = []; for (let k = 0; k < 500; k++) { const a = rnd(0, 6.283), e = rnd(.12, 1.2), r = 900; st.push([Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r, pick([0xffffff, 0xfff1b0, 0xc9e0ff])]); } lightPoints(st, 4); }
+}
+// 山車（パレードの車）
+function makeFloat(k, R) {
+  const g = new T.Group(), pick = a => a[Math.floor(R() * a.length)];
+  const std = (color, o) => new T.MeshStandardMaterial(Object.assign({color, roughness: .6}, o || {}));
+  const base = [0xff9ac0, 0x9ad8ff, 0xc8a8ff, 0xffe08a, 0xa8f0c0][k % 5];
+  const b = new T.Mesh(new T.BoxGeometry(3.4, 1.1, 8.5), std(base, {emissive: new T.Color(base).multiplyScalar(.15)})); b.position.y = .75; g.add(b);
+  const trim = new T.Mesh(new T.BoxGeometry(3.6, .25, 8.7), std(0xffd24a, {metalness: .7, emissive: 0x403000})); trim.position.y = 1.35; g.add(trim);
+  const top = new T.Group(); top.position.y = 1.5; g.add(top);
+  const kind = k % 5, gold = std(0xffd24a, {metalness: .7, roughness: .3, emissive: 0x403000});
+  if (kind === 0) {   // ケーキ
+    [[1.5, 1.2, 0xffffff], [1.15, 1.1, 0xffc0d8], [.8, 1, 0xffffff]].reduce((y, [r, h, c]) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, h, 24), std(c, {emissive: new T.Color(c).multiplyScalar(.12)})); m.position.y = y + h / 2; top.add(m); return y + h; }, 0);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28, cd = new T.Mesh(new T.CylinderGeometry(.08, .08, .6, 6), std(0xfff4e0)); cd.position.set(Math.cos(a) * .5, 3.6, Math.sin(a) * .5); top.add(cd); const f = glowSprite(0xffb050, 1.2, .9); f.position.set(cd.position.x, 4.05, cd.position.z); top.add(f); }
+  } else if (kind === 1) {   // 大きなティーカップ
+    const cup = new T.Mesh(new T.CylinderGeometry(1.7, 1.1, 2, 24, 1, true), std(0xffffff, {side: T.DoubleSide, emissive: 0x202030})); cup.position.y = 1.3; top.add(cup);
+    const h = new T.Mesh(new T.TorusGeometry(.6, .15, 8, 16), std(0xffffff)); h.position.set(1.8, 1.4, 0); top.add(h);
+    const tea = new T.Mesh(new T.CircleGeometry(1.6, 24), std(0x8a4a2a)); tea.rotation.x = -Math.PI / 2; tea.position.y = 2.1; top.add(tea);
+    top.userData.spin = .8;
+  } else if (kind === 2) {   // 星
+    const sh = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .9 : 2.1, a = i / 10 * 6.283 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const st = new T.Mesh(new T.ExtrudeGeometry(sh, {depth: .5, bevelEnabled: false}), new T.MeshBasicMaterial({color: 0xffe26a})); st.position.y = 3.2; top.add(st); top.userData.spin = 1.2;
+    const gl = glowSprite(0xffe26a, 7, .5); gl.position.y = 3.4; top.add(gl);
+  } else if (kind === 3) {   // かぼちゃの馬車
+    const pm = new T.Mesh(new T.SphereGeometry(1.7, 20, 14), std(0xff9a3a, {emissive: 0x402000})); pm.scale.set(1, .9, 1.2); pm.position.y = 2; top.add(pm);
+    for (const s of [-1, 1]) for (const z of [-1.6, 1.6]) { const w = new T.Mesh(new T.TorusGeometry(.7, .12, 8, 20), gold); w.position.set(s * 1.6, .7, z); w.rotation.y = Math.PI / 2; top.add(w); }
+    const cr = new T.Mesh(new T.ConeGeometry(.5, .9, 6), gold); cr.position.y = 3.9; top.add(cr);
+  } else {   // オルゴールのバレリーナ
+    const box = new T.Mesh(new T.BoxGeometry(2.4, 1.2, 2.4), std(0xc8a8ff, {emissive: 0x201030})); box.position.y = .6; top.add(box);
+    const d = new T.Group(); d.position.y = 1.2; top.add(d);
+    const dress = new T.Mesh(new T.ConeGeometry(.9, 1.6, 16), std(0xffd0e8)); dress.position.y = .9; d.add(dress);
+    const body = new T.Mesh(new T.CylinderGeometry(.22, .3, 1, 10), std(0xffd0e8)); body.position.y = 2.1; d.add(body);
+    const head = new T.Mesh(new T.SphereGeometry(.3, 12, 10), std(0xffe0c8)); head.position.y = 2.85; d.add(head);
+    d.userData.spin = 1.5; top.userData.child = d;
+  }
+  const L = []; for (let i = 0; i <= 20; i++) { const u = i / 20; for (const s of [-1, 1]) L.push([s * 1.75, 1.35, -4.3 + u * 8.6, BULB[i % 5]]); }
+  const pos = [], col = [], c = new T.Color(); for (const [x, y, z, h] of L) { pos.push(x, y, z); c.set(h); col.push(c.r, c.g, c.b); }
+  const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  g.add(new T.Points(pg, new T.PointsMaterial({size: .8, map: glowTex, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false})));
+  const halo = glowSprite(base, 9, .25); halo.position.y = 2.5; g.add(halo);
+  g.userData.top = top;
+  return g;
+}
+function updatePark(dt) {
+  const t = performance.now() / 1000;
+  for (const [o, s, k] of NIGHT.spin || []) {
+    if (s === 'pulse') o.scale.y = 1 + Math.sin(t * 3) * .15;
+    else if (s === 'bob') o.position.y = 2.2 + Math.sin(t * 2 + k) * .5;
+    else if (s === 'float') o.position.y += Math.sin(t * 1.3 + k) * .006;
+    else if (s === 'level') o.rotation.z = -(NIGHT.wheel ? NIGHT.wheel.rotation.z : 0);
+    else o.rotation.y += s * dt;
+  }
+  for (const m of NIGHT.castle || []) m.emissive.setHSL((t * .03) % 1, .6, .12);
+  for (const tr of TRAFFIC) { const tp = tr.g.userData.top; if (!tp) continue; if (tp.userData.spin) tp.rotation.y += tp.userData.spin * dt; if (tp.userData.child) tp.userData.child.rotation.y += tp.userData.child.userData.spin * dt; }
+  // 花火
+  const F = NIGHT.fw; if (!F) return;
+  F.t -= dt;
+  if (F.t < 0) { F.t = .6 + Math.random() * 1.4;
+    const n = 90, pos = new Float32Array(n * 3), vel = [], col = new T.Color().setHSL(Math.random(), .9, .65);
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.acos(Math.random() * 2 - 1), sp = 13 + Math.random() * 3; vel.push(Math.sin(e) * Math.cos(a) * sp, Math.cos(e) * sp, Math.sin(e) * Math.sin(a) * sp); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const p = new T.Points(g, new T.PointsMaterial({size: 2.6, map: glowTex, color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false}));
+    p.position.set(F.c.x + (Math.random() - .5) * 90, 75 + Math.random() * 40, F.c.z - 20 + (Math.random() - .5) * 60); scene.add(p); F.list.push({p, vel, age: 0});
+  }
+  for (let k = F.list.length - 1; k >= 0; k--) { const f = F.list[k]; f.age += dt; const a = f.age, arr = f.p.geometry.attributes.position.array;
+    for (let i = 0; i < f.vel.length; i += 3) { const d = 1 - Math.exp(-a * 1.6); arr[i] = f.vel[i] * d / 1.6; arr[i + 1] = f.vel[i + 1] * d / 1.6 - 3 * a * a; arr[i + 2] = f.vel[i + 2] * d / 1.6; }
+    f.p.geometry.attributes.position.needsUpdate = true; f.p.material.opacity = Math.max(0, 1 - a / 2.4);
+    if (a > 2.4) { scene.remove(f.p); f.p.geometry.dispose(); F.list.splice(k, 1); } }
+}
+function clearFireworks() { const F = NIGHT.fw; if (F) { for (const f of F.list) scene.remove(f.p); F.list.length = 0; } NIGHT.fw = null; NIGHT.spin = []; NIGHT.castle = []; }
 function updateNight(dt) {
   if (!NIGHT.on) return;
+  if (COURSE.park) updatePark(dt);
   const on = Math.floor(performance.now() / 700) % 2 === 0;
   for (const s of NIGHT.blink) s.material.opacity = on ? 1 : .08;
   if (NIGHT.wheel) NIGHT.wheel.rotation.z += dt * .06;
@@ -3134,7 +3367,8 @@ const TRAF_KIND = [
 const TRAF_COL = [0xf4f4f0, 0xf4f4f0, 0xc0c4c8, 0x1b1c1f, 0x6a6e74, 0x23345a, 0x9b1b1b, 0xe8e2d0];
 function clearTraffic() { if (!TRAFFIC) return; for (const t of TRAFFIC) scene.remove(t.g); TRAFFIC.length = 0; }
 function spawnTraffic() {
-  clearTraffic(); if (!COURSE.hw) { TOLL = null; JAM = null; } if (!COURSE.city && !COURSE.hw) return;
+  clearTraffic(); if (!COURSE.hw) { TOLL = null; JAM = null; } if (!COURSE.city && !COURSE.hw && !COURSE.park) return;
+  if (COURSE.park) { const R = rngOf(777); for (let k = 0; k < 7; k++) { const g = makeFloat(k, R); convertColors(g); scene.add(g); const fi = (Math.round(60 / SEG) + Math.floor(k * (N - 100 / SEG) / 7)) % N; TRAFFIC.push({g, K: {m: 'float', len: 8.5, wid: 3.4}, fi, lat: LANES[k % 3], v: 0, vt: 6.5 + R() * 2, stopW: 0, stopDone: null, len: 8.5, wid: 3.4}); } updateTraffic(0); return; }
   const R = rngOf(4242), n = COURSE.hw ? 20 : 12, tw = TRAF_KIND.reduce((a, k) => a + k.w, 0);
   for (let k = 0; k < n; k++) {
     let r = R() * tw, K = TRAF_KIND[0]; for (const q of TRAF_KIND) { r -= q.w; if (r <= 0) { K = q; break; } }
@@ -3179,7 +3413,7 @@ function updateTraffic(dt) {
       else if (al < 0) { c.pos.addScaledVector(TAN[c.idx], -pa); c.v = Math.min(c.v, t.v * .8); }
       else { c.pos.addScaledVector(TAN[c.idx], pa); c.v = Math.max(c.v, t.v); }
       if (!(c.trafCD > raceT)) { c.trafCD = raceT + .8; c.bounce = .3;
-        if (c === player) { toast(['ぶつかった！ すみません…', '一般車に追突！', 'あぶない！'][Math.floor(Math.random() * 3)]); shake = .3; audio.beep(160, .15, 'square', .12); gpVibrate(.7, 150); } }
+        if (c === player) { toast(COURSE.park ? 'パレードの山車にぶつかった！' : ['ぶつかった！ すみません…', '一般車に追突！', 'あぶない！'][Math.floor(Math.random() * 3)]); shake = .3; audio.beep(160, .15, 'square', .12); gpVibrate(.7, 150); } }
     }
   }
 }
@@ -3552,7 +3786,7 @@ function physics(c, inp, dt) {
   if (c.drifting) c.pos.addScaledVector(SIDE[c.idx], 0);  // keep line (arcade)
   // walls
   const lat2 = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]);
-  const lim = (COURSE.hw ? HALF + .7 : HALF + 9) + (PIT.on && c === player ? PIT.extra : 0);
+  const lim = (COURSE.hw ? HALF + .7 : COURSE.park ? HALF + 1.7 : HALF + 9) + (PIT.on && c === player ? PIT.extra : 0);
   // shortcut corridor through the woods
   let scD = 1e9, scK = 0;
   if (SC) [scD, scK] = scNear(c.pos.x, c.pos.z);
@@ -4133,6 +4367,7 @@ function finishRace() {
       $('stdBox').innerHTML = prizeLine(nb ? '完走＋ベスト更新の賞金' : '完走の賞金', nb ? 50000 : 20000) + `<p class="newcar">${COURSE.name}・${myCar.name}<br>タイム <b>${fmt(player.finishT)}</b>　ベスト ${fmt(TA[k])}${prev && nb ? '（' + (prev - player.finishT).toFixed(2) + '秒短縮）' : ''}</p>`;
     }
   }
+  BGM.res = mode === 'ta' || (player.done && order.indexOf(player) < 3) ? 'win' : 'lose';
   $('stdBox').innerHTML += pitResultHtml() + sigFineHtml();
   if (cars.length > 1 && mode === 'vs') { PODIUM.start(order); $('result').classList.add('pdm'); }   // 表彰台はグランプリの全レースが終わったあと（と対戦）だけ
   $('result').hidden = false; $('padL').hidden = true; $('padR').hidden = true; $('pauseBtn').hidden = true; $('viewBtn').hidden = true;
@@ -4152,7 +4387,7 @@ function prizeLine(label, n) {
   const now = MODELS.filter(x => x.colors.some(k => !owns(k.car)) && x.price > before && x.price <= m).map(x => x.name);
   return `<p class="newcar">💴 ${label} <b>+${yen(n)}</b>　所持金 ${yen(m)}${now.length ? '<br>🚗 買えるようになった：' + now.join('・') : ''}</p>`;
 }
-const GP_COURSES = [0, 1, 2, 3];
+const GP_COURSES = [0, 1, 2, 3, 4];
 const GP = {on: false, race: 0, pts: new Map()};
 let mode = 'gp', diff = 1;
 let RECORD = {};
@@ -4418,6 +4653,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !pa
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   try { gpPoll(dt); } catch (e) {}
+  try { bgmTick(); } catch (e) {}
   if (!paused) step(GOALCAM.on ? dt * .35 : dt);
   if (PODIUM.on && $('result').hidden) PODIUM.stop();
   if (PODIUM.on) { PODIUM.tick(dt); PODIUM.render(); $('viewbox').hidden = true; }
@@ -4496,7 +4732,7 @@ function step(dt) {
   sparks.update(dt); smoke.update(dt, true);
   updateCamera(dt);
   drawSpeedLines(dt);
-  audio.tickMusic((state === 'race' || state === 'count' || state === 'result') && !PB.on && !PODIUM.on); audio.drift(state === 'race' && player.drifting && !PB.on);
+  audio.tickMusic(!BGM.ok && (state === 'race' || state === 'count' || state === 'result') && !PB.on && !PODIUM.on); audio.drift(state === 'race' && player.drifting && !PB.on);
   audio.engine(Math.abs(player.v), player.boost > 0);
   if (state !== 'title') {
     $('pos').innerHTML = rank(player) + '<small>/' + cars.length + '</small>';
@@ -4561,6 +4797,36 @@ function loadAxela() {
   new T.GLTFLoader().load('axela_game.json', g11 => { axelaTemplate = g11.scene; carsReady(); }, undefined, err => { console.error(err); carsReady(); });
 }
 // ================= 🎬 オープニング（タップ → 自分の車がコースを駆けぬけて、タイトルロゴがドン） =================
+// ================= 🎵 SUNOの曲（music/ または Mac版は 音楽/ フォルダのMP3。なければ今までの電子音） =================
+const BGM = {el: null, cur: null, bases: ['music/', '音楽/'], bi: 0, ok: null, res: null, vol: .5, fade: 1,
+  RACE: {forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic'}, ONCE: {opening: 1, win: 1, lose: 1}};
+function bgmWant() {
+  if (PB.on || paused) return null;
+  if (typeof OP !== 'undefined' && OP.on) return 'opening';
+  if (PODIUM.on) return 'win';
+  if (state === 'race' || state === 'count') return BGM.RACE[COURSE.id] || 'race_forest';
+  if (state === 'result' || !$('result').hidden) return BGM.res || 'win';
+  if (!$('stTune').hidden || (mode === 'shop' && !$('stCar').hidden)) return 'garage';
+  return 'title';
+}
+function bgmTick() {
+  if (BGM.ok === false) return;
+  if (!BGM.el) { const a = new Audio(); a.preload = 'auto'; BGM.el = a;
+    a.addEventListener('error', () => { if (!BGM.cur) return; if (BGM.ok) return; if (++BGM.bi < BGM.bases.length) { const c = BGM.cur; BGM.cur = null; bgmPlay(c); } else BGM.ok = false; });
+    a.addEventListener('playing', () => { BGM.ok = true; }); }
+  const w = audio.on ? bgmWant() : null;
+  if (w !== BGM.cur) bgmPlay(w);
+  const a = BGM.el; if (!a || !BGM.cur) return;
+  a.playbackRate = state === 'race' && audio.bpm > 150 ? 1.05 : 1;
+  const tv = BGM.vol * (BGM.cur === 'opening' && OP.t > OP.end - 1.5 ? Math.max(0, (OP.end - OP.t) / 1.5) : 1);
+  a.volume = Math.max(0, Math.min(1, a.volume + (tv - a.volume) * .15));
+}
+function bgmPlay(name) {
+  const a = BGM.el; BGM.cur = name;
+  if (!name) { try { a.pause(); } catch (e) {} return; }
+  a.loop = !BGM.ONCE[name]; a.src = BGM.bases[BGM.bi] + name + '.mp3'; a.volume = 0; a.currentTime = 0;
+  const p = a.play(); if (p && p.catch) p.catch(() => { if (BGM.wait) return; BGM.wait = true; const go = () => { BGM.wait = false; removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); if (BGM.cur) a.play().catch(() => {}); }; addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); });   // 自動再生が止められたら、次のタップでやり直す
+}
 const OP = {on: false, t: 0, s: 0, v: 0, i0: 0, k1: 0, done: false, logo: false, end: 11.6};
 const OP_SKIP = /[?&]noop/.test(location.search);
 function opSplash(ready) {
