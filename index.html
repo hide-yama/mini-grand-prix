@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月5日 09:50（Ver.70） -->
+<!-- ミニ・グランプリ 更新：2026年12月5日 09:55（Ver.71） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -291,7 +291,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 09:50（Ver.70）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 09:55（Ver.71）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -4290,7 +4290,7 @@ function setView(on) { viewOn = on; $('viewBtn').classList.toggle('on', on);  }
 $('viewBtn').onclick = () => setView(!viewOn);
 addEventListener('keydown', e => { if (e.code === 'KeyV' && player && !$('viewBtn').hidden) { setView(!viewOn); e.preventDefault(); } });
 function renderView() {
-  const box = $('viewbox'), show = viewOn && player && !$('viewBtn').hidden;
+  const box = $('viewbox'), show = viewOn && player && !$('viewBtn').hidden && !PODIUM.on && $('result').hidden && !document.body.classList.contains('introOn') && !PB.on && (state === 'race' || state === 'count');
   if (box.hidden === show) box.hidden = !show;
   if (!show) return;
   const r = box.getBoundingClientRect(), b = 3, w = r.width - 2 * b, h = r.height - 2 * b;
@@ -4315,7 +4315,7 @@ function frame(now) {
   try { gpPoll(dt); } catch (e) {}
   if (!paused) step(GOALCAM.on ? dt * .35 : dt);
   if (PODIUM.on && $('result').hidden) PODIUM.stop();
-  if (PODIUM.on) { PODIUM.tick(dt); PODIUM.render(); }
+  if (PODIUM.on) { PODIUM.tick(dt); PODIUM.render(); $('viewbox').hidden = true; }
   else { renderer.render(scene, camera); renderView(); }
   requestAnimationFrame(frame);
 }
