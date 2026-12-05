@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 21:00（Ver.102） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 21:15（Ver.103） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -224,7 +224,7 @@ tr.me td{color:var(--gold);font-weight:800}
 .modes.big{grid-template-columns:1fr;gap:10px}.modes.big .mbtn{padding:14px;font-size:19px;text-align:left}.modes.big .mbtn small{font-size:12.5px}
 .diffs.big{grid-template-columns:1fr 1fr;gap:8px}.diffs.big .dbtn{padding:14px 6px;font-size:17px;white-space:normal;min-width:0}.diffs.big .dbtn small{font-size:12px}
 .parkbtn{display:block;margin:2px 0 12px;padding:11px 14px;border-radius:12px;background:rgba(40,130,255,.16);border:2px solid rgba(90,170,255,.45);color:#fff;text-decoration:none;font-weight:800;font-size:15px}
-.shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.shops.one{grid-template-columns:1fr}.shoptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}.shoptabs button{padding:8px 6px;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.shoptabs button.sel{background:rgba(255,190,60,.25);border-color:#ffc85a}
+.askbox{display:grid;gap:8px;margin:6px 0 10px}.askopt{position:relative;padding:14px 14px 14px 40px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer}.askopt.sel{border-color:#ffc85a;background:rgba(255,190,60,.18)}.askopt.sel:before{content:'▶';position:absolute;left:14px;color:#ffc85a;animation:askb .8s infinite}@keyframes askb{50%{transform:translateX(4px)}}.askbox.talking{display:none}#stAsk.askTalking .askpad .cnav{visibility:hidden}.askpad{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}.askpad .go{flex:1;margin:0}.askpad .cnav{height:auto;min-height:50px}.shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.shops.one{grid-template-columns:1fr}.shoptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}.shoptabs button{padding:8px 6px;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.shoptabs button.sel{background:rgba(255,190,60,.25);border-color:#ffc85a}
 .shopbtn{padding:10px 12px;border-radius:12px;background:rgba(255,190,60,.14);border:2px solid rgba(255,200,90,.45);color:#fff;font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}
 .shopbtn.tune{background:rgba(255,80,80,.14);border-color:rgba(255,120,120,.45)}
 .shopbtn small{display:block;font-weight:500;font-size:11.5px;color:var(--dim);margin-top:2px}
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 21:00（Ver.102）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 21:15（Ver.103）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -346,6 +346,12 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <p class="qn">対戦　2／2</p><p class="q" id="vsQ"></p>
       <div id="vsBox"></div>
       <button class="go2" id="vsBack">← もどる</button>
+    </div>
+    <div class="step" id="stAsk" hidden>
+      <p class="qn">🏪 MOTOR WORKS</p><p class="q" id="askQ">源さん「買うかい？ いじるかい？」</p>
+      <div class="askbox" id="askBox"><button class="askopt sel" data-k="buy">🚗 車を買う</button><button class="askopt" data-k="tune">🔧 今の車を改造する</button></div>
+      <div class="askpad"><button class="cnav" id="aPrev">◀</button><button class="go" id="askGo">決定</button><button class="cnav" id="aNext">▶</button></div>
+      <button class="go2" id="askBack">← 店を出る</button>
     </div>
     <div class="step" id="stCar" hidden>
       <div class="shoptabs" id="carTabs" hidden><button class="sel" data-tab="buy">🚗 車を買う</button><button data-tab="tune">🔧 改造する</button></div>
@@ -5224,7 +5230,7 @@ var SHOP = (() => {
     const g = new T.Group(), m = buildModel(c.model); paintModel(m, c); applyTuneLook(m, lv); m.rotation.y = Math.PI / 2; g.add(m);
     const bb = new T.Box3().setFromObject(g); m.position.y -= bb.min.y; g.userData.len = bb.max.z - bb.min.z; g.userData.wid = bb.max.x - bb.min.x; return g;
   }
-  function setCar(c, lv) {
+  function setCar(c, lv, quiet) {
     if (!on || !c) return;
     const k = c.id + ':' + kind + ':' + (lv ? lv.join('') : '');
     if (k === carKey) return; const first = !carKey; carKey = k;
@@ -5232,7 +5238,7 @@ var SHOP = (() => {
     car = modelOf(c, lv);
     if (kind === 'tune') { car.rotation.y = Math.PI / 2; car.position.set(0, 1.02, 0); lift.add(car); }
     else { car.rotation.y = -.5; car.position.y = .12; turn.add(car); }
-    if (!first && phase === 'browse' && kind === 'shop') { const md = MODELS[c.grp]; const nm = md ? md.name.replace(/（.*）/, '') : c.name; const L = (md && GEN_TALK[md.id]) || [`${nm}か。いい趣味してるね`, `${nm}…乗ればわかる、いい車だよ`]; let k = (Math.random() * L.length) | 0; if (L[k] === lastTalk) k = (k + 1) % L.length; talk(L[k], 4200); }
+    if (!first && !quiet && phase === 'browse' && kind === 'shop') { const md = MODELS[c.grp]; const nm = md ? md.name.replace(/（.*）/, '') : c.name; const L = (md && GEN_TALK[md.id]) || [`${nm}か。いい趣味してるね`, `${nm}…乗ればわかる、いい車だよ`]; let k = (Math.random() * L.length) | 0; if (L[k] === lastTalk) k = (k + 1) % L.length; talk(L[k], 4200); }
   }
   // ---- 吹き出し ----
   function ui() {
@@ -5480,15 +5486,14 @@ function drawGarage() {
 }
 const SECRET_SEQ = 'LLRRLRLR'; let secretKeys = '', secretT = 0;
 function secretPress(k) {
-  if (mode !== 'shop') return; const now = performance.now(); if (now - secretT > 2500) secretKeys = ''; secretT = now;
+  if ($('stAsk').hidden) return; const now = performance.now(); if (now - secretT > 2500) secretKeys = ''; secretT = now;
   secretKeys = (secretKeys + k).slice(-SECRET_SEQ.length);
   if (secretKeys !== SECRET_SEQ) return; secretKeys = '';
-  const fresh = addSecretBike(); try { audio.beep(660, .1, 'triangle', .06); setTimeout(() => audio.beep(990, .16, 'triangle', .06), 120); } catch (e) {}
-  carView = MODELS.indexOf(SECRET_BIKE); colView = 0; buyAsk = false; selectCar(viewedCar(), true); drawGarage();
-  if (window.SHOP && SHOP.on) SHOP.say(fresh ? '…おっと、その合図を知ってるとは。ちょっと待ってな。裏にとっておきがあるんだ。英国ラレーのロードバイク、持っていきな' : 'ラレーならそこにあるよ。気をつけて乗りな', 0);
+  try { audio.beep(660, .1, 'triangle', .06); setTimeout(() => audio.beep(990, .16, 'triangle', .06), 120); } catch (e) {}
+  if (MODELS.includes(SECRET_BIKE)) { SHOP.say('ラレーならもう渡したろう？ 車を買うかい、いじるかい？', 0); return; }
+  askTalk = {i: 0}; $('askBox').classList.add('talking'); $('stAsk').classList.add('askTalking'); $('askQ').textContent = '源さん「……」'; askTalkStep();
 }
 function viewCar(i) {
-  if (i === carView - 1) secretPress('L'); else if (i === carView + 1) secretPress('R');
   carView = (i + MODELS.length) % MODELS.length; buyAsk = false;
   const m = MODELS[carView], o = m.colors.findIndex(k => k.car === myCar), f = m.colors.findIndex(k => owns(k.car));
   colView = o >= 0 ? o : f >= 0 ? f : 0;
@@ -5516,10 +5521,11 @@ drawRivals();
 // ---- title: one question per screen ----
 const DIFF_NOTE = ['ライバルはのんびり。まずはここから', 'ふつうの速さ。軽バンだと少し大変', 'ライバルが本気。優勝でローバーMINI', 'すべてが鬼。腕だめしに'];
 function showStep(id) {
-  for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune']) $(s).hidden = s !== id;
-  if (window.SHOP) { if ((id === 'stCar' && mode === 'shop') || id === 'stTune') SHOP.enter(id === 'stTune' ? 'tune' : 'shop'); else if (SHOP.on && SHOP.pending) { for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune']) $(s).hidden = s !== (SHOP.lastStep || 'stTune'); const p = SHOP.take(); SHOP.out(p.c, p.k, p.lv, () => showStep(id)); return; } else SHOP.exit(); }
+  for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune', 'stAsk']) $(s).hidden = s !== id;
+  if (window.SHOP) { if ((id === 'stCar' && mode === 'shop') || id === 'stTune' || id === 'stAsk') SHOP.enter(id === 'stTune' ? 'tune' : 'shop'); else if (SHOP.on && SHOP.pending) { for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune', 'stAsk']) $(s).hidden = s !== (SHOP.lastStep || 'stTune'); const p = SHOP.take(); SHOP.out(p.c, p.k, p.lv, () => showStep(id)); return; } else SHOP.exit(); }
   if (window.SHOP) SHOP.lastStep = id;
   if (id === 'stTune') { tuneSel = null; tuneAsk = false; drawTune(); }
+  if (id === 'stAsk') askReset();
   if (id === 'stVs') drawVs();
   $('title').classList.toggle('carstep', id === 'stCar');
   if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carTabs').hidden = mode !== 'shop'; $('carQn').textContent = mode === 'shop' ? '🚗 MOTOR WORKS（車を買う）' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? 'グランプリ（' + DIFFS[diff].name + '）' : 'タイムアタック（' + COURSE.name + '）　どの車・色でもOK') + '　3／3'; drawGarage(); }
@@ -5540,7 +5546,28 @@ document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => { mode = b.dat
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showStep(b.dataset.back));
 $('carBack').onclick = () => { if (mode === 'vs' || mode === 'shop') { showStep('stHome'); return; } pDiff = diff; pCourse = COURSES.indexOf(COURSE); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : 'stCourse'); };
 // ---- 車屋さん・カスタムショップ ----
-$('toShop').onclick = () => { mode = 'shop'; ownedFallback(); showStep('stCar'); };
+$('toShop').onclick = () => { mode = 'shop'; ownedFallback(); showStep('stAsk'); };
+// ---- 店に入ったら源さんが「買う？ 改造する？」と聞く。ここで ◀◀▶▶◀▶◀▶ と入れると裏メニューの会話になる ----
+let askSel = 0, askTalk = null;
+const SECRET_TALK = ['……ん？ いまの合図……', 'そいつを知ってるのは、昔ここに通ってた走り屋だけなんだがな', '……まあいい。ちょっと待ってな', '（ガラガラ…）裏の倉庫に眠ってたやつだ。英国ラレーのロードバイク。エンジンはついてないぞ、自分の脚で回すんだ', 'タダで持っていきな。ただし今日だけの特別だ。また来たら、また合図をくれよ'];
+function askDraw() { document.querySelectorAll('.askopt').forEach((b, i) => b.classList.toggle('sel', i === askSel)); }
+function askReset() { askSel = 0; askTalk = null; secretKeys = ''; $('askBox').classList.remove('talking'); $('stAsk').classList.remove('askTalking'); $('askGo').textContent = '決定'; $('askQ').textContent = '源さん「買うかい？ いじるかい？」'; askDraw(); }
+function askMove(d) { if (askTalk) return; secretPress(d < 0 ? 'L' : 'R'); if (askTalk) return; askSel = (askSel + d + 2) % 2; askDraw(); audio.beep(520, .03, 'square', .03); }
+function askTalkStep() {
+  const k = askTalk.i++;
+  if (k < SECRET_TALK.length) { SHOP.say(SECRET_TALK[k], 0); $('askGo').textContent = k === SECRET_TALK.length - 1 ? '🚲 受け取る' : '▶ つづき'; if (k === 3) { try { audio.beep(330, .2, 'sawtooth', .04); } catch (e) {} addSecretBike(); SHOP.setCar(SECRET_BIKE.colors[0].car, null, true); } return; }
+  askTalk = null; addSecretBike(); $('stAsk').classList.remove('askTalking'); mode = 'shop'; showStep('stCar');
+  carView = MODELS.indexOf(SECRET_BIKE); colView = 0; buyAsk = false; selectCar(viewedCar(), true); drawGarage();
+  SHOP.say('気をつけて乗りなよ。坂道は立ちこぎだ', 0);
+}
+function askGo() {
+  if (window.SHOP && SHOP.busy) return;
+  if (askTalk) { askTalkStep(); return; }
+  if (askSel === 0) { mode = 'shop'; showStep('stCar'); SHOP.say('どの車にする？ ゆっくり見ていきな', 0); } else { mode = 'tune'; ownedFallback(); showStep('stTune'); }
+}
+$('aPrev').onclick = () => askMove(-1); $('aNext').onclick = () => askMove(1); $('askGo').onclick = askGo; $('askBack').onclick = () => showStep('stHome');
+document.querySelectorAll('.askopt').forEach((b, i) => b.onclick = () => { if (askTalk) return; askSel = i; askDraw(); });
+addEventListener('keydown', e => { if ($('stAsk').hidden || (window.SHOP && SHOP.busy)) return; if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { askMove(-1); e.preventDefault(); } else if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { askMove(1); e.preventDefault(); } else if (e.code === 'Enter' || e.code === 'Space') { askGo(); e.preventDefault(); } });
 document.querySelectorAll('.shoptabs button').forEach(b => b.onclick = () => { if (window.SHOP && SHOP.busy) return; if (b.dataset.tab === 'tune') { mode = 'tune'; ownedFallback(); showStep('stTune'); } else { mode = 'shop'; ownedFallback(); showStep('stCar'); } });
 let tuneSel = null, tuneAsk = false;
 const tuneCars = () => GARAGE.filter(owns);
