@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 10:35（Ver.75） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 10:50（Ver.76） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -291,7 +291,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:35（Ver.75）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:50（Ver.76）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -5054,14 +5054,16 @@ window.__mgp = {get state() { return state; }, get player() { return player; }, 
   document.addEventListener('dblclick', stop, {passive: false});
   document.addEventListener('contextmenu', stop);
   var vm = document.querySelector('meta[name=viewport]');
-  var fix = function () {   // もし拡大されてしまったら、1倍に戻す
-    if (window.visualViewport && visualViewport.scale > 1.01 && vm) {
-      vm.setAttribute('content', 'width=device-width,initial-scale=1.01,maximum-scale=1.01,user-scalable=no,viewport-fit=cover');
-      setTimeout(function () { vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'); }, 60);
-    }
+  var tries = 0, busy = false;
+  var fix = function () {   // もし拡大されてしまったら、1倍に戻す（くり返し切りかえると画面がゆれるので、1回の拡大につき2回まで）
+    if (!window.visualViewport || !vm || busy) return;
+    if (visualViewport.scale <= 1.05) { tries = 0; return; }
+    if (tries >= 2) return;
+    tries++; busy = true;
+    vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+    setTimeout(function () { busy = false; }, 400);
   };
   if (window.visualViewport) visualViewport.addEventListener('resize', fix);
-  setInterval(fix, 800);
 })();
 </script>
 </body>

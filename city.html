@@ -793,14 +793,16 @@ window.__city = {S, me, npcs, camera, scene, R, camPos, camLook, get G() { retur
   document.addEventListener('dblclick', stop, {passive: false});
   document.addEventListener('contextmenu', stop);
   var vm = document.querySelector('meta[name=viewport]');
-  var fix = function () {   // もし拡大されてしまったら、1倍に戻す
-    if (window.visualViewport && visualViewport.scale > 1.01 && vm) {
-      vm.setAttribute('content', 'width=device-width,initial-scale=1.01,maximum-scale=1.01,user-scalable=no,viewport-fit=cover');
-      setTimeout(function () { vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'); }, 60);
-    }
+  var tries = 0, busy = false;
+  var fix = function () {   // もし拡大されてしまったら、1倍に戻す（くり返し切りかえると画面がゆれるので、1回の拡大につき2回まで）
+    if (!window.visualViewport || !vm || busy) return;
+    if (visualViewport.scale <= 1.05) { tries = 0; return; }
+    if (tries >= 2) return;
+    tries++; busy = true;
+    vm.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+    setTimeout(function () { busy = false; }, 400);
   };
   if (window.visualViewport) visualViewport.addEventListener('resize', fix);
-  setInterval(fix, 800);
 })();
 </script>
 </body>
