@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 22:40（Ver.94） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 22:55（Ver.95） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 22:40（Ver.94）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 22:55（Ver.95）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -5810,12 +5810,15 @@ function bgmTick() {
   const a = BGM.el; if (!a || !BGM.cur) return;
   a.playbackRate = state === 'race' && audio.bpm > 150 ? 1.05 : 1;
   const tv = (state === 'race' && !player.done ? .16 : BGM.vol) * (BGM.cur === 'opening' && OP.t > OP.end - 1.5 ? Math.max(0, (OP.end - OP.t) / 1.5) : 1);
-  a.volume = Math.max(0, Math.min(1, a.volume + (tv - a.volume) * .15));
+  // iPhone の Safari は audio.volume が効かない（いつも最大）→ Web Audio のゲインで音量を下げる
+  if (!BGM.node && audio.ctx && /^http/.test(location.protocol)) { try { BGM.node = audio.ctx.createMediaElementSource(a); BGM.g = audio.ctx.createGain(); BGM.g.gain.value = BGM.v || 0; BGM.node.connect(BGM.g); BGM.g.connect(audio.ctx.destination); } catch (e) { BGM.node = false; } }
+  BGM.v = Math.max(0, Math.min(1, (BGM.v ?? 0) + (tv - (BGM.v ?? 0)) * .15));
+  if (BGM.g) { a.volume = 1; BGM.g.gain.value = BGM.v; } else a.volume = BGM.v;
 }
 function bgmPlay(name) {
   const a = BGM.el; BGM.cur = name;
   if (!name) { try { a.pause(); } catch (e) {} return; }
-  a.loop = !BGM.ONCE[name]; a.src = BGM.bases[BGM.bi] + name + '.mp3'; a.volume = 0; a.currentTime = 0;
+  a.loop = !BGM.ONCE[name]; a.src = BGM.bases[BGM.bi] + name + '.mp3'; a.volume = BGM.g ? 1 : 0; BGM.v = 0; if (BGM.g) BGM.g.gain.value = 0; a.currentTime = 0;
   const p = a.play(); if (p && p.catch) p.catch(() => { if (BGM.wait) return; BGM.wait = true; const go = () => { BGM.wait = false; removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); if (BGM.cur) a.play().catch(() => {}); }; addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); });   // 自動再生が止められたら、次のタップでやり直す
 }
 const OP = {on: false, t: 0, s: 0, v: 0, i0: 0, k1: 0, done: false, logo: false, end: 11.6};
