@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 21:50（Ver.93） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 22:40（Ver.94） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 21:50（Ver.93）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 22:40（Ver.94）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -420,9 +420,9 @@ addEventListener('resize', resize); resize();
 const COURSES = [
   {id: 'forest', name: 'みどりの森サーキット', desc: '湖と森をめぐる平らなコース', flat: true, autumn: .12, lake: true, stand: true,
    ctrl: [[0,0,0],[0,-120,0],[15,-172,0],[60,-192,0],[110,-172,0],[130,-132,0],[112,-96,0],[82,-80,0],[74,-50,0],[100,-24,0],[150,-20,0],[185,-46,0],[205,-96,0],[250,-112,0],[290,-82,0],[296,-20,0],[270,30,0],[220,56,0],[160,62,0],[110,86,0],[60,112,0],[14,96,0],[0,50,0]]},
-  {id: 'pass', name: 'もみじ峠', desc: '上り下り・ジャンプ・ヘアピン。ターボで森の近道へ', autumn: .62,
-   ctrl: [[0,0,0],[0,-70,2],[8,-130,7],[40,-172,12],[95,-188,16],[150,-180,17],[195,-196,17],[232,-172,16],[242,-128,15],[218,-96,14],[170,-86,13],[120,-80,10],[80,-66,6],[52,-35,4],[45,10,3],[58,45,3],[100,52,3],[120,62,3],[124,80,3],[110,96,3],[85,103,2],[45,104,1],[12,92,0],[0,60,0]],
-   jump: [100, -74], shortcut: [[150,-180],[176,-160],[200,-131],[218,-98]]},
+  {id: 'pass', name: 'もみじ峠', desc: '3つのヘアピンを登って山頂の茶屋へ。トンネルをぬけ、赤い橋をわたって湖まで一気に下る', autumn: .62, stage: 'momiji',
+   ctrl: [[0,0,0],[0,-60,0],[0,-110,1],[12,-150,2],[42,-172,4],[100,-180,7],[150,-184,9],[181,-188,10],[190.5,-197.5,10.5],[194,-210.5,11],[190.5,-223.5,11.5],[181,-233,12],[150,-237,13],[105,-240,16],[62,-243,18],[32,-246.5,19],[22.5,-256,19.5],[19,-269,20],[22.5,-282,20.5],[32,-291.5,21],[70,-296,22],[120,-298,25],[155,-301,27],[185.5,-304.6,28],[195.4,-314.5,28.5],[199,-328,29],[195.4,-341.5,29.5],[185.5,-351.4,30],[150,-356,32],[90,-358,34],[45,-356,35],[5,-346,36],[-30,-326,35],[-58,-296,33],[-78,-258,31],[-92,-215,28],[-84,-178,25],[-100,-140,21],[-130,-110,18],[-140,-70,15],[-128,-30,12],[-112,10,9],[-95,45,6],[-62,66,4],[-25,60,2],[-5,35,0]],
+   jump: [-138, -78]},
   {id: 'town', name: '街なかストリート', desc: '商店街→住宅街→国道。一般車にまじって、こっそりレース', flat: true, city: true, sigs: [.11, .66, .9],
    ctrl: [[0,0,0],[0,-150,0],[4,-170,0],[20,-180,0],[150,-180,0],[168,-176,0],[180,-160,0],[180,-70,0],[186,-50,0],[205,-42,0],[290,-42,0],[308,-34,0],[318,-15,0],[318,70,0],[310,90,0],[290,98,0],[40,98,0],[16,92,0],[2,74,0],[0,40,0]]},
   {id: 'night', name: 'ナイト・ハイウェイ', desc: '夜の高架道路。大きな吊り橋・ベイトンネル・夜景の中を、一般車にまじって全開で', flat: true, night: true, hw: true,
@@ -588,6 +588,7 @@ function fbm(x, z) { return Math.sin(x * .021 + 1.3) * Math.cos(z * .017 - .4) +
 // terrain height: hugs the road and rises into wooded hills away from it
 function terrainH(x, z) {
   if (COURSE.flat) return 0;
+  if (COURSE.stage && STAGE.hf) return stageH(x, z);
   let best = 1e9, sw = 0, sh = 0;
   for (const s of RS) {
     const d2 = (s.x - x) ** 2 + (s.z - z) ** 2;
@@ -608,7 +609,7 @@ function disposeWorld() {
 
 function buildCourse(def) {
   try { clearFireworks(); } catch (e) {}
-  COURSE = def; disposeWorld(); clearTraffic(); boxes.length = 0; LAKE = null; SC = null; mmB = null;
+  COURSE = def; STAGE = STAGE || {}; STAGE.leaves = null; STAGE.hf = null; disposeWorld(); clearTraffic(); boxes.length = 0; LAKE = null; SC = null; mmB = null;
   // ---- centre line ----
   const curve = new T.CatmullRomCurve3(def.ctrl.map(p => new T.Vector3(p[0], p[2], p[1])), true, 'centripetal');
   const pts = curve.getSpacedPoints(N);
@@ -656,7 +657,7 @@ function buildCourse(def) {
   if (def.flat && !def.city && !def.hw && !def.park) {
     const ground = new T.Mesh(new T.PlaneGeometry(2400, 2400, 48, 48), new T.MeshStandardMaterial({map: grassTex, roughness: 1}));
     ground.rotation.x = -Math.PI / 2; ground.position.set(150, def.air ? -.06 : -.02, -40); ground.receiveShadow = true; world.add(ground);
-  } else if (!def.city && !def.hw && !def.park) {
+  } else if (!def.city && !def.hw && !def.park && !def.stage) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     const M = 230, W = x1 - x0 + 2 * M, H = z1 - z0 + 2 * M, sx = Math.round(W / 3.6), sz = Math.round(H / 3.6);
@@ -681,7 +682,7 @@ function buildCourse(def) {
   }
   // ---- road ----
   ribbon(-HALF, HALF, .02, new T.MeshStandardMaterial({map: def.hw ? hwRoadTex : def.park ? parkRoadTex : def.city ? townRoadTex : roadTex, roughness: def.hw ? .55 : .85}), 24);
-  if (!def.city && !def.hw && !def.park) {
+  if (!def.city && !def.hw && !def.park && !def.stage) {
   ribbon(-HALF - 1.4, -HALF, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(HALF, HALF + 1.4, .05, new T.MeshStandardMaterial({map: curbTex, roughness: .7}), 3);
   ribbon(-HALF - 7, -HALF - 1.4, .01, new T.MeshStandardMaterial({color: def.snow ? 0xdfe6ee : 0x8f8266, roughness: 1}), 10);
@@ -716,7 +717,7 @@ function buildCourse(def) {
   }
 
   // ---- nature ----
-  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.city) buildTown(def); else {
+  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.city) buildTown(def); else if (def.stage) { try { buildStage(def); } catch (e) { console.error(e); } } else {
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (def.lake) for (let k = 0; k < 400 && !LAKE; k++) { const x = 30 + Math.random() * 260, z = -160 + Math.random() * 230, r = 22; if (distToTrack(x, z) > r + HALF + 10) LAKE = {x, z, r}; }
   let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
@@ -3407,6 +3408,118 @@ function updateAirport(dt) {
   if (AIRFX_TOP) AIRFX_TOP.material.opacity = (t % 1.5) < .5 ? 1 : .15;
   if (AIRFX_SOCK) AIRFX_SOCK.rotation.y = Math.sin(t * .3) * .3 + .6;
 }
+// ================= 🍁 もみじ峠（Blenderで作った山・トンネル・赤い橋・茶屋・もみじの森） =================
+var STAGE = STAGE || {hf: null, leaves: null};
+function stageH(x, z) {
+  const h = STAGE.hf; const fx = Math.max(0, Math.min(h.nx - 1.001, (x - h.x0) / h.d)), fz = Math.max(0, Math.min(h.nz - 1.001, (z - h.z0) / h.d));
+  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, H = h.h, n = h.nx;
+  return ((H[j * n + i] * (1 - u) + H[j * n + i + 1] * u) * (1 - v) + (H[(j + 1) * n + i] * (1 - u) + H[(j + 1) * n + i + 1] * u) * v) / 10;
+}
+function stageTex(lines, bg, fg, w, h, vertical) {
+  return canvasTex(w, h, (g, W, H) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (vertical) { const t = lines[0], fs = Math.min(W * .78, H / (t.length + .6)); g.font = '900 ' + fs + 'px "Hiragino Mincho ProN","Noto Serif JP",serif';
+      for (let k = 0; k < t.length; k++) g.fillText(t[k], W / 2, H * .5 + (k - (t.length - 1) / 2) * fs * 1.02); }
+    else { const fs = H / (lines.length + .5) * .8; g.font = '900 ' + fs + 'px "Hiragino Sans","Noto Sans JP",sans-serif';
+      lines.forEach((t, k) => g.fillText(t, W / 2, H * (k + 1) / (lines.length + 1), W - 20)); }
+  });
+}
+function stageLinCol(g) {   // glTF の頂点色が明るすぎるので sRGB→リニアに
+  const c = g.attributes.color; if (!c || g.userData.lin) return; const f = u => u <= .04045 ? u / 12.92 : Math.pow((u + .055) / 1.055, 2.4);
+  const A = c.array, sc = !c.normalized ? 1 : A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : 1, n = c.itemSize, out = new Float32Array(c.count * 3);
+  for (let i = 0; i < c.count; i++) for (let k = 0; k < 3; k++) out[i * 3 + k] = f(A[i * n + k] / sc);
+  g.setAttribute('color', new T.BufferAttribute(out, 3)); g.userData.lin = 1;
+}
+function buildStage(def) {
+  const src = XT['stg_' + def.stage]; if (!src) { console.error('stage not loaded'); return; }
+  const ex = src.userData || {}; STAGE.hf = ex.hf || null;
+  def.tunnel = ex.tunnel ? [ex.tunnel[0] / N, ex.tunnel[1] / N] : null;
+  const root = src.clone(true); world.add(root);
+  const protos = {};
+  const nob = [['だんご'], ['甘酒'], ['もみじ']];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const nm = (o.material && o.material.name) || '';
+    o.receiveShadow = true;
+    if (/^Proto/.test(o.parent && o.parent.name) || /^Proto/.test(o.name)) return;
+    if (nm === 'Terrain') { o.material = new T.MeshStandardMaterial({vertexColors: true, roughness: 1}); o.castShadow = false; stageLinCol(o.geometry); }
+    else if (nm === 'FarMtn') { o.material = new T.MeshStandardMaterial({vertexColors: true, roughness: 1, flatShading: true}); o.receiveShadow = false; stageLinCol(o.geometry); }
+    else if (nm === 'TunnelCurb') o.material.side = T.DoubleSide;
+    else if (nm === 'Water') o.material = new T.MeshStandardMaterial({color: 0x2f6f86, roughness: .06, metalness: .3, transparent: true, opacity: .9});
+    else if (nm === 'TunnelLamp') o.material = new T.MeshBasicMaterial({color: 0xffb35a});
+    else if (nm === 'TunnelWall') { o.material.side = T.DoubleSide; o.castShadow = false; o.receiveShadow = false; }
+    else if (nm === 'TunnelRoof' || nm === 'Portal') o.material.side = T.DoubleSide;
+    else if (nm === 'TunnelPlate') o.material = new T.MeshBasicMaterial({map: stageTex(['もみじトンネル'], '#f4f1e6', '#1d2a44', 512, 128), side: T.DoubleSide});
+    else if (/^Nobori\d/.test(nm)) { const k = +nm.slice(6); o.material = new T.MeshStandardMaterial({map: stageTex(nob[k % 3], ['#c8202a', '#f2efe4', '#d8601e'][k % 3], ['#fff', '#b3141c', '#fff'][k % 3], 96, 320, true), roughness: .8, side: T.DoubleSide}); }
+    else if (nm === 'ShopSign') o.material = new T.MeshStandardMaterial({map: stageTex(['道の駅 もみじ峠'], '#3b2a1c', '#f4e3b8', 512, 72), roughness: .6});
+    else { o.castShadow = true; }
+  });
+  // ---- trees: one InstancedMesh per prototype part ----
+  const P3 = ['ProtoMaple', 'ProtoSugi', 'ProtoGinkgo'], list = ex.trees || [];
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color();
+  P3.forEach((pn, kind) => {
+    const pr = root.getObjectByName(pn); if (!pr) return;
+    const mine = list.filter(t => t[0] === kind); const parts = [];
+    pr.traverse(o => { if (o.isMesh) parts.push(o); });
+    for (const part of parts) {
+      const leaf = part.material.name === 'Leaf';
+      const mat = leaf ? new T.MeshStandardMaterial({vertexColors: true, roughness: .9, flatShading: true}) : new T.MeshStandardMaterial({color: 0x4e3523, roughness: 1});
+      const im = new T.InstancedMesh(part.geometry, mat, mine.length);
+      mine.forEach((t, k) => { q.setFromAxisAngle(up, t[5]); m4.compose(new T.Vector3(t[1], t[2], t[3]), q, new T.Vector3(t[4], t[4], t[4])); im.setMatrixAt(k, m4);
+        if (leaf) { col.setHex(t[6]); im.setColorAt(k, col); } });
+      im.castShadow = true; im.receiveShadow = true; world.add(im);
+    }
+    pr.parent.remove(pr);
+  });
+  // ---- road paint: white edges, yellow centre (はみ出し禁止) ----
+  const wM = new T.MeshStandardMaterial({color: 0xf2f2ee, roughness: .7}), yM = new T.MeshStandardMaterial({color: 0xf2b21a, roughness: .7});
+  ribbon(-HALF + .35, -HALF + .55, .035, wM, 4); ribbon(HALF - .55, HALF - .35, .035, wM, 4);
+  ribbon(-.32, -.14, .035, yM, 4); ribbon(.14, .32, .035, yM, 4);
+  // ---- hairpins: number boards, chevrons, curve mirrors ----
+  const hp = [];
+  for (let i = 0; i < N; i++) { let a = 0; for (let k = -18; k <= 18; k++) a += CURV[(i + k + N) % N]; hp.push(a); }
+  const picks = [];
+  for (let i = 0; i < N; i++) if (hp[i] > 5.0 && hp[i] >= Math.max(...[-20, -10, 10, 20].map(k => hp[(i + k + N) % N])) && !picks.some(j => Math.abs(j - i) < 60)) picks.push(i);
+  const chevT = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ffd21a'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; for (const x0 of [14, 66]) { g.beginPath(); g.moveTo(x0, 14); g.lineTo(x0 + 30, 64); g.lineTo(x0, 114); g.lineTo(x0 + 18, 114); g.lineTo(x0 + 48, 64); g.lineTo(x0 + 18, 14); g.closePath(); g.fill(); } });
+  const chevM = new T.MeshStandardMaterial({map: chevT, roughness: .6, side: T.DoubleSide}), poleM = new T.MeshStandardMaterial({color: 0x9aa0a8, metalness: .5, roughness: .4});
+  const mirM = new T.MeshStandardMaterial({color: 0xff7a1a, roughness: .5}), glassM = new T.MeshStandardMaterial({color: 0xdfe8ef, roughness: .05, metalness: 1});
+  picks.slice(0, 6).forEach((ci, n) => {
+    // which side is outside? (curve turns toward -side if TAN rotates that way)
+    const tA = TAN[(ci - 15 + N) % N], tB = TAN[(ci + 15) % N], turn = tA.x * tB.z - tA.z * tB.x, out = turn > 0 ? -1 : 1;
+    for (let k = -24; k <= 24; k += 6) {
+      const i = (ci + k + N) % N, p = P[i].clone().addScaledVector(SIDE[i], out * (HALF + 1.7));
+      const g = new T.Group(); const b = new T.Mesh(new T.PlaneGeometry(1.0, 1.0), chevM); b.position.y = 1.35; if (out < 0) b.scale.x = -1; g.add(b);
+      const pl = new T.Mesh(new T.CylinderGeometry(.04, .04, 1.4, 6), poleM); pl.position.y = .7; g.add(pl);
+      g.position.set(p.x, P[i].y, p.z); g.rotation.y = Math.atan2(-TAN[i].x, -TAN[i].z) + Math.PI; world.add(g);
+    }
+    // curve mirror on the outside at the apex, looking back at the entry
+    { const i = ci, p = P[i].clone().addScaledVector(SIDE[i], out * (HALF + 2.4)); const g = new T.Group();
+      const pole = new T.Mesh(new T.CylinderGeometry(.06, .06, 3.2, 8), mirM); pole.position.y = 1.6; g.add(pole);
+      for (const dx of [-.55, .55]) { const fr = new T.Mesh(new T.TorusGeometry(.42, .06, 8, 24), mirM); fr.position.set(dx, 3.3, 0); g.add(fr); const gl = new T.Mesh(new T.CircleGeometry(.4, 24), glassM); gl.position.set(dx, 3.3, .02); g.add(gl); }
+      g.position.set(p.x, P[i].y, p.z); g.rotation.y = Math.atan2(-SIDE[i].x * out, -SIDE[i].z * out) + Math.PI; world.add(g); }
+    // number board before the hairpin
+    { const i = (ci - Math.round(70 / SEG) + N) % N, sd = -out; const s = makeSign('ヘアピン' + '①②③④⑤⑥'[n], '#ffd400', '#111');
+      const p = P[i].clone().addScaledVector(SIDE[i], sd * (HALF + 1.6)); s.position.set(p.x, P[i].y, p.z); s.rotation.y = Math.atan2(-TAN[i].x, -TAN[i].z) + Math.PI; world.add(s); }
+  });
+  STAGE.hp = picks;
+  // ---- falling leaves around the camera ----
+  const NL = 160, lg = new T.PlaneGeometry(.34, .3); const lm = new T.MeshStandardMaterial({vertexColors: false, roughness: .8, side: T.DoubleSide});
+  const leaves = new T.InstancedMesh(lg, lm, NL); const LC = [0xc8231b, 0xe0561f, 0xeb8a2a, 0xf2bf2c, 0xa81c18];
+  const st = []; for (let k = 0; k < NL; k++) { st.push({x: (Math.random() - .5) * 60, y: Math.random() * 18, z: (Math.random() - .5) * 60, s: Math.random() * 6, w: .6 + Math.random() * 1.2, r: Math.random() * 6}); leaves.setColorAt(k, col.setHex(LC[k % 5])); }
+  leaves.frustumCulled = false; world.add(leaves); STAGE.leaves = {m: leaves, st};
+}
+function updateStage(dt) {
+  const L = STAGE.leaves; if (!L) return;
+  const m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1), cp = camera.position;
+  L.st.forEach((s, k) => {
+    s.y -= dt * (.9 + s.w * .5); s.s += dt * s.w * 2.2; s.r += dt * 2.5 * s.w;
+    let x = s.x + Math.sin(s.s) * 1.4, z = s.z + Math.cos(s.s * .7) * 1.0;
+    if (s.y < -3 || Math.abs(cp.x + x - (L.cx ?? cp.x)) > 40) {}
+    if (s.y < -2) { s.y = 16 + Math.random() * 4; s.x = (Math.random() - .5) * 60; s.z = (Math.random() - .5) * 60; }
+    v.set(cp.x + x, cp.y - 6 + s.y, cp.z + z); e.set(s.r, s.r * .7, s.r * .3); q.setFromEuler(e); m4.compose(v, q, one); L.m.setMatrixAt(k, m4);
+  });
+  L.m.instanceMatrix.needsUpdate = true;
+}
 function buildSnow(def) {
   const R = rngOf(2412), rnd = (a, b) => a + R() * (b - a);
   const std = (color, o) => new T.MeshStandardMaterial(Object.assign({color, roughness: .8}, o || {}));
@@ -4299,7 +4412,7 @@ function physics(c, inp, dt) {
   if (c.drifting) c.pos.addScaledVector(SIDE[c.idx], 0);  // keep line (arcade)
   // walls
   const lat2 = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]);
-  const lim = (COURSE.hw ? HALF + .7 : COURSE.park ? HALF + 1.7 : HALF + 9) + (PIT.on && c === player ? PIT.extra : 0);
+  const lim = (COURSE.hw ? HALF + .7 : COURSE.stage ? HALF + .75 : COURSE.park ? HALF + 1.7 : HALF + 9) + (PIT.on && c === player ? PIT.extra : 0);
   // shortcut corridor through the woods
   let scD = 1e9, scK = 0;
   if (SC) [scD, scK] = scNear(c.pos.x, c.pos.z);
@@ -5535,7 +5648,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  updateNight(dt); if (COURSE.snow) updateSnow(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (state === 'race') tollTick(dt);
+  updateNight(dt); if (COURSE.stage) updateStage(dt); if (COURSE.snow) updateSnow(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (state === 'race') tollTick(dt);
   if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
@@ -5663,7 +5776,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json'}, XT = {};
+var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
