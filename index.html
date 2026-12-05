@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 17:00（Ver.84） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 17:30（Ver.85） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -295,7 +295,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 17:00（Ver.84）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 17:30（Ver.85）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1168,6 +1168,14 @@ const MODELS = [
   {id: 'ae86', name: 'トヨタ スプリンタートレノ（AE86）', price: 3800000, note: '80年代のFRスポーツ。1.6L・130馬力・約940kg。リトラクタブルライト', model: 'ae86', start: 1.02, spd: 1.03, hand: 1.13,
    trait: '軽くてよく曲がる。ドリフトが気持ちいい名車',
    colors: [['ハイテックツートン（ホワイト×ブラック）', 0xf2f2ee, 0x0c0d10], ['ハイフラッシュツートン（レッド×ブラック）', 0xb3141b, 0x0c0d10], ['ハイメタルツートン（シルバー×グレー）', 0xb9bcc0, 0x45484d]]},
+  // マツダ ユーノス ロードスター NA6CE（1.6L 120PS・136Nm・約940kg・FR オープン）
+  {id: 'roadster', name: 'ユーノス ロードスター（初代）', price: 2800000, note: '初代（NA型）のオープンカー。1.6L・120馬力・約940kg。リトラクタブルライト', model: 'roadster', start: 1.0, spd: 1.0, hand: 1.15,
+   trait: '屋根なしで風を感じる。軽くてハンドルがいちばん素直',
+   colors: [['クラシックレッド', 0xb5121b, 0x1a1a1c], ['シルバーストーンメタリック', 0xb3b6ba, 0x1a1a1c], ['クリスタルホワイト', 0xeeeee8, 0x1a1a1c], ['ネオグリーン', 0x173d2b, 0x1a1a1c], ['マリナーブルー', 0x1d4a8c, 0x1a1a1c]]},
+  // ホンダ ビート PP1（656cc NA 64PS・60Nm・約760kg・MR オープンの軽）
+  {id: 'beat', name: 'ホンダ ビート', price: 1600000, note: '軽のミッドシップ・オープンカー。656cc・64馬力・約760kg。エンジンは座席のうしろ', model: 'beat', start: .9, spd: .9, hand: 1.14,
+   trait: '小さくて軽い。パワーはないけど、くるくる曲がる',
+   colors: [['カーニバルイエロー', 0xf2c40f, 0x1a1a1c], ['フェスティバルレッド', 0xc0121a, 0x1a1a1c], ['ブレードシルバーメタリック', 0xb6b9bd, 0x1a1a1c], ['アズテックグリーンパール', 0x1f4a3a, 0x1a1a1c]]},
   // スカイラインGT-R R32（280PS・353Nm・1,430kg・4WD）
   {id: 'gtr', name: '日産 スカイラインGT-R（R32）', price: 10000000, note: '90年代の名車。2.6L ツインターボ・280馬力・353Nm・1,430kg・4WD', model: 'gtr', start: 1.16, spd: 1.18, hand: 1.06, size: 1.05,
    trait: 'いちばん速い。4WDで出だしも強く、コーナーも安定',
@@ -1255,7 +1263,7 @@ function applyTuneLook(model, lv) {
   }
 }
 function rivalName(r, m) { return CARNAME[m || (r.tiers || [])[diff] || r.model]; }
-const CARNAME = {ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
+const CARNAME = {beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
 const SHAPED = {van: makeVanModel, sedan: makeSedanModel, vell: makeVellModel, bus: makeBusModel, kei: makeKeiModel, hatch: makeHatchModel, coupe: makeCoupeModel, suv: makeSuvModel, hustler: makeHustlerModel, gtr: makeGtrModel};
 function buildModel(id) {
   if (id === 'vell' && vellTemplate) return vellTemplate.clone(true);   // Blender model (40系, 2026-12-03)
@@ -4263,7 +4271,7 @@ function pitEnd() {
 }
 // ---- ゴール後の駐車ボーナス：いつもの駐車チャレンジからランダムで1ステージ（parking.html を上に重ねる） ----
 const PB = {on: false, el: null};
-const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc'};
+const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc'};
 // 駐車ボーナスの間は、レースの音（エンジン・音楽・タイヤ）を完全に止める
 function pbAudio(stop) {
   const a = audio; if (!a.ctx) return;
@@ -4887,7 +4895,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {ae86: 'ae86_game.json'}, XT = {};
+var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
