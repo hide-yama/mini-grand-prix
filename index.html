@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月5日 11:00（Ver.69） -->
+<!-- ミニ・グランプリ 更新：2026年12月5日 09:50（Ver.70） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -174,7 +174,20 @@ tr.me td{color:var(--gold);font-weight:800}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
 .mute{position:fixed;left:12px;bottom:190px;pointer-events:auto;font-size:20px;background:var(--panel);border:0;border-radius:10px;color:#fff;padding:6px 10px}
 .topbtns{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;pointer-events:none}
-.pbwrap{position:fixed;inset:0;z-index:60;background:#000}.pbwrap iframe{width:100%;height:100%;border:0;display:block}
+.pbwrap{position:fixed;inset:0;z-index:60;background:#000}
+#pkiCap{position:fixed;left:0;right:0;top:12%;z-index:40;text-align:center;pointer-events:none;opacity:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+#pkiCap b{display:inline-block;background:#1d5fd1;color:#fff;font-size:clamp(26px,6vw,46px);font-weight:900;padding:6px 22px 8px;border-radius:12px;border:4px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.45);letter-spacing:.04em}
+#pkiCap small{display:block;margin-top:8px;color:#fff;font-weight:800;font-size:clamp(14px,3.4vw,20px);text-shadow:0 2px 6px #000}
+#pkiCap{transition:opacity .5s,transform .5s;transform:translateY(-14px)}
+#pkiCap.on{opacity:1;transform:none;animation:pkiCap .5s ease}
+@keyframes pkiCap{0%{opacity:0;transform:scale(1.6)}60%{opacity:1;transform:scale(.94)}100%{transform:scale(1)}}
+#pkiShut{position:fixed;inset:0;z-index:70;transform:translateY(-102%);pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ background:repeating-linear-gradient(180deg,#c9ced4 0,#eef1f4 7px,#aab0b8 13px,#7d838b 15px,#c9ced4 16px);box-shadow:0 10px 30px rgba(0,0,0,.6);border-bottom:22px solid #4a4f57}
+#pkiShut.down{transform:translateY(0);transition:transform .55s cubic-bezier(.55,0,.75,1.15)}
+#pkiShut.up{transform:translateY(-102%);transition:transform .7s cubic-bezier(.4,0,.2,1)}
+#pkiShut .pl{background:#1d5fd1;color:#fff;border:5px solid #fff;border-radius:14px;padding:10px 26px;font:900 clamp(28px,7vw,56px) "Hiragino Sans","Noto Sans JP",sans-serif;box-shadow:0 4px 0 #0d3a8a,0 10px 24px rgba(0,0,0,.35)}
+#pkiShut .sub{margin-top:12px;background:rgba(20,24,30,.82);color:#ffd23f;font:900 clamp(16px,3.8vw,24px) "Hiragino Sans","Noto Sans JP",sans-serif;padding:6px 16px;border-radius:10px}
+#pkiShut .hd{position:absolute;bottom:-18px;left:50%;width:120px;height:12px;margin-left:-60px;background:#2c3036;border-radius:6px}.pbwrap iframe{width:100%;height:100%;border:0;display:block}
 .pithud{position:absolute;left:50%;top:58px;transform:translateX(-50%);background:var(--panel);color:#fff;font-weight:800;font-size:17px;padding:6px 14px;border-radius:14px;white-space:nowrap;text-align:center;pointer-events:none}
 .pithud small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .pausebtn{pointer-events:auto;font-size:15px;font-weight:800;background:var(--panel);border:0;border-radius:12px;color:#fff;padding:8px 14px;white-space:nowrap;cursor:pointer}
@@ -222,6 +235,8 @@ body.hzOn .toast{top:calc(50px + 110px)}
 </style>
 </head>
 <body>
+<div id="pkiCap"><b>🅿️ 駐車ボーナス</b><small>ゴールのあとは、車庫入れ！</small></div>
+<div id="pkiShut" hidden><div class="pl">🅿️ 車庫入れチャレンジ</div><div class="sub">うまく入れるほど賞金アップ！</div><div class="hd"></div></div>
 <canvas id="gl"></canvas>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 
@@ -276,7 +291,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>ミニ・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 11:00（Ver.69）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 09:50（Ver.70）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -3638,7 +3653,7 @@ function drawSpeedLines(dt) {
 const camPos = new T.Vector3(), camLook = new T.Vector3();
 function updateCamera(dt, snap) {
   const c = player;
-  if (opTick(dt) || introCam(dt) || goalCam(dt)) return;
+  if (opTick(dt) || introCam(dt) || goalCam(dt) || pkiCam(dt)) return;
   if (state === 'title') {
     titleT += dt;
     const a = titleT * .25;
@@ -3723,7 +3738,7 @@ function startRace() {
   if (diff === 3 && mode !== 'vs' && mode !== 'ta' && player) { const r = powRatio(); if (r > 1.05) for (const c of cars) if (c !== player) c.skill = Math.min(1.6, c.skill * (1 + (r - 1) * .55)); }
   talkCD = 3; $('talk').style.opacity = 0;
   $('gpinfo').textContent = '';
-  placeGrid(); cars.forEach(c => syncCar(c, 0)); GOALCAM.on = false; GOALCAM.done = false; INTRO.on = false; document.body.classList.remove('introOn'); updateCamera(0, true); introStart();
+  placeGrid(); cars.forEach(c => syncCar(c, 0)); GOALCAM.on = false; GOALCAM.done = false; pkiClear(); INTRO.on = false; document.body.classList.remove('introOn'); updateCamera(0, true); introStart();
 }
 // ---------------- ゴール後のピット駐車（レースから駐車チャレンジへ） ----------------
 const PIT = {on: false, used: false, g: null, res: null, hidden: []};
@@ -4358,15 +4373,18 @@ function step(dt) {
       } else if (c.remote) continue;
       else inp = aiInput(c, dt);
       if (c.done && c.spec.player && !PIT.on) inp = aiInput(c, dt);
+      if (c === player && PKI.on) { if (PKI.ph !== 'brake') { if (PKI.ph !== 'shut' && PKI.ph !== 'park') pkiPose(dt); else c.v = 0; continue; } inp.gas = 0; inp.brake = 1; inp.drift = 0; inp.back = 0; }
       physics(c, inp, dt);
     }
     collide();
     if (player.done && !GOALCAM.done && !AUTO.on && mode !== 'vs') { GOALCAM.done = true; goalCamStart(); }
     if (player.done && !finishRace.t && !PIT.on && !PB.on && !GOALCAM.on) {
-      if (!AUTO.on && !PIT.used && (mode !== 'vs' || (VS.park && VS.pk))) parkBonusStart();
+      if (!AUTO.on && !PIT.used && mode !== 'vs') pkiStart();
+      else if (!AUTO.on && !PIT.used && VS.park && VS.pk) parkBonusStart();
       else { finishRace.t = 1; $('msg').textContent = 'ゴール！'; setTimeout(() => { finishRace.t = 0; $('msg').textContent = ''; finishRace(); }, 2200); }
     }
     if (PIT.on) pitTick(dt);
+    pkiTick(dt);
   }
   vsTick(dt);
   for (const c of cars) { syncCar(c, dt); if (state === 'race') carFx(c, dt); }
@@ -4562,6 +4580,146 @@ function goalCam(dt) {
   camera.lookAt(c.pos.x, c.pos.y + .7, c.pos.z); camera.fov = 48; camera.updateProjectionMatrix(); camPos.copy(camera.position);
   if (t >= GOALCAM.len) { GOALCAM.on = false; document.body.classList.remove('introOn'); $('msg').textContent = ''; updateCamera(0, true); }
   return true;
+}
+// ================= 🅿️ ゴール後→駐車ボーナスへのつなぎ（ブレーキ→ウインカーで寄せる→バックで車庫入れ→シャッター） =================
+const PKI = {on: false, ph: '', t: 0, grp: null, lights: null};
+function pkiBez(a, b, c, d, u) { const v = 1 - u; return a.clone().multiplyScalar(v * v * v).addScaledVector(b, 3 * v * v * u).addScaledVector(c, 3 * v * u * u).addScaledVector(d, u * u * u); }
+const pkiEase = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+function pkiStart() {
+  PIT.used = true; PB.on = true; setGasLock(false); for (const k in key) key[k] = 0;
+  const c = player;
+  // 車の大きさ（向きを0にして測る）
+  const ry = c.g.rotation.y; c.g.rotation.y = 0; c.g.updateMatrixWorld(true);
+  const bx = new T.Box3().setFromObject(c.model), sz = bx.getSize(new T.Vector3()); c.g.rotation.y = ry; c.g.updateMatrixWorld(true);
+  const len = Math.max(3.2, Math.min(12, sz.z || 4.2)), wid = Math.max(1.4, Math.min(2.6, sz.x || 1.8));
+  Object.assign(PKI, {on: true, ph: 'brake', t: 0, len, wid, beepT: 0, camP: camera.position.clone(), camL: c.pos.clone()});
+  c.ghost = 99; document.body.classList.add('introOn');
+  // ライト（ブレーキ・バック・ウインカー）
+  const L = new T.Group(), mk = (col, s, x, y, z) => { const m = glowSprite(col, s, 1); m.position.set(x, y, z); L.add(m); return m; };
+  PKI.brk = [-1, 1].map(s => mk(0xff2010, 1.1, s * wid * .36, .85, len / 2 + .08));
+  PKI.rev = [-1, 1].map(s => mk(0xffffff, .9, s * wid * .22, .7, len / 2 + .08));
+  PKI.blk = [];   // ウインカーは寄せる側が決まってから
+  PKI.mkBlink = sd => { PKI.blk = [mk(0xffa000, 1, sd * wid * .47, .8, -len / 2 + .1), mk(0xffa000, 1, sd * wid * .47, .85, len / 2 - .05)]; };
+  PKI.rev.forEach(m => m.visible = false);
+  c.g.add(L); PKI.lights = L;
+  const cap = $('pkiCap'); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on');
+  audio.beep(392, .12, 'triangle', .1);
+}
+function pkiPlan() {   // 止まった場所から、少し先の道ばたに駐車の枠をつくる
+  const c = player, i = c.idx, len = PKI.len, wid = PKI.wid;
+  let k = i, d = 0; while (d < len + 6 && k - i < N / 4) { d += P[(k + 1) % N].distanceTo(P[k % N]); k++; } k %= N;
+  const fw = TAN[k].clone().setY(0).normalize(), sd0 = SIDE[k].clone().setY(0).normalize();
+  const lat = c.pos.clone().sub(P[i]).dot(SIDE[i]), s = lat >= 0 ? 1 : -1, sd = sd0.multiplyScalar(s);
+  const depth = len + .9, edge = HALF - .35, y = P[k].y || 0;
+  const F = P[k].clone().setY(y).addScaledVector(sd, edge - depth / 2);
+  const A = P[k].clone().setY(y).addScaledVector(fw, len * .55 + 3.2).addScaledVector(sd, Math.max(-HALF + 1.6, edge - depth - 1.3 - wid / 2));
+  Object.assign(PKI, {k, fw, sd, F, A, S: c.pos.clone(), Sf: new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h)), y, depth});
+  const rt = new T.Vector3(-PKI.Sf.z, 0, PKI.Sf.x); PKI.mkBlink(sd.dot(rt) >= 0 ? 1 : -1);   // 枠のある側にウインカー
+  // 白い枠（道ばたに描かれていく）と「P」の看板
+  const G = new T.Group(), wm = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4});
+  const out = sd.clone().negate(), h = Math.atan2(out.x, out.z);
+  const line = (w, l, x, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, l), wm); m.rotation.x = -Math.PI / 2; const p = new T.Group(); p.add(m); m.position.set(x, 0, z); return p; };
+  const hw = wid / 2 + .5, inner = new T.Group(); inner.rotation.y = h; G.add(inner);
+  const segs = [line(.16, depth, -hw, 0), line(.16, depth, hw, 0), line(hw * 2 + .16, .16, 0, -depth / 2)];
+  segs.forEach(s2 => { s2.scale.set(1, 1, .001); inner.add(s2); }); PKI.segs = segs;
+  const glow = new T.Mesh(new T.PlaneGeometry(hw * 2, depth), new T.MeshBasicMaterial({color: 0x46e08a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false}));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = .02; inner.add(glow); PKI.glow = glow;
+  const sign = new T.Group(), pole = new T.Mesh(new T.CylinderGeometry(.05, .05, 2.4, 8), new T.MeshStandardMaterial({color: 0x9aa3ad, metalness: .6, roughness: .4}));
+  pole.position.y = 1.2; sign.add(pole);
+  const pl = textPlane('P', '#1d5fd1', '#ffffff', .9, .9); pl.position.y = 2.55; sign.add(pl);
+  sign.position.set(hw + .5, 0, -depth / 2 - .25); sign.rotation.y = 0; inner.add(sign); PKI.sign = sign; sign.scale.setScalar(.001);
+  G.position.copy(F).setY(y + .05); scene.add(G); PKI.grp = G;
+}
+function pkiPose(dt) {   // 寄せる・バックするときは車を決まった道すじで動かす
+  const c = player, P_ = PKI; let pos, dir, back = false;
+  if (P_.ph === 'pull') {
+    const u = pkiEase(Math.min(1, P_.t / 1.7)), d = P_.S.distanceTo(P_.A) / 3;
+    const a = P_.S, b = P_.S.clone().addScaledVector(P_.Sf, d), cc = P_.A.clone().addScaledVector(P_.fw, -d), e = P_.A;
+    pos = pkiBez(a, b, cc, e, u); dir = pkiBez(a, b, cc, e, Math.min(1, u + .02)).sub(pkiBez(a, b, cc, e, Math.max(0, u - .02)));
+    if (dir.lengthSq() < 1e-6) dir = P_.fw.clone();
+  } else if (P_.ph === 'wait') { pos = P_.A.clone(); dir = P_.fw.clone(); }
+  else {
+    const u = pkiEase(Math.min(1, P_.t / 2.6)), a = P_.A, b = P_.A.clone().addScaledVector(P_.fw, -3.6), cc = P_.F.clone().addScaledVector(P_.sd, -3.4), e = P_.F;
+    pos = pkiBez(a, b, cc, e, u); const v = pkiBez(a, b, cc, e, Math.min(1, u + .02)).sub(pkiBez(a, b, cc, e, Math.max(0, u - .02)));
+    dir = v.lengthSq() < 1e-6 ? P_.sd.clone().negate() : v.negate(); back = true;
+  }
+  const prev = c.pos.clone(); c.pos.copy(pos); c.pos.y = P_.y; c.gy = P_.y;
+  const nh = Math.atan2(-dir.x, -dir.z); let dh = nh - c.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+  const mv = prev.distanceTo(c.pos); c.v = (back ? -1 : 1) * mv / Math.max(dt, 1e-3);
+  c.steerVis += (Math.max(-1, Math.min(1, dh / Math.max(dt, 1e-3) * (back ? -.5 : .5))) - c.steerVis) * Math.min(1, dt * 6);
+  c.h = nh; c.slip = 0; c.pitch = 0; c.drifting = false;
+}
+function pkiTick(dt) {
+  if (!PKI.on) return;
+  const c = player; PKI.t += dt; PKI.beepT -= dt;
+  const blink = Math.floor(performance.now() / 380) % 2 === 0;
+  if (PKI.ph === 'brake') {
+    if (Math.abs(c.v) < .7 || PKI.t > 3.2) { c.v = 0; pkiPlan(); PKI.ph = 'pull'; PKI.t = 0; toast('ウインカーを出して、道ばたの枠へ…'); }
+  } else if (PKI.ph === 'pull') {
+    if (PKI.t >= 1.7) { PKI.ph = 'wait'; PKI.t = 0; audio.beep(330, .08, 'square', .08); }
+  } else if (PKI.ph === 'wait') {
+    if (PKI.t >= .45) { PKI.ph = 'back'; PKI.t = 0; toast('バックで車庫入れ！'); }
+  } else if (PKI.ph === 'back') {
+    if (PKI.beepT <= 0) { PKI.beepT = .55; audio.beep(1180, .14, 'sine', .07); }
+    if (PKI.t >= 2.6) { PKI.ph = 'park'; PKI.t = 0; c.v = 0; audio.beep(660, .1, 'triangle', .1); setTimeout(() => audio.beep(990, .22, 'triangle', .1), 110); }
+  } else if (PKI.ph === 'park') {
+    if (PKI.t >= .7) pkiShutter();
+  }
+  // 枠と看板が描かれていく
+  if (PKI.segs) {
+    const g = PKI.ph === 'pull' ? Math.min(1, PKI.t / 1.2) : 1;
+    PKI.segs.forEach((s, n) => s.scale.z = Math.max(.001, Math.min(1, g * 1.6 - n * .3)));
+    PKI.sign.scale.setScalar(Math.max(.001, Math.min(1, (g - .5) * 2.2)) * (1 + Math.max(0, Math.sin(Math.min(1, (g - .5) * 2.2) * Math.PI)) * .25));
+    PKI.glow.material.opacity = PKI.ph === 'park' || PKI.ph === 'shut' ? .35 + .2 * Math.sin(performance.now() / 90) : .12 + .08 * Math.sin(performance.now() / 160);
+  }
+  if (PKI.ph === 'back' && PKI.t > .6) $('pkiCap').classList.remove('on');
+  // 枠のまわりを走りぬけるライバルは見えなくする（すり抜けるので）
+  if (PKI.F) for (const o of cars) if (o !== player) { const far = o.pos.distanceTo(PKI.F) > 16; if (o.g.visible !== far) { o.g.visible = far; o.pkiHid = !far; } }
+  if (PKI.brk) PKI.brk.forEach(m => m.visible = PKI.ph === 'brake' || PKI.ph === 'wait' || PKI.ph === 'park' || (PKI.ph === 'back' && PKI.t > 2.2));
+  if (PKI.rev) PKI.rev.forEach(m => m.visible = PKI.ph === 'back' || PKI.ph === 'wait');
+  PKI.blk.forEach(m => m.visible = (PKI.ph === 'pull' || PKI.ph === 'wait') && blink);
+}
+function pkiCam(dt) {
+  if (!PKI.on || state !== 'race') return false;
+  const c = player, up = new T.Vector3(0, 1, 0); let want, look;
+  const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
+  if (PKI.ph === 'brake') { const u = Math.min(1, PKI.t / 2); want = c.pos.clone().addScaledVector(f, -8 - u * 3).addScaledVector(up, 2.6 + u * 3.5); look = c.pos.clone().addScaledVector(f, 6).setY(c.pos.y + .6); }
+  else if (PKI.ph === 'pull' || PKI.ph === 'wait') { const u = pkiEase(Math.min(1, PKI.t / 1.7));
+    want = PKI.F.clone().addScaledVector(PKI.sd, -11 + u * 2).addScaledVector(PKI.fw, -7 + u * 2).addScaledVector(up, 7 + u * 5); look = PKI.F.clone().lerp(c.pos, .45); }
+  else { const u = pkiEase(Math.min(1, (PKI.ph === 'back' ? PKI.t : 2.6 + PKI.t) / 3.4));
+    want = PKI.F.clone().addScaledVector(PKI.sd, -9 + u * 6.5).addScaledVector(PKI.fw, -5 + u * 4.6).addScaledVector(up, 12 + u * 5); look = PKI.F.clone().lerp(c.pos, .3 * (1 - u)); }
+  const k = Math.min(1, dt * 3.2); PKI.camP.lerp(want, k); PKI.camL.lerp(look, k);
+  camera.position.copy(PKI.camP); camera.lookAt(PKI.camL); camera.fov += (50 - camera.fov) * k; camera.updateProjectionMatrix(); camPos.copy(camera.position);
+  return true;
+}
+function pkiShutter() {   // シャッターが下りて、駐車のステージへ
+  if (PKI.ph === 'shut') return; PKI.ph = 'shut'; PKI.t = 0;
+  const sh = $('pkiShut'); sh.hidden = false; sh.classList.remove('up'); void sh.offsetWidth; sh.classList.add('down');
+  for (let q = 0; q < 7; q++) setTimeout(() => audio.beep(70 + Math.random() * 30, .09, 'sawtooth', .07), q * 70);
+  setTimeout(() => { audio.beep(110, .25, 'square', .14); shake = .2; }, 520);
+  setTimeout(() => {
+    if (!PB.on) return;
+    pbAudio(true);
+    const d = document.createElement('div'); d.className = 'pbwrap';
+    d.innerHTML = `<iframe src="parking.html?bonus=1&car=${PARKCAR[myCar.model] || 'picc'}" allow="gamepad"></iframe>`;
+    document.body.appendChild(d); PB.el = d;
+    const fr = d.querySelector('iframe'); let opened = false;
+    const open = () => { if (opened) return; opened = true; sh.classList.remove('down'); sh.classList.add('up'); setTimeout(() => { sh.hidden = true; sh.classList.remove('up'); }, 700); try { fr.focus(); fr.contentWindow.focus(); } catch (e) {} };
+    fr.addEventListener('load', () => setTimeout(open, 350)); setTimeout(open, 6000);
+    pkiClear(true);
+  }, 1100);
+}
+addEventListener('pointerdown', e => { if (PKI.on && PKI.t > .3 && PKI.ph !== 'brake' && !(e.target.closest && e.target.closest('.topbtns'))) pkiSkip(); }, true);
+function pkiSkip() { if (PKI.on && PKI.ph !== 'shut') { if (!PKI.grp) { player.v = 0; pkiPlan(); } pkiShutter(); } }
+function pkiClear(keepShut) {
+  if (PKI.grp) { scene.remove(PKI.grp); PKI.grp = null; }
+  if (PKI.lights && PKI.lights.parent) PKI.lights.parent.remove(PKI.lights);
+  PKI.lights = null; PKI.segs = null; PKI.brk = PKI.rev = null; PKI.blk = []; PKI.on = false;
+  if (player) player.ghost = 0;
+  for (const o of cars) if (o.pkiHid) { o.g.visible = true; o.pkiHid = false; }
+  document.body.classList.remove('introOn');
+  $('pkiCap').classList.remove('on');
+  if (!keepShut) { const sh = $('pkiShut'); sh.hidden = true; sh.classList.remove('down', 'up'); }
 }
 function carsReady() {
   // 前のバージョンで遊んだ記録は、一度だけ賞金に換えてお財布に入れる

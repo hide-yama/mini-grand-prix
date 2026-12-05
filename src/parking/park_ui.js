@@ -37,12 +37,14 @@ try { if (localStorage.getItem('mgp_gift_park') === null) { let g = 0; for (cons
 function setView3d(on) { view3d = on && !!window.PARK3D; $('cv3').hidden = !view3d; $('cam3').classList.toggle('sel', view3d); $('cam3').textContent = view3d ? '🗺 真上' : '🚗 運転席'; $('guide').hidden = view3d || hard; document.querySelector('.legend').hidden = view3d || hard; if (view3d) say('運転席モード：前の窓とルームミラー、左右のドアミラーだけで入れてみましょう', 4); }
 let pose, notch, sw, lastDir, contact, trail, hist, v = 0, moving = 0, done = false, guide = true, demo = null, flash = 0, msgT = 0;
 function reset() {
-  const keep = run && run.sid === st.id ? {tm, contact} : null;   // in a run, やり直し does not wipe the clock or the bumps
+  // やり直しても、そのステージを入れ終わるまでは接触の記録を消さない（通し・駐車ボーナスはタイムも続き）
+  const same = !reset.fresh && !done && reset.sid === st.id; reset.fresh = false; reset.sid = st.id;
+  const keep = (run && run.sid === st.id) || (same && BONUS) ? {tm, contact} : same ? {tm: 0, contact} : null;
   pose = {...st.start}; notch = 0; sw = 0; lastDir = 0; contact = 0; trail = []; hist = []; v = 0; moving = 0; done = false; demo = null; tm = 0; started = false;
-  if (keep) { tm = keep.tm; contact = keep.contact; started = tm > 0; }
+  if (keep) { tm = keep.tm; contact = keep.contact; started = tm > 0; if (contact) say('やり直し（接触' + contact + '回の記録はそのまま）', 3); }
   if (run) run.sid = st.id;
   $('demo').hidden = !!run || BONUS;
-  $('clear').hidden = true; say(st.lesson, 6); hud();
+  $('clear').hidden = true; if (!(keep && contact)) say(st.lesson, 6); hud();
 }
 function snapshot() { hist.push({pose: {...pose}, notch, sw, lastDir, trail: trail.length, contact}); if (hist.length > 60) hist.shift(); }
 function undo() {
@@ -318,7 +320,7 @@ function drawMenu() {
 }
 function play(id) {
   st = stages.find(s => s.id === id); $('menu').hidden = true; $('game').hidden = false;
-  $('stname').innerHTML = st.id + '. ' + st.name + (hard ? '<span class="hardtag">上級</span>' : '') + (flip ? '<span class="hardtag" style="background:#3a6fc0">反転</span>' : ''); fit(); reset();
+  $('stname').innerHTML = st.id + '. ' + st.name + (hard ? '<span class="hardtag">上級</span>' : '') + (flip ? '<span class="hardtag" style="background:#3a6fc0">反転</span>' : ''); fit(); reset.fresh = true; reset();
   guide = !hard; $('guide').classList.toggle('sel', guide); if (window.PARK3D) PARK3D.reset(); setView3d(view3d);
 }
 function toMenu() { run = null; $('demo').hidden = false; $('game').hidden = true; $('menu').hidden = false; $('clear').hidden = true; $('cv3').hidden = true; demo = null; drawMenu(); }
