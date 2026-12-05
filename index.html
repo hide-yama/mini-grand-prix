@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- ミニ・グランプリ 更新：2026年12月5日 10:10（Ver.73） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 10:25（Ver.74） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ミニGP">
+<meta name="apple-mobile-web-app-title" content="MINI GP">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>ミニ・グランプリ</title>
+<title>MINI・グランプリ</title>
 <style>
 *{touch-action:manipulation}
 :root{--ink:#fff;--dim:rgba(255,255,255,.75);--panel:rgba(12,14,20,.55);--accent:#e0261e;--gold:#ffcf3a}
@@ -288,10 +288,10 @@ body.hzOn .toast{top:calc(50px + 110px)}
 <div class="screen" id="title">
   <div class="card" id="tcard">
     <div class="step" id="stHome">
-      <h1>ミニ・<em>グランプリ</em></h1>
+      <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:10（Ver.73）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 10:25（Ver.74）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1116,7 +1116,7 @@ const MODELS = [
   {id: 'fit', name: 'ホンダ フィット', price: 2000000, note: '4代目のハイブリッド。モーター123馬力・253Nm・約1,200kg', model: 'hatch', start: .96, spd: .93, hand: 1.0,
    trait: 'モーターで出だしが強い。素直で運転しやすい',
    colors: [['プラチナホワイト・パール', 0xf0efe9], ['プレミアムクリスタルレッド・メタリック', 0x9c1420], ['ルナシルバー・メタリック', 0xb5b8bb]]},
-  {id: 'rover', name: 'ローバーMini', price: 3000000, note: 'だれもが憧れるクラシックMini。1.3L・62馬力・95Nm・約700kg', model: 'rover', start: .87, spd: .86, hand: 1.28,
+  {id: 'rover', name: 'ローバーMINI', price: 3000000, note: 'だれもが憧れるクラシックMINI。1.3L・62馬力・95Nm・約700kg', model: 'rover', start: .87, spd: .86, hand: 1.28,
    trait: 'ゴーカート感覚。直線は遅いけど、くねくね道は最速',
    colors: [['ブリティッシュレーシンググリーン×ホワイトルーフ', 0x07291a, 0xefefea], ['フレイムレッド×ホワイトルーフ', 0xb0121a, 0xefefea]]},
   {id: 'cooper', name: 'MINI クーパー 5ドア', price: 3500000, note: 'ふつうのMINIクーパー。1.5Lターボ・136馬力・220Nm', model: 'mini', start: 1, spd: 1, hand: 1,
@@ -1265,6 +1265,9 @@ function paintModel(model, spec, locked) {
       if (nm.startsWith('Paint_Body')) m.color.setHex(spec.body).convertSRGBToLinear();
       if (nm.startsWith('Stripe_White') && spec.roof !== undefined) m.color.setHex(spec.roof).convertSRGBToLinear();   // bonnet stripes follow the roof colour
       if (nm.startsWith('Paint') || nm.startsWith('Stripe')) { m.envMapIntensity = 1.1; }
+      if (nm.startsWith('Paint_ChiliRed') || nm.startsWith('Paint_Body')) {   // ボディ色は映り込みで白っぽくならないように（実車の濃い赤に近く）
+        m.envMapIntensity = .5; if (m.clearcoat !== undefined) { m.clearcoat = .55; m.clearcoatRoughness = .06; } m.roughness = Math.max(m.roughness, .36);
+      }
       if (locked) { m.color && m.color.setHex(0x05060a); m.metalness = 0; m.roughness = 1; m.envMapIntensity = 0; if (m.emissive) m.emissive.setHex(0); m.map = null; }
       mats[key] = m;
     }
@@ -2424,7 +2427,7 @@ function spawnVan(o) {
   VANS.push({tgt: o, m, t: 6, side, talk: 0});
   o.campaign = 6;
 }
-const VAN_TALK = ['よろしくお願いします！', 'ご声援ありがとうございます！', 'このミニ・グランプリを、もっと楽しく！', '最後のお願いにまいりました！', 'お手をふっていただき、ありがとうございます！'];
+const VAN_TALK = ['よろしくお願いします！', 'ご声援ありがとうございます！', 'このMINI・グランプリを、もっと楽しく！', '最後のお願いにまいりました！', 'お手をふっていただき、ありがとうございます！'];
 function updateVans(dt) {
   for (let k = VANS.length - 1; k >= 0; k--) {
     const V = VANS[k], o = V.tgt; V.t -= dt; o.campaign = Math.max(0, V.t);
@@ -2884,7 +2887,7 @@ function buildTown(def) {
   // ---- 建物 ----
   const bx = new T.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
   const L = {shop: [], house: [], office: [], roof: [], awn: [], wall: [], tree: [], gray: []};
-  const signs = ['八百屋', 'コロッケ', '本屋', '喫茶 ミニ', 'くすり', '豆腐店', 'パン', '肉のまるや', '和菓子', '銭湯', 'ラーメン', 'クリーニング', '花屋', '金物店', 'たい焼き', '自転車'];
+  const signs = ['八百屋', 'コロッケ', '本屋', '喫茶 MINI', 'くすり', '豆腐店', 'パン', '肉のまるや', '和菓子', '銭湯', 'ラーメン', 'クリーニング', '花屋', '金物店', 'たい焼き', '自転車'];
   let sk = 0;
   for (const sd of [-1, 1]) {
     let i = 6;
@@ -2983,7 +2986,7 @@ function buildTown(def) {
     const b = new T.Mesh(new T.BoxGeometry(16, 4.6, 12), new T.MeshStandardMaterial({color: 0xf6f6f2, roughness: .6})); b.position.y = 2.3; b.castShadow = true; g.add(b);
     for (const [c, y] of [[0x1d8f4a, 3.9], [0x2a62d6, 3.4]]) { const st = new T.Mesh(new T.BoxGeometry(16.1, .4, 12.1), new T.MeshStandardMaterial({color: c})); st.position.y = y; g.add(st); }
     const gl = new T.Mesh(new T.PlaneGeometry(13, 2.4), new T.MeshStandardMaterial({color: 0xbfe3ff, roughness: .05, emissive: 0x334455})); gl.position.set(0, 1.4, 6.05); g.add(gl);
-    const sg = textPlane('ミニマート 24h', '#ffffff', '#1d8f4a', 7, 1.1); sg.position.set(0, 5.4, 6.1); g.add(sg);
+    const sg = textPlane('MINIマート 24h', '#ffffff', '#1d8f4a', 7, 1.1); sg.position.set(0, 5.4, 6.1); g.add(sg);
     const lot = new T.Mesh(new T.PlaneGeometry(16, 10), new T.MeshStandardMaterial({color: 0x505257})); lot.rotation.x = -Math.PI / 2; lot.position.set(0, .02, 11); g.add(lot);
   });
   place(.84, -1, (i, sd) => {
@@ -3000,7 +3003,7 @@ function buildTown(def) {
     const i = Math.round(14 / SEG), g = new T.Group(); g.position.copy(P[i]); g.rotation.y = hdg(i); world.add(g);
     const am = new T.MeshStandardMaterial({color: 0xc8102e, roughness: .5});
     for (const s of [-1, 1]) { const pl = new T.Mesh(new T.BoxGeometry(.6, 7.5, .6), am); pl.position.set(s * (W1 - .4), 3.75, 0); g.add(pl); }
-    for (const r of [0, Math.PI]) { const tp = textPlane('ミニ銀座商店街', '#c8102e', '#fff6d0', 13, 1.8); tp.material.side = T.FrontSide; tp.position.set(0, 7.4, r ? -.02 : .02); tp.rotation.y = r; g.add(tp); }   // 表と裏の2枚（文字が反転しないように）
+    for (const r of [0, Math.PI]) { const tp = textPlane('MINI銀座商店街', '#c8102e', '#fff6d0', 13, 1.8); tp.material.side = T.FrontSide; tp.position.set(0, 7.4, r ? -.02 : .02); tp.rotation.y = r; g.add(tp); }   // 表と裏の2枚（文字が反転しないように）
     for (let k = -6; k <= 6; k++) { const ch = new T.Mesh(new T.SphereGeometry(.32, 10, 8), new T.MeshStandardMaterial({color: 0xff3b2a, emissive: 0x551100})); ch.scale.y = 1.3; ch.position.set(k * 1.2, 6.1, 0); g.add(ch); }
   }
   // 商店街の旗（のぼり）
@@ -4134,7 +4137,7 @@ function drawRivals() {
 }
 drawRivals();
 // ---- title: one question per screen ----
-const DIFF_NOTE = ['ライバルはのんびり。まずはここから', 'ふつうの速さ。軽バンだと少し大変', 'ライバルが本気。優勝でローバーMini', 'すべてが鬼。腕だめしに'];
+const DIFF_NOTE = ['ライバルはのんびり。まずはここから', 'ふつうの速さ。軽バンだと少し大変', 'ライバルが本気。優勝でローバーMINI', 'すべてが鬼。腕だめしに'];
 function showStep(id) {
   for (const s of ['stHome', 'stDiff', 'stCourse', 'stCar', 'stVs', 'stTune']) $(s).hidden = s !== id;
   if (id === 'stTune') { tuneSel = null; tuneAsk = false; drawTune(); }
@@ -4459,7 +4462,7 @@ function opSplash(ready) {
   if (OP_SKIP || OP.done) { if (el) el.remove(); return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'opSplash';
-    el.innerHTML = '<div class="opl"><b>MINI GRAND PRIX</b><span>ミニ・グランプリ</span></div><p id="opTap">読み込み中…</p>';
+    el.innerHTML = '<div class="opl"><b>MINI GRAND PRIX</b><span>MINI・グランプリ</span></div><p id="opTap">読み込み中…</p>';
     document.body.appendChild(el);
     el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); });
   }
@@ -4475,7 +4478,7 @@ function opStart() {
   for (const c of cars) if (c !== player) c.g.visible = false;
   document.body.classList.add('opOn');
   let ov = $('opOv');
-  if (!ov) { ov = document.createElement('div'); ov.id = 'opOv'; ov.innerHTML = '<i class="bar t"></i><i class="bar b"></i><div class="flash"></div><div class="opl big"><b>MINI GRAND PRIX</b><span>ミニ・グランプリ</span></div><div class="cap"></div><button id="opSkip">スキップ ▶</button>'; document.body.appendChild(ov);
+  if (!ov) { ov = document.createElement('div'); ov.id = 'opOv'; ov.innerHTML = '<i class="bar t"></i><i class="bar b"></i><div class="flash"></div><div class="opl big"><b>MINI GRAND PRIX</b><span>MINI・グランプリ</span></div><div class="cap"></div><button id="opSkip">スキップ ▶</button>'; document.body.appendChild(ov);
     $('opSkip').onclick = e => { e.stopPropagation(); opEnd(); }; }
   ov.className = 'on'; ov.querySelector('.cap').textContent = '';
   camera.fov = 50; camera.updateProjectionMatrix();

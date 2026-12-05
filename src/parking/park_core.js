@@ -1,4 +1,4 @@
-// ミニ・グランプリ 駐車チャレンジ — physics core (shared by the page and the offline solver)
+// MINI・グランプリ 駐車チャレンジ — physics core (shared by the page and the offline solver)
 // units: metres, radians. pose = rear-axle centre (x, y) + heading th (0 = +x, CCW positive)
 (function (G) {
 const CARS = {
@@ -7,8 +7,8 @@ const CARS = {
   van:   {id: 'van',   name: 'スズキ エブリイ', L: 3.395, W: 1.475, WB: 2.43, fo: .55, R: 4.1, lock: 3.4, body: '#e4dcc4', roof: '#e4dcc4'},
   // ピカデリー = MINI クーパー 5ドア F55 後期（全長4,023 全幅1,727 WB2,567 回転直径11.1m→半径約5.5m）
   picc:  {id: 'picc',  name: 'MINI ピカデリー', L: 4.023, W: 1.727, WB: 2.567, fo: .81, R: 5.5, lock: 2.5, body: '#b81a16', roof: '#f0f0ec'},
-  // ローバーミニ クーパー1.3i（全長3,075 全幅1,440 WB2,035。最小回転半径は日本カタログ未公表→推定4.3m）
-  rover: {id: 'rover', name: 'ローバーMini',   L: 3.075, W: 1.44, WB: 2.035, fo: .55, R: 4.3, lock: 2.3, body: '#0b3a24', roof: '#efefea'},
+  // ローバーMINI クーパー1.3i（全長3,075 全幅1,440 WB2,035。最小回転半径は日本カタログ未公表→推定4.3m）
+  rover: {id: 'rover', name: 'ローバーMINI',   L: 3.075, W: 1.44, WB: 2.035, fo: .55, R: 4.3, lock: 2.3, body: '#0b3a24', roof: '#efefea'},
   // セダン: トヨタ クラウン 220系 2WD（全長4,910 全幅1,800 WB2,920 最小回転半径5.3m）
   sedan: {id: 'sedan', name: 'トヨタ クラウン', L: 4.91, W: 1.80, WB: 2.92, fo: .97, R: 5.3, lock: 2.8, body: '#eeeee8', roof: '#eeeee8'},
   // ミニバン: トヨタ ヴェルファイア 40系（全長4,995 全幅1,850 WB3,000 最小回転半径5.9m。フロントオーバーハングは推定）

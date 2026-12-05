@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ミニGP">
+<meta name="apple-mobile-web-app-title" content="MINI GP">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<!-- ミニ・グランプリ 駐車チャレンジ 更新：2026-12-05 09:40 JST（Ver.24） -->
+<!-- MINI・グランプリ 駐車チャレンジ 更新：2026-12-05 10:25 JST（Ver.25） -->
 <style>
 *{touch-action:manipulation}
 :root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
@@ -99,7 +99,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 <div id="menu">
   <h1>🅿️ 駐車<span>チャレンジ</span></h1>
   <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
-  <p class="stamp">更新：2026年12月5日 09:40（Ver.24）</p>
+  <p class="stamp">更新：2026年12月5日 10:25（Ver.25）</p>
   <p class="wallet" id="wallet"></p>
   <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
   <div id="carsel"></div>
@@ -111,7 +111,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <div class="lbl" id="lblst">ステージごと（ステージ別のベスト記録）</div>
   <div id="stlist"></div>
   <p class="how">操作：◀ ▶ でハンドルを1/4回転ずつ（止まったままでも切れます）。▲前進・▼バックは押している間だけ動きます。<br>青い線＝前に進んだときの通り道、オレンジ＝バックしたとき。実線は内側の後輪、点線は外側の前の角。黄色い点は後輪の軸（車はここを中心に回ります）。<br>パソコンは矢印キー（↑↓は押している間だけ動く）、Zで1手戻す、Rでやり直し。<br>🎮 コントローラー（Switchのプロコン・Joy-Con、PS、Xbox）：十字キー・スティックの左右でハンドル1/4回転、押しっぱなしでぐるぐる、スティックをぐるっと回すと回した分だけ回ります。右手の下ボタン／ZR 前進、左ボタン ブレーキ、上ボタン／ZL バック、右ボタン 予想線、L 1手戻す、− やり直し、R 運転席、＋ 一時停止。メニューはスティックで選んで右ボタンで決定、下ボタンでもどる。</p>
-  <a class="backlink" id="raceLink" href="index.html">← ミニ・グランプリ（レース）へ戻る</a>
+  <a class="backlink" id="raceLink" href="index.html">← MINI・グランプリ（レース）へ戻る</a>
 </div>
 <div id="game" hidden>
   <div class="top">
@@ -152,7 +152,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <button class="go2" id="cmenu">ステージ選択へ</button>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>// ミニ・グランプリ 駐車チャレンジ — physics core (shared by the page and the offline solver)
+<script>// MINI・グランプリ 駐車チャレンジ — physics core (shared by the page and the offline solver)
 // units: metres, radians. pose = rear-axle centre (x, y) + heading th (0 = +x, CCW positive)
 (function (G) {
 const CARS = {
@@ -161,8 +161,8 @@ const CARS = {
   van:   {id: 'van',   name: 'スズキ エブリイ', L: 3.395, W: 1.475, WB: 2.43, fo: .55, R: 4.1, lock: 3.4, body: '#e4dcc4', roof: '#e4dcc4'},
   // ピカデリー = MINI クーパー 5ドア F55 後期（全長4,023 全幅1,727 WB2,567 回転直径11.1m→半径約5.5m）
   picc:  {id: 'picc',  name: 'MINI ピカデリー', L: 4.023, W: 1.727, WB: 2.567, fo: .81, R: 5.5, lock: 2.5, body: '#b81a16', roof: '#f0f0ec'},
-  // ローバーミニ クーパー1.3i（全長3,075 全幅1,440 WB2,035。最小回転半径は日本カタログ未公表→推定4.3m）
-  rover: {id: 'rover', name: 'ローバーMini',   L: 3.075, W: 1.44, WB: 2.035, fo: .55, R: 4.3, lock: 2.3, body: '#0b3a24', roof: '#efefea'},
+  // ローバーMINI クーパー1.3i（全長3,075 全幅1,440 WB2,035。最小回転半径は日本カタログ未公表→推定4.3m）
+  rover: {id: 'rover', name: 'ローバーMINI',   L: 3.075, W: 1.44, WB: 2.035, fo: .55, R: 4.3, lock: 2.3, body: '#0b3a24', roof: '#efefea'},
   // セダン: トヨタ クラウン 220系 2WD（全長4,910 全幅1,800 WB2,920 最小回転半径5.3m）
   sedan: {id: 'sedan', name: 'トヨタ クラウン', L: 4.91, W: 1.80, WB: 2.92, fo: .97, R: 5.3, lock: 2.8, body: '#eeeee8', roof: '#eeeee8'},
   // ミニバン: トヨタ ヴェルファイア 40系（全長4,995 全幅1,850 WB3,000 最小回転半径5.9m。フロントオーバーハングは推定）
