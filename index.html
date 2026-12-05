@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 23:35（Ver.98） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 23:45（Ver.99） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -224,7 +224,7 @@ tr.me td{color:var(--gold);font-weight:800}
 .modes.big{grid-template-columns:1fr;gap:10px}.modes.big .mbtn{padding:14px;font-size:19px;text-align:left}.modes.big .mbtn small{font-size:12.5px}
 .diffs.big{grid-template-columns:1fr 1fr;gap:8px}.diffs.big .dbtn{padding:14px 6px;font-size:17px;white-space:normal;min-width:0}.diffs.big .dbtn small{font-size:12px}
 .parkbtn{display:block;margin:2px 0 12px;padding:11px 14px;border-radius:12px;background:rgba(40,130,255,.16);border:2px solid rgba(90,170,255,.45);color:#fff;text-decoration:none;font-weight:800;font-size:15px}
-.shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.shops.one{grid-template-columns:1fr}.shoptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}.shoptabs button{padding:8px 6px;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.shoptabs button.sel{background:rgba(255,190,60,.25);border-color:#ffc85a}
 .shopbtn{padding:10px 12px;border-radius:12px;background:rgba(255,190,60,.14);border:2px solid rgba(255,200,90,.45);color:#fff;font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}
 .shopbtn.tune{background:rgba(255,80,80,.14);border-color:rgba(255,120,120,.45)}
 .shopbtn small{display:block;font-weight:500;font-size:11.5px;color:var(--dim);margin-top:2px}
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 23:35（Ver.98）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 23:45（Ver.99）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -323,7 +323,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
         <button class="mbtn" data-m="ta">⏱ タイムアタック<small>ひとりで走って、ベストタイムに挑戦</small></button>
         <button class="mbtn vsbtn" data-m="vs">👥 対戦（2〜8人）<small>それぞれのスマホをつないで勝負（部屋番号で参加）</small></button>
       </div>
-      <div class="shops"><button class="shopbtn" id="toShop">🚗 車屋さん<small>車を買う（色も1台ずつ）</small></button><button class="shopbtn tune" id="toTune">🔧 カスタムショップ<small>持っている車を改造</small></button></div>
+      <div class="shops one"><button class="shopbtn" id="toShop">🏪 MOTOR WORKS<small>車を買う・改造する（店の中で選べます）</small></button></div>
       <a class="parkbtn" id="parkLink" href="parking.html">🅿️ 駐車チャレンジ<small>切り返しを練習するパズル。初クリアとベスト更新で賞金</small></a>
       <a class="parkbtn city" id="cityLink" href="city.html">🗺️ 一般道ドライブ（試作）<small>小金井まわりの本物の道。青看板だけを見て目的地へ</small></a>
       <p class="rec" id="rec"></p>
@@ -348,6 +348,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <button class="go2" id="vsBack">← もどる</button>
     </div>
     <div class="step" id="stCar" hidden>
+      <div class="shoptabs" id="carTabs" hidden><button class="sel" data-tab="buy">🚗 車を買う</button><button data-tab="tune">🔧 改造する</button></div>
       <p class="qn" id="carQn"></p><p class="q" id="carQ">どの車で走る？</p><p class="rec wallet" style="margin:-4px 0 8px"></p>
       <div class="carousel"><button class="cnav" id="cPrev">◀</button><div class="garage" id="garage"></div><button class="cnav" id="cNext">▶</button></div>
       <div class="cdots" id="cdots"></div>
@@ -355,7 +356,8 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <button class="go2" id="carBack">← もどる</button>
     </div>
     <div class="step" id="stTune" hidden>
-      <p class="qn">🔧 カスタムショップ</p><p class="q">どこを改造する？</p><p class="rec wallet" style="margin:-4px 0 8px"></p>
+      <div class="shoptabs"><button data-tab="buy">🚗 車を買う</button><button class="sel" data-tab="tune">🔧 改造する</button></div>
+      <p class="qn">🔧 MOTOR WORKS（改造）</p><p class="q">どこを改造する？</p><p class="rec wallet" style="margin:-4px 0 8px"></p>
       <div class="carousel"><button class="cnav" id="tPrev">◀</button><div class="garage" id="tuneCar"></div><button class="cnav" id="tNext">▶</button></div>
       <div class="tparts" id="tparts"></div>
       <button class="go" id="tuneGo" disabled>パーツを選んでください</button>
@@ -4967,7 +4969,7 @@ const PODIUM = (() => {
   }
   return {start, stop, tick, render, get on() { return on; }, load};
 })();
-// ---------------- 車屋さん・カスタムショップ：クラシックな「源モータース」（外観・店内・職人の源さん・入店アニメ・ガレージから走り出す演出） ----------------
+// ---------------- 車屋さん・カスタムショップ：クラシックな「MOTOR WORKS」（外観・店内・職人の源さん・入店アニメ・ガレージから走り出す演出） ----------------
 var SHOP = (() => {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 400);
   sc.environment = null;
@@ -4992,11 +4994,11 @@ var SHOP = (() => {
   function texStripe() { return canvasTex(256, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f1e6cc' : '#1f5a3a'; g.fillRect(i * 32, 0, 32, h); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h - 6, w, 6); }); }
   function signTex() { return canvasTex(1024, 220, (g, w, h) => {
     g.fillStyle = '#123524'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9b45a'; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24); g.lineWidth = 3; g.strokeRect(28, 28, w - 56, h - 56);
-    g.fillStyle = '#e8c56a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 108px ' + JP; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6; g.fillText('源モータース', w / 2, h * .44);
-    g.font = '700 32px Georgia,serif'; g.shadowBlur = 0; g.fillStyle = '#d9c08a'; g.fillText("GEN'S GARAGE  ·  CLASSIC & SPORTS  ·  SINCE 1958", w / 2, h * .82); }); }
+    g.fillStyle = '#e8c56a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 108px ' + JP; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6; g.fillText('モーターワークス', w / 2, h * .44);
+    g.font = '700 32px Georgia,serif'; g.shadowBlur = 0; g.fillStyle = '#d9c08a'; g.fillText("MOTOR WORKS  ·  CLASSIC & SPORTS  ·  SALES & TUNING", w / 2, h * .82); }); }
   function enamelTex() { return canvasTex(768, 200, (g, w, h) => {
     g.fillStyle = '#b3261e'; g.beginPath(); g.roundRect ? g.roundRect(6, 6, w - 12, h - 12, 40) : g.rect(6, 6, w - 12, h - 12); g.fill(); g.strokeStyle = '#f3e7c9'; g.lineWidth = 8; g.stroke();
-    g.fillStyle = '#f3e7c9'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 900 86px Georgia,serif'; g.fillText("Gen's Garage", w / 2, h * .45); g.font = '700 26px ' + JG; g.fillText('整備・販売・レストア　創業昭和三十三年', w / 2, h * .82); }); }
+    g.fillStyle = '#f3e7c9'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 900 86px Georgia,serif'; g.fillText("Motor Works", w / 2, h * .45); g.font = '700 26px ' + JG; g.fillText('整備・販売・レストア　創業昭和三十四年', w / 2, h * .82); }); }
   function posterTex(top, mid, bot, bg, fg, art) { return canvasTex(256, 360, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center';
     g.font = '900 30px Georgia,serif'; g.fillText(top, w / 2, 48);
@@ -5215,6 +5217,10 @@ var SHOP = (() => {
   function enter(k) {
     build(); ui();
     const again = on && kind === k; if (again) return;
+    if (on && phase === 'browse') {   // 店の中で「買う／改造する」を切りかえ：入店アニメはやり直さない
+      kind = k; carKey = ''; if (car) { car.parent.remove(car); car = null; } placeKeeper(); lift.getObjectByName('arms').position.y = kind === 'tune' ? 1.0 : .25;
+      const pb = browsePose(); cam.position.set(...pb[0]); cam.lookAt(...pb[1]); talk(kind === 'tune' ? 'おう、どこをいじる？' : 'どの車にする？ ゆっくり見ていきな', 2600); return;
+    }
     kind = k; on = true; phase = 'intro'; t = 0; tick.bell = tick.hi = 0; carKey = ''; if (car) { car.parent.remove(car); car = null; }
     placeKeeper(); doors.forEach(d => d.rotation.y = 0);
     document.body.classList.add('shopOn', 'shopAnim'); $('shopTalk').classList.remove('show'); $('shopBig').className = ''; $('shopWhite').style.opacity = 0;
@@ -5254,7 +5260,7 @@ var SHOP = (() => {
       else pose(KP, browsePose(), ease((t - TH) / (T3 - TH)), PP);
       const du = ease((t - 1.35) / 1.0); doors[0].rotation.y = du * 1.5; doors[1].rotation.y = -du * 1.5;
       if (t > 1.35 && !tick.bell) { tick.bell = 1; bell(); }
-      if (t > TK - .5 && !tick.hi) { tick.hi = 1; talk(kind === 'tune' ? 'おう、来たね。どこをいじる？' : 'いらっしゃい。何を買いたい？', 0); }
+      if (t > TK - .5 && !tick.hi) { tick.hi = 1; talk(kind === 'tune' ? 'おう、来たね。どこをいじる？' : 'いらっしゃい。車を買うかい？ それとも今の車をいじるかい？', 0); }
       kd.arms[1].rotation.z = t > TK - .6 && t < TH + .4 ? 2.6 + Math.sin(t * 9) * .35 : kd.arms[1].rotation.z * .9;
       if (t >= T3) { phase = 'browse'; tick.bell = tick.hi = 0; document.body.classList.remove('shopAnim'); kd.arms[1].rotation.z = 0; kind === 'tune' ? drawTune() : drawGarage(); }
       cam.position.copy(v1); cam.lookAt(v2);
@@ -5467,7 +5473,7 @@ function showStep(id) {
   if (id === 'stTune') { tuneSel = null; tuneAsk = false; drawTune(); }
   if (id === 'stVs') drawVs();
   $('title').classList.toggle('carstep', id === 'stCar');
-  if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carQn').textContent = mode === 'shop' ? '🚗 車屋さん' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? 'グランプリ（' + DIFFS[diff].name + '）' : 'タイムアタック（' + COURSE.name + '）　どの車・色でもOK') + '　3／3'; drawGarage(); }
+  if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carTabs').hidden = mode !== 'shop'; $('carQn').textContent = mode === 'shop' ? '🚗 MOTOR WORKS（車を買う）' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? 'グランプリ（' + DIFFS[diff].name + '）' : 'タイムアタック（' + COURSE.name + '）　どの車・色でもOK') + '　3／3'; drawGarage(); }
   if (player) player.g.visible = true;
 }
 // tap to choose, then press the button to go on (same as the car select)
@@ -5486,7 +5492,7 @@ document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showStep
 $('carBack').onclick = () => { if (mode === 'vs' || mode === 'shop') { showStep('stHome'); return; } pDiff = diff; pCourse = COURSES.indexOf(COURSE); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : 'stCourse'); };
 // ---- 車屋さん・カスタムショップ ----
 $('toShop').onclick = () => { mode = 'shop'; ownedFallback(); showStep('stCar'); };
-$('toTune').onclick = () => { mode = 'tune'; ownedFallback(); showStep('stTune'); };
+document.querySelectorAll('.shoptabs button').forEach(b => b.onclick = () => { if (window.SHOP && SHOP.busy) return; if (b.dataset.tab === 'tune') { mode = 'tune'; ownedFallback(); showStep('stTune'); } else { mode = 'shop'; ownedFallback(); showStep('stCar'); } });
 let tuneSel = null, tuneAsk = false;
 const tuneCars = () => GARAGE.filter(owns);
 function tuneNav(d) { const l = tuneCars(), i = l.indexOf(myCar); selectCar(l[((i < 0 ? 0 : i) + d + l.length) % l.length]); tuneAsk = false; drawTune(); }
