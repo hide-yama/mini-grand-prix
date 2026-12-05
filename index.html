@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 11:05（Ver.77） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 11:40（Ver.78） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -88,6 +88,10 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #opSplash p{color:#cfd6e6;font-weight:900;font-size:18px;letter-spacing:.1em}
 #opSplash.ready p{animation:opBlink 1.2s infinite;color:#fff}
 @keyframes opBlink{50%{opacity:.35}}
+.opl .logoSvg{display:block;width:min(92vw,720px);height:auto;margin:0 auto;overflow:visible}
+.logoShine{animation:logoShine 3.2s ease-in-out infinite}
+@keyframes logoShine{0%{transform:skewX(-20deg) translateX(0)}45%,100%{transform:skewX(-20deg) translateX(1100px)}}
+@media (orientation:landscape){.opl .logoSvg{width:min(62vw,620px)}#opOv .opl.big{top:6%}}
 .opl b{display:block;font:900 clamp(34px,8vw,84px)/1 "Arial Black","Helvetica Neue",sans-serif;font-style:italic;letter-spacing:.02em;color:#fff;text-shadow:0 0 22px rgba(255,200,60,.55),0 4px 0 #c0392b,0 8px 18px rgba(0,0,0,.6);text-align:center}
 .opl span{display:block;text-align:center;font-weight:900;font-size:clamp(16px,3vw,28px);color:#ffd23f;margin-top:10px;letter-spacing:.3em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 #opOv{position:fixed;inset:0;z-index:55;pointer-events:none;display:none}
@@ -291,7 +295,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 11:05（Ver.77）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 11:40（Ver.78）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -4462,7 +4466,7 @@ function opSplash(ready) {
   if (OP_SKIP || OP.done) { if (el) el.remove(); return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'opSplash';
-    el.innerHTML = '<div class="opl"><b>MINI GRAND PRIX</b><span>MINI・グランプリ</span></div><p id="opTap">読み込み中…</p>';
+    el.innerHTML = '<div class="opl">' + logoSVG('s') + '</div><p id="opTap">読み込み中…</p>';
     document.body.appendChild(el);
     el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); });
   }
@@ -4478,7 +4482,7 @@ function opStart() {
   for (const c of cars) if (c !== player) c.g.visible = false;
   document.body.classList.add('opOn');
   let ov = $('opOv');
-  if (!ov) { ov = document.createElement('div'); ov.id = 'opOv'; ov.innerHTML = '<i class="bar t"></i><i class="bar b"></i><div class="flash"></div><div class="opl big"><b>MINI GRAND PRIX</b><span>MINI・グランプリ</span></div><div class="cap"></div><button id="opSkip">スキップ ▶</button>'; document.body.appendChild(ov);
+  if (!ov) { ov = document.createElement('div'); ov.id = 'opOv'; ov.innerHTML = '<i class="bar t"></i><i class="bar b"></i><div class="flash"></div><div class="opl big">' + logoSVG('o') + '</div><div class="cap"></div><button id="opSkip">スキップ ▶</button>'; document.body.appendChild(ov);
     $('opSkip').onclick = e => { e.stopPropagation(); opEnd(); }; }
   ov.className = 'on'; ov.querySelector('.cap').textContent = '';
   camera.fov = 50; camera.updateProjectionMatrix();
@@ -4719,6 +4723,49 @@ function pkiClear(keepShut) {
   document.body.classList.remove('introOn');
   $('pkiCap').classList.remove('on');
   if (!keepShut) { const sh = $('pkiShut'); sh.hidden = true; sh.classList.remove('down', 'up'); }
+}
+// ================= タイトルロゴ（SVG：メッキのMINI・GRAND PRIXの帯・チェッカー・エンブレム・月桂樹） =================
+function logoSVG(k) {
+  const id = s => s + k, F = `font-family="'Arial Black','HelveticaNeue-CondensedBlack','Helvetica Neue',Arial,sans-serif" font-weight="900"`;
+  let laurel = '';
+  for (const sd of [-1, 1]) for (let i = 0; i < 10; i++) {   // 月桂樹の葉（盾の両わきに弧で並べる）
+    const f = (48 + i * 10) * Math.PI / 180, x = 400 + sd * 262 * Math.sin(f), y = 168 + 150 * Math.cos(f);
+    const tx = sd * Math.cos(f) * 262, ty = -Math.sin(f) * 150, rot = Math.atan2(ty, tx) * 180 / Math.PI + 90 + sd * 25;
+    for (const o of [-1, 1]) { const lx = x + o * 9 * Math.cos(f) * sd, ly = y - o * 9 * Math.sin(f) * .6;
+      laurel += `<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="7" ry="17" transform="rotate(${(rot + o * 28).toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})" fill="url(#${id('gold')})" stroke="#6b4a08" stroke-width="1.2"/>`; }
+  }
+  let chk = '';
+  for (const sd of [-1, 1]) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2 === 0) {
+    const x0 = sd < 0 ? 108 + c * 13 - r * 4 : 640 + c * 13 - r * 4; chk += `<rect x="${x0}" y="${226 + r * 13}" width="13" height="13" fill="#fff"/>`;
+  }
+  const ext = [...Array(9)].map((_, i) => `<text x="${400 + (9 - i) * .9}" y="${168 + (9 - i) * 1.4}" text-anchor="middle" font-size="150" font-style="italic" ${F} textLength="520" lengthAdjust="spacingAndGlyphs" fill="${i < 2 ? '#2a0608' : '#7a0d12'}">MINI</text>`).join('');
+  return `<svg class="logoSvg" viewBox="0 0 800 330"  xmlns="http://www.w3.org/2000/svg" aria-label="MINI GRAND PRIX">
+<defs>
+ <linearGradient id="${id('chrome')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#e6ebf2"/><stop offset=".5" stop-color="#7d8794"/><stop offset=".56" stop-color="#3d434c"/><stop offset=".62" stop-color="#c9d2dc"/><stop offset="1" stop-color="#f7f9fc"/></linearGradient>
+ <linearGradient id="${id('gold')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#f2c230"/><stop offset=".55" stop-color="#b9820f"/><stop offset="1" stop-color="#ffd85a"/></linearGradient>
+ <linearGradient id="${id('red')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a3d"/><stop offset=".5" stop-color="#d0141c"/><stop offset="1" stop-color="#8e0710"/></linearGradient>
+ <radialGradient id="${id('badge')}" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#23325e"/><stop offset="1" stop-color="#070b1c"/></radialGradient>
+ <linearGradient id="${id('shine')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="${id('clip')}"><text x="400" y="168" text-anchor="middle" font-size="150" font-style="italic" ${F} textLength="520" lengthAdjust="spacingAndGlyphs">MINI</text></clipPath>
+ <filter id="${id('sh')}" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".55"/></filter>
+</defs>
+<g filter="url(#${id('sh')})">
+ ${laurel}
+ <path d="M240 40 H560 Q590 40 594 70 L600 170 Q560 262 400 300 Q240 262 200 170 L206 70 Q210 40 240 40 Z" fill="url(#${id('badge')})" stroke="url(#${id('gold')})" stroke-width="7"/>
+ <path d="M252 56 H548 Q574 56 577 80 L582 166 Q548 246 400 282 Q252 246 218 166 L223 80 Q226 56 252 56 Z" fill="none" stroke="#f2c230" stroke-opacity=".45" stroke-width="2"/>
+ <g fill="#f2c230">${[340, 370, 400, 430, 460].map((x, i) => `<path transform="translate(${x} ${i === 2 ? 22 : 30}) scale(${i === 2 ? 1 : .75})" d="M0 -11 L3 -3 L11 -3 L5 2 L7 10 L0 5 L-7 10 L-5 2 L-11 -3 L-3 -3 Z"/>`).join('')}</g>
+ ${ext}
+ <text x="400" y="168" text-anchor="middle" font-size="150" font-style="italic" ${F} textLength="520" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#1a0204" stroke-width="10" stroke-linejoin="round">MINI</text>
+ <text x="400" y="168" text-anchor="middle" font-size="150" font-style="italic" ${F} textLength="520" lengthAdjust="spacingAndGlyphs" fill="url(#${id('chrome')})" stroke="#ffffff" stroke-width="1.5">MINI</text>
+ <g clip-path="url(#${id('clip')})"><rect class="logoShine" x="-200" y="20" width="140" height="180" fill="url(#${id('shine')})" transform="skewX(-20)"/></g>
+ <path d="M150 205 H672 L650 268 H128 Z" fill="#1a0204"/>
+ <path d="M146 199 H668 L646 262 H124 Z" fill="url(#${id('red')})" stroke="#fff" stroke-width="4"/>
+ <path d="M150 205 H662 L660 212 H148 Z" fill="#fff" opacity=".35"/>
+ ${chk}
+ <text x="400" y="248" text-anchor="middle" font-size="44" font-style="italic" ${F} textLength="380" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#5a0006" stroke-width="2" paint-order="stroke">GRAND PRIX</text>
+ <rect x="222" y="279" width="356" height="40" rx="20" fill="#0b1026" fill-opacity=".85" stroke="#f2c230" stroke-width="2"/>
+ <text x="400" y="306" text-anchor="middle" font-size="26" font-weight="900" font-family="'Hiragino Sans','Noto Sans JP',sans-serif" letter-spacing="10" fill="url(#${id('gold')})" stroke="#3a2600" stroke-width="3" paint-order="stroke">MINI・グランプリ</text>
+</g></svg>`;
 }
 function carsReady() {
   // 前のバージョンで遊んだ記録は、一度だけ賞金に換えてお財布に入れる
