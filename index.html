@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 17:30（Ver.85） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 18:00（Ver.86） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -295,7 +295,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 17:30（Ver.85）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 18:00（Ver.86）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1176,6 +1176,10 @@ const MODELS = [
   {id: 'beat', name: 'ホンダ ビート', price: 1600000, note: '軽のミッドシップ・オープンカー。656cc・64馬力・約760kg。エンジンは座席のうしろ', model: 'beat', start: .9, spd: .9, hand: 1.14,
    trait: '小さくて軽い。パワーはないけど、くるくる曲がる',
    colors: [['カーニバルイエロー', 0xf2c40f, 0x1a1a1c], ['フェスティバルレッド', 0xc0121a, 0x1a1a1c], ['ブレードシルバーメタリック', 0xb6b9bd, 0x1a1a1c], ['アズテックグリーンパール', 0x1f4a3a, 0x1a1a1c]]},
+  // スズキ ジムニー JB64（660cc ターボ 64PS・96Nm・約1,040kg・パートタイム4WD・ラダーフレーム）
+  {id: 'jimny', name: 'スズキ ジムニー（JB64）', price: 1900000, note: '本格4WDの軽。660ccターボ・64馬力・約1,040kg。ラダーフレームで頑丈', model: 'jimny', start: .86, spd: .84, hand: .92,
+   trait: '背が高くてカーブは苦手。でも雪や氷の上はへっちゃら',
+   colors: [['キネティックイエロー×ブラック', 0xd9c21c, 0x111214], ['ジャングルグリーン', 0x3b4a33, 0x3b4a33], ['シフォンアイボリー×ブラック', 0xd8ccae, 0x111214], ['ミディアムグレー', 0x6f7276, 0x6f7276], ['ブルーイッシュブラックパール', 0x1a1c22, 0x1a1c22], ['ピュアホワイトパール', 0xf0f0ec, 0xf0f0ec]]},
   // スカイラインGT-R R32（280PS・353Nm・1,430kg・4WD）
   {id: 'gtr', name: '日産 スカイラインGT-R（R32）', price: 10000000, note: '90年代の名車。2.6L ツインターボ・280馬力・353Nm・1,430kg・4WD', model: 'gtr', start: 1.16, spd: 1.18, hand: 1.06, size: 1.05,
    trait: 'いちばん速い。4WDで出だしも強く、コーナーも安定',
@@ -1263,7 +1267,7 @@ function applyTuneLook(model, lv) {
   }
 }
 function rivalName(r, m) { return CARNAME[m || (r.tiers || [])[diff] || r.model]; }
-const CARNAME = {beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
+const CARNAME = {jimny: 'ジムニー', beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
 const SHAPED = {van: makeVanModel, sedan: makeSedanModel, vell: makeVellModel, bus: makeBusModel, kei: makeKeiModel, hatch: makeHatchModel, coupe: makeCoupeModel, suv: makeSuvModel, hustler: makeHustlerModel, gtr: makeGtrModel};
 function buildModel(id) {
   if (id === 'vell' && vellTemplate) return vellTemplate.clone(true);   // Blender model (40系, 2026-12-03)
@@ -3874,7 +3878,7 @@ function physics(c, inp, dt) {
       }
     }
     if (c.rain > 0) { yaw *= .6; c.slip += Math.sin(raceT * 6 + c.idx) * .25 * dt; }
-    if (ICE.length && !c.air && onIce(c)) { yaw *= .55; c.slip += (Math.sin(raceT * 3.1 + c.idx) * .5 + inp.steer * .6) * dt; if (c === player && !c.iceTold) { c.iceTold = true; toast('❄ 路面凍結！ハンドルはゆっくり'); } } else if (c.iceTold && !onIce(c)) c.iceTold = false;
+    if (ICE.length && !c.air && onIce(c)) { const g4 = c.spec && c.spec.model === 'jimny'; yaw *= g4 ? .9 : .55; if (!g4) c.slip += (Math.sin(raceT * 3.1 + c.idx) * .5 + inp.steer * .6) * dt; if (c === player && !c.iceTold) { c.iceTold = true; toast(g4 ? '❄ 路面凍結！でもジムニーの4WDはへっちゃら' : '❄ 路面凍結！ハンドルはゆっくり'); } } else if (c.iceTold && !onIce(c)) c.iceTold = false;
     c.h += yaw * dt;
     // tyre scrub: cornering harder than the car's grip bleeds speed (poor handling = more scrub)
     if (ST && !c.air && !c.drifting) { const lat = Math.abs(yaw * c.v), G = 9 * hd * hd; if (lat > G * .6) c.v -= (lat - G * .6) * .55 * dt; }
@@ -4271,7 +4275,7 @@ function pitEnd() {
 }
 // ---- ゴール後の駐車ボーナス：いつもの駐車チャレンジからランダムで1ステージ（parking.html を上に重ねる） ----
 const PB = {on: false, el: null};
-const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc'};
+const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc', jimny: 'van'};
 // 駐車ボーナスの間は、レースの音（エンジン・音楽・タイヤ）を完全に止める
 function pbAudio(stop) {
   const a = audio; if (!a.ctx) return;
@@ -4895,7 +4899,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json'}, XT = {};
+var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
