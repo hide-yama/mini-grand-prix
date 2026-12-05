@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 20:30（Ver.90） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 21:00（Ver.91） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 20:30（Ver.90）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 21:00（Ver.91）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1230,6 +1230,18 @@ const MODELS = [
   {id: 'carry', name: 'スズキ キャリイ（軽トラ）', price: 900000, note: '日本の田んぼと畑の相棒。660cc・50馬力・約700kg。荷台は1.9m以上', model: 'carry', start: .82, spd: .78, hand: .98,
    trait: '遅いけど、小回りは抜群。どこでも行ける働きもの',
    colors: [['スペリアホワイト', 0xf2f2ee, 0xf2f2ee], ['シルキーシルバーメタリック', 0xb8bbbf, 0xb8bbbf], ['クールカーキパールメタリック', 0x6b6a4f, 0x6b6a4f], ['ノクターンブルーパール', 0x1f2a4a, 0x1f2a4a]]},
+  // フィアット 500（312型 1.2L 69PS・約1,000kg・FF）
+  {id: 'fiat500', name: 'フィアット 500（チンクエチェント）', price: 2600000, note: 'イタリアの小さな人気者。1.2L・69馬力・約1,000kg。丸いライトとヒゲのメッキ', model: 'fiat500', start: .88, spd: .86, hand: 1.02,
+   trait: '小さくて軽く、くねくね道が楽しい。おしゃれ度は満点',
+   colors: [['パソドブレレッド', 0xb0161c, 0xb0161c], ['ボサノバホワイト', 0xefece2, 0xefece2], ['ディピンタディブルー', 0x1d3a6a, 0x1d3a6a], ['ヴェスヴィオブラック', 0x141416, 0x141416], ['ミントグリーン', 0x9fd3c0, 0x9fd3c0]]},
+  // フォルクスワーゲン タイプ1 ビートル（1960〜70年代 1.3L 空冷 約44PS・約800kg・RR）
+  {id: 'beetle', name: 'フォルクスワーゲン ビートル（タイプ1）', price: 2500000, note: '世界中で愛されたカブトムシ。空冷1.3L・約44馬力・約800kg。エンジンは後ろ', model: 'beetle', start: .80, spd: .80, hand: .90,
+   trait: '遅いけど、いるだけで絵になるクラシック。RRで後ろが重い',
+   colors: [['ライトブルー', 0x8fb3cf, 0x8fb3cf], ['アイボリー', 0xe8dfc4, 0xe8dfc4], ['レッド', 0xa8221e, 0xa8221e], ['ブラック', 0x141416, 0x141416], ['ミントグリーン', 0x9cc7a6, 0x9cc7a6], ['イエロー', 0xe0b53a, 0xe0b53a]]},
+  // トヨタ パッソ（3代目 M700A 1.0L 69PS・約910kg・FF）
+  {id: 'passo', name: 'トヨタ パッソ（3代目）', price: 1300000, note: '街乗りにぴったりのコンパクト。1.0L・69馬力・約910kg。小回りがきく', model: 'passo', start: .87, spd: .84, hand: .99,
+   trait: '軽くて扱いやすい。深緑がよく似合う',
+   colors: [['ダークグリーン（深緑）', 0x173323, 0x173323], ['ホワイトパール', 0xeeeeea, 0xeeeeea], ['シルバーメタリック', 0xb8bbbf, 0xb8bbbf], ['ブラックマイカ', 0x141518, 0x141518], ['レッド', 0xa8141c, 0xa8141c], ['ライトブルー', 0x8fb8d4, 0x8fb8d4]]},
   // スカイラインGT-R R32（280PS・353Nm・1,430kg・4WD）
   {id: 'gtr', name: '日産 スカイラインGT-R（R32）', price: 10000000, note: '90年代の名車。2.6L ツインターボ・280馬力・353Nm・1,430kg・4WD', model: 'gtr', start: 1.16, spd: 1.18, hand: 1.06, size: 1.05,
    trait: 'いちばん速い。4WDで出だしも強く、コーナーも安定',
@@ -1317,7 +1329,7 @@ function applyTuneLook(model, lv) {
   }
 }
 function rivalName(r, m) { return CARNAME[m || (r.tiers || [])[diff] || r.model]; }
-const CARNAME = {carry: '軽トラ', prius: 'プリウス', jimny: 'ジムニー', beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
+const CARNAME = {passo: 'パッソ', beetle: 'ビートル', fiat500: 'チンクエチェント', carry: '軽トラ', prius: 'プリウス', jimny: 'ジムニー', beat: 'ビート', roadster: 'ロードスター', ae86: 'AE86', kei: 'N-BOX', hustler: 'ハスラー', hatch: 'フィット', sedan: 'クラウン', vell: 'ヴェルファイア', suv: 'ハリアー', coupe: 'スポーツカー', gtr: 'スカイラインGT-R', axela: 'アクセラスポーツ'};
 const SHAPED = {van: makeVanModel, sedan: makeSedanModel, vell: makeVellModel, bus: makeBusModel, kei: makeKeiModel, hatch: makeHatchModel, coupe: makeCoupeModel, suv: makeSuvModel, hustler: makeHustlerModel, gtr: makeGtrModel};
 function buildModel(id) {
   if (id === 'vell' && vellTemplate) return vellTemplate.clone(true);   // Blender model (40系, 2026-12-03)
@@ -4670,7 +4682,7 @@ function pitEnd() {
 }
 // ---- ゴール後の駐車ボーナス：いつもの駐車チャレンジからランダムで1ステージ（parking.html を上に重ねる） ----
 const PB = {on: false, el: null};
-const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc', jimny: 'van', prius: 'picc', carry: 'van'};
+const PARKCAR = {mini: 'picc', rover: 'rover', sedan: 'sedan', vell: 'vell', bus: 'bus', van: 'van', kei: 'van', hustler: 'van', hatch: 'picc', suv: 'sedan', gtr: 'sedan', axela: 'picc', ae86: 'picc', roadster: 'picc', beat: 'picc', jimny: 'van', prius: 'picc', carry: 'van', fiat500: 'picc', beetle: 'picc', passo: 'picc'};
 // 駐車ボーナスの間は、レースの音（エンジン・音楽・タイヤ）を完全に止める
 function pbAudio(stop) {
   const a = audio; if (!a.ctx) return;
@@ -5651,7 +5663,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json'}, XT = {};
+var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
