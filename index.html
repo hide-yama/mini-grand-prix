@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月5日 12:50（Ver.79） -->
+<!-- MINI・グランプリ 更新：2026年12月5日 13:30（Ver.80） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -295,7 +295,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 12:50（Ver.79）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月5日 13:30（Ver.80）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -406,8 +406,8 @@ const COURSES = [
   {id: 'town', name: '街なかストリート', desc: '商店街→住宅街→国道。一般車にまじって、こっそりレース', flat: true, city: true, sigs: [.11, .66, .9],
    ctrl: [[0,0,0],[0,-150,0],[4,-170,0],[20,-180,0],[150,-180,0],[168,-176,0],[180,-160,0],[180,-70,0],[186,-50,0],[205,-42,0],[290,-42,0],[308,-34,0],[318,-15,0],[318,70,0],[310,90,0],[290,98,0],[40,98,0],[16,92,0],[2,74,0],[0,40,0]]},
   {id: 'night', name: 'ナイト・ハイウェイ', desc: '夜の高架道路。大きな吊り橋・ベイトンネル・夜景の中を、一般車にまじって全開で', flat: true, night: true, hw: true,
-   bay: [150, -420, 460, -150], tower: [300, 380], wheel: [690, -120, 1.2], bridge: null, tunnel: null,
-   ctrl: [[0,0,12],[0,-150,12],[10,-195,12],[40,-220,13],[110,-228,17],[200,-228,26],[305,-228,29],[410,-228,26],[490,-224,18],[545,-205,13],[568,-165,12],[570,-95,12],[562,-40,8],[545,0,4],[515,32,3],[460,48,3],[380,50,3],[300,50,3],[250,62,6],[215,95,10],[195,135,12],[155,155,12],[95,155,12],[45,138,12],[12,100,12],[0,50,12]],
+   bay: [150, -420, 460, -150], tower: [300, 380], wheel: [690, -120, 1.2], toll: [570, -110], jam: [300, -228, 420, -228], bridge: null, tunnel: null,
+   ctrl: [[0,0,12],[0,-35,12],[13,-72,12],[-11,-112,12],[0,-150,12],[10,-195,12],[40,-220,13],[110,-228,17],[200,-228,26],[305,-228,29],[410,-228,26],[490,-224,18],[545,-205,13],[568,-165,12],[570,-95,12],[562,-40,8],[545,0,4],[515,32,3],[460,48,3],[380,50,3],[300,50,3],[250,62,6],[225,92,10],[232,125,12],[208,150,12],[165,154,12],[130,178,12],[98,205,12],[70,230,12],[40,236,12],[20,218,12],[22,190,12],[40,165,12],[32,130,12],[10,95,12],[0,50,12]],
    signs: [[.03, 'ベイブリッジ 1km', '湾岸線 ↑ みなと町・空港'], [.5, 'ベイトンネル', '↑ 都心・環状線'], [.8, '出口 2km', 'タワー前・中央公園']]},
 ];
 let COURSE = COURSES[0];
@@ -672,7 +672,7 @@ function buildCourse(def) {
   }
 
   // ---- nature ----
-  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); buildHighway(def); } else if (def.city) buildTown(def); else {
+  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.city) buildTown(def); else {
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (def.lake) for (let k = 0; k < 400 && !LAKE; k++) { const x = 30 + Math.random() * 260, z = -160 + Math.random() * 230, r = 22; if (distToTrack(x, z) > r + HALF + 10) LAKE = {x, z, r}; }
   let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
@@ -2541,7 +2541,7 @@ function updateTomare(dt) {
 // 置かれた🦆と🦺の手前では止まる（信号と同じ自動ブレーキ）
 function fastStopV(c) {
   if (c.ghost > 0) return 1e9;
-  let v = 1e9;
+  let v = tollCapV(c);
   for (const D of DUCKS) {
     if (D.owner === c || D.ex.has(c) || raceT - D.t0 > DUCK_DUR - .4) continue;
     const d = aheadM(D.fi, c); if (d > .5 && d < 80) v = Math.min(v, Math.max(.05, (d - 4) * 1.1));
@@ -2873,6 +2873,95 @@ function tunCamCap(p, c) {   // カメラがトンネル（入口の手前12mか
   if ((i - (a - pre) + N) % N > (b - a + pre)) return 1e9;
   return (P[i].y || 0) + 6.2;
 }
+// ================= 高速のギミック：🚧料金所（ETCレーン選び）・🚗渋滞ポイント・💨スリップストリーム =================
+var TOLL = null, JAM = null;
+const TOLL_LANES = [-6, -2, 2, 6], TOLL_ISL = [-4, 0, 4], TOLL_LEN = 9;
+function buildToll(def) {
+  TOLL = null; JAM = null; if (!def.toll) return;
+  const fi = nearestTrack(def.toll[0], def.toll[1], 1), R = Math.random;
+  let etc = [0, 1, 2, 3].sort(() => R() - .5).slice(0, 2).sort();   // ETCレーンはレースごとに変わる（左から何番目か）
+  const isEtc = TOLL_LANES.map((_, k) => etc.includes(k));
+  const g = new T.Group(); g.position.copy(P[fi]); g.rotation.y = hdg(fi); world.add(g);
+  const conc = new T.MeshStandardMaterial({color: 0xc9c6bd, roughness: .8}), stripe = new T.MeshStandardMaterial({color: 0xffc400, emissive: 0x332200}),
+    roofM = new T.MeshStandardMaterial({color: 0x2f5fb0, roughness: .5, metalness: .3, emissive: 0x0a1a38}), boothM = new T.MeshStandardMaterial({color: 0xf2f2ee, roughness: .5, emissive: 0x222222}),
+    glass = new T.MeshStandardMaterial({color: 0x9fd4ff, emissive: 0x3a6a90, roughness: .1});
+  for (const L of TOLL_ISL) {   // 島（ブース）
+    const isl = new T.Mesh(new T.BoxGeometry(1.1, .35, TOLL_LEN + 3), conc); isl.position.set(L, .17, -TOLL_LEN / 2); g.add(isl);
+    const nose = new T.Mesh(new T.BoxGeometry(1.12, .9, .6), stripe); nose.position.set(L, .45, 1.3); g.add(nose);
+    const bo = new T.Mesh(new T.BoxGeometry(.95, 2.4, 2.6), boothM); bo.position.set(L, 1.55, -TOLL_LEN / 2); g.add(bo);
+    for (const s of [-1, 1]) { const w = new T.Mesh(new T.PlaneGeometry(2.2, 1), glass); w.position.set(L + s * .48, 1.9, -TOLL_LEN / 2); w.rotation.y = s * Math.PI / 2; g.add(w); }
+  }
+  const roof = new T.Mesh(new T.BoxGeometry(ROAD_W + 4, .7, 7), roofM); roof.position.set(0, 9.2, -TOLL_LEN / 2); g.add(roof);
+  for (const x of [-(HALF + 1.3), HALF + 1.3]) { const p = new T.Mesh(new T.BoxGeometry(.6, 9.2, .6), conc); p.position.set(x, 4.6, -TOLL_LEN / 2); g.add(p); }
+  const gates = [];
+  TOLL_LANES.forEach((L, k) => {
+    const e = isEtc[k], sg = textPlane(e ? 'ETC' : '一般', e ? '#7a2bd1' : '#1b8a3a', '#ffffff', 3.4, 1.1); sg.material.side = T.FrontSide; sg.position.set(L, 9.2, -TOLL_LEN / 2 + 3.55); g.add(sg);
+    const lamp = glowSprite(e ? 0xb46bff : 0x46e08a, 2.4, .9); lamp.position.set(L, 8.2, -TOLL_LEN / 2 + 3.6); g.add(lamp);
+    const pm = new T.Mesh(new T.PlaneGeometry(2.8, 26), new T.MeshBasicMaterial({color: e ? 0x9a4dff : 0x2fbf5a, transparent: true, opacity: .32, depthWrite: false}));   // 路面のレーン色
+    pm.rotation.x = -Math.PI / 2; pm.position.set(L, .06, 13); g.add(pm);
+    if (!e) {   // 一般レーンの遮断バー
+      const arm = new T.Group(); arm.position.set(L + 1.6, 1.05, -TOLL_LEN + .5); g.add(arm);
+      const bar = new T.Mesh(new T.BoxGeometry(3.1, .12, .12), new T.MeshStandardMaterial({color: 0xffffff, emissive: 0x552222})); bar.position.x = -1.55; arm.add(bar);
+      gates.push(arm);
+    }
+  });
+  const pre = Math.round(170 / SEG), sfi = (fi - pre + N) % N;   // 手前の案内板
+  const bd = textPlane('料金所 ETC ' + etc.map(k => '左から' + (k + 1)).join('・'), '#1d6b3a', '#ffffff', 12, 1.5); bd.material.side = T.FrontSide;
+  bd.position.copy(P[sfi]).setY(P[sfi].y + 7); bd.rotation.y = hdg(sfi); world.add(bd);
+  TOLL = {fi, isEtc, etc, gates, told: false};
+  if (def.jam) { const a = nearestTrack(def.jam[0], def.jam[1], 1), b = nearestTrack(def.jam[2], def.jam[3], 1); JAM = {a, b};
+    const js = textPlane('この先 渋滞', '#d0141c', '#ffffff', 7, 1.4); js.material.side = T.FrontSide; const q = (a - Math.round(120 / SEG) + N) % N; js.position.copy(P[q]).setY(P[q].y + 7); js.rotation.y = hdg(q); world.add(js); }
+}
+const tollLane = lat => { let b = 0; TOLL_LANES.forEach((L, k) => { if (Math.abs(lat - L) < Math.abs(lat - TOLL_LANES[b])) b = k; }); return b; };
+const tollIn = (c, back) => { if (!TOLL) return null; let d = ((TOLL.fi - c.idx + N) % N) * SEG; if (d > N * SEG / 2) d -= N * SEG; return d; };   // 料金所の入口まで前へ何m（過ぎると負）
+function tollCapV(c) {   // 一般レーンでは料金所で徐行（ETCはそのまま）
+  if (!TOLL) return 1e9; const d = tollIn(c);
+  if (d < -TOLL_LEN - 1 || d > 60) return 1e9;
+  if (TOLL.isEtc[tollLane(latOf(c))]) return 1e9;
+  return d > 0 ? 6 + d * .55 : 6;
+}
+function tollTick(dt) {
+  if (!TOLL) return;
+  for (const c of cars) {
+    if (c.remote || c.ghost > 0) continue;
+    const d = tollIn(c);
+    if (!c.spec.player && d > 0 && d < 140) {   // ライバルはETCレーンへ
+      const lat = latOf(c); let best = TOLL.etc[0]; for (const k of TOLL.etc) if (Math.abs(TOLL_LANES[k] - lat) < Math.abs(TOLL_LANES[best] - lat)) best = k;
+      c.lane = TOLL_LANES[best]; c.laneT = Math.max(c.laneT || 0, .3);
+    }
+    if (d <= 1.5 && d > -TOLL_LEN - 1.5) {   // ブースの島にぶつかる
+      const lat = latOf(c), hw = .55 + .75 * carSize(c.spec);
+      for (const L of TOLL_ISL) { const o = lat - L; if (Math.abs(o) < hw) { c.pos.addScaledVector(SIDE[c.idx], Math.sign(o || 1) * (hw - Math.abs(o))); if (!c.tollHit) { c.tollHit = 1; c.v *= .7; if (c === player) { toast('ブースにぶつかった！'); shake = .3; audio.beep(160, .15, 'square', .12); } } } }
+    } else c.tollHit = 0;
+    if (c === player) {
+      if (d > 0 && d < 170 && !c.tollTold) { c.tollTold = true; toast('🚧 料金所！ ETCは左から' + TOLL.etc.map(k => k + 1).sort().join('・') + '番目のレーン'); audio.beep(880, .12, 'triangle', .1); }
+      if (d < -20) c.tollTold = false;
+    }
+  }
+  const t = performance.now() / 1000;
+  TOLL.gates.forEach((a, k) => { const near = cars.some(c => { const d = tollIn(c); return d < 2 && d > -TOLL_LEN && !TOLL.isEtc[tollLane(latOf(c))] && Math.abs(latOf(c) - TOLL_LANES[TOLL.isEtc.map((e, j) => e ? -1 : j).filter(j => j >= 0)[k]]) < 2; }); a.rotation.z += ((near ? 1.4 : 0) - a.rotation.z) * Math.min(1, 1 / 60 * 8); });
+  // 一般車もETCレーンを通る
+  for (const tr of TRAFFIC) {
+    let d = ((TOLL.fi - Math.floor(tr.fi) + N) % N) * SEG; if (d > N * SEG / 2) d -= N * SEG;
+    if (tr.lat0 === undefined) tr.lat0 = tr.lat;
+    const want = d < 120 && d > -TOLL_LEN - 2 ? TOLL_LANES[TOLL.etc[tr.lat0 < 0 ? 0 : TOLL.etc.length - 1]] : tr.lat0;
+    tr.lat += (want - tr.lat) * Math.min(1, dt * .8);
+  }
+}
+const jamIn = i => JAM && ((i - JAM.a + N) % N) <= ((JAM.b - JAM.a + N) % N);
+// スリップストリーム：前の車（ライバル・一般車）の真後ろ3〜20mにつくと、空気の抵抗が減って加速
+function draftTick(c, dt) {
+  if (c.v < 14 || c.remote) { c.draft = Math.max(0, (c.draft || 0) - dt * 2); return; }
+  const f = {x: -Math.sin(c.h), z: -Math.cos(c.h)}; let hit = false;
+  const test = (x, z) => { const dx = x - c.pos.x, dz = z - c.pos.z, a = dx * f.x + dz * f.z, l = Math.abs(dx * f.z - dz * f.x); return a > 3 && a < 20 && l < 1.5; };
+  for (const o of cars) if (o !== c && !o.done && test(o.pos.x, o.pos.z)) { hit = true; break; }
+  if (!hit) for (const t of TRAFFIC) if (test(t.g.position.x, t.g.position.z)) { hit = true; break; }
+  c.draft = Math.max(0, Math.min(1, (c.draft || 0) + (hit ? dt / .7 : -dt * 1.5)));
+  if (c === player) {
+    if (c.draft > .6 && !c.draftTold) { c.draftTold = true; toast('💨 スリップストリーム！'); audio.beep(520, .25, 'sine', .08); }
+    if (c.draft < .05) c.draftTold = false;
+  }
+}
 function updateNight(dt) {
   if (!NIGHT.on) return;
   const on = Math.floor(performance.now() / 700) % 2 === 0;
@@ -3045,8 +3134,8 @@ const TRAF_KIND = [
 const TRAF_COL = [0xf4f4f0, 0xf4f4f0, 0xc0c4c8, 0x1b1c1f, 0x6a6e74, 0x23345a, 0x9b1b1b, 0xe8e2d0];
 function clearTraffic() { if (!TRAFFIC) return; for (const t of TRAFFIC) scene.remove(t.g); TRAFFIC.length = 0; }
 function spawnTraffic() {
-  clearTraffic(); if (!COURSE.city && !COURSE.hw) return;
-  const R = rngOf(4242), n = COURSE.hw ? 16 : 12, tw = TRAF_KIND.reduce((a, k) => a + k.w, 0);
+  clearTraffic(); if (!COURSE.hw) { TOLL = null; JAM = null; } if (!COURSE.city && !COURSE.hw) return;
+  const R = rngOf(4242), n = COURSE.hw ? 20 : 12, tw = TRAF_KIND.reduce((a, k) => a + k.w, 0);
   for (let k = 0; k < n; k++) {
     let r = R() * tw, K = TRAF_KIND[0]; for (const q of TRAF_KIND) { r -= q.w; if (r <= 0) { K = q; break; } }
     let model;
@@ -3063,7 +3152,7 @@ function spawnTraffic() {
 function updateTraffic(dt) {
   for (const t of TRAFFIC) {
     const i = Math.floor(t.fi) % N, front = t.len / 2;
-    let want = state === 'race' ? t.vt : 0;
+    let want = state === 'race' ? (jamIn(i) ? Math.min(t.vt, 7 + (t.vt % 3)) : t.vt) : 0;
     const lim = d => Math.max(0, (d - 2.5) * .9);
     for (const s of SIGS) { const d = ((s.fi - i + N) % N) * SEG - front; if (d > .5 && d < 70) { const ph = sigPhase(s); if (ph === 'r' || (ph === 'y' && d > 8)) want = Math.min(want, lim(d)); } }
     for (const r of RULES) {
@@ -3426,6 +3515,7 @@ function physics(c, inp, dt) {
     if (inp.brake) { const d = 26 * dt; c.v = Math.abs(c.v) <= d ? 0 : c.v - Math.sign(c.v) * d; }   // ブレーキは止まるだけ（バックしない）
     if (inp.back) c.v -= (c.v > 0 ? 26 : 14) * dt;   // バック：止まってからすぐ後ろへ
     if (!inp.gas && !inp.brake && !inp.back) c.v -= Math.sign(c.v) * 4 * dt;
+    draftTick(c, dt); if (c.draft > 0) { vmax += 3.2 * c.draft; if (inp.gas) c.v += 3.5 * c.draft * dt; }
     if (c.rain > 0) vmax *= .86;
     if (c.campaign > 0) vmax *= .9;
     if (c.v > vmax) c.v = Math.max(vmax, c.v - 30 * dt);
@@ -4339,7 +4429,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  updateNight(dt);
+  updateNight(dt); if (state === 'race') tollTick(dt);
   if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
