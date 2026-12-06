@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 23:10（Ver.133） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 23:30（Ver.134） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 23:10（Ver.133）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 23:30（Ver.134）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -477,6 +477,9 @@ const COURSES = [
   {id: 'somen', name: '流しそうめん', desc: 'やぐらの上から竹の流しそうめんをすべり下りる。水の流れで速い！流れてくるそうめんとミニトマトをよけて、樋の先からジャンプ。ガラスの器ではおはしにつままれないように。蚊取り線香のうずまきを回って、ホースを登ってやぐらへ戻る', autumn: 0, somen: true, stage: 'somen', baked: true, sigs: [],
    jumps: [[-178, -128]],
    ctrl: [[0,0,40],[0,-50,38.5],[8,-105,35],[-15,-160,31],[-55,-195,27.5],[-105,-195,24],[-140,-160,21],[-152,-110,17],[-152,-60,12.5],[-162,-20,10],[-192,-2,9],[-214,-28,8.5],[-210,-70,8],[-192,-100,7.6],[-178,-128,7.2],[-160,-160,6],[-135,-178,4.6],[-105,-170,3.6],[-90.1,-130.9,3],[-89.7,-108,3],[-74,-91.2,3],[-51.2,-89.2,3],[-32.9,-103,3],[-28.5,-125.6,3],[-20,-150,2.6],[5,-165,2],[30,-150,1.2],[40,-110,0.5],[32,-75,0],[30,-45,0],[40,-15,0],[65,-9,0.3],[89,-6,1],[105,-23,2],[100,-47,3],[78,-56,4],[57,-45,5],[50,-22,6],[58,-2,6.6],[80,14,7.2],[112,38,8],[110,90,11],[60,135,16],[-10,150,22],[-70,125,28],[-88,70,33],[-55,35,37.5],[-20,40,39.5],[0,25,40]]},
+  {id: 'sushi', name: '回転寿司', desc: 'くねくね回る寿司レーンの上からスタート。流れてくるお皿をよけて、巨大な湯呑みのまわりをらせんで登る。特急レーンでは後ろから新幹線が来るので左右によけて。下りたらガリとしょうゆ差しの横を通ってレーンへ戻る', autumn: 0, sushi: true, stage: 'sushi', baked: true, sigs: [],
+   jumps: [[150, 197]],
+   ctrl: [[40,100,0],[40,60,0],[58,38,0],[92,32,0],[112,12,0],[96,-10,0],[60,-18,0],[42,-40,0],[42,-80,0],[60,-102,0],[94,-110,0],[114,-130,0],[98,-152,0],[62,-160,0],[40,-182,0],[20,-208,0],[-10,-215,0],[-34,-200,0],[-42,-170,0],[-40,-100,0],[-40,-30,0],[-40,40,0],[-40,110,0],[-44,160,0.3],[-62,196,1],[-100,216,2],[-115.4,219.7,2.65],[-127.5,230,3.3],[-133.6,244.7,3.95],[-132.3,260.5,4.6],[-124,274,5.25],[-110.5,282.3,5.9],[-94.7,283.6,6.55],[-80,277.5,7.2],[-69.7,265.4,7.85],[-66,250,8.5],[-69.7,234.6,9.15],[-80,222.5,9.8],[-94.7,216.4,10.45],[-110.5,217.7,11.1],[-124,226,11.75],[-132.3,239.5,12.4],[-133.6,255.3,13.05],[-127.5,270,13.7],[-115.4,280.3,14.35],[-100,284,15],[-60,300,15],[0,330,15],[70,340,15],[135,330,14.5],[180,300,12],[195,255,8],[180,215,4.5],[145,195,1.5],[105,205,0],[70,200,0],[48,172,0]]},
 ];
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
@@ -542,8 +545,8 @@ const signTex = canvasTex(512, 256, (g, w, h) => {
   g.font = '900 92px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('近道 ➜', w / 2, h * .38);
   g.font = '800 44px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('ターボで抜けよう', w / 2, h * .74);
 });
-const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', police: '🚓', robo: '🤖', pallet: '📦', hashi: '🥢', koori: '🧊', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯', mizo: '🌀', winch: '🪝', suika: '🍉', nitro: '🔥', flower: '🌼', ev: '🔋', boxes: '📦', bottle: '💧', yuke: '♨️', manju: '🥮', denki: '⚡', kaze: '🌬️', pitwork: '🔧', yflag: '🚩', gokart: '🏎️', tea: '🫖', slide: '🚪', chair: '🪑', tank: '⛽', hawk: '🦅', crown: '👑', grille: '✨', jinba: '🐎', pakatto: '👀', beat: '🎵', pizza: '🍕', sale: '🛍️', bell: '🔔'};
-const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', robo: '自動運転', pallet: 'パレット落とし', hashi: 'おはしでつまむ', koori: '氷を落とす', police: '白バイ通報', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち', mizo: '溝落とし', winch: 'ウインチ', suika: 'スイカ落とし', nitro: 'ニトロ', flower: 'フラワーパワー', ev: 'EVモード', boxes: '段ボールの壁', bottle: 'ボトルの水', yuke: '湯けむり', manju: '温泉まんじゅう', denki: '発電ブースト', kaze: '風車の突風', pitwork: 'ピット作業', yflag: 'イエローフラッグ', gokart: 'ゴーカートフィーリング', tea: 'アフタヌーンティー', slide: 'スライドドア全開', chair: 'アウトドアチェア', tank: 'センタータンク満タン', hawk: '鷹の急降下', crown: 'いつかはクラウン', grille: 'ギラギラグリル', jinba: '人馬一体', pakatto: 'ライトがパカッ', beat: 'すき間すり抜け', pizza: 'ピッツァ配達', sale: 'タイムセール', bell: 'つぎ、とまります'};
+const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', police: '🚓', robo: '🤖', pallet: '📦', hashi: '🥢', koori: '🧊', wasabi: '🟢', sara: '🍣', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯', mizo: '🌀', winch: '🪝', suika: '🍉', nitro: '🔥', flower: '🌼', ev: '🔋', boxes: '📦', bottle: '💧', yuke: '♨️', manju: '🥮', denki: '⚡', kaze: '🌬️', pitwork: '🔧', yflag: '🚩', gokart: '🏎️', tea: '🫖', slide: '🚪', chair: '🪑', tank: '⛽', hawk: '🦅', crown: '👑', grille: '✨', jinba: '🐎', pakatto: '👀', beat: '🎵', pizza: '🍕', sale: '🛍️', bell: '🔔'};
+const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', robo: '自動運転', pallet: 'パレット落とし', hashi: 'おはしでつまむ', koori: '氷を落とす', wasabi: 'わさびツーン', sara: 'お皿を落とす', police: '白バイ通報', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち', mizo: '溝落とし', winch: 'ウインチ', suika: 'スイカ落とし', nitro: 'ニトロ', flower: 'フラワーパワー', ev: 'EVモード', boxes: '段ボールの壁', bottle: 'ボトルの水', yuke: '湯けむり', manju: '温泉まんじゅう', denki: '発電ブースト', kaze: '風車の突風', pitwork: 'ピット作業', yflag: 'イエローフラッグ', gokart: 'ゴーカートフィーリング', tea: 'アフタヌーンティー', slide: 'スライドドア全開', chair: 'アウトドアチェア', tank: 'センタータンク満タン', hawk: '鷹の急降下', crown: 'いつかはクラウン', grille: 'ギラギラグリル', jinba: '人馬一体', pakatto: 'ライトがパカッ', beat: 'すき間すり抜け', pizza: 'ピッツァ配達', sale: 'タイムセール', bell: 'つぎ、とまります'};
 // 車ごとの専用アイテム（その車に乗っているときだけ出る）
 const CAR_ITEM = {ae86: 'mizo', jimny: 'winch', carry: 'suika', gtr: 'nitro', beetle: 'flower', prius: 'ev', van: 'boxes', raleigh: 'bottle',
   mini: 'gokart', rover: 'tea', kei: 'slide', hustler: 'chair', hatch: 'tank', suv: 'hawk', sedan: 'crown', vell: 'grille', axela: 'jinba', roadster: 'pakatto', beat: 'beat', fiat500: 'pizza', passo: 'sale', bus: 'bell'};
@@ -577,6 +580,7 @@ function pickItem(c, pos) {
   if (COURSE && COURSE.coast) { tbl.wave = pos <= 1 ? .6 : 2.6; tbl.crab = pos <= 3 ? 2.4 : 1; tbl.surf = pos <= 2 ? .8 : 2.4; }   // 海沿いだけのアイテム
   if (COURSE && COURSE.onsen) { tbl.yuke = pos <= 3 ? 2.4 : .8; tbl.manju = pos <= 2 ? .8 : 2.6; }   // 温泉街だけのアイテム
   if (COURSE && COURSE.forest) { tbl.pitwork = pos <= 2 ? .9 : 2.6; tbl.yflag = pos <= 1 ? .6 : 2.4; }   // 森のサーキットだけのアイテム
+  if (COURSE && COURSE.sushi) { tbl.wasabi = pos <= 1 ? .6 : 2.6; tbl.sara = pos <= 3 ? 2.6 : 1; }   // 回転寿司だけのアイテム
   if (COURSE && COURSE.somen) { tbl.hashi = pos <= 1 ? .6 : 2.6; tbl.koori = pos <= 3 ? 2.6 : 1; }   // 流しそうめんだけのアイテム
   if (COURSE && COURSE.factory) { tbl.robo = pos <= 2 ? .6 : 2.6; tbl.pallet = pos <= 3 ? 2.6 : 1; }   // 工場だけのアイテム
   if (COURSE && COURSE.dam) { tbl.denki = pos <= 2 ? .8 : 2.6; tbl.kaze = pos <= 1 ? .6 : 2.4; }   // ダム湖だけのアイテム
@@ -767,7 +771,7 @@ function buildCourse(def) {
   }
 
   // ---- nature ----
-  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); if (!def.baked) def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); if (def.stage === 'night') { try { buildNightStage(def); } catch (e) { console.error(e); } } buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.stage === 'snow') { try { buildSnowStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'onsen') { try { buildOnsenStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'dam') { try { buildDamStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'forest') { try { buildForestStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'sea') { try { buildCoastStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'factory') { try { buildFactoryStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'somen') { try { buildSomenStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'air') { try { buildAirStage(def); } catch (e) { console.error(e); } } else if (def.city) { if (def.stage === 'town') { try { buildTownStage(def); } catch (e) { console.error(e); } } buildTown(def); } else if (def.stage) { try { buildStage(def); } catch (e) { console.error(e); } } else {
+  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); if (!def.baked) def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); if (def.stage === 'night') { try { buildNightStage(def); } catch (e) { console.error(e); } } buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.stage === 'snow') { try { buildSnowStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'onsen') { try { buildOnsenStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'dam') { try { buildDamStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'forest') { try { buildForestStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'sea') { try { buildCoastStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'factory') { try { buildFactoryStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'somen') { try { buildSomenStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'sushi') { try { buildSushiStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'air') { try { buildAirStage(def); } catch (e) { console.error(e); } } else if (def.city) { if (def.stage === 'town') { try { buildTownStage(def); } catch (e) { console.error(e); } } buildTown(def); } else if (def.stage) { try { buildStage(def); } catch (e) { console.error(e); } } else {
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (def.lake) for (let k = 0; k < 400 && !LAKE; k++) { const x = 30 + Math.random() * 260, z = -160 + Math.random() * 230, r = 22; if (distToTrack(x, z) > r + HALF + 10) LAKE = {x, z, r}; }
   let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
@@ -889,7 +893,7 @@ function buildCourse(def) {
     const cap = new T.Mesh(new T.ConeGeometry(32, hgt * .28, 6), snowM); cap.position.set(m.position.x, hgt - 10 - hgt * .14, m.position.z); world.add(cap);
   }
   }
-  if (def.snow) { try { buildSnow(def); } catch (e) { console.error(e); } } else { ICE = []; SNOWFX = null; if (!def.coast && !def.onsen && !def.dam && !def.forest && !def.factory && !def.somen) SNOWOBS = []; } if (!def.forest) FOREST = null; if (def.stage !== 'town') TOWNX = null; if (!def.coast) COAST = null; if (!def.onsen) ONSEN = null; if (!def.dam) DAMS = null; if (!def.somen) SOMEN = null;
+  if (def.snow) { try { buildSnow(def); } catch (e) { console.error(e); } } else { ICE = []; SNOWFX = null; if (!def.coast && !def.onsen && !def.dam && !def.forest && !def.factory && !def.somen && !def.sushi) SNOWOBS = []; } if (!def.forest) FOREST = null; if (def.stage !== 'town') TOWNX = null; if (!def.coast) COAST = null; if (!def.onsen) ONSEN = null; if (!def.dam) DAMS = null; if (!def.somen) SOMEN = null; if (!def.sushi) SUSHI = null;
   if (def.sea) { try { buildSea(def); } catch (e) { console.error(e); } } else SEAFX = null;
   if (def.air) { try { buildAirport(def); } catch (e) { console.error(e); } } else AIRFX = null;
   // ---- item boxes ----
@@ -2235,7 +2239,7 @@ function roadMark(i, z0, z1, drawFn, mat) {   // 路面に描く（停止線・�
 var COURSE_SIGS = COURSE_SIGS || [];
 function buildRules() {
   RULES = RULES || []; PEDS = PEDS || []; RULES.length = 0; PEDS.length = 0;
-  if (COURSE.hw || COURSE.park || COURSE.factory || COURSE.somen) { COURSE_SIGS = []; return; }   // 高速道路には信号も踏切もない
+  if (COURSE.hw || COURSE.park || COURSE.factory || COURSE.somen || COURSE.sushi) { COURSE_SIGS = []; return; }   // 高速道路には信号も踏切もない
   const sStop = ruleSpot(.32), sWalk = ruleSpot(.7), sXing = ruleSpot(COURSE.xingF || .52);
   COURSE_SIGS = []; for (const f of COURSE.sigs || [.14]) { const i = ruleSpot(f); if (i >= 0 && COURSE_SIGS.every(j => Math.abs(((i - j + N + N / 2) % N) - N / 2) * SEG > 90) && [sStop, sXing].every(j => j < 0 || Math.abs(((i - j + N + N / 2) % N) - N / 2) * SEG > 60)) COURSE_SIGS.push(i); }   // コースに立っている信号（startRace で置く）
   if (sXing >= 0 && Math.abs(sXing - sStop) > 120 && Math.abs(sXing - sWalk) > 120) RULES.push(buildXing(sXing));
@@ -3940,6 +3944,84 @@ function updateSomen(dt) {
       if (player && player.pos.distanceTo(S.warn.position) < 90) audio.beep(200, .12, 'triangle', .14); } }
   else if (S.hPh === 2) { S.hashi.position.y += dt * 40; if (S.hT <= 0) { S.hPh = 0; S.hT = 5 + Math.random() * 4; S.hashi.visible = false; } }
 }
+// ================= 🍣 回転寿司（Blender：レーン・板前さん・湯呑み・特急レーン・しょうゆ差し） =================
+var SUSHI = null;
+function buildSushiStage(def) {
+  const src = typeof XT !== 'undefined' && XT && XT.stg_sushi; if (!src) { SUSHI = null; return; }
+  const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex;
+  const root = src.clone(true); world.add(root); root.updateMatrixWorld(true);
+  const baked = new T.MeshBasicMaterial({vertexColors: true}), bakedD = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide});
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const nm = (o.material && o.material.name) || '';
+    o.castShadow = false; o.receiveShadow = false;
+    if (nm === 'Glass') { o.material = new T.MeshBasicMaterial({color: 0xd8f4ff, transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false}); o.renderOrder = 3; return; }
+    if (/^(Deck|DkPara|BeltRail|BeltBody)/.test(o.name)) { o.material = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide, color: new T.Color(1.25, 1.25, 1.25)}); return; }
+    o.material = /Cup|Walls|Island|Tablet|Soy|Chef|Plate|Gari|Hot/.test(o.name) ? bakedD : baked;
+  });
+  const be = ex.belt || [0, 533], xp = ex.express || [819, 1083];
+  const beltTex = canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#4a4e56'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) { g.fillStyle = '#5e636c'; g.fillRect(0, y, w, 12); g.fillStyle = '#33363c'; g.fillRect(0, y + 12, w, 4); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, y, w, 2); }
+    g.fillStyle = '#d8dde2'; g.fillRect(4, 0, 5, h); g.fillRect(w - 9, 0, 5, h); }, true);
+  const expTex = canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#b8c0c8', 14, 2000); g.fillStyle = '#f0c020'; g.fillRect(6, 0, 6, h); g.fillRect(w - 12, 0, 6, h); g.fillStyle = '#2a6ad0'; g.fillRect(w / 2 - 3, 0, 6, h * .5); }, true);
+  const makisu = canvasTex(256, 256, (g, w, h) => { for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? '#b8c878' : '#a8ba68'; g.fillRect(0, y, w, 8); g.fillStyle = 'rgba(60,70,30,.35)'; g.fillRect(0, y + 7, w, 1); }
+    g.fillStyle = 'rgba(120,90,50,.6)'; g.fillRect(w * .3, 0, 3, h); g.fillRect(w * .7, 0, 3, h); g.fillStyle = '#f4f0e0'; g.fillRect(8, 0, 6, h); g.fillRect(w - 14, 0, 6, h); }, true);
+  const L = ex.roadlight || [], C = 9;
+  const strip = (i0, i1, mat, vs) => { const pos = [], uv = [], col = [], idx = []; let r = 0;
+    for (let i = i0; i <= i1; i++, r++) { const k = i % N, p = P[k], s = SIDE[k], v = (i >= N ? TRACK_LEN + DIST[k] : DIST[k]) / vs;
+      for (let j = 0; j < C; j++) { const o = -HALF + 2 * HALF * j / (C - 1); pos.push(p.x + s.x * o, p.y + .03, p.z + s.z * o); uv.push(j / (C - 1), v);
+        const q = (L[k * C + j] ?? 150) / 255, l = Math.min(1.25, Math.max(.6, q * q * 4)); col.push(l, l, l * 1.02); }
+      if (i < i1) for (let j = 0; j < C - 1; j++) { const a = r * C + j; idx.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+    world.add(new T.Mesh(g, mat)); };
+  strip(be[0], be[1] + 1, new T.MeshBasicMaterial({map: beltTex, vertexColors: true, side: T.DoubleSide}), 8);
+  strip(be[1] + 1, xp[0], new T.MeshBasicMaterial({map: makisu, vertexColors: true, side: T.DoubleSide}), 16);
+  strip(xp[0], xp[1] + 1, new T.MeshBasicMaterial({map: expTex, vertexColors: true, side: T.DoubleSide}), 12);
+  strip(xp[1] + 1, N, new T.MeshBasicMaterial({map: makisu, vertexColors: true, side: T.DoubleSide}), 16);
+  const std = (color, o) => new T.MeshLambertMaterial(Object.assign({color}, o || {}));
+  // ---- 看板：お品書き・特急レーン・タッチパネル ----
+  { const W = ex.walls || [-300, 330, -320, 450];
+    const menu = ['まぐろ', 'サーモン', 'えび', 'たまご', 'いか', 'はまち', 'いくら', 'うに', 'えんがわ', 'かっぱ巻', 'ほたて', 'あなご'];
+    menu.forEach((m, k) => { const t = textPlane(m, '#f4ead0', '#2a1a0a', 14, 34, '900 '); const cv = t.material.map.image, x = cv.getContext('2d');
+      x.fillStyle = '#f4ead0'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#2a1a0a'; x.textAlign = 'center'; const fs = Math.min(cv.width * .8, cv.height / (m.length + 1.6)); x.font = '900 ' + Math.round(fs) + 'px "Hiragino Mincho ProN","Noto Serif JP",serif';
+      [...m].forEach((ch, q) => x.fillText(ch, cv.width / 2, fs * (q + 1))); x.fillStyle = '#c8202a'; x.font = '900 ' + Math.round(fs * .7) + 'px sans-serif'; x.fillText('100円', cv.width / 2, cv.height - fs * .3); t.material.map.needsUpdate = true;
+      t.position.set(W[0] + 40 + k * (W[1] - W[0] - 80) / (menu.length - 1), 95, W[3] - 3); t.rotation.y = Math.PI; t.material.side = T.FrontSide; world.add(t); });
+    const ex0 = xp[0] + 2, p = P[ex0], s = textPlane('🚄 特急レーン', '#1a4ab0', '#ffffff', 22, 4); s.material.side = T.DoubleSide; s.position.copy(p); s.position.y += 9; s.rotation.y = hdg(ex0); world.add(s);
+    for (const [x, z, r] of ex.tablets || []) { const t = textPlane('ご注文はこちら', '#2a6ad0', '#ffffff', 26, 6); t.material.side = T.FrontSide; t.position.set(x + (r ? 1.9 : -1.9), 16, z); t.rotation.y = r ? Math.PI / 2 : -Math.PI / 2; world.add(t); }
+    const ch = ex.chef || [0, -10]; const bub = textPlane('へい、らっしゃい！', '#ffffff', '#1a1a1a', 34, 7); bub.position.set(ch[0], 90, ch[1]); world.add(bub); }
+  // ---- 流れるお皿（レーンの上のじゃまもの） ----
+  SNOWOBS.forEach(o => world.remove(o.m)); SNOWOBS = [];
+  const neta = [0xd0283a, 0xf08a50, 0xf6f0e0, 0xf0d040, 0xff6a30, 0xe85a6a], plateCol = [0xf0f0ec, 0x3a6ad0, 0xe0b020, 0xd03030, 0x2a2a2a, 0x40a050], nb = (be[1] - be[0]) * SEG;
+  for (let k = 0; k < 12; k++) { const g = new T.Group();
+    const pl = new T.Mesh(new T.CylinderGeometry(1.7, 1.2, .3, 20), std(plateCol[k % 6])); pl.position.y = .15; g.add(pl);
+    for (const sx of [-.55, .55]) { const r = new T.Mesh(new T.BoxGeometry(.8, .5, 1.5), std(0xfaf8f0)); r.position.set(sx, .55, 0); g.add(r); const n = new T.Mesh(new T.BoxGeometry(.9, .2, 1.8), std(neta[(k + (sx > 0 ? 1 : 0)) % 6])); n.position.set(sx, .9, 0); g.add(n); }
+    world.add(g); SNOWOBS.push({kind: 'sara', flow: true, noroll: true, u: nb * k / 12, sp: 7, i: be[0], lat: [-4.2, 0, 4.2][k % 3], r: 1.7, m: g, y0: 0}); }
+  // ---- 特急レーンの新幹線 ----
+  { const g = new T.Group(), wh = std(0xf4f4f4), bl = std(0x1a4ab0);
+    const body = new T.Mesh(new T.BoxGeometry(2.6, 2.0, 10), wh); body.position.set(0, 1.4, 1); g.add(body);
+    const nose = new T.Mesh(new T.ConeGeometry(1.5, 5, 12).rotateX(-Math.PI / 2), wh); nose.scale.set(1, .75, 1); nose.position.set(0, 1.2, -6.4); g.add(nose);
+    const line = new T.Mesh(new T.BoxGeometry(2.65, .3, 10), bl); line.position.set(0, 1.0, 1); g.add(line);
+    const win = new T.Mesh(new T.BoxGeometry(2.0, .5, 1.6), std(0x203040)); win.position.set(0, 2.0, -4.2); g.add(win);
+    const tray = new T.Mesh(new T.CylinderGeometry(1.4, 1.1, .2, 16), std(0xf0f0ec)); tray.position.set(0, 2.5, 3); g.add(tray);
+    const sushi = new T.Mesh(new T.BoxGeometry(.9, .6, 1.6), std(0xd0283a)); sushi.position.set(0, 2.9, 3); g.add(sushi);
+    world.add(g); SNOWOBS.push({kind: 'shinkansen', flow: true, noroll: true, u: 0, sp: 52, i: xp[0], lat: 99, r: 1.6, m: g, y0: 0, wait: 6}); }
+  SUSHI = {be, xp, beltTex, cup: ex.cup || [-100, 250, 23.5, 30]};
+}
+function updateSushi(dt) {
+  if (!SUSHI) return;
+  const S = SUSHI, t = performance.now() / 1000;
+  S.beltTex.offset.y = (S.beltTex.offset.y - dt * 7 / 8) % 1;
+  if (Math.random() < .35) { const a = Math.random() * 6.28, r = Math.random() * (S.cup[2] - 4); smoke.emit(S.cup[0] + Math.cos(a) * r, S.cup[3] - 3, S.cup[1] + Math.sin(a) * r, 0, 2 + Math.random(), 0, 3.5, .9, .9, .9); }
+  for (const o of SNOWOBS) { if (!o.flow) continue;
+    const r = o.kind === 'shinkansen' ? S.xp : S.be, nb = (r[1] - r[0]) * SEG;
+    if (o.kind === 'shinkansen') {
+      if (o.wait > 0) { o.wait -= dt; o.m.visible = false; o.lat = 99; if (o.wait <= 0) { o.u = 0; if (player && player.idx >= r[0] - 20 && player.idx <= r[1]) { toast('🚄 うしろから特急レーンの新幹線！'); audio.beep(988, .12, 'square', .1); setTimeout(() => audio.beep(784, .2, 'square', .1), 140); } } continue; }
+      o.u += o.sp * dt; if (o.u > nb - 3) { o.wait = 7 + Math.random() * 4; continue; }
+      o.m.visible = true; o.lat = 0;
+    } else { o.u += o.sp * dt; if (o.u > nb - 2) o.u -= nb - 2; }
+    o.i = r[0] + Math.min(r[1] - r[0], Math.floor(o.u / SEG));
+    const p = P[o.i]; o.m.position.copy(p).addScaledVector(SIDE[o.i], o.lat === 99 ? 0 : o.lat); o.m.position.y = p.y + .05 + o.y0; o.m.rotation.y = hdg(o.i); }
+}
 // ================= ✈ MINI国際空港（Blender：丘・出発ロビーの高架・展望デッキ・木） =================
 function buildAirStage(def) {
   const src = typeof XT !== 'undefined' && XT && XT.stg_air; if (!src) return;
@@ -4308,6 +4390,8 @@ function snowObsHit(c) {   // 車とじゃまものの当たり判定
     else if (o.kind === 'duck') { c.v *= .72; c.spin = Math.max(c.spin, .25); if (c === player) { toast('🦆 カルガモの親子をよけきれない！'); shake = .2; audio.beep(620, .1, 'square', .1); } }
     else if (o.kind === 'sheep') { c.v *= .7; c.spin = Math.max(c.spin, .3); if (c === player) { toast('🐑 ひつじの群れをよけきれない！'); shake = .2; audio.beep(380, .25, 'triangle', .1); } }
     else if (o.kind === 'monkey') { c.v *= .7; c.spin = Math.max(c.spin, .3); if (c === player) { toast('🐒 おさるさんの行列をよけきれない！'); shake = .2; audio.beep(520, .12, 'square', .1); } }
+    else if (o.kind === 'sara') { c.v *= .7; c.spin = Math.max(c.spin, .35); if (c === player) { toast('🍣 お皿にぶつかった！'); shake = .25; audio.beep(1100, .08, 'triangle', .1); } }
+    else if (o.kind === 'shinkansen') { c.v *= .5; c.spin = Math.max(c.spin, .9); if (c === player) { toast('🚄 新幹線にはねられた！'); shake = .5; audio.beep(120, .3, 'sawtooth', .14); } }
     else if (o.kind === 'somen') { c.v *= .62; c.spin = Math.max(c.spin, .4); if (c === player) { toast('🍜 そうめんがタイヤにからまった！'); shake = .25; audio.beep(330, .15, 'triangle', .1); } }
     else if (o.kind === 'tomato') { c.v *= .55; c.spin = Math.max(c.spin, .6); c.bounce = .3; if (c === player) { toast('🍅 ミニトマトにはじかれた！'); shake = .35; audio.beep(180, .18, 'square', .12); } }
     else if (o.kind === 'agv') { c.v *= .6; c.spin = Math.max(c.spin, .45); if (c === player) { toast('🤖 運搬ロボットとぶつかった！'); shake = .3; audio.beep(240, .2, 'square', .12); } }
@@ -4316,7 +4400,8 @@ function snowObsHit(c) {   // 車とじゃまものの当たり判定
   }
 }
 function snowObsAvoid(c) {   // AI：前のじゃまものをよける
-  for (const o of SNOWOBS) { const d = ((o.i - c.idx + N) % N) * SEG; if (d < 4 || d > 34) continue;
+  for (const o of SNOWOBS) { if (Math.abs(o.lat) > 50) continue;
+    if (o.kind === 'shinkansen') { const b = ((c.idx - o.i + N) % N) * SEG; if (b < 70) { c.lane = (c.lane || 0) < 0 ? -5 : 5; c.laneT = Math.max(c.laneT, .4); } continue; } const d = ((o.i - c.idx + N) % N) * SEG; if (d < 4 || d > 34) continue;
     if ((o.kind === 'ball' || o.kind === 'crab') && Math.abs(o.lat) > HALF + 2) continue;
     c.lane = o.lat > 0 ? o.lat - 4.6 : o.lat + 4.6; c.laneT = Math.max(c.laneT, .3); }
 }
@@ -5356,6 +5441,17 @@ function useItem(c) {
   if (it === 'robo') {   // 🤖 工場のロボットが運転：5秒間ぴったりのライン取りで加速
     c.robo = 5; c.boost = Math.max(c.boost, 1.2); if (c === player) { toast('🤖 自動運転モード！ ハンドルはロボットにおまかせ'); audio.beep(880, .08, 'square', .1); setTimeout(() => audio.beep(1320, .12, 'square', .1), 90); }
   }
+  if (it === 'wasabi') {   // 🟢 前の車にわさび：ツーンとしてふらつく
+    const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 120); if (tx) tx.tg = slotOf(tgt);
+    if (tgt && hitCar(tgt, c, '🟢 わさびがツーン！ 涙で前が見えない', {v: .55, spin: .9})) { if (tgt === player) { const el = $('flash'); el.style.background = '#9ad040'; flashScreen(); setTimeout(() => el.style.background = '#fff', 900); } if (c === player) toast('🟢 ' + tgt.spec.name + 'にわさびをおみまい！'); }
+    else if (c === player) toast('🟢 わさび…' + (tgt ? '（ガードされた）' : '前に車がいなかった'));
+  }
+  if (it === 'sara') {   // 🍣 お皿を後ろに3枚
+    for (const lat of [-3.8, 0, 3.8]) { const g = new T.Group(), pl = new T.Mesh(new T.CylinderGeometry(1.5, 1.1, .3, 18), new T.MeshLambertMaterial({color: [0x3a6ad0, 0xe0b020, 0xd03030][Math.floor(Math.random() * 3)]})); pl.position.y = .15; g.add(pl);
+      const r = new T.Mesh(new T.BoxGeometry(.8, .5, 1.5), new T.MeshLambertMaterial({color: 0xfaf8f0})); r.position.y = .55; g.add(r); const n = new T.Mesh(new T.BoxGeometry(.9, .2, 1.8), new T.MeshLambertMaterial({color: 0xd0283a})); n.position.y = .9; g.add(n);
+      g.position.copy(c.pos).addScaledVector(f, -6).addScaledVector(SIDE[c.idx], lat); g.position.y = c.gy; g.rotation.y = c.h; scene.add(g); oils.push({m: g, owner: c, t: 25, kind: 'cargo', msg: '🍣 お皿にのりあげた！'}); }
+    if (c === player) { toast('🍣 お皿を落とした！'); audio.beep(1300, .05, 'triangle', .1); }
+  }
   if (it === 'hashi') {   // 🥢 おはしで前の車をつまんで止める
     const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 150); if (tx) tx.tg = slotOf(tgt);
     if (tgt && hitCar(tgt, c, '🥢 おはしにつままれた！', {v: .1, stall: 1.0, spin: .5})) { for (let q = 0; q < 20; q++) sparks.emit(tgt.pos.x, tgt.pos.y + 1, tgt.pos.z, (Math.random() - .5) * 8, 3 + Math.random() * 4, (Math.random() - .5) * 8, .6, .7, .9, 1); if (c === player) toast('🥢 ' + tgt.spec.name + 'をおはしでつまんだ！'); }
@@ -5628,8 +5724,8 @@ function aiInput(c, dt) {
       else if (c.item === 'horn' && cars.some(o => o !== c && o.pos.distanceTo(c.pos) < 10)) useItem(c);
       else if ((c.item === 'foam' || c.item === 'wind') && nearestAhead(c, c.item === 'foam' ? 70 : 150)) useItem(c);
       else if (c.item === 'camera' || c.item === 'fireworks' || c.item === 'rain') useItem(c);
-      else if ((c.item === 'nav' || c.item === 'tomare' || c.item === 'police' || c.item === 'hashi') && nearestAhead(c, 80)) useItem(c);
-      else if (c.item === 'koori' && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 4 && (progress(c) - progress(o)) * SEG < 40)) useItem(c);
+      else if ((c.item === 'nav' || c.item === 'tomare' || c.item === 'police' || c.item === 'hashi' || c.item === 'wasabi') && nearestAhead(c, 80)) useItem(c);
+      else if ((c.item === 'koori' || c.item === 'sara') && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 4 && (progress(c) - progress(o)) * SEG < 40)) useItem(c);
       else if (c.item === 'mirror' || c.item === 'ghost') useItem(c);
       else if ((c.item === 'duck' || c.item === 'work' || c.item === 'tractor' || c.item === 'dust' || c.item === 'yuke') && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 12 && (progress(c) - progress(o)) * SEG < 70)) useItem(c);
       else if (c.item === 'van' && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 0 && (progress(c) - progress(o)) * SEG < 150)) useItem(c);
@@ -5659,6 +5755,7 @@ function physics(c, inp, dt) {
   if (c.fuel > 0) { c.fuel -= dt; vmax = Math.max(vmax, 39); accPlus = 9; }
   if (c.ev > 0) { c.ev -= dt; accPlus += 4; }
   if (SOMEN && c.idx <= SOMEN.fl[1] && !c.onSC) { vmax += 5; accPlus += 5; }   // 流しそうめんの水の流れ
+  if (SUSHI && c.idx <= SUSHI.be[1]) { vmax += 2.5; accPlus += 2; }   // 回転寿司のレーンが運んでくれる
   if (c.shield > 0) c.shield -= dt;
   if (c.magnet > 0) {
     c.magnet -= dt;
@@ -6719,7 +6816,7 @@ function prizeLine(label, n) {
 const CUPS = [
   {id: 'momiji', name: '🍁 もみじカップ', courses: [0, 2, 1, 6, 4]},   // みどりの森→街なか→もみじ峠→海沿い→おとぎの国
   {id: 'yuki', name: '❄️ ゆきやまカップ', courses: [7, 3, 8, 9, 5]},   // 空港→ナイト・ハイウェイ→温泉街→ダム湖→雪の峠
-  {id: 'bikkuri', name: '🌀 びっくりカップ', courses: [10, 11]},   // ふつうはコースにならない場所（工場…これから増やす）
+  {id: 'bikkuri', name: '🌀 びっくりカップ', courses: [10, 11, 12]},   // ふつうはコースにならない場所（工場…これから増やす）
 ];
 let GP_COURSES = CUPS[0].courses.slice(), cup = 0, pCup = 0;
 let CUPREC = {}; try { CUPREC = JSON.parse(localStorage.getItem('mgp_cuprec') || '{}'); } catch (e) {}
@@ -7096,7 +7193,7 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  updateNight(dt); if (COURSE.stage) updateStage(dt); if (COURSE.snow) updateSnow(dt); if (SNOWOBS.length) updateSnowObs(dt); if (COURSE.coast) updateCoast(dt); if (COURSE.onsen) updateOnsen(dt); if (COURSE.dam) updateDam(dt); if (COURSE.forest) updateForest(dt); if (COURSE.stage === 'town') updateTown(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (COURSE.factory) updateFactory(dt); if (COURSE.somen) updateSomen(dt); if (state === 'race') tollTick(dt);
+  updateNight(dt); if (COURSE.stage) updateStage(dt); if (COURSE.snow) updateSnow(dt); if (SNOWOBS.length) updateSnowObs(dt); if (COURSE.coast) updateCoast(dt); if (COURSE.onsen) updateOnsen(dt); if (COURSE.dam) updateDam(dt); if (COURSE.forest) updateForest(dt); if (COURSE.stage === 'town') updateTown(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (COURSE.factory) updateFactory(dt); if (COURSE.somen) updateSomen(dt); if (COURSE.sushi) updateSushi(dt); if (state === 'race') tollTick(dt);
   if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
@@ -7225,7 +7322,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {stg_somen: 'somen_stage.json', stg_factory: 'factory_stage.json', stg_air: 'air_stage.json', stg_town: 'town_stage.json', stg_night: 'night_stage.json', stg_forest: 'forest_stage.json', ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', stg_park: 'park_stage.json', stg_snow: 'snow_stage.json', stg_sea: 'sea_stage.json', stg_onsen: 'onsen_stage.json', stg_dam: 'dam_stage.json', keeper: 'keeper_game.json', duo: 'duo_game.json', duck: 'duck_game.json', raleigh: 'raleigh_game.json', van: 'every_game.json', n500: 'n500_game.json'}, XT = {};
+var XCARS = {stg_sushi: 'sushi_stage.json', stg_somen: 'somen_stage.json', stg_factory: 'factory_stage.json', stg_air: 'air_stage.json', stg_town: 'town_stage.json', stg_night: 'night_stage.json', stg_forest: 'forest_stage.json', ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', stg_park: 'park_stage.json', stg_snow: 'snow_stage.json', stg_sea: 'sea_stage.json', stg_onsen: 'onsen_stage.json', stg_dam: 'dam_stage.json', keeper: 'keeper_game.json', duo: 'duo_game.json', duck: 'duck_game.json', raleigh: 'raleigh_game.json', van: 'every_game.json', n500: 'n500_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
