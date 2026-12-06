@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 21:15（Ver.129） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 21:40（Ver.130） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 21:15（Ver.129）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 21:40（Ver.130）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -5387,7 +5387,7 @@ function physics(c, inp, dt) {
   // wrong way
   c.wrong = (!c.onSC && f.dot(TAN[c.idx]) < -.3 && c.v > 4) ? c.wrong + dt : 0;
   // boxes
-  for (const b of boxes) if (b.t <= 0 && b.m.position.distanceToSquared(c.pos) < 5.5) {
+  for (const b of boxes) if (b.t <= 0 && mode !== 'ta' && b.m.position.distanceToSquared(c.pos) < 5.5) {
     b.t = 3; b.m.visible = false;
     if (!c.item) {
       const r = Math.random(), pos = finishOrder.length ? 0 : rank(c);
@@ -5649,7 +5649,8 @@ function startRace() {
   for (const o of SIGS) scene.remove(o.m); SIGS.length = 0; sigFines = {n: 0, yen: 0}; for (const c of cars) c.sigPrev = undefined;
   COURSE_SIGS.forEach((fi, k) => placeSignal(null, fi, new Set(), k * 4.5));
   spawnTraffic();
-  for (const b of boxes) { b.t = 0; b.m.visible = true; }
+  for (const b of boxes) { b.t = 0; b.m.visible = mode !== 'ta'; }   // タイムアタックはアイテムなし
+  $('item').style.visibility = mode === 'ta' ? 'hidden' : '';
   finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
   for (const c of cars) { c.skill = c.spec.trait === 'steady' ? (D.skill[0] + D.skill[1]) / 2 + .01 : D.skill[0] + Math.random() * (D.skill[1] - D.skill[0]); c.roll = 0; c.ahead = null; c.fuel = 0; c.magnet = 0; c.shield = 0; }
