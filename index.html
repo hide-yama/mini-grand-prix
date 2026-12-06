@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 11:40（Ver.118） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 13:10（Ver.119） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -316,7 +316,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:40（Ver.118）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 13:10（Ver.119）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -525,8 +525,10 @@ const signTex = canvasTex(512, 256, (g, w, h) => {
   g.font = '900 92px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('近道 ➜', w / 2, h * .38);
   g.font = '800 44px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('ターボで抜けよう', w / 2, h * .74);
 });
-const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯'};
-const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち'};
+const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯', mizo: '🌀', winch: '🪝', suika: '🍉', nitro: '🔥', flower: '🌼', ev: '🔋', boxes: '📦', bottle: '💧'};
+const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち', mizo: '溝落とし', winch: 'ウインチ', suika: 'スイカ落とし', nitro: 'ニトロ', flower: 'フラワーパワー', ev: 'EVモード', boxes: '段ボールの壁', bottle: 'ボトルの水'};
+// 車ごとの専用アイテム（その車に乗っているときだけ出る）
+const CAR_ITEM = {ae86: 'mizo', jimny: 'winch', carry: 'suika', gtr: 'nitro', beetle: 'flower', prius: 'ev', van: 'boxes', raleigh: 'bottle'};
 // what you are likely to get: front runners get defensive items, the back of the pack gets speed
 function pickItem(c, pos) {
   const tbl = c.spec.trait === 'items' ? {oil: 4, cones: 3, horn: 2, shield: 1, foam: 2, wind: 2}
@@ -555,7 +557,8 @@ function pickItem(c, pos) {
     tbl.chain = (c.spec && c.spec.model === 'jimny') ? .5 : 2.4; tbl.sball = pos <= 1 ? 1 : 2.6; tbl.sman = pos <= 3 ? 2.6 : 1.2;
   }
   if (COURSE && COURSE.coast) { tbl.wave = pos <= 1 ? .6 : 2.6; tbl.crab = pos <= 3 ? 2.4 : 1; tbl.surf = pos <= 2 ? .8 : 2.4; }   // 海沿いだけのアイテム
-  if (c.duo) tbl.cork = pos <= 1 ? 1.5 : 4;   // 黄色の500：相棒ジーノのコルク早撃ち
+  if (c.duo) tbl.cork = pos <= 1 ? 1.5 : 4;
+  { const ci = CAR_ITEM[c.modelId || (c.spec && c.spec.model)]; if (ci) tbl[ci] = pos <= 1 ? 1.4 : 3.2; }   // その車だけの専用アイテム   // 黄色の500：相棒ジーノのコルク早撃ち
   let sum = 0; for (const k in tbl) sum += tbl[k];
   let r = Math.random() * sum; for (const k in tbl) { r -= tbl[k]; if (r <= 0) return k; }
   return 'turbo';
@@ -1833,7 +1836,7 @@ const audio = {
     this.eng[0].frequency.setTargetAtTime(f, t, .05); this.eng[1].frequency.setTargetAtTime(f * .5, t, .05);
     this.filter.frequency.setTargetAtTime(400 + v * 30, t, .05);
     if (OP.on) return;
-    this.gain.gain.setTargetAtTime(this.on && (state === 'race' || state === 'count') && !PB.on ? .033 + v * .00075 : 0, t, .1);
+    this.gain.gain.setTargetAtTime(this.on && (state === 'race' || state === 'count') && !PB.on ? (.033 + v * .00075) * (player && player.ev > 0 ? .12 : 1) : 0, t, .1);   // EVモードはほぼ無音
   },
   beep(freq, dur, type, vol) {
     if (!this.ctx || !this.on) return;
@@ -4457,15 +4460,17 @@ function hitCar(o, by, msg, e) {
 function flashScreen() { const el = $('flash'); el.style.transition = 'none'; el.style.opacity = .9; requestAnimationFrame(() => { el.style.transition = 'opacity .6s'; el.style.opacity = 0; }); }
 function foamScreen() { const el = $('foam'); el.style.transition = 'opacity .2s'; el.style.opacity = 1; clearTimeout(foamScreen.t); foamScreen.t = setTimeout(() => { el.style.transition = 'opacity 1.4s'; el.style.opacity = 0; }, 1600); }
 function updateShots(dt) {
-  for (const c of cars) if (c.duo) duoTick(c, dt);
+  for (const c of cars) { if (c.duo) duoTick(c, dt);
+    if (c.nitro > 0) { c.nitro -= dt; const b = new T.Vector3(Math.sin(c.h), 0, Math.cos(c.h)); for (let q = 0; q < 3; q++) sparks.emit(c.pos.x + b.x * 2.2, c.pos.y + .45, c.pos.z + b.z * 2.2, b.x * 9 + (Math.random() - .5) * 2, Math.random(), b.z * 9 + (Math.random() - .5) * 2, .25, .45, .55 + Math.random() * .3, 1); }
+    if (c.petal > 0) { c.petal -= dt; const b = new T.Vector3(Math.sin(c.h), 0, Math.cos(c.h)); for (let q = 0; q < 2; q++) sparks.emit(c.pos.x + b.x * 2, c.pos.y + 1.2, c.pos.z + b.z * 2, b.x * 6 + (Math.random() - .5) * 6, 1 + Math.random() * 2, b.z * 6 + (Math.random() - .5) * 6, .9, 1, [.55, .85, .95][q % 3], [.7, .3, .2][q % 3]); } }
   for (let k = decos.length - 1; k >= 0; k--) { decos[k].t -= dt; if (decos[k].t < 0) { scene.remove(decos[k].m); decos.splice(k, 1); } }
   for (let k = shots.length - 1; k >= 0; k--) {
     const s = shots[k]; s.t -= dt; let done = s.t < 0;
     if (s.kind === 'foam') {
       if (s.tgt && !s.tgt.done) { tmpV.copy(s.tgt.pos).setY(s.tgt.pos.y + 1).sub(s.m.position); const d = tmpV.length(); s.m.position.addScaledVector(tmpV, Math.min(1, 55 * dt / Math.max(d, .01)));
         if (d < 2.2) { done = true; for (let q = 0; q < 26; q++) sparks.emit(s.m.position.x, s.m.position.y, s.m.position.z, (Math.random() - .5) * 7, Math.random() * 4, (Math.random() - .5) * 7, .5, .95, .98, 1);
-          if (hitCar(s.tgt, s.owner, 'あわあわで前が見えない！', {v: .6, spin: .7}) && s.tgt === player) foamScreen();
-          if (s.owner === player && s.tgt !== player) toast('あわあわ命中！'); } }
+          if (hitCar(s.tgt, s.owner, s.msg || 'あわあわで前が見えない！', {v: .6, spin: .7}) && s.tgt === player) foamScreen();
+          if (s.owner === player && s.tgt !== player) toast(s.hitMsg || 'あわあわ命中！'); } }
       else s.m.position.addScaledVector(s.f, 45 * dt);
       s.m.scale.setScalar(1 + Math.sin(performance.now() * .02) * .08);
     } else if (s.kind === 'cork') {
@@ -4527,6 +4532,33 @@ function useItem(c) {
     if (tgt) { for (let q = 0; q < 40; q++) sparks.emit(tgt.pos.x + (Math.random() - .5) * 6, tgt.pos.y + Math.random() * 4, tgt.pos.z + (Math.random() - .5) * 6, (Math.random() - .5) * 6, 3 + Math.random() * 4, (Math.random() - .5) * 6, .7, .85, .95, 1);
       if (hitCar(tgt, c, '🌊 大波をかぶった！', {v: .55, spin: .7}) && tgt === player) foamScreen(); }
     if (c === player) toast(tgt ? '🌊 大波が' + (tgt.spec.name || '前の車') + 'に！' : '🌊 大波（前に誰もいない）');
+  }
+  // ---- 車ごとの専用アイテム ----
+  if (it === 'mizo') { c.mizo = 8; if (c === player) { toast('🌀 溝落とし！ 8秒、カーブで減速しない'); audio.beep(520, .1, 'square', .1); audio.beep(780, .15, 'square', .1); } }
+  if (it === 'winch') { c.magnet = 9; c.magT = nearestAhead(c, 1e9); if (c === player) { toast(c.magT ? '🪝 ウインチを前の車に引っかけた！' : '🪝 ウインチ（前に誰もいない）'); audio.beep(200, .3, 'sawtooth', .1); } }
+  if (it === 'suika') {   // 軽トラの荷台からスイカがごろごろ
+    for (const lat of [-3, 0, 3]) { const g = new T.Group(), b = new T.Mesh(new T.SphereGeometry(.62, 14, 10), new T.MeshLambertMaterial({color: 0x2f7d2a}));
+      b.scale.set(1.15, .95, 1); g.add(b); for (let k = 0; k < 6; k++) { const st = new T.Mesh(new T.TorusGeometry(.6, .035, 4, 18, Math.PI), new T.MeshLambertMaterial({color: 0x173f14})); st.rotation.y = k * Math.PI / 6; st.rotation.x = Math.PI / 2; st.rotation.z = Math.PI / 2; st.scale.x = 1.15; g.add(st); }
+      g.position.copy(c.pos).addScaledVector(f, -5 - Math.random() * 3).addScaledVector(SIDE[c.idx], lat); g.position.y = c.gy + .55; scene.add(g); oils.push({m: g, owner: c, t: 25, kind: 'cargo', msg: '🍉 スイカを踏んでスリップ！'}); }
+    if (c === player) { toast('🍉 荷台からスイカを落とした'); audio.beep(220, .1, 'triangle', .12); }
+  }
+  if (it === 'nitro') { c.boost = Math.max(c.boost, 3.2); c.nitro = 3.2; if (c === player) { shake = .3; toast('🔥 ニトロ！'); audio.beep(160, .6, 'sawtooth', .16); audio.beep(90, .6, 'square', .1); } }
+  if (it === 'flower') {   // 後ろ40mにいる全員に花びら
+    c.petal = 2.5; let n = 0;
+    for (const o of cars) { if (o === c || o.done) continue; const d = progress(c) - progress(o); if (d > 0 && o.pos.distanceTo(c.pos) < 45) { if (hitCar(o, c, '🌼 花びらで前が見えない！', {v: .7, spin: .35})) n++; } }
+    if (c === player) { toast('🌼 フラワーパワー！' + (n ? '後ろの' + n + '台に花びら' : '')); audio.beep(660, .12, 'sine', .1); audio.beep(880, .2, 'sine', .1); }
+  }
+  if (it === 'ev') { c.fuel = 7; c.ev = 7; if (c === player) { toast('🔋 EVモード：静かにスーッと加速'); audio.beep(1200, .2, 'sine', .06); } }
+  if (it === 'boxes') {   // エブリイの荷室から段ボールの壁
+    for (const lat of [-4.4, -2.2, 0, 2.2, 4.4]) { const m = new T.Mesh(new T.BoxGeometry(1.4, 1.0, 1.1), new T.MeshLambertMaterial({color: 0xc49a62}));
+      m.position.copy(c.pos).addScaledVector(f, -5).addScaledVector(SIDE[c.idx], lat); m.position.y = c.gy + .5; m.rotation.y = c.h + (Math.random() - .5) * .4; scene.add(m); oils.push({m, owner: c, t: 25, kind: 'cargo', msg: '📦 段ボールにつっこんだ！'}); }
+    if (c === player) { toast('📦 段ボールの壁！'); audio.beep(140, .15, 'square', .12); }
+  }
+  if (it === 'bottle') {   // ロードバイクのボトルで前の人に水をかける
+    const m = new T.Mesh(foamGeo, new T.MeshBasicMaterial({color: 0x7fd3ff, transparent: true, opacity: .7})); m.scale.setScalar(.6); m.position.copy(c.pos).addScaledVector(f, 2).setY(c.pos.y + 1.3); scene.add(m);
+    const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 70); if (tx) tx.tg = slotOf(tgt);
+    shots.push({kind: 'foam', m, owner: c, t: 3, tgt, f: f.clone(), msg: '💧 水しぶきをかぶった！', hitMsg: '💧 命中！'});
+    if (c === player) { toast('💧 ボトルの水、発射！'); audio.beep(900, .08, 'sine', .1); }
   }
   if (it === 'cork') {   // 相棒ジーノがサンルーフから身を乗り出し、前の車をコルク銃でねらい撃ち
     const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 160); if (tx) tx.tg = slotOf(tgt);
@@ -4736,6 +4768,7 @@ function physics(c, inp, dt) {
   let vmax = c.boost > 0 ? Math.max(45, 33.5 * (ST ? ST.spd : 1) * 1.15) : 33.5 * (ST ? ST.spd : 1);
   let accPlus = 0;
   if (c.fuel > 0) { c.fuel -= dt; vmax = Math.max(vmax, 39); accPlus = 9; }
+  if (c.ev > 0) { c.ev -= dt; accPlus += 4; }
   if (c.shield > 0) c.shield -= dt;
   if (c.magnet > 0) {
     c.magnet -= dt;
@@ -4789,9 +4822,10 @@ function physics(c, inp, dt) {
     if (c.rain > 0) { yaw *= .6; c.slip += Math.sin(raceT * 6 + c.idx) * .25 * dt; }
     if (c.chain > 0) c.chain -= dt;
     if ((ICE.length || COURSE.scIce) && !c.air && onIce(c)) { const g4 = c.spec && c.spec.model === 'jimny' || c.chain > 0; yaw *= g4 ? .9 : .55; if (!g4) c.slip += (Math.sin(raceT * 3.1 + c.idx) * .5 + inp.steer * .6) * dt; if (c === player && !c.iceTold) { c.iceTold = true; toast(g4 ? (c.chain > 0 ? '⛓ チェーンでがっちり！凍った道もへっちゃら' : '❄ 路面凍結！でもジムニーの4WDはへっちゃら') : '❄ 路面凍結！ハンドルはゆっくり'); } } else if (c.iceTold && !onIce(c)) c.iceTold = false;
+    if (c.mizo > 0) { c.mizo -= dt; yaw *= 1.22; if (c.drifting) c.driftCharge += dt; }   // 溝落とし：よく曲がり、ドリフトのたまりも速い
     c.h += yaw * dt;
     // tyre scrub: cornering harder than the car's grip bleeds speed (poor handling = more scrub)
-    if (ST && !c.air && !c.drifting) { const lat = Math.abs(yaw * c.v), G = 9 * hd * hd; if (lat > G * .6) c.v -= (lat - G * .6) * .55 * dt; }
+    if (ST && !c.air && !c.drifting && !(c.mizo > 0)) { const lat = Math.abs(yaw * c.v), G = 9 * hd * hd; if (lat > G * .6) c.v -= (lat - G * .6) * .55 * dt; }
     const slipT = c.drifting ? c.driftDir * .42 : 0;
     c.slip += (slipT - c.slip) * Math.min(1, dt * 6);
     c.steerVis += (inp.steer - c.steerVis) * Math.min(1, dt * 10);
@@ -4982,7 +5016,7 @@ function carFx(c, dt) {
         sparks.emit(wx, c.pos.y + .15, wz, -f.x * 3 + (Math.random() - .5) * 4 + sd.x * s * 2, 1.5 + Math.random() * 2.5, -f.z * 3 + (Math.random() - .5) * 4 + sd.z * s * 2, .25 + Math.random() * .2, ...col);
       if (Math.random() < .5) smoke.emit(wx, c.pos.y + .3, wz, -f.x * 1.5 + (Math.random() - .5), .6, -f.z * 1.5 + (Math.random() - .5), .9, .85, .85, .85);
     }
-    if ((c.boost > 0 || c.fuel > 0) && Math.random() < .7) { // exhaust flame
+    if ((c.boost > 0 || c.fuel > 0) && !(c.ev > 0) && Math.random() < .7) { // exhaust flame
       const ex = c.pos.x - f.x * 2.05 + sd.x * -.5, ez = c.pos.z - f.z * 2.05 + sd.z * -.5;
       sparks.emit(ex, c.pos.y + .28, ez, -f.x * 6 + (Math.random() - .5), .3, -f.z * 6 + (Math.random() - .5), .18, 1, .5 + Math.random() * .3, .15);
     }
