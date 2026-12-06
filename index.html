@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 17:50（Ver.127） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 18:00（Ver.128） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -318,7 +318,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 17:50（Ver.127）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 18:00（Ver.128）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -460,10 +460,10 @@ const COURSES = [
    jumps: [[302, -296], [-150, 30]], shortcut: [[236, -466], [258, -474], [288, -472], [316, -462]],
    obst: {fork: [[0, -20, 0], [0, 30, 2.6]], crabs: [[95, -200, 0], [170, -207, 1.7]]},
    ctrl: [[0,0,2],[0,-60,2],[0,-120,2],[12,-165,2.2],[60,-195,2.5],[130,-205,3],[190,-228,5],[218,-272,9],[195,-318,13],[150,-330,16],[112,-360,19],[130,-402,22],[190,-412,26],[232,-440,29],[238,-485,32],[262,-528,34],[305,-518,34],[318,-472,32],[305,-420,29],[316,-360,26],[302,-300,23],[296,-240,21],[278,-185,19.5],[240,-140,18.5],[170,-95,17.5],[95,-65,16.5],[30,-48,16],[-35,-50,15],[-95,-68,13],[-140,-40,10.5],[-122,0,8.5],[-158,38,6.5],[-138,82,4.5],[-90,104,3],[-38,96,2.2],[-6,62,2]]},
-  {id: 'air', name: 'MINI国際空港', desc: '滑走路のとなりを飛行機と競走。誘導路の橋の下をくぐり、離陸するジェットの真下を走りぬける', flat: true, air: true, autumn: 0, sigs: [],
+  {id: 'air', name: 'MINI国際空港', desc: '誘導路の橋の下をくぐって滑走路の先の丘へ。離陸するジェットを見上げながらジャンプして、ターミナルの前の出発ロビーの高架を走りぬける', air: true, stage: 'air', baked: true, autumn: 0, sigs: [], jumps: [[80, -488]],
    runway: [95, -330, 80], apron: [-135, -20, -300, -40], gates: [-270, -225, -180, -135], terminal: [-148, -290, -110], taxiBridge: [-60, -30, 30, 9],
    tower: [-70, 25], hangars: [[185, -240], [185, -180], [185, -120]], sock: [125, 60], hotel: [-275, -230],
-   ctrl: [[0,0,0],[0,-80,0],[0,-160,0],[0,-240,0],[6,-300,0],[30,-345,0],[75,-372,0],[120,-385,0],[158,-405,0],[165,-445,0],[135,-475,0],[85,-482,0],[35,-470,0],[-10,-440,0],[-60,-430,0],[-120,-410,0],[-175,-380,0],[-210,-330,0],[-220,-270,0],[-215,-200,0],[-225,-140,0],[-250,-95,0],[-245,-40,0],[-215,-5,0],[-180,20,0],[-150,55,0],[-110,85,0],[-60,95,0],[-25,80,0],[-5,40,0]]},
+   ctrl: [[0,0,0],[0,-80,0],[0,-160,0],[0,-240,0],[6,-300,0],[30,-345,0],[75,-372,1],[120,-392,3],[158,-415,6],[170,-450,9],[150,-480,11],[105,-492,9.5],[55,-482,6],[10,-458,2.5],[-40,-440,0.5],[-90,-428,0],[-135,-405,1],[-165,-372,3.5],[-180,-332,6.5],[-182,-290,8],[-180,-200,8],[-180,-125,8],[-186,-88,6],[-205,-55,3],[-222,-20,1],[-205,15,0],[-170,40,0],[-130,70,0],[-80,90,0],[-35,82,0],[-8,45,0]]},
   {id: 'onsen', name: '山あいの温泉街', desc: '湯けむりの温泉街をスタート。谷を登ってループ橋で自分の道をまたぎ、峠からジャンプ。渓谷の吊り橋をわたって町へ下る。となりの線路には電車', autumn: 0, onsen: true, stage: 'onsen', baked: true, sigs: [],
    jumps: [[-209, -205]], obst: {monkeys: [[0, -45, 0], [-36, 10, 2.4]]},
    ctrl: [[0,0,5],[0,-60,5.5],[0,-130,7.5],[0,-200,10],[0,-255,11.5],[2,-305,12.8],[22,-350,14.2],[62,-366,15.6],[92,-335,17.2],[80,-298,18.8],[42,-288,20.2],[0,-300,21.6],[-45,-318,23],[-95,-338,25],[-150,-335,28],[-192,-300,30],[-208,-250,30],[-210,-200,28],[-200,-150,25],[-182,-112,23],[-130,-96,22.5],[-82,-92,22],[-48,-72,19],[-32,-30,14.5],[-38,22,9.5],[-28,72,6.5],[0,96,5],[20,78,5],[10,42,5]]},
@@ -758,7 +758,7 @@ function buildCourse(def) {
   }
 
   // ---- nature ----
-  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); if (!def.baked) def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); if (def.stage === 'night') { try { buildNightStage(def); } catch (e) { console.error(e); } } buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.stage === 'snow') { try { buildSnowStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'onsen') { try { buildOnsenStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'dam') { try { buildDamStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'forest') { try { buildForestStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'sea') { try { buildCoastStage(def); } catch (e) { console.error(e); } } else if (def.city) { if (def.stage === 'town') { try { buildTownStage(def); } catch (e) { console.error(e); } } buildTown(def); } else if (def.stage) { try { buildStage(def); } catch (e) { console.error(e); } } else {
+  if (def.hw) { def.bridge = def.bridge || hwSpan(def, 'bridge'); if (!def.baked) def.tunnel = def.tunnel || hwSpan(def, 'tunnel'); if (def.stage === 'night') { try { buildNightStage(def); } catch (e) { console.error(e); } } buildHighway(def); try { buildToll(def); } catch (e) { console.error(e); } } else if (def.park) buildPark(def); else if (def.stage === 'snow') { try { buildSnowStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'onsen') { try { buildOnsenStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'dam') { try { buildDamStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'forest') { try { buildForestStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'sea') { try { buildCoastStage(def); } catch (e) { console.error(e); } } else if (def.stage === 'air') { try { buildAirStage(def); } catch (e) { console.error(e); } } else if (def.city) { if (def.stage === 'town') { try { buildTownStage(def); } catch (e) { console.error(e); } } buildTown(def); } else if (def.stage) { try { buildStage(def); } catch (e) { console.error(e); } } else {
   const rnd = (a, b) => a + Math.random() * (b - a);
   if (def.lake) for (let k = 0; k < 400 && !LAKE; k++) { const x = 30 + Math.random() * 260, z = -160 + Math.random() * 230, r = 22; if (distToTrack(x, z) > r + HALF + 10) LAKE = {x, z, r}; }
   let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
@@ -3588,6 +3588,42 @@ function buildAirport(def) {
   world.add(toff, land, taxi);
   AIRFX = {toff, land, taxi, tugs, rx, rz0, rz1, bz, bx0, bx1, bh, rl, ap: AP};
   updateAirport(0);
+}
+// ================= ✈ MINI国際空港（Blender：丘・出発ロビーの高架・展望デッキ・木） =================
+function buildAirStage(def) {
+  const src = typeof XT !== 'undefined' && XT && XT.stg_air; if (!src) return;
+  const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex;
+  const root = src.clone(true); world.add(root); root.updateMatrixWorld(true);
+  const baked = new T.MeshBasicMaterial({vertexColors: true}), bakedD = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide});
+  const terrM = new T.MeshBasicMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4});   // 滑走路・エプロンの板を上に見せる
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const nm = (o.material && o.material.name) || '';
+    o.castShadow = false; o.receiveShadow = false;
+    if (o.name === 'TreeShadow' || nm === 'Leafy') { o.visible = false; return; }
+    if (nm === 'FarMtn') { o.geometry.computeVertexNormals(); o.material = new T.MeshLambertMaterial({vertexColors: true, flatShading: true}); return; }
+    if (nm === 'Terrain') { o.material = terrM; return; }
+    if (nm === 'Glass') { o.material = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(.9, 1, 1.1), transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false}); return; }
+    if (/^Dk(Deck|Para)/.test(o.name)) { o.material = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide, color: new T.Color(1.35, 1.35, 1.35)}); return; }   // 高架の裏を明るく
+    o.material = /Para|Canopy|Obs/.test(o.name) ? bakedD : baked;
+  });
+  // ---- 道：焼きこんだ昼の光 ----
+  { const L = ex.roadlight || [], C = 9, pos = [], uv = [], col = [], idx = [];
+    for (let i = 0; i <= N; i++) { const k = i % N, p = P[k], s = SIDE[k], v = (i === N ? TRACK_LEN : DIST[k]) / 24;
+      for (let j = 0; j < C; j++) { const o = -HALF + 2 * HALF * j / (C - 1); pos.push(p.x + s.x * o, p.y + .03, p.z + s.z * o); uv.push(j / (C - 1), v);
+        const q = (L[k * C + j] ?? 150) / 255, l = Math.min(1.25, Math.max(.75, q * q * 4)); col.push(l, l, l * 1.02); }
+      if (i < N) for (let j = 0; j < C - 1; j++) { const a = i * C + j; idx.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+    world.add(new T.Mesh(g, new T.MeshBasicMaterial({map: roadTex, vertexColors: true, side: T.DoubleSide}))); }
+  // ---- 木 ----
+  { const list = ex.trees || [], m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), mat = new T.MeshLambertMaterial({vertexColors: true, flatShading: true});
+    const geos = [sugiGeo(), broadGeo(0x4e9a3a), broadGeo(0xe8a0b8)];
+    for (let kind = 0; kind < 3; kind++) { const mine = list.filter(t => t[5] === kind), im = new T.InstancedMesh(geos[kind], mat, mine.length);
+      mine.forEach((t, k) => { q.setFromAxisAngle(up, t[4]); m4.compose(new T.Vector3(t[0], t[1], t[2]), q, new T.Vector3(t[3], t[3], t[3])); im.setMatrixAt(k, m4); });
+      world.add(im); } }
+  // ---- 看板：展望デッキ・出発ロビー ----
+  if (ex.obs) { const [x, , z] = ex.obs, y = stageH(x, z); for (const r of [0, Math.PI]) { const t = textPlane('展望デッキ　SKY VIEW', '#ffffff', '#1d4f9a', 14, 1.6); t.material.side = T.FrontSide; t.position.set(x, y + 6.9, z + (r ? -6.1 : 6.1)); t.rotation.y = r; world.add(t); } }
+  { const i = nearestTrack(-180, -300, 1), s = makeSign('出発ロビー 3F', '#1d4f9a', '#fff'); s.position.copy(P[i]).addScaledVector(SIDE[i], -(HALF + 1.6)); s.position.y = P[i].y; s.rotation.y = hdg(i) + Math.PI; world.add(s); }
 }
 var AIRFX_RADAR = null, AIRFX_TOP = null, AIRFX_SOCK = null;
 function updateAirport(dt) {
@@ -6754,7 +6790,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {stg_town: 'town_stage.json', stg_night: 'night_stage.json', stg_forest: 'forest_stage.json', ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', stg_park: 'park_stage.json', stg_snow: 'snow_stage.json', stg_sea: 'sea_stage.json', stg_onsen: 'onsen_stage.json', stg_dam: 'dam_stage.json', keeper: 'keeper_game.json', duo: 'duo_game.json', duck: 'duck_game.json', raleigh: 'raleigh_game.json', van: 'every_game.json', n500: 'n500_game.json'}, XT = {};
+var XCARS = {stg_air: 'air_stage.json', stg_town: 'town_stage.json', stg_night: 'night_stage.json', stg_forest: 'forest_stage.json', ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', stg_park: 'park_stage.json', stg_snow: 'snow_stage.json', stg_sea: 'sea_stage.json', stg_onsen: 'onsen_stage.json', stg_dam: 'dam_stage.json', keeper: 'keeper_game.json', duo: 'duo_game.json', duck: 'duck_game.json', raleigh: 'raleigh_game.json', van: 'every_game.json', n500: 'n500_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
