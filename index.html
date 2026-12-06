@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 11:20（Ver.116） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 11:35（Ver.117） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -222,6 +222,7 @@ tr.me td{color:var(--gold);font-weight:800}
 #pause{z-index:6}
 .q{font-size:21px;font-weight:900;margin:6px 0 10px}.qn{font-size:12px;color:var(--gold);font-weight:800;margin:0}
 .modes.big{grid-template-columns:1fr;gap:10px}.modes.big .mbtn{padding:14px;font-size:19px;text-align:left}.modes.big .mbtn small{font-size:12.5px}
+.cups{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cbtn{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 6px;color:#fff;cursor:pointer;font:inherit;font-weight:900;font-size:16px;min-width:0}.cbtn small{display:block;font-weight:500;font-size:11px;color:var(--dim);margin-top:3px;line-height:1.35}.cbtn .tr{display:block;font-size:15px;margin-top:4px;letter-spacing:2px}.cbtn.sel{border-color:#ffcf3a;background:rgba(255,207,58,.18)}.cbtn.lock{opacity:.45}
 .diffs.big{grid-template-columns:1fr 1fr;gap:8px}.diffs.big .dbtn{padding:14px 6px;font-size:17px;white-space:normal;min-width:0}.diffs.big .dbtn small{font-size:12px}
 .parkbtn{display:block;margin:2px 0 12px;padding:11px 14px;border-radius:12px;background:rgba(40,130,255,.16);border:2px solid rgba(90,170,255,.45);color:#fff;text-decoration:none;font-weight:800;font-size:15px}
 .askbox{display:grid;gap:8px;margin:6px 0 10px}.askopt{position:relative;padding:14px 14px 14px 40px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer}.askopt.sel{border-color:#ffc85a;background:rgba(255,190,60,.18)}.askopt.sel:before{content:'▶';position:absolute;left:14px;color:#ffc85a;animation:askb .8s infinite}@keyframes askb{50%{transform:translateX(4px)}}.askbox.talking{display:none}#stAsk.askTalking .askpad .cnav{visibility:hidden}.askpad{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}.askpad .go{flex:1;margin:0}.askpad .cnav{height:auto;min-height:50px}.shops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}.shops.one{grid-template-columns:1fr}.shoptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}.shoptabs button{padding:8px 6px;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.shoptabs button.sel{background:rgba(255,190,60,.25);border-color:#ffc85a}
@@ -315,7 +316,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:20（Ver.116）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:35（Ver.117）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -331,7 +332,8 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <details class="how2"><summary>ライバル紹介</summary><div class="rivals" id="rivals"></div></details>
     </div>
     <div class="step" id="stDiff" hidden>
-      <p class="qn">グランプリ　2／3</p><p class="q">むずかしさは？</p>
+      <p class="qn">グランプリ　2／3</p><p class="q">カップとむずかしさは？</p>
+      <div class="cups" id="cups"></div>
       <div class="diffs big" id="diffs"></div>
       <button class="go" id="diffGo" disabled>むずかしさを選んでください</button>
       <button class="go2" data-back="stHome">← もどる</button>
@@ -5745,7 +5747,7 @@ function finishRace() {
   if (GP.on) {
     order.forEach((c, k) => GP.pts.set(c.spec, gpPts(c) + POINTS[k]));
     const last = GP.race === GP_COURSES.length - 1;
-    $('gpinfo').textContent = `グランプリ（${DIFFS[diff].name}） 第${GP.race + 1}戦／全${GP_COURSES.length}戦　${COURSE.name}`;
+    $('gpinfo').textContent = `${CUPS[cup].name}（${DIFFS[diff].name}） 第${GP.race + 1}戦／全${GP_COURSES.length}戦　${COURSE.name}`;
     const st = standings();
     $('stdBox').innerHTML = `<div class="lbl2">${last ? '最終' : '現在の'}ポイント順位</div><table class="std">` + st.map((c, k) => `<tr class="${c.spec.player ? 'me' : ''}"><td>${k + 1}位</td><td>${dot(c)}${c.spec.name}</td><td class="pts">${gpPts(c)}点</td></tr>`).join('') + '</table>';
     $('again').textContent = last ? '表彰式へ' : `次のレースへ（${COURSES[GP_COURSES[GP.race + 1]].name}）`;
@@ -5779,7 +5781,15 @@ function prizeLine(label, n) {
   const now = MODELS.filter(x => x.colors.some(k => !owns(k.car)) && x.price > before && x.price <= m).map(x => x.name);
   return `<p class="newcar">💴 ${label} <b>+${yen(n)}</b>　所持金 ${yen(m)}${now.length ? '<br>🚗 買えるようになった：' + now.join('・') : ''}</p>`;
 }
-const GP_COURSES = [0, 1, 5, 2, 6, 7, 4, 3];
+// グランプリは「カップ」ごとに5コース（マリオカートのカップ方式）。前のカップで3位以内に入ると次のカップが開く
+const CUPS = [
+  {id: 'momiji', name: '🍁 もみじカップ', courses: [0, 2, 1, 6, 4]},   // みどりの森→街なか→もみじ峠→海沿い→おとぎの国
+  {id: 'yuki', name: '❄️ ゆきやまカップ', courses: [7, 3, 5]},          // 空港→ナイト・ハイウェイ→雪の峠（新しいコースができたら5コースに）
+];
+let GP_COURSES = CUPS[0].courses.slice(), cup = 0, pCup = 0;
+let CUPREC = {}; try { CUPREC = JSON.parse(localStorage.getItem('mgp_cuprec') || '{}'); } catch (e) {}
+function cupRec(k, d) { return k === 0 ? RECORD[d] : (CUPREC[CUPS[k].id] || {})[d]; }
+function cupOpen(k) { if (k === 0) return true; for (let d = 0; d < 4; d++) { const r = cupRec(k - 1, d); if (r && r <= 3) return true; } return false; }
 const GP = {on: false, race: 0, pts: new Map()};
 let mode = 'gp', diff = 1;
 let RECORD = {};
@@ -5789,7 +5799,7 @@ function gpPts(c) { return GP.pts.get(c.spec) || 0; }
 function standings() { return [...cars].sort((a, b) => gpPts(b) - gpPts(a)); }
 function drawRecord() {
   const md = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r ? r + '位' : '—';
-  $('rec').textContent = 'グランプリの記録：' + DIFFS.map((d, i) => d.name + ' ' + md(RECORD[i])).join('　');
+  $('rec').textContent = 'グランプリの記録：' + CUPS.filter((c, k) => cupOpen(k)).map((c, k) => c.name.split(' ')[0] + DIFFS.map((d, i) => md(cupRec(k, i))).join('')).join('　');
 }
 function playerSpec() { return {name: 'あなた（' + myCar.name + '）', body: myCar.body, roof: myCar.roof, model: myCar.model, mid: MODELS[myCar.grp].id, player: true}; }
 function selectCar(car, force) {
@@ -5894,13 +5904,17 @@ function showStep(id) {
 }
 // tap to choose, then press the button to go on (same as the car select)
 var pDiff = null, pCourse = null;
-$('diffGo').onclick = () => { if (pDiff === null) return; diff = pDiff; drawTitle(); showStep('stCar'); };
+$('diffGo').onclick = () => { if (pDiff === null) return; diff = pDiff; cup = pCup; drawTitle(); showStep('stCar'); };
 $('courseGo').onclick = () => { if (pCourse === null) return; selectCourse(pCourse); showStep('stCar'); };
 function drawTitle() {
   drawRivals();
+  if (!cupOpen(pCup)) pCup = 0;
+  $('cups').innerHTML = CUPS.map((c, k) => { const op = cupOpen(k), tr = DIFFS.map((d, i) => { const r = cupRec(k, i); return r === 1 ? '🏆' : r === 2 ? '🥈' : r === 3 ? '🥉' : '・'; }).join('');
+    return `<button class="cbtn${k === pCup ? ' sel' : ''}${op ? '' : ' lock'}" data-k="${k}">${op ? c.name : '🔒 ？？？カップ'}<small>${op ? c.courses.length + 'コース：' + c.courses.map(i => COURSES[i].name).join('・') : CUPS[k - 1].name + 'で3位以内に入ると開く'}</small>${op ? '<span class="tr">' + tr + '</span>' : ''}</button>`; }).join('');
+  $('cups').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!cupOpen(k)) { toast('🔒 ' + CUPS[k - 1].name + 'で3位以内に入ると走れます'); return; } pCup = k; drawTitle(); });
   $('diffs').innerHTML = DIFFS.map((d, i) => `<button class="dbtn${i === pDiff ? ' sel' : ''}" data-i="${i}">${d.name}<small>${d.sub}・${DIFF_NOTE[i]}</small></button>`).join('');
   $('diffs').querySelectorAll('.dbtn').forEach(b => b.onclick = () => { pDiff = +b.dataset.i; drawTitle(); });
-  $('diffGo').disabled = pDiff === null; $('diffGo').textContent = pDiff === null ? 'むずかしさを選んでください' : '「' + DIFFS[pDiff].name + '」にする →';
+  $('diffGo').disabled = pDiff === null; $('diffGo').textContent = pDiff === null ? 'むずかしさを選んでください' : CUPS[pCup].name.split(' ')[1] + '「' + DIFFS[pDiff].name + '」にする →';
   drawCourseButtons(); drawRecord(); drawGarage();
 }
 document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => { mode = b.dataset.m; pDiff = pCourse = null; if (mode === 'gp') ownedFallback(); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : mode === 'vs' ? 'stCar' : 'stCourse'); });
@@ -5972,15 +5986,18 @@ function solo(on) {
 }
 let TA = {}; try { TA = JSON.parse(localStorage.getItem('mgp_ta') || '{}'); } catch (e) {}
 function startGP() {
-  GP.on = true; GP.race = 0; GP.pts = new Map();
+  GP.on = true; GP.race = 0; GP.pts = new Map(); GP_COURSES = CUPS[cup].courses.slice();
   selectCourse(GP_COURSES[0]); startRace();
 }
 function podium() {
   const st = standings(), pr = st.indexOf(player) + 1;
-  if (!RECORD[diff] || pr < RECORD[diff]) { RECORD[diff] = pr; try { localStorage.setItem('mgp_record', JSON.stringify(RECORD)); } catch (e) {} }
+  const wasOpen = CUPS[cup + 1] ? cupOpen(cup + 1) : true;
+  if (cup === 0) { if (!RECORD[diff] || pr < RECORD[diff]) { RECORD[diff] = pr; try { localStorage.setItem('mgp_record', JSON.stringify(RECORD)); } catch (e) {} } }
+  else { const r = CUPREC[CUPS[cup].id] = CUPREC[CUPS[cup].id] || {}; if (!r[diff] || pr < r[diff]) { r[diff] = pr; try { localStorage.setItem('mgp_cuprec', JSON.stringify(CUPREC)); } catch (e) {} } }
+  if (!wasOpen && cupOpen(cup + 1)) setTimeout(() => toast('🔓 ' + CUPS[cup + 1].name + ' が走れるようになった！'), 1800);
   GP.on = false; state = 'title'; titleT = 0;
   $('hud').hidden = true;
-  $('gpinfo').textContent = `グランプリ（${DIFFS[diff].name}）　表彰式`;
+  $('gpinfo').textContent = `${CUPS[cup].name}（${DIFFS[diff].name}）　表彰式`;
   $('rtitle').textContent = pr === 1 ? '🏆 グランプリ優勝！' : pr === 2 ? '🥈 総合2位！' : pr === 3 ? '🥉 総合3位！' : `総合${pr}位`;
   $('rtable').innerHTML = '';
   $('stdBox').innerHTML = '<table class="std">' + st.map((c, k) => `<tr class="${c.spec.player ? 'me' : ''}"><td>${['🥇', '🥈', '🥉'][k] || (k + 1) + '位'}</td><td><span class="dot" style="background:#${c.spec.body.toString(16).padStart(6, '0')}"></span>${c.spec.name}</td><td class="pts">${gpPts(c)}点</td></tr>`).join('') + '</table>';
@@ -6039,7 +6056,7 @@ let paused = false;
 function setPause(on) {
   if (on && !(state === 'race' || state === 'count')) return;
   paused = on; $('pause').hidden = !on;
-  $('pinfo').textContent = GP.on ? `グランプリ（${DIFFS[diff].name}） 第${GP.race + 1}戦　${COURSE.name}` : COURSE.name;
+  $('pinfo').textContent = GP.on ? `${CUPS[cup].name}（${DIFFS[diff].name}） 第${GP.race + 1}戦　${COURSE.name}` : COURSE.name;
   for (const k in key) key[k] = 0;
   pad.steer = 0; pad.gas = 0; pad.brake = 0; setGasLock(false); if (typeof wheelCtl !== 'undefined') wheelCtl.reset();
   document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
@@ -6351,7 +6368,7 @@ function introStart() {
   let el = $('introCap');
   if (!el) { el = document.createElement('div'); el.id = 'introCap'; document.body.appendChild(el);
     addEventListener('pointerdown', () => { if (INTRO.on && INTRO.t > .4) introEnd(); }, true); }
-  const gp = GP.on ? `グランプリ 第${GP.race + 1}戦／全${GP_COURSES.length}戦` : mode === 'ta' ? 'タイムアタック' : 'レース';
+  const gp = GP.on ? `${CUPS[cup].name} 第${GP.race + 1}戦／全${GP_COURSES.length}戦` : mode === 'ta' ? 'タイムアタック' : 'レース';
   el.innerHTML = `<small>${gp}　${DIFFS[diff].name}</small><b>${COURSE.name}</b><span>${COURSE.desc || ''}</span><em>タップでスキップ</em>`;
   el.className = ''; void el.offsetWidth; el.className = 'on';
   document.body.classList.add('introOn');
