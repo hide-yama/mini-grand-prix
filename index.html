@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 18:00（Ver.128） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 21:15（Ver.129） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -252,6 +252,7 @@ tr.me td{color:var(--gold);font-weight:800}
 @media (pointer:coarse) and (orientation:landscape){.spd{top:auto;bottom:10px;right:50%;transform:translateX(50%);text-align:center}.mute{bottom:auto;top:96px}.drift{bottom:64px}}
 @media ((hover:none),(pointer:coarse)) and (orientation:landscape){.spd{top:auto;bottom:10px;right:50%;transform:translateX(50%);text-align:center}.mute{bottom:auto;top:96px}.drift{bottom:64px}}
 body.hzOn .toast{top:calc(50px + 110px)}
+.ghgap{margin-top:3px;font:800 15px/1.2 "Hiragino Sans","Noto Sans JP",sans-serif;padding:2px 8px;border-radius:9px;background:rgba(16,18,26,.6);color:#fff;display:inline-block}.ghgap.ahead{color:#7dff9a}.ghgap.behind{color:#ff8a8a}
 #finalLap{position:fixed;left:0;right:0;top:26%;text-align:center;pointer-events:none;z-index:40;opacity:0;font-weight:900}
 #finalLap b{display:block;white-space:nowrap;font-size:min(11vw,92px);color:#ffd400;text-shadow:3px 0 0 #c8102e,-3px 0 0 #c8102e,0 3px 0 #c8102e,0 -3px 0 #c8102e,2px 2px 0 #c8102e,-2px -2px 0 #c8102e,2px -2px 0 #c8102e,-2px 2px 0 #c8102e,0 7px 0 #8a0010,0 0 24px #ff3b30;letter-spacing:.04em}
 #finalLap span{display:block;font-size:min(5vw,34px);color:#fff;text-shadow:0 0 10px #ff3b30;letter-spacing:.3em}
@@ -270,7 +271,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
 <div id="flash" style="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4"></div>
 <div id="foam" style="position:fixed;inset:0;opacity:0;pointer-events:none;z-index:4;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.95) 0 9%,transparent 10%),radial-gradient(circle at 42% 18%,rgba(240,248,255,.9) 0 7%,transparent 8%),radial-gradient(circle at 70% 35%,rgba(255,255,255,.95) 0 11%,transparent 12%),radial-gradient(circle at 85% 70%,rgba(235,245,255,.9) 0 9%,transparent 10%),radial-gradient(circle at 30% 72%,rgba(255,255,255,.95) 0 12%,transparent 13%),radial-gradient(circle at 58% 60%,rgba(245,250,255,.85) 0 8%,transparent 9%),radial-gradient(circle at 10% 88%,rgba(255,255,255,.9) 0 8%,transparent 9%)"></div>
 <div class="hud" id="hud" hidden>
-  <div class="tl"><div class="pos" id="pos">7<small>/7</small></div><div class="lap" id="lap">LAP 1/3</div><div class="time" id="time">0:00.00</div></div>
+  <div class="tl"><div class="pos" id="pos">7<small>/7</small></div><div class="lap" id="lap">LAP 1/3</div><div class="time" id="time">0:00.00</div><div class="ghgap" id="ghgap" hidden></div></div>
   <div class="tr"><div class="item" id="item"></div><canvas id="mini" width="256" height="256"></canvas></div>
   <div class="spd"><b id="spd">0</b> <span>km/h</span></div>
   <div class="drift" id="drift"><i></i></div>
@@ -318,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 18:00（Ver.128）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 21:15（Ver.129）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -5611,6 +5612,7 @@ function drawMini() {
     mini.fillStyle = '#' + c.spec.body.toString(16).padStart(6, '0'); mini.strokeStyle = '#fff'; mini.lineWidth = 2;
     mini.beginPath(); mini.arc(tx(c.pos), tz(c.pos), 6, 0, 7); mini.fill(); mini.stroke();
   }
+  if (GHOST.g && GHOST.g.visible && GHOST.run) { mini.fillStyle = 'rgba(190,230,255,.55)'; mini.strokeStyle = '#fff'; mini.lineWidth = 2; mini.beginPath(); mini.arc(tx(GHOST.g.position), tz(GHOST.g.position), 6, 0, 7); mini.fill(); mini.stroke(); }
   // 自分の車：いちばん上に、脈打つ輪＋向きのわかる大きな矢印＋「自分」
   const me = cars.find(c => c.spec.player);
   if (me) { const x = tx(me.pos), z = tz(me.pos), a = Math.atan2(-Math.cos(me.h), -Math.sin(me.h)), ph = (performance.now() % 1000) / 1000;
@@ -5655,7 +5657,7 @@ function startRace() {
   if (diff === 3 && mode !== 'vs' && mode !== 'ta' && player) { const r = powRatio(); if (r > 1.05) for (const c of cars) if (c !== player) c.skill = Math.min(1.6, c.skill * (1 + (r - 1) * .55)); }
   talkCD = 3; $('talk').style.opacity = 0;
   $('gpinfo').textContent = '';
-  placeGrid(); cars.forEach(c => syncCar(c, 0)); GOALCAM.on = false; GOALCAM.done = false; pkiClear(); INTRO.on = false; document.body.classList.remove('introOn'); updateCamera(0, true); introStart();
+  placeGrid(); cars.forEach(c => syncCar(c, 0)); GOALCAM.on = false; GOALCAM.done = false; pkiClear(); INTRO.on = false; document.body.classList.remove('introOn'); updateCamera(0, true); introStart(); ghostStart();
 }
 // ---------------- ゴール後のピット駐車（レースから駐車チャレンジへ） ----------------
 const PIT = {on: false, used: false, g: null, res: null, hidden: []};
@@ -6305,7 +6307,7 @@ function finishRace() {
     $('again').textContent = 'もう一度走る';
     if (mode === 'ta' && player.done) {
       const k = COURSES.indexOf(COURSE) + ':' + myCar.id, prev = TA[k], nb = !prev || player.finishT < prev;
-      if (nb) { TA[k] = player.finishT; try { localStorage.setItem('mgp_ta', JSON.stringify(TA)); } catch (e) {} }
+      if (nb) { TA[k] = player.finishT; try { localStorage.setItem('mgp_ta', JSON.stringify(TA)); } catch (e) {} ghostSave(); }
       $('rtitle').textContent = nb ? '⏱ ベスト更新！' : '⏱ タイムアタック';
       $('stdBox').innerHTML = prizeLine(nb ? '完走＋ベスト更新の賞金' : '完走の賞金', nb ? 50000 : 20000) + `<p class="newcar">${COURSE.name}・${myCar.name}<br>タイム <b>${fmt(player.finishT)}</b>　ベスト ${fmt(TA[k])}${prev && nb ? '（' + (prev - player.finishT).toFixed(2) + '秒短縮）' : ''}</p>`;
     }
@@ -6535,6 +6537,54 @@ function solo(on) {
   cars.length = 0;
   for (const c of ALL) { const keep = !on || c === player; c.g.visible = keep; if (keep) cars.push(c); }
 }
+// ================= 👻 ゴーストラン（タイムアタックで自己ベストの走りといっしょに走る） =================
+var GHOST = {rec: null, run: null, g: null, acc: 0, gapT: 0};
+function ghostKey() { return 'mgp_gh_' + COURSE.id + ':' + myCar.id; }
+function ghostClear() { if (GHOST.g) scene.remove(GHOST.g); GHOST.g = null; GHOST.run = null; GHOST.rec = null; const e = $('ghgap'); if (e) e.hidden = true; }
+function ghostSample(c) { return [Math.round(c.pos.x * 10), Math.round(c.pos.y * 10), Math.round(c.pos.z * 10), Math.round((c.h + (c.slip || 0)) * 100), Math.round((c.pitch || 0) * 100), progress(c)]; }
+function ghostStart() {
+  ghostClear();
+  if (mode !== 'ta' || GP.on || !player) return;
+  GHOST.rec = []; GHOST.acc = 0; GHOST.gapT = 0;
+  let run = null; try { run = JSON.parse(localStorage.getItem(ghostKey()) || 'null'); } catch (e) {}
+  if (!run || !run.s || run.s.length < 60) return;
+  GHOST.run = run;
+  const g = new T.Group(), m = player.model.clone(true);
+  const fade = mm => { const c = mm.clone(); c.transparent = true; c.opacity = .36; c.depthWrite = false; if (c.color) c.color.lerp(new T.Color(0xbfe6ff), .45); return c; };
+  m.traverse(o => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material); o.castShadow = false; o.receiveShadow = false; } });
+  g.add(m); g.rotation.order = 'YXZ';
+  const tex = canvasTex(320, 64, (x, w, h) => { x.fillStyle = 'rgba(40,70,110,.75)'; x.beginPath(); x.roundRect ? x.roundRect(4, 6, w - 8, h - 12, 22) : x.rect(4, 6, w - 8, h - 12); x.fill();
+    x.fillStyle = '#fff'; x.font = '800 28px "Hiragino Sans","Noto Sans JP",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👻 ベスト ' + fmt(run.t), w / 2, h / 2 + 1); });
+  const tag = new T.Sprite(new T.SpriteMaterial({map: tex, depthWrite: false, transparent: true, opacity: .85})); tag.scale.set(4.2, .84, 1); tag.position.y = 2.5; g.add(tag);
+  scene.add(g); GHOST.g = g; ghostPose(0);
+  const e = $('ghgap'); e.hidden = false; e.className = 'ghgap'; e.textContent = '👻 ベスト ' + fmt(run.t);
+}
+function ghostPose(t) {
+  const R = GHOST.run, S = R.s, n = S.length, f = Math.max(0, Math.min(n - 1.001, t / R.dt)), k = Math.floor(f), u = f - k, a = S[k], b = S[k + 1], L = (i) => (a[i] + (b[i] - a[i]) * u) / 10;
+  let dh = (b[3] - a[3]) / 100; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+  GHOST.g.position.set(L(0), L(1), L(2)); GHOST.g.rotation.y = a[3] / 100 + dh * u; GHOST.g.rotation.x = L(4) / 10;
+  GHOST.g.visible = t <= R.t + 1.5;
+}
+function ghostTick(dt) {
+  if (GHOST.rec && !player.done) { GHOST.acc += dt; while (GHOST.acc >= .1) { GHOST.acc -= .1; GHOST.rec.push(ghostSample(player)); } }
+  if (!GHOST.run || !GHOST.g) return;
+  ghostPose(raceT);
+  // 差のタイム：今の自分の位置に、ゴーストが何秒で来ていたか
+  if ((GHOST.gapT -= dt) > 0 || player.done) return; GHOST.gapT = .25;
+  const S = GHOST.run.s, pr = progress(player); let lo = 0, hi = S.length - 1;
+  if (pr <= 0 || raceT < 2) return;
+  if (S[hi][5] < pr) return;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m][5] < pr) lo = m; else hi = m; }
+  const gt = hi * GHOST.run.dt, d = raceT - gt, e = $('ghgap');
+  e.textContent = '👻 ' + (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2) + '秒'; e.className = 'ghgap ' + (d < 0 ? 'ahead' : 'behind');
+}
+function ghostSave() {   // ベスト更新のときだけ、その走りを保存
+  const R = GHOST.rec; if (!R || R.length < 60) return false;
+  R.push(ghostSample(player));
+  const run = {v: 1, dt: .1, t: player.finishT, car: myCar.id, s: R};
+  try { localStorage.setItem(ghostKey(), JSON.stringify(run)); return true; } catch (e) {
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('mgp_gh_') && k !== ghostKey()) localStorage.removeItem(k); localStorage.setItem(ghostKey(), JSON.stringify(run)); return true; } catch (e2) { return false; } }
+}
 let TA = {}; try { TA = JSON.parse(localStorage.getItem('mgp_ta') || '{}'); } catch (e) {}
 function startGP() {
   GP.on = true; GP.race = 0; GP.pts = new Map(); GP_COURSES = CUPS[cup].courses.slice();
@@ -6684,7 +6734,7 @@ function step(dt) {
       state = 'race'; $('msg').textContent = 'GO!'; audio.beep(880, .45, 'square', .16); setTimeout(() => { if ($('msg').textContent === 'GO!') $('msg').textContent = ''; }, 900); }
   }
   if (state === 'race') {
-    raceT += dt;
+    raceT += dt; if (GHOST.rec || GHOST.run) ghostTick(dt);
     for (const c of cars) {
       let inp;
       if (c.spec.player && !AUTO.on && (!c.done || PIT.on)) {
