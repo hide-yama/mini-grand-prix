@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 13:10（Ver.119） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 13:20（Ver.120） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -218,6 +218,8 @@ tr.me td{color:var(--gold);font-weight:800}
 .pausebtn.on{background:rgba(255,207,58,.4);color:#fff}
 #viewbox{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:min(38vw,340px);aspect-ratio:16/10;border:3px solid rgba(255,255,255,.9);border-radius:10px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:4}
 #viewbox span{position:absolute;left:6px;top:4px;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#stopwarn{top:calc(env(safe-area-inset-top) + 58px)}
+@media (orientation:portrait){#stopwarn{top:calc(env(safe-area-inset-top) + 150px)}}
 @media (orientation:portrait){.topbtns{top:104px;left:12px;transform:none}#viewbox{top:148px;left:12px;transform:none;width:min(54vw,340px)}}
 #pause{z-index:6}
 .q{font-size:21px;font-weight:900;margin:6px 0 10px}.qn{font-size:12px;color:var(--gold);font-weight:800;margin:0}
@@ -316,7 +318,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 13:10（Ver.119）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 13:20（Ver.120）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1985,7 +1987,7 @@ function nextHazard(c) {
 function stopHud() {
   let el = $('stopwarn');
   if (!el) { el = document.createElement('div'); el.id = 'stopwarn';
-    el.style.cssText = 'position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:30;pointer-events:none;display:none;align-items:center;gap:10px;background:rgba(16,20,28,.88);color:#fff;font-weight:900;border-radius:16px;padding:8px 14px 10px;border:3px solid #555;white-space:nowrap;min-width:250px';
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;display:none;align-items:center;gap:10px;background:rgba(16,20,28,.88);color:#fff;font-weight:900;border-radius:16px;padding:8px 14px 10px;border:3px solid #555;white-space:nowrap;min-width:250px';
     el.innerHTML = '<div class="hz-ic" style="width:64px;height:64px;flex:none;position:relative"></div><div style="flex:1"><div class="hz-t" style="font-size:18px"></div><div class="hz-s" style="font-size:15px;margin-top:2px"></div><div style="height:7px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:6px;overflow:hidden"><i class="hz-b" style="display:block;height:100%;width:0;background:#ffd400"></i></div></div>';
     document.body.appendChild(el); }
   const p = state === 'race' && player && !player.done && !PB.on && !player.sigWait ? player : null;
@@ -5059,7 +5061,9 @@ function updateCamera(dt, snap) {
     }
     const k = snap ? 1 : 1 - Math.pow(.0008, dt);
     camPos.lerp(tgt, k); camLook.lerp(look, snap ? 1 : 1 - Math.pow(.0001, dt));
-    camPos.y = Math.max(camPos.y, terrainH(camPos.x, camPos.z) + 1.2);
+    { // 道の上（トンネル・覆い・アーチの下も）は地形ではなく道の高さを床にする：トンネルで上空からの見下ろしにならない
+      const ib = (c.idx - Math.round(dist / SEG) + N) % N, la = Math.abs(tmpV.subVectors(camPos, P[ib]).dot(SIDE[ib]));
+      camPos.y = la < HALF + 4 ? Math.max(camPos.y, P[ib].y + (RAMP[ib] || 0) + 1.2, c.pos.y + .8) : Math.max(camPos.y, terrainH(camPos.x, camPos.z) + 1.2); }
     if (COURSE.tunnel && typeof tunCamCap === 'function') camPos.y = Math.min(camPos.y, tunCamCap(camPos, c));   // トンネルの中と入口の前では天井より下から映す
     camera.position.copy(camPos);
     if (shake > 0) { camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 1.5); }
