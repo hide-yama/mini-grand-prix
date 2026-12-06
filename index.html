@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 21:40（Ver.130） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 21:45（Ver.131） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 21:40（Ver.130）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 21:45（Ver.131）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -536,8 +536,8 @@ const signTex = canvasTex(512, 256, (g, w, h) => {
   g.font = '900 92px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('近道 ➜', w / 2, h * .38);
   g.font = '800 44px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('ターボで抜けよう', w / 2, h * .74);
 });
-const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯', mizo: '🌀', winch: '🪝', suika: '🍉', nitro: '🔥', flower: '🌼', ev: '🔋', boxes: '📦', bottle: '💧', yuke: '♨️', manju: '🥮', denki: '⚡', kaze: '🌬️', pitwork: '🔧', yflag: '🚩', gokart: '🏎️', tea: '🫖', slide: '🚪', chair: '🪑', tank: '⛽', hawk: '🦅', crown: '👑', grille: '✨', jinba: '🐎', pakatto: '👀', beat: '🎵', pizza: '🍕', sale: '🛍️', bell: '🔔'};
-const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち', mizo: '溝落とし', winch: 'ウインチ', suika: 'スイカ落とし', nitro: 'ニトロ', flower: 'フラワーパワー', ev: 'EVモード', boxes: '段ボールの壁', bottle: 'ボトルの水', yuke: '湯けむり', manju: '温泉まんじゅう', denki: '発電ブースト', kaze: '風車の突風', pitwork: 'ピット作業', yflag: 'イエローフラッグ', gokart: 'ゴーカートフィーリング', tea: 'アフタヌーンティー', slide: 'スライドドア全開', chair: 'アウトドアチェア', tank: 'センタータンク満タン', hawk: '鷹の急降下', crown: 'いつかはクラウン', grille: 'ギラギラグリル', jinba: '人馬一体', pakatto: 'ライトがパカッ', beat: 'すき間すり抜け', pizza: 'ピッツァ配達', sale: 'タイムセール', bell: 'つぎ、とまります'};
+const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', police: '🚓', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯', mizo: '🌀', winch: '🪝', suika: '🍉', nitro: '🔥', flower: '🌼', ev: '🔋', boxes: '📦', bottle: '💧', yuke: '♨️', manju: '🥮', denki: '⚡', kaze: '🌬️', pitwork: '🔧', yflag: '🚩', gokart: '🏎️', tea: '🫖', slide: '🚪', chair: '🪑', tank: '⛽', hawk: '🦅', crown: '👑', grille: '✨', jinba: '🐎', pakatto: '👀', beat: '🎵', pizza: '🍕', sale: '🛍️', bell: '🔔'};
+const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', police: '白バイ通報', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち', mizo: '溝落とし', winch: 'ウインチ', suika: 'スイカ落とし', nitro: 'ニトロ', flower: 'フラワーパワー', ev: 'EVモード', boxes: '段ボールの壁', bottle: 'ボトルの水', yuke: '湯けむり', manju: '温泉まんじゅう', denki: '発電ブースト', kaze: '風車の突風', pitwork: 'ピット作業', yflag: 'イエローフラッグ', gokart: 'ゴーカートフィーリング', tea: 'アフタヌーンティー', slide: 'スライドドア全開', chair: 'アウトドアチェア', tank: 'センタータンク満タン', hawk: '鷹の急降下', crown: 'いつかはクラウン', grille: 'ギラギラグリル', jinba: '人馬一体', pakatto: 'ライトがパカッ', beat: 'すき間すり抜け', pizza: 'ピッツァ配達', sale: 'タイムセール', bell: 'つぎ、とまります'};
 // 車ごとの専用アイテム（その車に乗っているときだけ出る）
 const CAR_ITEM = {ae86: 'mizo', jimny: 'winch', carry: 'suika', gtr: 'nitro', beetle: 'flower', prius: 'ev', van: 'boxes', raleigh: 'bottle',
   mini: 'gokart', rover: 'tea', kei: 'slide', hustler: 'chair', hatch: 'tank', suv: 'hawk', sedan: 'crown', vell: 'grille', axela: 'jinba', roadster: 'pakatto', beat: 'beat', fiat500: 'pizza', passo: 'sale', bus: 'bell'};
@@ -545,10 +545,10 @@ const CAR_ITEM = {ae86: 'mizo', jimny: 'winch', carry: 'suika', gtr: 'nitro', be
 function pickItem(c, pos) {
   const tbl = c.spec.trait === 'items' ? {oil: 4, cones: 3, horn: 2, shield: 1, foam: 2, wind: 2}
     : pos <= 2 ? {oil: 3, cones: 3, shield: 3, horn: 2, turbo: 1, wind: 1}
-    : pos <= 4 ? {turbo: 3, oil: 2, cones: 2, horn: 2, magnet: 2, shield: 1, fuel: 1, foam: 3, camera: 2, wind: 2, fireworks: 1, rain: 2, nav: 2, tomare: 2}
-    : {turbo: 3, fuel: 3, magnet: 3, horn: 1, shield: 1, foam: 3, camera: 2, wind: 1, fireworks: 2, rain: 2, nav: 2, tomare: 2};
+    : pos <= 4 ? {turbo: 3, oil: 2, cones: 2, horn: 2, magnet: 2, shield: 1, fuel: 1, foam: 3, camera: 2, wind: 2, fireworks: 1, rain: 2, nav: 2, tomare: 2, police: 2}
+    : {turbo: 3, fuel: 3, magnet: 3, horn: 1, shield: 1, foam: 3, camera: 2, wind: 1, fireworks: 2, rain: 2, nav: 2, tomare: 2, police: 2};
   if (!c.spec.player) {   // rivals go easy with attack items on the easy levels (教習所: none, 一般道: half)
-    const atk = ['foam', 'camera', 'wind', 'horn', 'fireworks', 'rain', 'nav', 'tomare'], k2 = [0, .5, 1, 1.2][diff];
+    const atk = ['foam', 'camera', 'wind', 'horn', 'fireworks', 'rain', 'nav', 'tomare', 'police'], k2 = [0, .5, 1, 1.2][diff];
     for (const a of atk) if (tbl[a]) tbl[a] *= k2;
   }
   // 先頭を守る・後ろをじゃまするアイテム（順位が前ほど出やすい）
@@ -557,13 +557,13 @@ function pickItem(c, pos) {
   // 自分の車の地力（改造こみ）で出方を変える：遅い車ほど攻撃・加速、速い車ほど守り・じゃま
   if (c === player && mode !== 'vs') {
     const w = Math.max(-1, Math.min(1, (powRatio() - 1) / .25));
-    const ATK = ['foam', 'camera', 'wind', 'horn', 'fireworks', 'rain', 'nav', 'tomare'], SPD = ['turbo', 'fuel', 'magnet'];
+    const ATK = ['foam', 'camera', 'wind', 'horn', 'fireworks', 'rain', 'nav', 'tomare', 'police'], SPD = ['turbo', 'fuel', 'magnet'];
     for (const k in tbl) {
       if (ATK.includes(k)) tbl[k] *= w < 0 ? 1 - 2.5 * w : 1 - .75 * w;
       else if (SPD.includes(k)) tbl[k] *= w < 0 ? 1 - 1.2 * w : 1 - .8 * w;
       else tbl[k] *= w > 0 ? 1 + 2 * w : Math.max(.3, 1 + .7 * w);
     }
-    if (w < -.3) for (const a of ['foam', 'camera', 'rain', 'nav', 'fireworks', 'wind', 'tomare']) if (!tbl[a]) tbl[a] = -w * 1.5;   // 遅い車は1位でも攻撃が出る
+    if (w < -.3) for (const a of ['foam', 'camera', 'rain', 'nav', 'fireworks', 'wind', 'tomare', 'police']) if (!tbl[a]) tbl[a] = -w * 1.5;   // 遅い車は1位でも攻撃が出る
   }
   if (COURSE && COURSE.snow && COURSE.stage) {   // 雪の峠だけのアイテム
     tbl.chain = (c.spec && c.spec.model === 'jimny') ? .5 : 2.4; tbl.sball = pos <= 1 ? 1 : 2.6; tbl.sman = pos <= 3 ? 2.6 : 1.2;
@@ -1788,6 +1788,43 @@ function gpPoll(dt) {
   gp.prev = B;
 }
 
+
+// ---- 車ごとのエンジンの性格 ----
+// cyl 気筒数, idle/red 回転, gears 段数(0=CVT), vt 最高段のつもりの速さ m/s, mix [基本, 半分, 倍音], lope うねり, lp 明るさ, pk こもり, intake 吸気, diesel, turbo, pops, vol
+const ENG_BASE = {cyl: 4, idle: 850, red: 6500, gears: 6, vt: 44, mix: [.5, .18, .15], lope: .05, lp: 1400, pk: 160, intake: .6, diesel: 0, turbo: 0, pops: 0, hybrid: 0, vol: 1};
+const ENG = {
+  van: {cyl: 3, red: 6000, gears: 4, vt: 36, mix: [.5, .3, .22], lope: .12, lp: 1100, pk: 140},
+  nbox: {cyl: 3, red: 6800, gears: 0, vt: 38, mix: [.45, .25, .2], lope: .1, lp: 1300},
+  hustler: {cyl: 3, red: 6500, gears: 0, vt: 40, mix: [.45, .25, .2], lope: .1, lp: 1300, turbo: .8},
+  fit: {cyl: 4, red: 6300, gears: 0, vt: 42, lp: 1200, hybrid: 1, vol: .8},
+  rover: {cyl: 4, idle: 800, red: 6000, gears: 4, vt: 40, mix: [.55, .28, .22], lope: .08, lp: 1250, pk: 130, intake: .9, pops: .4},
+  cooper: {cyl: 3, red: 6500, gears: 7, vt: 46, mix: [.5, .26, .2], lope: .08, lp: 1500, turbo: .8},
+  picc: {cyl: 3, red: 6500, gears: 7, vt: 46, mix: [.5, .26, .2], lope: .08, lp: 1500, turbo: .8, pops: .3},
+  cooper_d: {cyl: 4, idle: 800, red: 4600, gears: 8, vt: 46, mix: [.55, .3, .1], lp: 900, pk: 120, diesel: .9, turbo: .9},
+  cooper_s: {cyl: 4, red: 6600, gears: 7, vt: 48, mix: [.5, .2, .2], lp: 1800, pk: 170, intake: .9, turbo: 1, pops: 1},
+  harrier: {cyl: 4, red: 6200, gears: 0, vt: 44, lp: 1100, vol: .85},
+  sedan: {cyl: 4, red: 6200, gears: 8, vt: 48, lp: 1300, turbo: .6, vol: .9},
+  vell: {cyl: 4, red: 6000, gears: 8, vt: 44, lp: 1100, vol: .85},
+  axela: {cyl: 4, red: 6800, gears: 6, vt: 46, lp: 1700, intake: .9},
+  ae86: {cyl: 4, red: 7800, gears: 5, vt: 46, mix: [.45, .12, .3], lp: 2300, pk: 220, intake: 1.4, pops: 1},
+  roadster: {cyl: 4, red: 7200, gears: 5, vt: 44, mix: [.5, .15, .25], lp: 2000, pk: 200, intake: 1.1, pops: .8},
+  beat: {cyl: 3, red: 8500, gears: 5, vt: 40, mix: [.42, .15, .32], lope: .05, lp: 2500, pk: 260, intake: 1.4, pops: .6},
+  jimny: {cyl: 3, red: 6500, gears: 5, vt: 36, mix: [.5, .28, .2], lope: .1, lp: 1200, turbo: .9},
+  prius: {cyl: 4, red: 5200, gears: 0, vt: 42, lp: 1000, hybrid: 1, vol: .6},
+  carry: {cyl: 3, red: 6200, gears: 5, vt: 34, mix: [.5, .32, .25], lope: .14, lp: 1300, pk: 150},
+  fiat500: {cyl: 2, idle: 900, red: 6200, gears: 5, vt: 40, mix: [.5, .45, .2], lope: .3, lp: 1300, pk: 120, turbo: .7},
+  beetle: {cyl: 4, idle: 800, red: 4600, gears: 4, vt: 36, mix: [.45, .5, .12], lope: .28, lp: 900, pk: 110, intake: .5},
+  passo: {cyl: 3, red: 6000, gears: 0, vt: 38, mix: [.45, .25, .2], lope: .1, lp: 1200, vol: .85},
+  nuova500: {cyl: 2, idle: 900, red: 4600, gears: 4, vt: 30, mix: [.45, .6, .15], lope: .45, lp: 900, pk: 110, intake: .4},
+  gtr: {cyl: 6, red: 8000, gears: 6, vt: 54, mix: [.45, .1, .28], lp: 2400, pk: 200, intake: 1.2, turbo: 1.2, pops: 1, vol: 1.1},
+  bus: {cyl: 6, idle: 650, red: 2600, gears: 6, vt: 30, mix: [.55, .35, .1], lp: 700, pk: 100, diesel: 1, turbo: .5, vol: 1.1},
+  raleigh: {bike: 1},
+};
+const ENG_CACHE = {};
+function engProf() {
+  const id = myCar && MODELS[myCar.grp] ? MODELS[myCar.grp].id : 'picc';
+  return ENG_CACHE[id] || (ENG_CACHE[id] = Object.assign({}, ENG_BASE, ENG[id] || {}));
+}
 // ---------------- audio ----------------
 const audio = {
   ctx: null, on: true, eng: null, gain: null,
@@ -1845,13 +1882,104 @@ const audio = {
     }
   },
   drift(on) { if (this.squeal) this.squeal.gain.setTargetAtTime(this.on && on ? .035 : 0, this.ctx.currentTime, .05); },
-  engine(v, boost) {
-    if (!this.ctx) return;
-    const t = this.ctx.currentTime, f = 45 + v * 3.4 + (boost ? 25 : 0);
-    this.eng[0].frequency.setTargetAtTime(f, t, .05); this.eng[1].frequency.setTargetAtTime(f * .5, t, .05);
-    this.filter.frequency.setTargetAtTime(400 + v * 30, t, .05);
-    if (OP.on) return;
-    this.gain.gain.setTargetAtTime(this.on && (state === 'race' || state === 'count') && !PB.on ? (.033 + v * .00075) * (player && player.ev > 0 ? .12 : 1) : 0, t, .1);   // EVモードはほぼ無音
+  // ---- エンジン音（車ごと：気筒数・回転数・ギア・ターボ） ----
+  E: null,
+  engInit() {
+    const C = this.ctx, E = {}, mk = (type, f) => { const o = C.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; }, G = v => { const g = C.createGain(); g.gain.value = v; return g; };
+    E.out = G(0); E.out.connect(C.destination);
+    E.lp = C.createBiquadFilter(); E.lp.type = 'lowpass'; E.lp.frequency.value = 800; E.lp.Q.value = 1.2;
+    E.pk = C.createBiquadFilter(); E.pk.type = 'peaking'; E.pk.frequency.value = 180; E.pk.gain.value = 6; E.pk.Q.value = 1;
+    E.ws = C.createWaveShaper(); { const n = 512, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(x * 2.2); } E.ws.curve = cv; }
+    E.am = G(1); E.ws.connect(E.lp); E.lp.connect(E.pk); E.pk.connect(E.am); E.am.connect(E.out);
+    // 爆発の基本音・半分（ドコドコ）・倍音（ざらざら）
+    E.o1 = mk('sawtooth', 60); E.g1 = G(.5); E.o1.connect(E.g1); E.g1.connect(E.ws);
+    E.o2 = mk('square', 30); E.g2 = G(.2); E.o2.connect(E.g2); E.g2.connect(E.ws);
+    E.o3 = mk('sawtooth', 120); E.g3 = G(.15); E.o3.connect(E.g3); E.g3.connect(E.ws);
+    // 回転のうねり（2気筒・空冷のバタバタ）
+    E.lfo = mk('sine', 15); E.lfoG = G(0); E.lfo.connect(E.lfoG); E.lfoG.connect(E.am.gain);
+    // 吸気のゴーッ
+    const nz = () => { const s = C.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; s.start(0, Math.random()); return s; };
+    E.nb = C.createBiquadFilter(); E.nb.type = 'bandpass'; E.nb.frequency.value = 900; E.nb.Q.value = 1.4; E.ng = G(0); nz().connect(E.nb); E.nb.connect(E.ng); E.ng.connect(E.out);
+    // ディーゼルのカラカラ
+    E.db = C.createBiquadFilter(); E.db.type = 'bandpass'; E.db.frequency.value = 3200; E.db.Q.value = 2; E.dg = G(0); E.dam = G(0); E.dl = mk('square', 20); E.dlg = G(.5); E.dl.connect(E.dlg); E.dlg.connect(E.dam.gain);
+    nz().connect(E.db); E.db.connect(E.dam); E.dam.connect(E.dg); E.dg.connect(E.out);
+    // ターボのヒューン
+    E.tw = mk('sine', 2000); E.tg = G(0); E.tw.connect(E.tg); E.tg.connect(C.destination);
+    // 風（自転車・高速）
+    E.wb = C.createBiquadFilter(); E.wb.type = 'lowpass'; E.wb.frequency.value = 500; E.wg = G(0); nz().connect(E.wb); E.wb.connect(E.wg); E.wg.connect(C.destination);
+    // モーター（EV・ハイブリッド）
+    E.mw = mk('sine', 300); E.mg = G(0); E.mw.connect(E.mg); E.mg.connect(C.destination);
+    // まわりの車（ドップラー）
+    E.ro = mk('sawtooth', 80); E.rlp = C.createBiquadFilter(); E.rlp.type = 'lowpass'; E.rlp.frequency.value = 700; E.rg = G(0); E.ro.connect(E.rlp); E.rlp.connect(E.rg); E.rg.connect(C.destination);
+    E.rpm = 900; E.gear = 1; E.spool = 0; E.thr = 0; E.prevThr = 0; E.dip = 0; E.id = null;
+    if (this.gain) this.gain.gain.value = 0;
+    this.E = E;
+  },
+  shot(t, f, dur, vol, q, type) {   // 短いノイズ（ブローオフ・アフターファイア）
+    const C = this.ctx, s = C.createBufferSource(), b = C.createBiquadFilter(), g = C.createGain();
+    s.buffer = this.noiseBuf; b.type = type || 'bandpass'; b.frequency.value = f; b.Q.value = q || 1.5;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(b); b.connect(g); g.connect(C.destination); s.start(t, Math.random() * .5, dur + .05);
+  },
+  engine(v, boost, thrIn, dt) {
+    if (!this.ctx || !this.noiseBuf) return;
+    if (!this.E) this.engInit();
+    const E = this.E, C = this.ctx, t = C.currentTime, P_ = engProf(), live = this.on && (state === 'race' || state === 'count') && !PB.on && !OP.on;
+    dt = Math.min(.1, dt || .016);
+    if (E.id !== P_) { E.id = P_; E.rpm = P_.idle || 900; E.gear = 1; E.spool = 0; }
+    const thr = E.thr += ((thrIn ? 1 : 0) - E.thr) * Math.min(1, dt * 9);
+    const set = (p, val, tc) => p.setTargetAtTime(val, t, tc || .04);
+    if (!live || P_.bike) {
+      set(E.out.gain, 0, .08); set(E.tg.gain, 0, .1); set(E.mg.gain, 0, .1); set(E.rg.gain, 0, .1);
+      set(E.wg.gain, live && P_.bike ? Math.min(.05, v * .0016) : 0, .1); set(E.wb.frequency, 300 + v * 25);
+      return;
+    }
+    set(E.wg.gain, Math.max(0, v - 25) * .0009, .2); set(E.wb.frequency, 400 + v * 20);
+    // ---- 回転数とギア ----
+    const red = P_.red, idle = P_.idle, G_ = P_.gears, vt = P_.vt * .82;
+    let want;
+    if (G_ === 0) {   // CVT：アクセルで回転が上がって、そのまま速度がのびる
+      want = idle + (red * .78 - idle) * Math.min(1, thr * .75 + v / vt * .45);
+    } else {
+      const top = k => vt * Math.pow(k / G_, .78);
+      if (E.gear < G_ && v > top(E.gear) * .96) { E.gear++; E.dip = .09; if (P_.turbo && E.spool > .5) { this.shot(t, 2600, .3, .05 * E.spool, 1.2); } }
+      else if (E.gear > 1 && v < top(E.gear - 1) * .72) E.gear--;
+      want = Math.max(idle + thr * (state === 'count' ? red * .55 : 900) * (E.gear === 1 && v < 3 ? 1 : .25), red * v / top(E.gear));
+    }
+    if (state === 'count') want = idle + (red * .82 - idle) * thr;   // スタート前の空ぶかし
+    if (player && player.stall > 0) want = idle * .6;
+    E.rpm += (want - E.rpm) * Math.min(1, dt * (want > E.rpm ? 7 : 5));
+    let rpm = E.rpm; if (rpm > red * .985) rpm = red * (.95 + Math.random() * .05);   // レブリミッター
+    const fire = rpm / 60 * P_.cyl / 2, rn = rpm / red;
+    set(E.o1.frequency, fire, .02); set(E.o2.frequency, fire * .5, .02); set(E.o3.frequency, fire * 2, .02); set(E.lfo.frequency, rpm / 120, .02);
+    set(E.g1.gain, P_.mix[0]); set(E.g2.gain, P_.mix[1]); set(E.g3.gain, P_.mix[2] * (.5 + thr * .7));
+    set(E.lfoG.gain, P_.lope * (1 - rn * .6));
+    set(E.lp.frequency, P_.lp * (.45 + rn * .9) * (.55 + thr * .6)); set(E.pk.frequency, P_.pk);
+    set(E.ng.gain, P_.intake * thr * (.3 + rn) * .05); set(E.nb.frequency, 500 + rpm * .25);
+    set(E.dl.frequency, fire, .02); set(E.dg.gain, P_.diesel * (.4 + thr * .6) * .05);
+    // シフトアップの一瞬の切れ目
+    let dipK = 1; if (E.dip > 0) { E.dip -= dt; dipK = .35; }
+    const ev = player && player.ev > 0, hyb = P_.hybrid && v < 12 && thr < .5;   // ハイブリッドは低速でエンジンが止まる
+    const vol = (ev || hyb ? .08 : 1) * P_.vol * (.03 + thr * .022 + rn * .02) * dipK;
+    set(E.out.gain, vol, E.dip > 0 ? .015 : .05); if (this.gain) this.gain.gain.value = 0;
+    set(E.mg.gain, P_.hybrid || ev ? Math.min(.012, v * .0005) : 0, .1); set(E.mw.frequency, 120 + v * 42);
+    // ターボ：回転とアクセルでたまって、ヒューンが高くなる。アクセルを戻すとプシュッ
+    if (P_.turbo) {
+      E.spool += ((thr > .5 ? rn * 1.1 : 0) - E.spool) * Math.min(1, dt * (thr > .5 ? 1.6 : 4));
+      set(E.tg.gain, Math.max(0, E.spool - .15) * .011 * P_.turbo, .08); set(E.tw.frequency, 1500 + E.spool * 5200 + (boost ? 600 : 0), .08);
+      if (E.prevThr > .6 && thr < .35 && E.spool > .45) { this.shot(t, 2400, .42, .07 * E.spool * P_.turbo, 1); E.spool *= .3; }
+    } else set(E.tg.gain, 0, .1);
+    // アクセルを戻したときのパンパン（スポーツカー）
+    if (P_.pops && thr < .2 && rn > .55 && Math.random() < .09 * P_.pops) this.shot(t, 400 + Math.random() * 500, .07, .09, .8, 'lowpass');
+    E.prevThr = thr;
+    // ---- まわりの車：いちばん近い車のエンジン音（近づくと高く、離れると低く） ----
+    let near = null, nd = 40; if (player) for (const c of cars) if (c !== player && c.g.visible) { const d = c.pos.distanceTo(player.pos); if (d < nd) { nd = d; near = c; } }
+    if (near) {
+      const dx = near.pos.x - player.pos.x, dz = near.pos.z - player.pos.z, L = Math.hypot(dx, dz) || 1;
+      const vr = ((Math.sin(player.h) * player.v - Math.sin(near.h) * near.v) * -dx + (Math.cos(player.h) * player.v - Math.cos(near.h) * near.v) * -dz) / L;   // 近づく速さ
+      const dop = 343 / Math.max(200, 343 - vr), rr = 1400 + Math.abs(near.v) * 110;
+      set(E.ro.frequency, rr / 60 * 2 * dop, .05); set(E.rlp.frequency, 500 + Math.abs(near.v) * 25);
+      set(E.rg.gain, Math.pow(1 - nd / 40, 2) * .022 * (this.on ? 1 : 0), .08);
+    } else set(E.rg.gain, 0, .15);
   },
   beep(freq, dur, type, vol) {
     if (!this.ctx || !this.on) return;
@@ -2068,9 +2196,9 @@ function sigFineHtml() { return ''; }
 // 一時停止：停止線の手前12mで、いったん止まる（5km/h未満）。止まらずに通ると白バイ。
 // 横断歩道：ときどき歩行者がわたる。わたっている間に通ると白バイ。罪の重さで止められる秒数が変わる
 var RULES = RULES || [], PEDS = PEDS || [], POLICE = POLICE || [];   // buildCourse が先に呼ばれることがあるので var
-const RULE_SEC = {stop: 3, roll: 1.5, jump: 2, walk: 5, xing: 6};
+const RULE_SEC = {item: 2.6, stop: 3, roll: 1.5, jump: 2, walk: 5, xing: 6};
 const STOP_LOOK = 1.8;   // 一時停止：止まってから「左・右・確認OK」まで
-const RULE_NAME = {sig: '信号無視', stop: '一時停止無視', roll: '一時停止（止まりきっていない）', jump: '一時停止（左右を確認せずに発進）', walk: '横断歩行者妨害', xing: '踏切（警報中に進入）'};
+const RULE_NAME = {item: 'スピード違反', sig: '信号無視', stop: '一時停止無視', roll: '一時停止（止まりきっていない）', jump: '一時停止（左右を確認せずに発進）', walk: '横断歩行者妨害', xing: '踏切（警報中に進入）'};
 function ruleSpot(frac) {   // コースのだいたい frac の位置で、前後がいちばんまっすぐな所
   let best = -1, bc = 1e9;
   for (let k = -160; k <= 160; k += 4) {
@@ -5138,6 +5266,13 @@ function useItem(c) {
       if (c === player) toast('🗺️ カーナビ誤案内！ ' + tgt.spec.name + 'のハンドルがさかさまに');
     } else if (c === player) toast('🗺️ カーナビ誤案内…' + (tgt ? '（ガードされた）' : '前に車がいなかった'));
   }
+  if (it === 'police') {   // 🚓 白バイ通報：前の車に白バイが追いつき、路肩に止めさせる
+    const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 150); if (tx) tx.tg = slotOf(tgt);
+    const gd = tgt && !tgt.police ? guardOf(tgt, c) : null;
+    if (gd === 'mirror') { if (!c.police) callPolice(c, 'item'); if (c === player) toast('🪞 はね返された！ 白バイがこっちに'); }
+    else if (tgt && !gd && !tgt.police) { callPolice(tgt, 'item'); if (c === player) { toast('🚓 白バイ通報！ ' + tgt.spec.name + 'を止めた'); siren(); } }
+    else if (c === player) toast('🚓 白バイ通報…' + (tgt ? '（ガードされた）' : '前に車がいなかった'));
+  }
   if (it === 'tomare') {   // 🛑 前の車の30m先に「止まれ」。その車は自動で止まって左右確認してから発進
     const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 150);
     const fi = RX && RX.fi !== undefined ? RX.fi : tgt ? (tgt.idx + Math.round(30 / SEG)) % N : -1;
@@ -5248,7 +5383,7 @@ function aiInput(c, dt) {
       else if (c.item === 'horn' && cars.some(o => o !== c && o.pos.distanceTo(c.pos) < 10)) useItem(c);
       else if ((c.item === 'foam' || c.item === 'wind') && nearestAhead(c, c.item === 'foam' ? 70 : 150)) useItem(c);
       else if (c.item === 'camera' || c.item === 'fireworks' || c.item === 'rain') useItem(c);
-      else if ((c.item === 'nav' || c.item === 'tomare') && nearestAhead(c, 80)) useItem(c);
+      else if ((c.item === 'nav' || c.item === 'tomare' || c.item === 'police') && nearestAhead(c, 80)) useItem(c);
       else if (c.item === 'mirror' || c.item === 'ghost') useItem(c);
       else if ((c.item === 'duck' || c.item === 'work' || c.item === 'tractor' || c.item === 'dust' || c.item === 'yuke') && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 12 && (progress(c) - progress(o)) * SEG < 70)) useItem(c);
       else if (c.item === 'van' && cars.some(o => o !== c && !o.done && (progress(c) - progress(o)) * SEG > 0 && (progress(c) - progress(o)) * SEG < 150)) useItem(c);
@@ -6780,8 +6915,8 @@ function step(dt) {
   sparks.update(dt); smoke.update(dt, true);
   updateCamera(dt);
   drawSpeedLines(dt);
-  audio.tickMusic(!BGM.ok && (state === 'race' || state === 'count' || state === 'result') && !PB.on && !PODIUM.on); audio.drift(state === 'race' && player.drifting && !PB.on);
-  audio.engine(Math.abs(player.v), player.boost > 0);
+  audio.tickMusic(!BGM.ok && (state === 'race' || state === 'count' || state === 'result') && !PB.on && !PODIUM.on); audio.drift(state === 'race' && !PB.on && (player.drifting || ((key.brake || pad.brake || gp.brake) && Math.abs(player.v) > 14 && !player.done)));
+  audio.engine(Math.abs(player.v), player.boost > 0, !player.done && (state === 'race' || state === 'count') && (key.gas || pad.gas || gasLock || gp.gas || AUTO.on), dt);
   if (state !== 'title') {
     $('pos').innerHTML = rank(player) + '<small>/' + cars.length + '</small>';
     $('lap').textContent = (LAPS > 1 && player.lap >= LAPS ? 'FINAL ' : 'LAP ') + Math.min(LAPS, Math.max(1, player.lap)) + '/' + LAPS; $('lap').classList.toggle('final', LAPS > 1 && player.lap >= LAPS);
