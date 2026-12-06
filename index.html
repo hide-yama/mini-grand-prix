@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 11:05（Ver.114） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 11:15（Ver.115） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:05（Ver.114）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:15（Ver.115）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -518,8 +518,8 @@ const signTex = canvasTex(512, 256, (g, w, h) => {
   g.font = '900 92px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('近道 ➜', w / 2, h * .38);
   g.font = '800 44px "Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText('ターボで抜けよう', w / 2, h * .74);
 });
-const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄'};
-const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト'};
+const ITEMS = {turbo: '🚀', oil: '🛢️', horn: '📯', fuel: '⛽', magnet: '🧲', shield: '🛡️', cones: '🚧', foam: '🫧', camera: '📸', wind: '🌪️', fireworks: '🎆', rain: '🌧️', nav: '🗺️', mirror: '🪞', duck: '🦆', tractor: '🚜', dust: '💨', work: '🦺', van: '📢', ghost: '👻', tomare: '🛑', chain: '⛓️', sball: '☃️', sman: '⛄', wave: '🌊', crab: '🦀', surf: '🏄', cork: '🎯'};
+const ITEM_NAME = {turbo: 'ターボ', oil: 'オイル', horn: 'クラクション', fuel: 'ハイオク満タン', magnet: 'マグネット', shield: 'バンパーガード', cones: 'パイロン', foam: 'あわあわ洗車', camera: 'ネズミ捕り', signal: '信号', wind: 'つむじ風', fireworks: 'おめでとう花火', rain: 'ゲリラ豪雨', nav: 'カーナビ誤案内', mirror: 'カーブミラー', duck: 'カルガモの親子', tractor: 'トラクター', dust: '砂ぼこり', work: '道路工事', van: '選挙カー', ghost: 'すり抜け', tomare: '一時停止', chain: 'タイヤチェーン', sball: '雪玉', sman: '雪だるま', wave: '大波', crab: 'カニの行列', surf: '波乗りブースト', cork: 'コルク早撃ち'};
 // what you are likely to get: front runners get defensive items, the back of the pack gets speed
 function pickItem(c, pos) {
   const tbl = c.spec.trait === 'items' ? {oil: 4, cones: 3, horn: 2, shield: 1, foam: 2, wind: 2}
@@ -548,6 +548,7 @@ function pickItem(c, pos) {
     tbl.chain = (c.spec && c.spec.model === 'jimny') ? .5 : 2.4; tbl.sball = pos <= 1 ? 1 : 2.6; tbl.sman = pos <= 3 ? 2.6 : 1.2;
   }
   if (COURSE && COURSE.coast) { tbl.wave = pos <= 1 ? .6 : 2.6; tbl.crab = pos <= 3 ? 2.4 : 1; tbl.surf = pos <= 2 ? .8 : 2.4; }   // 海沿いだけのアイテム
+  if (c.duo) tbl.cork = pos <= 1 ? 1.5 : 4;   // 黄色の500：相棒ジーノのコルク早撃ち
   let sum = 0; for (const k in tbl) sum += tbl[k];
   let r = Math.random() * sum; for (const k in tbl) { r -= tbl[k]; if (r <= 0) return k; }
   return 'turbo';
@@ -1390,6 +1391,26 @@ function bikePose(b, th) {
     L.ft.position.set(px + .035, py - .03, L.zf);
   }
 }
+// 黄色の500にはオリジナルの2人組：運転するマルコ（くせっ毛・ボーダー）と、相棒のジーノ（ニット帽・丸サングラス・コルク銃）
+const DUO_SEAT = {n500: {x: -.12, y: .4, z: .27, s: .85}, fiat500: {x: -.3, y: .5, z: .32, s: .9}};
+function isDuoCar(spec) { return spec && ((spec.model === 'n500' && spec.body === 0xecd98c) || (spec.model === 'fiat500' && spec.body === 0xf0d877)); }
+function addDuo(model, spec) {
+  if (!XT || !XT.duo || !isDuoCar(spec) || model.userData.duo) return;
+  const S = DUO_SEAT[spec.model], g = XT.duo.clone(true), mk = g.getObjectByName('Marco'), gn = g.getObjectByName('Gino');
+  if (!mk || !gn) return;
+  const seat = (o, z) => { o.position.set(S.x, S.y, z); o.rotation.set(0, Math.PI / 2, 0); o.scale.setScalar(S.s); model.add(o); o.traverse(m => { if (m.isMesh) m.castShadow = false; }); };
+  seat(mk, -S.z); seat(gn, S.z);   // 左ハンドル：マルコが左、ジーノが右
+  const arm = gn.getObjectByName('GinoArm'); if (arm) arm.rotation.x = 1.25;
+  model.userData.duo = {gn, arm, y0: S.y, s: S.s, head: gn.getObjectByName('GinoHead'), mk: mk.getObjectByName('MarcoHead')};
+}
+// ジーノがサンルーフから身を乗り出して撃つ（t: 残り時間）
+function duoTick(c, dt) {
+  const d = c.duo; c.duoT = Math.max(0, (c.duoT || 0) - dt);
+  const t = c.duoT, up = t > 0 ? Math.min(1, (2.2 - t) / .35, t / .4) : 0, e = up * up * (3 - 2 * up);
+  d.gn.position.y = d.y0 + e * .62; d.gn.position.x = d.gnx0 === undefined ? (d.gnx0 = d.gn.position.x) : d.gnx0 + e * .05;
+  if (d.arm) d.arm.rotation.x = 1.25 - e * 1.4 + (t > 0 && t < 1.55 && t > 1.3 ? -.25 : 0);   // 撃った反動
+  if (d.mk) d.mk.rotation.y = Math.sin(performance.now() * .004 + c.i) * .12;   // マルコはごきげんに揺れる
+}
 function buildModel(id) {
   if (id === 'vell' && vellTemplate) return vellTemplate.clone(true);   // Blender model (40系, 2026-12-03)
   if (id === 'hustler' && husTemplate) return husTemplate.clone(true);   // Blender model (2代目, 2026-12-04)
@@ -1426,6 +1447,7 @@ function paintModel(model, spec, locked) {
     o.material = mats[key];
   });
   if (spec.model === 'mini') miniTrim(model, spec, mats, locked);
+  if (!locked) addDuo(model, spec);
   return mats;
 }
 // MINIのグレードごとの見た目：細いストライプはピカデリーだけ。クーパーSは太いボンネットストライプ＋ボンネットのエアインテーク
@@ -1538,7 +1560,7 @@ function makeCar(spec, i) {
     const tag = new T.Sprite(new T.SpriteMaterial({map: tex, depthWrite: false, transparent: true}));
     tag.scale.set(5.1, .85, 1); tag.position.y = 2.5; g.add(tag); var nameTag = tag;
   }
-  return {spec, modelId: mid, bike: model.userData.bike || null, bubble, fuel: 0, magnet: 0, shield: 0, tag: nameTag, roll: 0, ahead: null, g, model, wheels, mats, i, blob, vy: 0, air: false, pitch: 0, gy: 0, onSC: false, pos: new T.Vector3(), h: 0, v: 0, slip: 0, steerVis: 0, wheelRot: 0,
+  return {spec, modelId: mid, bike: model.userData.bike || null, duo: model.userData.duo || null, duoT: 0, bubble, fuel: 0, magnet: 0, shield: 0, tag: nameTag, roll: 0, ahead: null, g, model, wheels, mats, i, blob, vy: 0, air: false, pitch: 0, gy: 0, onSC: false, pos: new T.Vector3(), h: 0, v: 0, slip: 0, steerVis: 0, wheelRot: 0,
     idx: 0, lap: 0, done: false, finishT: 0, item: null, itemT: 0, boost: 0, spin: 0, drifting: false, driftDir: 0, driftCharge: 0,
     lane: (Math.random() - .5) * 8, laneT: 0, skill: .93 + Math.random() * .06, wrong: 0, lastBoxT: 0, oilImmune: 0};
 }
@@ -4428,6 +4450,7 @@ function hitCar(o, by, msg, e) {
 function flashScreen() { const el = $('flash'); el.style.transition = 'none'; el.style.opacity = .9; requestAnimationFrame(() => { el.style.transition = 'opacity .6s'; el.style.opacity = 0; }); }
 function foamScreen() { const el = $('foam'); el.style.transition = 'opacity .2s'; el.style.opacity = 1; clearTimeout(foamScreen.t); foamScreen.t = setTimeout(() => { el.style.transition = 'opacity 1.4s'; el.style.opacity = 0; }, 1600); }
 function updateShots(dt) {
+  for (const c of cars) if (c.duo) duoTick(c, dt);
   for (let k = decos.length - 1; k >= 0; k--) { decos[k].t -= dt; if (decos[k].t < 0) { scene.remove(decos[k].m); decos.splice(k, 1); } }
   for (let k = shots.length - 1; k >= 0; k--) {
     const s = shots[k]; s.t -= dt; let done = s.t < 0;
@@ -4438,6 +4461,12 @@ function updateShots(dt) {
           if (s.owner === player && s.tgt !== player) toast('あわあわ命中！'); } }
       else s.m.position.addScaledVector(s.f, 45 * dt);
       s.m.scale.setScalar(1 + Math.sin(performance.now() * .02) * .08);
+    } else if (s.kind === 'cork') {
+      if (s.wait > 0) { s.wait -= dt; s.t += dt; if (s.wait <= 0) { s.m.visible = true; if (s.owner.duo) { s.owner.duo.gn.getWorldPosition(s.m.position); s.m.position.y += .9; } else s.m.position.copy(s.owner.pos).setY(s.owner.pos.y + 1.6); audio.beep(1400, .06, 'square', .12); audio.beep(500, .1, 'triangle', .1); } }
+      else if (s.tgt && !s.tgt.done) { tmpV.copy(s.tgt.pos).setY(s.tgt.pos.y + .9).sub(s.m.position); const d = tmpV.length(); s.m.lookAt(s.tgt.pos); s.m.position.addScaledVector(tmpV, Math.min(1, 110 * dt / Math.max(d, .01)));
+        if (d < 1.8) { done = true; for (let q = 0; q < 18; q++) sparks.emit(s.m.position.x, s.m.position.y, s.m.position.z, (Math.random() - .5) * 6, Math.random() * 4, (Math.random() - .5) * 6, .45, .85, .62, .35);
+          hitCar(s.tgt, s.owner, '🎯 コルクが当たってスピン！', {v: .5, spin: 1.3}); if (s.owner === player && s.tgt !== player) toast('🎯 命中！ ジーノ「…一発で十分だ」'); } }
+      else s.m.position.addScaledVector(s.f, 110 * dt);
     } else if (s.kind === 'sball') {
       s.fi += s.v * dt / SEG; s.r = Math.min(2.2, s.r + dt * .45); const i = Math.floor(s.fi) % N;
       s.m.position.copy(P[i]).addScaledVector(SIDE[i], s.lat); s.m.position.y = P[i].y + (RAMP[i] || 0) + s.r; s.m.scale.setScalar(s.r);
@@ -4491,6 +4520,13 @@ function useItem(c) {
     if (tgt) { for (let q = 0; q < 40; q++) sparks.emit(tgt.pos.x + (Math.random() - .5) * 6, tgt.pos.y + Math.random() * 4, tgt.pos.z + (Math.random() - .5) * 6, (Math.random() - .5) * 6, 3 + Math.random() * 4, (Math.random() - .5) * 6, .7, .85, .95, 1);
       if (hitCar(tgt, c, '🌊 大波をかぶった！', {v: .55, spin: .7}) && tgt === player) foamScreen(); }
     if (c === player) toast(tgt ? '🌊 大波が' + (tgt.spec.name || '前の車') + 'に！' : '🌊 大波（前に誰もいない）');
+  }
+  if (it === 'cork') {   // 相棒ジーノがサンルーフから身を乗り出し、前の車をコルク銃でねらい撃ち
+    const tgt = RX ? carBy(RX.tg) || null : nearestAhead(c, 160); if (tx) tx.tg = slotOf(tgt);
+    if (c.duo) c.duoT = 2.2;
+    const m = new T.Mesh(new T.CylinderGeometry(.16, .2, .34, 10), new T.MeshLambertMaterial({color: 0xc8955a})); m.geometry.rotateX(Math.PI / 2); m.visible = false; scene.add(m);
+    shots.push({kind: 'cork', m, owner: c, t: 3.2, wait: c.duo ? .55 : .05, tgt, f: f.clone()});
+    if (c === player) { toast(tgt ? '🎯 ジーノ「まかせな」' : '🎯 ジーノ「…前に誰もいないぜ」'); audio.beep(300, .08, 'square', .08); }
   }
   if (it === 'chain') { c.chain = 12; if (c === player) { toast('⛓ タイヤチェーン！12秒は凍った道でも滑らない'); audio.beep(240, .12, 'square', .12); audio.beep(320, .12, 'square', .1); } }
   if (it === 'sman') {   // 後ろに雪だるまを置く（当たると止められる）
@@ -6186,7 +6222,7 @@ function loadBus() {
 let bikeTpl = null;   // 白バイ（Blenderで作ったモデル）。読みこめなければ簡単な形で代わりに出す
 function loadBike() { new T.GLTFLoader().load('bike_game.json', gb => { bikeTpl = gb.scene; bikeTpl.traverse(o => { if (o.isMesh) o.castShadow = true; }); }, undefined, err => console.error(err)); }
 // あとから足した車（Blender）。1ファイル版では <script id="x_〇〇"> に埋めこむ
-var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', stg_park: 'park_stage.json', stg_snow: 'snow_stage.json', stg_sea: 'sea_stage.json', keeper: 'keeper_game.json', raleigh: 'raleigh_game.json', van: 'every_game.json', n500: 'n500_game.json'}, XT = {};
+var XCARS = {ae86: 'ae86_game.json', roadster: 'roadster_game.json', beat: 'beat_game.json', jimny: 'jimny_game.json', prius: 'prius_game.json', carry: 'carry_game.json', fiat500: 'fiat500_game.json', beetle: 'beetle_game.json', passo: 'passo_game.json', stg_momiji: 'momiji_stage.json', stg_park: 'park_stage.json', stg_snow: 'snow_stage.json', stg_sea: 'sea_stage.json', keeper: 'keeper_game.json', duo: 'duo_game.json', raleigh: 'raleigh_game.json', van: 'every_game.json', n500: 'n500_game.json'}, XT = {};
 function loadXCars(done) {
   const ks = Object.keys(XCARS); let n = ks.length; if (!n) return done();
   const fin = () => { if (--n === 0) done(); };
@@ -6203,6 +6239,7 @@ const BGM = {el: null, cur: null, bases: ['music/', '音楽/'], bi: 0, ok: null,
   RACE: {forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic', snow: 'race_snow', sea: 'race_sea', air: 'race_air'}, ONCE: {opening: 1, win: 1, lose: 1}, miss: {}, FB: {race_snow: 'race_pass', race_sea: 'race_forest', race_air: 'race_town'}};
 function bgmWant() {
   if (PB.on || paused) return null;
+  if (document.getElementById('opSplash')) return null;   // 「タップしてスタート」の前は鳴らさない（タップした瞬間にオープニング曲を始める）
   if (typeof OP !== 'undefined' && OP.on) return 'opening';
   if (PODIUM.on) return 'win';
   if (state === 'race' || state === 'count') return BGM.RACE[COURSE.id] || 'race_forest';
@@ -6240,7 +6277,8 @@ function opSplash(ready) {
     el = document.createElement('div'); el.id = 'opSplash';
     el.innerHTML = '<div class="opl">' + logoSVG('s') + '</div><p id="opTap">読み込み中…</p>';
     document.body.appendChild(el);
-    el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); });
+    try { const pre = new Audio(); pre.preload = 'auto'; pre.src = BGM.bases[location.protocol === 'file:' ? 1 : 0] + 'opening.mp3'; BGM.pre = pre; pre.load(); } catch (e) {}   // 曲を先に読みこんでおく
+    el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); try { bgmTick(); } catch (e2) {} });   // タップの中で曲を鳴らし始める（iPhoneはタップの外だと鳴らない）
   }
   if (ready) { el.classList.add('ready'); $('opTap').textContent = 'タップしてスタート'; }
 }
