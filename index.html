@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 23:30（Ver.134） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 23:45（Ver.135） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 23:30（Ver.134）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 23:45（Ver.135）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -469,13 +469,13 @@ const COURSES = [
    jumps: [[-209, -205]], obst: {monkeys: [[0, -45, 0], [-36, 10, 2.4]]},
    ctrl: [[0,0,5],[0,-60,5.5],[0,-130,7.5],[0,-200,10],[0,-255,11.5],[2,-305,12.8],[22,-350,14.2],[62,-366,15.6],[92,-335,17.2],[80,-298,18.8],[42,-288,20.2],[0,-300,21.6],[-45,-318,23],[-95,-338,25],[-150,-335,28],[-192,-300,30],[-208,-250,30],[-210,-200,28],[-200,-150,25],[-182,-112,23],[-130,-96,22.5],[-82,-92,22],[-48,-72,19],[-32,-30,14.5],[-38,22,9.5],[-28,72,6.5],[0,96,5],[20,78,5],[10,42,5]]},
   {id: 'dam', name: '高原のダム湖', desc: '高さ40mのダムの上からスタート。1回転半のらせん高架でダムのふもとへ下り、放流のしぶきをくぐって赤い橋へ。つづら折りで高原の天文台と風車へ登り、湖ぞいをダムへ戻る', autumn: 0, dam: true, stage: 'dam', baked: true, sigs: [],
-   jumps: [[-80, -50]], obst: {sheep: [[-118, -118, 0], [-55, -110, 2]]},
+   jumps: [[-80, -50]], fall: [[1024, 1081, 9]], obst: {sheep: [[-118, -118, 0], [-55, -110, 2]]},
    ctrl: [[0,0,40],[45,0,40],[80,6,39.5],[104,30,38.5],[112,62,37],[110.6,90.6,34.2],[108.8,113.9,32.4],[91.7,129.8,30.6],[68.3,129.8,28.9],[51.2,113.9,27.1],[49.4,90.6,25.3],[64,72.3,23.5],[87.1,68.8,21.7],[106.4,82,19.9],[111.6,104.8,18.1],[100,125,16.4],[77.6,131.9,14.6],[56.5,121.8,12.8],[48,100,11],[42,62,9],[22,36,6],[-10,32,4.5],[-45,44,4.5],[-68,78,5],[-80,110,6.5],[-108,132,8],[-140,118,10],[-145,85,12.5],[-118,60,15],[-112,30,18],[-140,8,21],[-170,-15,24],[-165,-48,27],[-132,-60,30],[-108,-84,33],[-118,-118,36],[-150,-140,39],[-140,-178,42],[-100,-190,45],[-60,-170,47],[-48,-130,47],[-60,-90,46],[-80,-50,44],[-72,-14,41.5],[-40,0,40]]},
   {id: 'factory', name: 'MINIの工場', desc: '組み立て工場の中をロボットの横からスタート。らせんスロープを1周半登って屋上のテストコースへ。屋上の端からジャンプして高架を下り、スタート後の道を橋でまたいで部品倉庫へ。倉庫の中を通る近道あり', autumn: 0, factory: true, stage: 'factory', baked: true, sigs: [],
-   jumps: [[118, -300]], shortcut: [[-62, -30], [-58, 8], [-53, 45], [-44, 80], [-28, 100]], obst: {agv: [[65, -185, 0], [254, -205, 2], [-116, 40, 4]]},
+   jumps: [[128, -300]], shortcut: [[-62, -30], [-58, 8], [-53, 45], [-44, 80], [-28, 100]], obst: {agv: [[65, -185, 0], [254, -205, 2], [-116, 40, 4]]},
    ctrl: [[0,0,0],[0,-50,0],[0,-100,0],[4,-135,0],[25,-165,0],[65,-185,0],[110,-200,0],[145,-202,0.3],[170,-202,0],[189.8,-210.2,1.33],[198,-230,2.67],[189.8,-249.8,4],[170,-258,5.33],[150.2,-249.8,6.67],[142,-230,8],[150.2,-210.2,9.33],[170,-202,10.67],[189.8,-210.2,12],[198,-230,13.33],[189.8,-249.8,14.67],[170,-258,16],[130,-258,16],[70,-258,16],[10,-258,16],[-50,-258,16],[-80,-258,16],[-96,-264,16],[-102,-279,16],[-96,-294,16],[-80,-300,16],[-40,-302,16],[-10,-310,16],[20,-292,16],[50,-308,16],[80,-300,16],[105,-300,16],[125,-300,16],[150,-300,13.6],[185,-298,10.2],[218,-289,7],[243,-268,4.6],[254,-238,3],[257,-200,1.6],[254,-168,1],[243,-142,1.6],[220,-127,3.6],[170,-128,6],[110,-138,7.6],[55,-148,8],[15,-151,8],[-25,-150,7.4],[-50,-136,6],[-60,-105,4.6],[-54,-80,3.4],[-66,-55,2.2],[-62,-30,1.2],[-80,-8,0.4],[-112,20,0],[-120,60,0],[-98,98,0],[-60,110,0],[-28,100,0],[-6,78,0],[0,40,0]]},
   {id: 'somen', name: '流しそうめん', desc: 'やぐらの上から竹の流しそうめんをすべり下りる。水の流れで速い！流れてくるそうめんとミニトマトをよけて、樋の先からジャンプ。ガラスの器ではおはしにつままれないように。蚊取り線香のうずまきを回って、ホースを登ってやぐらへ戻る', autumn: 0, somen: true, stage: 'somen', baked: true, sigs: [],
-   jumps: [[-178, -128]],
+   jumps: [[-178, -128]], fall: [[498, 601, 9], [510, 589, 10], [800, 1197, 3]],
    ctrl: [[0,0,40],[0,-50,38.5],[8,-105,35],[-15,-160,31],[-55,-195,27.5],[-105,-195,24],[-140,-160,21],[-152,-110,17],[-152,-60,12.5],[-162,-20,10],[-192,-2,9],[-214,-28,8.5],[-210,-70,8],[-192,-100,7.6],[-178,-128,7.2],[-160,-160,6],[-135,-178,4.6],[-105,-170,3.6],[-90.1,-130.9,3],[-89.7,-108,3],[-74,-91.2,3],[-51.2,-89.2,3],[-32.9,-103,3],[-28.5,-125.6,3],[-20,-150,2.6],[5,-165,2],[30,-150,1.2],[40,-110,0.5],[32,-75,0],[30,-45,0],[40,-15,0],[65,-9,0.3],[89,-6,1],[105,-23,2],[100,-47,3],[78,-56,4],[57,-45,5],[50,-22,6],[58,-2,6.6],[80,14,7.2],[112,38,8],[110,90,11],[60,135,16],[-10,150,22],[-70,125,28],[-88,70,33],[-55,35,37.5],[-20,40,39.5],[0,25,40]]},
   {id: 'sushi', name: '回転寿司', desc: 'くねくね回る寿司レーンの上からスタート。流れてくるお皿をよけて、巨大な湯呑みのまわりをらせんで登る。特急レーンでは後ろから新幹線が来るので左右によけて。下りたらガリとしょうゆ差しの横を通ってレーンへ戻る', autumn: 0, sushi: true, stage: 'sushi', baked: true, sigs: [],
    jumps: [[150, 197]],
@@ -484,7 +484,7 @@ const COURSES = [
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
 const N = 1200;
-let P = [], TAN = [], SIDE = [], DIST = [], CURV = [], RAMP = [], TRACK_LEN = 0, SEG = 1, LAKE = null, SC = null, RS = [];
+let FALLM = new Uint8Array(1200), P = [], TAN = [], SIDE = [], DIST = [], CURV = [], RAMP = [], TRACK_LEN = 0, SEG = 1, LAKE = null, SC = null, RS = [];
 const boxes = [];
 
 function canvasTex(w, h, draw, repeat) {
@@ -667,6 +667,7 @@ function buildCourse(def) {
   const curve = new T.CatmullRomCurve3(def.ctrl.map(p => new T.Vector3(p[0], p[2], p[1])), true, 'centripetal');
   const pts = curve.getSpacedPoints(N);
   P = []; TAN = []; SIDE = []; DIST = []; RAMP = new Array(N).fill(0);
+  FALLM = new Uint8Array(N); for (const [a, b, m] of def.fall || []) for (let i = a; i <= b; i++) FALLM[i % N] |= m;   // 落ちる所：1=左 2=右（柵なし）4=すき間 8=水
   let d = 0;
   for (let i = 0; i < N; i++) {
     const a = pts[i], b = pts[(i + 1) % N];
@@ -2959,7 +2960,7 @@ function updateFast(dt) {
   updateTomare(dt); updateDucks(); updateWorks(dt); updateTractors(dt); updateVans(dt);
   for (const c of cars) {
     if (c.mirror > 0) { c.mirror -= dt; if (c.mirror <= 0) { mirrorMesh(c, false); if (c === player) toast('🪞 カーブミラーがなくなった'); } }
-    if (c.ghost > 0) { c.ghost -= dt; if (c.ghost <= 0) { ghostLook(c, false); if (c === player) toast('👻 すり抜けおわり'); } }
+    if (c.ghost > 0) { c.ghost -= dt; if (c.ghost <= 0) { ghostLook(c, false); if (c.respawned) { c.respawned = false; c.g.visible = true; } else if (c === player) toast('👻 すり抜けおわり'); } }
     if (c.dust > 0) c.dust -= dt;
     if (c.dustEmit > 0) { c.dustEmit -= dt; const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
       for (let q = 0; q < 4; q++) sparks.emit(c.pos.x - f.x * (3 + Math.random() * 6) + (Math.random() - .5) * 10, c.pos.y + Math.random() * 3, c.pos.z - f.z * (3 + Math.random() * 6) + (Math.random() - .5) * 10, (Math.random() - .5) * 3, 1 + Math.random(), (Math.random() - .5) * 3, c.dustWhite ? .97 : .9, c.dustWhite ? .98 : .78, c.dustWhite ? 1 : .63, .45); }
@@ -3734,7 +3735,7 @@ function buildAirport(def) {
 var FACT = null;
 function buildFactoryStage(def) {
   const src = typeof XT !== 'undefined' && XT && XT.stg_factory; if (!src) { FACT = null; return; }
-  const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex;
+  const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex; for (const [a, b] of ex.gaps || []) for (let i = a; i <= b; i++) FALLM[i] |= 4;
   const root = src.clone(true); world.add(root); root.updateMatrixWorld(true);
   const baked = new T.MeshBasicMaterial({vertexColors: true}), bakedD = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide});
   root.traverse(o => {
@@ -3751,7 +3752,7 @@ function buildFactoryStage(def) {
     for (let i = 0; i <= N; i++) { const k = i % N, p = P[k], s = SIDE[k], v = (i === N ? TRACK_LEN : DIST[k]) / 24;
       for (let j = 0; j < C; j++) { const o = -HALF + 2 * HALF * j / (C - 1); pos.push(p.x + s.x * o, p.y + .03, p.z + s.z * o); uv.push(j / (C - 1), v);
         const q = (L[k * C + j] ?? 150) / 255, l = Math.min(1.25, Math.max(.6, q * q * 4)); col.push(l, l, l * 1.02); }
-      if (i < N) for (let j = 0; j < C - 1; j++) { const a = i * C + j; idx.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); } }
+      if (i < N && !(FALLM[i] & 4) && !(FALLM[(i + 1) % N] & 4)) for (let j = 0; j < C - 1; j++) { const a = i * C + j; idx.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
     world.add(new T.Mesh(g, new T.MeshBasicMaterial({map: roadTex, vertexColors: true, side: T.DoubleSide}))); }
   // ---- 木 ----
@@ -3808,7 +3809,7 @@ function updateFactory(dt) {
 var SOMEN = null;
 function buildSomenStage(def) {
   const src = typeof XT !== 'undefined' && XT && XT.stg_somen; if (!src) { SOMEN = null; return; }
-  const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex;
+  const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex; for (const [a, b] of ex.gaps || []) for (let i = a; i <= b; i++) FALLM[i] |= 4;
   const root = src.clone(true); world.add(root); root.updateMatrixWorld(true);
   const baked = new T.MeshBasicMaterial({vertexColors: true}), bakedD = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide});
   root.traverse(o => {
@@ -3849,8 +3850,9 @@ function buildSomenStage(def) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
     const m = new T.Mesh(g, mat); world.add(m); return m; };
   const flowMat = new T.MeshBasicMaterial({map: flowTex, vertexColors: true, side: T.DoubleSide});
-  strip(fl[0], fl[1] + 1, flowMat, 18);
-  strip(fl[1] + 1, co[0], new T.MeshBasicMaterial({map: menTex, vertexColors: true, side: T.DoubleSide}), 20);   // そうめんの上を走る
+  const gp = (ex.gaps || [[fl[1], fl[1]]])[0];
+  strip(fl[0], fl[1], flowMat, 18);
+  strip(gp[1] + 1, co[0], new T.MeshBasicMaterial({map: menTex, vertexColors: true, side: T.DoubleSide}), 20);   // そうめんの上を走る
   strip(co[0], co[1] + 1, new T.MeshBasicMaterial({map: coilTex, vertexColors: true, side: T.DoubleSide}), 10);
   strip(co[1] + 1, N, new T.MeshBasicMaterial({map: hoseTex, vertexColors: true, side: T.DoubleSide}), 10);
   // 樋の水しぶきの帯（両はしで波立つ）
@@ -3910,6 +3912,7 @@ function buildSomenStage(def) {
   const bw = ex.bowl || [-60, -120, 44], bowlIdx = [];
   for (let i = fl[1]; i < co[0]; i++) if (Math.hypot(P[i].x - bw[0], P[i].z - bw[1]) < bw[2] - 6) bowlIdx.push(i);
   const water = new T.Mesh(new T.CircleGeometry(bw[2] - .6, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({color: 0x9ad8f0, transparent: true, opacity: .45, depthWrite: false})); water.position.set(bw[0], 2.85, bw[1]); world.add(water);
+  if (ex.oke) { const w = new T.Mesh(new T.CircleGeometry(ex.oke[2], 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({color: 0x6ab8e0, transparent: true, opacity: .8})); w.position.set(ex.oke[0], ex.oke[3] - 1.5, ex.oke[1]); world.add(w); }
   SOMEN = {fl, co, ho, flowTex, hoseTex, furin, hashi, warn, bowlIdx, hT: 4, hPh: 0, hI: 0, hLat: 0, tip: ex.coilTip || [80, -30], tap: ex.tower || [0, 0, 40]};
 }
 function updateSomen(dt) {
@@ -5742,7 +5745,29 @@ function aiInput(c, dt) {
   return {steer, gas: c.v < c.aiMax ? 1 : 0, brake: c.v > c.aiMax + 4 ? 1 : 0, drift: 0};
 }
 
+// ===== 落下：柵のない所・すき間・水に落ちたら、少し手前のコースの真ん中に点滅して戻る =====
+function startFall(c, kind, back) {
+  if (c.fall > 0 || c.done && c !== player) return;
+  const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
+  c.fall = .001; c.fallKind = kind === 'gap' && COURSE.somen ? 'water' : kind; c.fallVel = f.multiplyScalar(Math.max(4, c.v) * .8); c.vy = Math.min(c.vy || 0, 1); c.air = true; c.splashed = false;
+  let i = c.idx;
+  if (kind === 'gap') { i = (c.idx + 1) % N; while (FALLM[i] & 4) i = (i + 1) % N; i = (i + 2) % N; }   // すき間はむこう側へ
+  else { i = (c.idx - Math.round((back || 8) / SEG) + N) % N; for (let k = 0; k < 40 && (FALLM[i] & 4); k++) i = (i - 1 + N) % N; }
+  c.respawnI = i;
+  if (c === player) { toast(kind === 'water' ? '💦 ドボン！ コースアウト' : '😱 コースアウト！'); shake = Math.max(shake, .3); audio.beep(700, .08, 'square', .1); setTimeout(() => audio.beep(420, .1, 'square', .1), 90); setTimeout(() => audio.beep(260, .2, 'square', .1), 200); gpVibrate(.8, 250); }
+}
+function fallTick(c, dt) {
+  c.fall += dt; c.vy -= 28 * dt; c.fallVel.multiplyScalar(Math.pow(.6, dt));
+  c.pos.addScaledVector(c.fallVel, dt); c.pos.y += c.vy * dt; c.v *= Math.pow(.3, dt); c.pitch += (-.5 - c.pitch) * Math.min(1, dt * 2);
+  if (c.fallKind === 'water' && !c.splashed && c.pos.y < c.gy - 1.2) { c.splashed = true; for (let q = 0; q < 30; q++) sparks.emit(c.pos.x, c.pos.y + .5, c.pos.z, (Math.random() - .5) * 7, 3 + Math.random() * 6, (Math.random() - .5) * 7, .7, .6, .85, 1); if (c === player) audio.beep(110, .3, 'sine', .2); c.fallVel.multiplyScalar(.2); c.vy *= .25; }
+  if (c.fall > 1.5) {   // 復帰：コースの真ん中に半透明で点滅
+    const i = c.respawnI; c.pos.copy(P[i]); c.idx = i; c.h = hdg(i); c.v = 0; c.vy = 0; c.air = false; c.fall = 0; c.pitch = 0; c.slip = 0; c.spin = 0; c.drifting = false; c.gy = P[i].y;
+    c.ghost = 2.2; c.respawned = true; ghostLook(c, true);
+    if (c === player) { toast('もう一度！'); audio.beep(880, .1, 'triangle', .12); }
+  }
+}
 function physics(c, inp, dt) {
+  if (c.fall > 0) { fallTick(c, dt); return; }
   if (c.navRev > 0) { c.navRev -= dt; inp = Object.assign({}, inp, {steer: c.spec.player ? -inp.steer : -inp.steer * .5}); }
   if (c.rain > 0) c.rain -= dt;
   const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
@@ -5835,18 +5860,22 @@ function physics(c, inp, dt) {
     const q = SC.p[scK], s = SC.s[scK], l = tmpV.subVectors(c.pos, q).dot(s);
     c.pos.addScaledVector(s, Math.sign(l) * 5.8 - l); c.v *= .75; c.onSC = true;
     if (c === player) audio.beep(80, .12, 'square', .1);
-  } else if (Math.abs(lat2) > lim) { c.pos.addScaledVector(SIDE[c.idx], (Math.sign(lat2) * lim - lat2)); c.v *= .7; if (c === player) audio.beep(80, .12, 'square', .1); }
+  } else if (Math.abs(lat2) > lim && (FALLM[c.idx] & (lat2 < 0 ? 1 : 2)) && !c.remote) { if (Math.abs(lat2) > HALF + 1.3) { startFall(c, FALLM[c.idx] & 8 ? 'water' : 'drop'); return; } }   // 柵がない：はみ出すと落ちる
+  else if (Math.abs(lat2) > lim) { c.pos.addScaledVector(SIDE[c.idx], (Math.sign(lat2) * lim - lat2)); c.v *= .7; if (c === player) audio.beep(80, .12, 'square', .1); }
   // height: follow the ground, fly off the ramp
   const gy = c.onSC ? SC.p[scK].y : roadY(c);
   c.gy = gy;
   if (c.air) {
     c.vy -= 28 * dt; c.pos.y += c.vy * dt;
+    if (c.pos.y <= gy && (FALLM[c.idx] & 4) && !c.onSC && !c.remote) { startFall(c, 'gap'); return; }   // すき間に落ちた
     if (c.pos.y <= gy) {
       c.pos.y = gy; c.air = false;
       if (c.vy < -5) { c.bounce = .35; if (c === player) { shake = Math.max(shake, .35); audio.beep(70, .16, 'sine', .22); gpVibrate(.6, 120); } }
       c.vy = 0;
     }
   } else {
+    if ((FALLM[c.idx] & 4) && !c.onSC && !c.remote) { startFall(c, 'gap'); return; }   // 届かずにすき間へ
+    if (COAST && COAST.ramp > .12 && COAST.DB && Math.abs(c.idx - (COAST.DB[0] + COAST.DB[1]) / 2) <= 1.5 && !c.remote) { startFall(c, 'water'); return; }   // 上がった跳ね橋のすき間から海へ
     const vyG = (gy - c.pos.y) / Math.max(dt, 1e-3);
     if (vyG < c.vy - 7 && c.v > 12 && !c.onSC && (RAMP[c.idx] > 0 || RAMP[(c.idx + N - 2) % N] > 0)) {
       c.air = true; c.vy = Math.max(c.vy, 0) * 1.2 + c.v * .22; c.pos.y += c.vy * dt;
@@ -5943,6 +5972,7 @@ function collide() {
 
 function syncCar(c, dt) {
   c.g.position.copy(c.pos);
+  if (c.respawned) c.g.visible = c.ghost > 1.9 || Math.floor(c.ghost * 9) % 2 === 0;
   if (c.bounce > 0) { c.bounce = Math.max(0, c.bounce - dt); c.g.position.y += Math.sin((.35 - c.bounce) * 28) * c.bounce * .5; }
   c.g.rotation.x = c.pitch; c.bubble.visible = c.shield > 0 && (c.shield > 1.5 || Math.floor(c.shield * 8) % 2 === 0); c.blob.position.y = c.gy - c.pos.y + .03; c.blob.material.opacity = c.air ? .3 : .55;
   c.g.rotation.y = c.h + c.slip;
