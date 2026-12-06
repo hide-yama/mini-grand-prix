@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月6日 11:00（Ver.113） -->
+<!-- MINI・グランプリ 更新：2026年12月6日 11:05（Ver.114） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,7 +315,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:00（Ver.113）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月6日 11:05（Ver.114）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -5018,11 +5018,7 @@ function drawMini() {
     const ax = sx + tn.x * 20, az = sz + tn.z * 20, an = Math.atan2(tn.z, tn.x);   // 進む向き
     mini.fillStyle = '#ffcf3a'; mini.strokeStyle = '#111'; mini.lineWidth = 2; mini.beginPath();
     mini.moveTo(ax + Math.cos(an) * 8, az + Math.sin(an) * 8); mini.lineTo(ax + Math.cos(an + 2.4) * 7, az + Math.sin(an + 2.4) * 7); mini.lineTo(ax + Math.cos(an - 2.4) * 7, az + Math.sin(an - 2.4) * 7); mini.closePath(); mini.fill(); mini.stroke();
-    let sg = (W / 2 - sx) * gx + (W / 2 - sz) * gz > 0 ? 1 : -1;   // ラベルはマップの内側へ
-    const fx = Math.max(40, Math.min(W - 40, sx + gx * 44 * sg)), fz = Math.max(22, Math.min(W - 22, sz + gz * 44 * sg));
-    mini.fillStyle = 'rgba(20,20,24,.82)'; mini.strokeStyle = '#fff'; mini.lineWidth = 2; mini.beginPath(); mini.roundRect ? mini.roundRect(fx - 38, fz - 20, 76, 40, 8) : mini.rect(fx - 38, fz - 20, 76, 40); mini.fill(); mini.stroke();
-    mini.font = '900 15px "Hiragino Sans","Noto Sans JP",sans-serif'; mini.textAlign = 'center'; mini.textBaseline = 'middle'; mini.fillStyle = '#fff';
-    mini.fillText('スタート', fx, fz - 9); mini.fillText('ゴール', fx, fz + 10); }
+  }
   for (const c of [...cars].reverse()) {
     if (c.spec.player) continue;
     mini.fillStyle = '#' + c.spec.body.toString(16).padStart(6, '0'); mini.strokeStyle = '#fff'; mini.lineWidth = 2;
@@ -5033,9 +5029,7 @@ function drawMini() {
   if (me) { const x = tx(me.pos), z = tz(me.pos), a = Math.atan2(-Math.cos(me.h), -Math.sin(me.h)), ph = (performance.now() % 1000) / 1000;
     mini.strokeStyle = 'rgba(255,207,58,' + (1 - ph) + ')'; mini.lineWidth = 3; mini.beginPath(); mini.arc(x, z, 14 + ph * 16, 0, 7); mini.stroke();
     mini.save(); mini.translate(x, z); mini.rotate(a);
-    mini.fillStyle = '#ff2d2d'; mini.strokeStyle = '#fff'; mini.lineWidth = 3; mini.beginPath(); mini.moveTo(20, 0); mini.lineTo(-13, 13); mini.lineTo(-6, 0); mini.lineTo(-13, -13); mini.closePath(); mini.fill(); mini.stroke(); mini.restore();
-    mini.font = '900 19px "Hiragino Sans","Noto Sans JP",sans-serif'; mini.textAlign = 'center'; mini.textBaseline = 'middle';
-    mini.lineWidth = 4; mini.strokeStyle = 'rgba(0,0,0,.8)'; mini.strokeText('自分', x, z - 22); mini.fillStyle = '#ffcf3a'; mini.fillText('自分', x, z - 22); }
+    mini.fillStyle = '#ff2d2d'; mini.strokeStyle = '#fff'; mini.lineWidth = 3; mini.beginPath(); mini.moveTo(20, 0); mini.lineTo(-13, 13); mini.lineTo(-6, 0); mini.lineTo(-13, -13); mini.closePath(); mini.fill(); mini.stroke(); mini.restore(); }
 }
 
 // ---------------- flow ----------------
