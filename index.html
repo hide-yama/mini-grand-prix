@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月7日 21:30（Ver.140） -->
+<!-- MINI・グランプリ 更新：2026年12月7日 21:44（Ver.141） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 21:30（Ver.140）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 21:44（Ver.141）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -483,9 +483,9 @@ const COURSES = [
   {id: 'microwave', name: '電子レンジ', desc: 'キッチンのカウンターがコース。開いたドアから電子レンジの中へ入り、まわる回転皿の上をぐるっと（チン！でポップコーンがはじける）。転がるたまごをよけて、キッチンペーパーのロールをらせんで登り、おはしの橋でレンジの屋根へ。やかんの湯気に押されないように屋根でUターンして、端からジャンプ！天板のすべり台でさっきの道をまたいで下り、ワゴンへジャンプ。おたまの橋で戻ったら、しょうゆ差しの間をスラローム', autumn: 0, microwave: true, stage: 'microwave', baked: true, sigs: [],
    jumps: [[-14, 34], [200, 60]],
    ctrl: [[0,-108,0],[-40,-108,0],[-62,-95,0],[-75,-62,0],[-74,-30,0.3],[-68,0,0.3],[-74,26,0.3],[-95,38,0.3],[-116,28,0.3],[-123,5,0.3],[-118,-25,0.3],[-112,-55,0],[-120,-90,0],[-145,-108,0],[-178,-104,0],[-188,-75,0],[-188,-20,0],[-186,40,0],[-176,88,0],[-140,102,0],[-90,104,0],[-40,102,0],[-6,82,0],[8,48,0],[20,16,0],[53.0,1.4,1.38],[64.0,-6.0,2.75],[71.4,-17.0,4.12],[74.0,-30.0,5.5],[71.4,-43.0,6.88],[64.0,-54.0,8.25],[53.0,-61.4,9.62],[40.0,-64.0,11.0],[27.0,-61.4,12.38],[16.0,-54.0,13.75],[8.6,-43.0,15.12],[6.0,-30.0,16.5],[8.6,-17.0,17.88],[16.0,-6.0,19.25],[27.0,1.4,20.62],[40.0,4.0,22.0],[53.0,1.4,23.38],[64.0,-6.0,24.75],[71.4,-17.0,26.12],[74.0,-30.0,27.5],[71.4,-43.0,28.88],[64.0,-54.0,30.25],[53.0,-61.4,31.62],[40.0,-64.0,33.0],[10,-63,33.0],[-18,-52,33.0],[-40,-24,33.0],[-80,-20,33.0],[-112,-20,33.0],[-136,-6,33.0],[-140,18,33.0],[-126,34,33.0],[-90,36,33.0],[-50,35,33.0],[-14,34,33.0],[10,34,30.5],[60,42,23.61],[105,60,17.01],[135,92,11.04],[165,96,6.92],[190,76,2.57],[200,60,0.0],[214,56,-4],[240,66,-4],[264,42,-4],[270,0,-4],[262,-40,-4],[240,-72,-4],[220,-87,-3],[206,-95,-1.5],[190,-102,0],[150,-108,0],[100,-108,0],[50,-108,0]]},
-  {id: 'washer', name: '洗濯機', desc: '脱衣所の床からスタート。バスマットの上を洗剤ボトルの間でスラロームして、洗濯かごのまわりをらせんで登る。アイロン台を走ってジャンプで洗濯機の上へ。洗濯槽の中をらせんで下りる（流れてくる靴下と泡に注意、脱水中は高速回転）。最後は排水ホースを通って床へ。柵のない所から落ちるとやり直し', autumn: 0, washer: true, stage: 'washer', baked: true, sigs: [],
-   jumps: [[111, 33]],
-   ctrl: [[-60,-150,0],[-10,-160,0],[35,-142,0],[80,-162,0],[125,-142,0],[175,-120,0],[220,-70,0],[260.0,-46.0,0.0],[283.4,-41.7,1.85],[303.8,-29.4,3.69],[318.4,-10.7,5.54],[325.5,12.0,7.38],[324.1,35.8,9.23],[314.3,57.5,11.08],[297.5,74.3,12.92],[275.8,84.1,14.77],[252.0,85.5,16.62],[229.3,78.4,18.46],[210.6,63.8,20.31],[198.3,43.4,22.15],[194.0,20.0,24.0],[198.3,-3.4,25.85],[210.6,-23.8,27.69],[229.3,-38.4,29.54],[252.0,-45.5,31.38],[275.8,-44.1,33.23],[297.5,-34.3,35.08],[314.3,-17.5,36.92],[324.1,4.2,38.77],[325.5,28.0,40.62],[318.4,50.7,42.46],[303.8,69.4,44.31],[283.4,81.7,46.15],[260.0,86.0,48.0],[205,86,49.5],[160,72,53],[125,48,57],[98,22,59.6],[68.5,22.2,60],[57.7,43.0,60],[40.8,59.3,60],[19.7,69.3,60],[-3.6,71.9,60],[-26.5,66.9,60],[-38.2,38.2,60.2],[-39.1,15.5,58.6],[-41.9,-2.3,56.91],[-37.1,-19.6,55.22],[-25.5,-33.3,53.53],[-9.2,-41.0,51.84],[8.7,-41.1,50.14],[25.1,-33.7,48.45],[36.9,-20.1,46.76],[41.9,-2.8,45.07],[39.2,15.0,43.38],[29.4,30.0,41.69],[14.1,39.5,40.0],[-3.7,41.8,38.31],[-20.8,36.5,36.62],[-34.2,24.4,34.93],[-41.3,7.9,33.23],[-40.8,-10.1,31.54],[-32.8,-26.2,29.85],[-18.8,-37.5,28.16],[-1.4,-42.0,26.47],[16.3,-38.7,24.78],[31.0,-28.4,23.09],[40.0,-12.8,21.4],[41.7,5.1,19.71],[35.7,22.1,18.01],[23.2,35.0,17],[6.5,41.5,17],[-11.5,40.4,17],[-27.3,31.9,17],[-38.2,17.6,17],[-42.0,0.0,17],[-62,-4,17],[-100,-8,15],[-140,-20,11],[-170,-50,6],[-180,-90,2],[-160,-135,0],[-115,-152,0]]},
+  {id: 'washer', name: '洗濯機', jumpAssist: true, desc: '脱衣所の床からスタート。バスマットの上を洗剤ボトルの間でスラロームして、洗濯かごのまわりをらせんで登る。アイロン台を走ってジャンプで洗濯機の上へ。洗濯槽の中をらせんで下りる（流れてくる靴下と泡に注意、脱水中は高速回転）。排水ホースを登って物干し竿の上へ（洗濯ばさみをよけて、扇風機の突風で落ちないように）。竿の先からジャンプして、たたんだタオルの山を下りる。柵のない所から落ちるとやり直し', autumn: 0, washer: true, stage: 'washer', baked: true, sigs: [],
+   jumps: [[111, 33], [-225, -115]],
+   ctrl: [[-60,-150,0],[-10,-160,0],[35,-142,0],[80,-162,0],[125,-142,0],[175,-120,0],[220,-70,0],[260.0,-46.0,0.0],[283.4,-41.7,1.85],[303.8,-29.4,3.69],[318.4,-10.7,5.54],[325.5,12.0,7.38],[324.1,35.8,9.23],[314.3,57.5,11.08],[297.5,74.3,12.92],[275.8,84.1,14.77],[252.0,85.5,16.62],[229.3,78.4,18.46],[210.6,63.8,20.31],[198.3,43.4,22.15],[194.0,20.0,24.0],[198.3,-3.4,25.85],[210.6,-23.8,27.69],[229.3,-38.4,29.54],[252.0,-45.5,31.38],[275.8,-44.1,33.23],[297.5,-34.3,35.08],[314.3,-17.5,36.92],[324.1,4.2,38.77],[325.5,28.0,40.62],[318.4,50.7,42.46],[303.8,69.4,44.31],[283.4,81.7,46.15],[260.0,86.0,48.0],[205,86,49.5],[160,72,53],[125,48,57],[98,22,59.6],[68.5,22.2,60],[57.7,43.0,60],[40.8,59.3,60],[19.7,69.3,60],[-3.6,71.9,60],[-26.5,66.9,60],[-38.2,38.2,60.2],[-39.1,15.5,58.6],[-41.9,-2.3,56.91],[-37.1,-19.6,55.22],[-25.5,-33.3,53.53],[-9.2,-41.0,51.84],[8.7,-41.1,50.14],[25.1,-33.7,48.45],[36.9,-20.1,46.76],[41.9,-2.8,45.07],[39.2,15.0,43.38],[29.4,30.0,41.69],[14.1,39.5,40.0],[-3.7,41.8,38.31],[-20.8,36.5,36.62],[-34.2,24.4,34.93],[-41.3,7.9,33.23],[-40.8,-10.1,31.54],[-32.8,-26.2,29.85],[-18.8,-37.5,28.16],[-1.4,-42.0,26.47],[16.3,-38.7,24.78],[31.0,-28.4,23.09],[40.0,-12.8,21.4],[41.7,5.1,19.71],[35.7,22.1,18.01],[23.2,35.0,17],[6.5,41.5,17],[-11.5,40.4,17],[-27.3,31.9,17],[-38.2,17.6,17],[-42.0,0.0,17],[-62,-6,17],[-100,-2,17.3],[-128,30,17.8],[-142,75,18.4],[-160,118,19.0],[-190,142,19.5],[-218,128,19.9],[-225,98,20],[-225,60,20],[-225,20,20],[-225,-20,20],[-225,-60,20],[-225,-100,20],[-225,-115,20],[-225,-142,14],[-221,-170,11],[-205,-196,7.5],[-178,-212,4.5],[-145,-210,2],[-115,-190,0.3],[-90,-163,0]]},
 ];
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
@@ -4051,7 +4051,7 @@ function buildWasherStage(def) {
     o.material = /Wm|Tub|Ledge|Ramp|Board|Hose|Basket|Walls|Console|Rim/.test(o.name) ? bakedD : baked;
   });
   const rng = (k, d) => ex[k] || d;
-  const BD = rng('board', [537, 614]), SPR = rng('spiral', [199, 536]), HS = rng('hose', [1026, 1136]), IT = rng('intub', [720, 1025]), TOP = rng('top', [628, 719]);
+  const BD = rng('board', [537, 614]), SPR = rng('spiral', [199, 536]), HS = rng('hose', [1026, 1136]), IT = rng('intub', [720, 1025]), TOP = rng('top', [628, 719]), PO = rng('pole', [0, -1]), TW = rng('towel', [0, -1]);
   // ---- 落ちる所 ----
   { const surf = (x, z, y, i) => {
       if (i >= TOP[0] - 2 && i <= TOP[1] + 2) { if (z > wm[3] - 9) return 2; if (x < wm[0] + 9) return 2; const r = Math.hypot(x - tub[0], z - tub[1]); return x > wm[0] && x < wm[1] && z > wm[2] && z < wm[3] && r > tub[2] + .5 ? 1 : 0; }
@@ -4062,6 +4062,8 @@ function buildWasherStage(def) {
     for (let i = SPR[0]; i <= SPR[1]; i++) if (P[i].y > 2.5) { FALLM[i] |= 1; FALLW[i] = .5; }                 // らせんの外側（柵なし）
     for (let i = BD[0]; i <= BD[1]; i++) { FALLM[i] |= 3; FALLW[i] = 1.5; }                                      // アイロン台は両側
     for (let i = IT[0]; i <= IT[1]; i++) if (P[i].y > 22) { FALLM[i] |= 2 | 8; FALLW[i] = .4; }                // 洗濯槽の中のらせん：内側は水へ
+    for (let i = PO[0]; i <= PO[1]; i++) { FALLM[i] |= 3; FALLW[i] = .4; }                                      // 物干し竿は両側
+    for (let i = TW[0]; i <= TW[1]; i++) if (P[i].y > 2.5) { FALLM[i] |= 3; FALLW[i] = 1.6; }                 // たたんだタオルの山
   }
   // ---- 道 ----
   const L = ex.roadlight || [], C = 9;
@@ -4078,10 +4080,13 @@ function buildWasherStage(def) {
     board: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7ab0e0'; g.fillRect(0, 0, w, h); for (let k = 0; k < 40; k++) { const x = Math.random() * w, y = Math.random() * h; g.fillStyle = ['#ffffff', '#f8d0e0', '#fff0a0'][k % 3]; for (let q = 0; q < 5; q++) { g.beginPath(); g.arc(x + Math.cos(q * 1.26) * 7, y + Math.sin(q * 1.26) * 7, 5, 0, 6.3); g.fill(); } g.fillStyle = '#f0c040'; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill(); } g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); }, true),
     top: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#dfe2e6', 8, 1200); g.fillStyle = '#8a9098'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); g.fillStyle = '#5ab0f0'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 30); }, true),
     steel: canvasTex(128, 128, (g, w, h) => { noise(g, w, h, '#b8bec4', 16, 2000); g.fillStyle = '#6a7078'; for (let y = 8; y < h; y += 16) for (let x = 16; x < w - 8; x += 16) { g.beginPath(); g.arc(x + (y % 32 ? 8 : 0), y, 3, 0, 6.3); g.fill(); } g.fillStyle = '#f0c020'; g.fillRect(0, 0, 6, h); g.fillRect(w - 6, 0, 6, h); }, true),
+    pole: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#d4dae0', 10, 1600); for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * .12) + ')'; g.fillRect(x, 0, 2, h); } g.fillStyle = '#3a7ad8'; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h); g.fillStyle = 'rgba(58,122,216,.5)'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 2, y, 4, 30); }, true),
+    towel: canvasTex(128, 256, (g, w, h) => { const cs = ['#f0a0b0', '#f4d870', '#f8f8f4', '#90c890', '#8ab8e8']; for (let k = 0; k < 4; k++) { g.fillStyle = cs[k]; g.fillRect(0, k * 64, w, 64); } for (let q = 0; q < 4000; q++) { g.fillStyle = 'rgba(' + (Math.random() < .5 ? '255,255,255' : '0,0,0') + ',.08)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); }, true),
     hose: canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#c8ced8'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = '#a8b0bc'; g.fillRect(0, y, w, 3); } }, true)};
   const M = k => new T.MeshBasicMaterial({map: tex[k], vertexColors: true, side: T.DoubleSide});
   const gp = (ex.gaps || [[0, -1]])[0];
-  const kindOf = i => (i >= gp[0] && i <= gp[1]) ? 'gap' : (i >= BD[0] && i <= BD[1]) ? 'board' : (i >= SPR[0] && i <= SPR[1]) ? 'plastic' : (i >= TOP[0] && i <= TOP[1] + 6) ? 'top' : (i >= IT[0] && i <= IT[1]) ? 'steel' : (i >= HS[0] && i <= HS[1]) ? 'hose' : 'tape';
+  const GPS = ex.gaps || [[0, -1]];
+  const kindOf = i => GPS.some(g => i >= g[0] && i <= g[1]) ? 'gap' : (i >= BD[0] && i <= BD[1]) ? 'board' : (i >= SPR[0] && i <= SPR[1]) ? 'plastic' : (i >= TOP[0] && i <= TOP[1] + 6) ? 'top' : (i >= IT[0] && i <= IT[1]) ? 'steel' : (i >= HS[0] && i <= HS[1]) ? 'hose' : (i >= PO[0] && i <= PO[1] + 1) ? 'pole' : (i >= TW[0] - 1 && i <= TW[1]) ? 'towel' : 'tape';
   { let a = 0, pk = kindOf(0); for (let i = 1; i <= N; i++) { const k = i === N ? '#' : kindOf(i); if (k !== pk) { if (pk !== 'gap') strip(a, i, M(pk), pk === 'hose' ? 6 : pk === 'steel' ? 8 : 16); a = i; pk = k; } } }
   const std = (color, o) => new T.MeshLambertMaterial(Object.assign({color}, o || {}));
   // ---- 回転羽根（パルセーター）と水 ----
@@ -4109,7 +4114,38 @@ function buildWasherStage(def) {
   const awaM = new T.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: .72});
   for (let k = 0; k < 4; k++) { const g = new T.Group(); for (let q = 0; q < 5; q++) { const s = new T.Mesh(new T.SphereGeometry(1.2 + Math.random() * 1.2, 12, 8), awaM); s.position.set((Math.random() - .5) * 3, 1.4 + Math.random() * 2, (Math.random() - .5) * 3); g.add(s); }
     world.add(g); SNOWOBS.push({kind: 'awa', flow: true, noroll: true, u: nb * (k + .5) / 4, sp: 6, i: IT[0], lat: [3, -3, 0, 4][k], r: 2.6, m: g, y0: 0}); }
-  WASH = {IT, puls, water, wtex, disp, dcv, dtx, ph: 0, mode: 0, sec: -1, ang: 0, tub, wm, bk};
+  // ---- 物干し竿：洗濯ばさみ（じゃまもの）・干してある洗濯物・扇風機 ----
+  const fan = ex.fan || [-300, 0, 20], cloth = [], poleSet = new Set();
+  if (PO[1] > PO[0]) {
+    for (let i = PO[0]; i <= PO[1]; i++) poleSet.add(i);
+    const pinC = [0xf05a8a, 0x3ab0f0, 0xf8c030, 0x50c070];
+    [.22, .42, .62, .82].forEach((f, k) => { const i = Math.round(PO[0] + (PO[1] - PO[0]) * f), lat = (k % 2 ? 1 : -1) * 4.2, g = new T.Group(), m = std(pinC[k]);
+      for (const sx of [-.9, .9]) { const j = new T.Mesh(new T.BoxGeometry(1.4, 6, 2.6), m); j.position.set(sx, 3, 0); j.rotation.z = -sx * .12; g.add(j); }
+      const sp = new T.Mesh(new T.TorusGeometry(1.1, .35, 8, 16), std(0xc8ccd2)); sp.position.y = 3.4; sp.rotation.y = Math.PI / 2; g.add(sp);
+      g.position.copy(P[i]).addScaledVector(SIDE[i], lat); g.rotation.y = hdg(i); world.add(g); SNOWOBS.push({kind: 'pin', i, lat, r: 1.9, m: g, y0: 0}); });
+    const shirt = (col, stripe) => canvasTex(128, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = col; g.beginPath(); g.moveTo(34, 6); g.lineTo(52, 6); g.quadraticCurveTo(64, 22, 76, 6); g.lineTo(94, 6); g.lineTo(124, 34); g.lineTo(108, 52); g.lineTo(98, 44); g.lineTo(98, 156); g.lineTo(30, 156); g.lineTo(30, 44); g.lineTo(20, 52); g.lineTo(4, 34); g.closePath(); g.fill();
+      if (stripe) { g.save(); g.clip(); g.fillStyle = stripe; for (let y = 14; y < h; y += 22) g.fillRect(0, y, w, 8); g.restore(); } });
+    const towelT = (a, b) => canvasTex(128, 160, (g, w, h) => { g.fillStyle = a; g.fillRect(6, 0, w - 12, h); g.fillStyle = b; g.fillRect(6, 18, w - 12, 10); g.fillRect(6, h - 28, w - 12, 10); for (let q = 0; q < 900; q++) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(6 + Math.random() * (w - 12), Math.random() * h, 2, 2); } });
+    const sockT = col => canvasTex(128, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = col; for (const x0 of [14, 70]) { g.fillRect(x0, 0, 34, 110); g.beginPath(); g.ellipse(x0 + 30, 122, 30, 20, 0, 0, 6.3); g.fill(); } g.fillStyle = '#ffffff'; g.fillRect(14, 0, 34, 14); g.fillRect(70, 0, 34, 14); });
+    const TX = [shirt('#f4f4f0', '#3a6ad0'), towelT('#f0a0b0', '#ffffff'), shirt('#f6c040'), sockT('#e85a5a'), towelT('#8ab8e8', '#f4f4f0'), shirt('#90c890', '#ffffff'), towelT('#f4d870', '#f08040'), sockT('#3a3a44')];
+    let k = 0;
+    for (let i = PO[0] + 6; i < PO[1] - 4; i += 7, k++) { const sg = k % 2 ? 1 : -1, tx = TX[k % TX.length], sz = k % 4 === 3 ? 7 : 11;
+      const g = new T.Group(); g.position.copy(P[i]).addScaledVector(SIDE[i], sg * (HALF + .7)); g.position.y = P[i].y - 1.5; g.rotation.order = 'YXZ'; g.rotation.y = hdg(i) + Math.PI / 2;
+      const pl = new T.Mesh(new T.PlaneGeometry(sz, sz * 1.25), new T.MeshBasicMaterial({map: tx, transparent: true, alphaTest: .4, side: T.DoubleSide})); pl.position.y = -sz * .62; g.add(pl);
+      const pin = new T.Mesh(new T.BoxGeometry(.8, 2.4, 1.2), std([0xf05a8a, 0x3ab0f0, 0xf8c030][k % 3])); pin.position.set(-sz * .3, .2, 0); g.add(pin); const pin2 = pin.clone(); pin2.position.x = sz * .3; g.add(pin2);
+      world.add(g); cloth.push({g, sg, ph: Math.random() * 6}); }
+    const sign = (i, txt) => { const t = textPlane(txt, '#f0c020', '#1a1a1a', 30, 6); t.material.side = T.DoubleSide; t.position.copy(P[i]).addScaledVector(SIDE[i], HALF + 4); t.position.y += 8; t.rotation.y = hdg(i); world.add(t); };
+    sign(Math.max(0, PO[0] - 30), '⚠ 扇風機の風に注意'); if (GPS[1]) sign(Math.max(0, GPS[1][0] - 40), '⚠ 竿の先からジャンプ');
+  }
+  const fanG = new T.Group(); fanG.position.set(fan[0], fan[2], fan[1]); world.add(fanG);
+  { const wM = std(0xf4f6f8), bM = std(0x8ac8f0, {transparent: true, opacity: .85}), body = new T.Mesh(new T.SphereGeometry(5, 16, 12), wM); body.scale.set(1.4, 1, 1); body.position.x = -5; fanG.add(body);
+    const cage = new T.Mesh(new T.TorusGeometry(15, .6, 8, 48), wM); cage.rotation.y = Math.PI / 2; fanG.add(cage); const cage2 = cage.clone(); cage2.position.x = 3; fanG.add(cage2);
+    for (let q = 0; q < 12; q++) { const r = new T.Mesh(new T.BoxGeometry(3, .25, .25), wM); const a = q * Math.PI / 6; r.position.set(1.5, Math.sin(a) * 15, Math.cos(a) * 15); fanG.add(r); }
+    const hub = new T.Mesh(new T.CylinderGeometry(2.2, 2.2, 2, 16), std(0x3a7ad8)); hub.rotation.z = Math.PI / 2; hub.position.x = 2; fanG.add(hub);
+    const blades = new T.Group(); blades.position.x = 1.2; fanG.add(blades);
+    for (let q = 0; q < 5; q++) { const b = new T.Mesh(new T.SphereGeometry(6, 12, 8), bM); b.scale.set(.15, 1.1, .55); b.position.set(0, Math.cos(q * 1.2566) * 7.5, Math.sin(q * 1.2566) * 7.5); b.rotation.x = -q * 1.2566; blades.add(b); }
+    fanG.userData.blades = blades; }
+  WASH = {IT, puls, water, wtex, disp, dcv, dtx, ph: 0, mode: 0, sec: -1, ang: 0, tub, wm, bk, fan, fanG, cloth, poleSet, fph: 0, fon: false, fwarn: false};
 }
 function updateWasher(dt) {
   const W = WASH; if (!W) return;
@@ -4123,6 +4159,16 @@ function updateWasher(dt) {
   for (const o of SNOWOBS) { if (!o.flow) continue; const r = W.IT, nb = (r[1] - r[0]) * SEG;
     o.u += o.sp * (W.mode === 1 ? 2.2 : W.mode === 2 ? .3 : 1) * dt; if (o.u > nb - 2) o.u -= nb - 2;
     o.i = r[0] + Math.min(r[1] - r[0], Math.floor(o.u / SEG)); const p = P[o.i]; o.m.position.copy(p).addScaledVector(SIDE[o.i], o.lat); o.m.position.y = p.y + .05 + o.y0 + (o.kind === 'awa' ? Math.sin(performance.now() / 400 + o.lat) * .6 : 0); o.m.rotation.y = hdg(o.i) + (o.kind === 'sock' ? performance.now() / 700 : 0); }
+  // 扇風機：9秒ごとに2.5秒の突風。物干し竿の上の車を東（+x）へ押す
+  W.fph += dt; const fp = W.fph % 9, was = W.fon; W.fon = fp > 6.5; const warn = fp > 5.3 && fp <= 6.5;
+  const nearPole = player && W.poleSet.has(player.idx);
+  if (warn && !W.fwarn && nearPole) { toast('🌀 扇風機の風が来る！'); audio.beep(220, .4, 'sawtooth', .05); } W.fwarn = warn;
+  W.fanG.userData.blades.rotation.x += dt * (W.fon ? 30 : warn ? 14 : 5);
+  if (W.fon) { const F = W.fan;
+    for (let q = 0; q < 4; q++) smoke.emit(F[0] + 16, F[2] + (Math.random() - .5) * 24, F[1] + (Math.random() - .5) * 120, 60 + Math.random() * 20, (Math.random() - .5) * 2, (Math.random() - .5) * 6, .9, .92, .96, 1);
+    for (const c of cars) if (W.poleSet.has(c.idx) && !c.fall && !c.air) { const k = .45 + .55 * Math.max(0, 1 - Math.abs(c.pos.z - F[1]) / 120); c.pos.x += 5.2 * k * dt; if (c === player && !was) { toast('🌀 扇風機の風に飛ばされる！'); shake = .15; } } }
+  const tt = performance.now() / 1000;
+  for (const o of W.cloth) o.g.rotation.x = W.fon ? .55 + Math.sin(tt * 9 + o.ph) * .18 : Math.sin(tt * 1.6 + o.ph) * .12 + (warn ? .15 : 0);
 }
 // ================= 🍿 電子レンジ（Blender：キッチンのカウンター・レンジの中の回転皿・ワゴン・おたまの橋） =================
 var MWAVE = null;
@@ -4624,6 +4670,7 @@ function snowObsHit(c) {   // 車とじゃまものの当たり判定
     else if (o.kind === 'sara') { c.v *= .7; c.spin = Math.max(c.spin, .35); if (c === player) { toast('🍣 お皿にぶつかった！'); shake = .25; audio.beep(1100, .08, 'triangle', .1); } }
     else if (o.kind === 'egg') { c.v *= .6; c.spin = Math.max(c.spin, .5); if (c === player) { toast('🥚 たまごにぶつかった！'); shake = .25; audio.beep(500, .1, 'triangle', .1); } }
     else if (o.kind === 'soy' || o.kind === 'salt') { c.v *= .55; c.bounce = .25; c.spin = Math.max(c.spin, .45); o.wob = .6; if (c === player) { toast(o.kind === 'soy' ? '🍶 しょうゆ差しにぶつかった！' : '🧂 塩の容器にぶつかった！'); shake = .3; audio.beep(220, .15, 'square', .1); } }
+    else if (o.kind === 'pin') { c.v *= .55; c.bounce = .25; c.spin = Math.max(c.spin, .45); o.wob = .6; if (c === player) { toast('🧷 洗濯ばさみにぶつかった！'); shake = .3; audio.beep(260, .15, 'square', .1); } }
     else if (o.kind === 'sock') { c.v *= .7; c.spin = Math.max(c.spin, .35); if (c === player) { toast('🧦 靴下がタイヤにからまった！'); shake = .2; audio.beep(400, .1, 'triangle', .1); } }
     else if (o.kind === 'awa') { c.v *= .82; c.spin = Math.max(c.spin, .2); if (c === player) { toast('🫧 泡で前が見えない！'); audio.beep(1200, .06, 'sine', .08); } }
     else if (o.kind === 'popcorn') { c.v *= .72; c.spin = Math.max(c.spin, .3); c.bounce = .25; if (c === player) { toast('🍿 ポップコーンにぶつかった！'); shake = .2; audio.beep(900, .06, 'square', .1); } }
@@ -6133,7 +6180,10 @@ function physics(c, inp, dt) {
     if (COAST && COAST.ramp > .12 && COAST.DB && Math.abs(c.idx - (COAST.DB[0] + COAST.DB[1]) / 2) <= 1.5 && !c.remote) { startFall(c, 'water'); return; }   // 上がった跳ね橋のすき間から海へ
     const vyG = (gy - c.pos.y) / Math.max(dt, 1e-3);
     if (vyG < c.vy - 7 && c.v > 12 && !c.onSC && (RAMP[c.idx] > 0 || RAMP[(c.idx + N - 2) % N] > 0)) {
-      c.air = true; c.vy = Math.max(c.vy, 0) * 1.2 + c.v * .22; c.pos.y += c.vy * dt;
+      c.air = true; c.vy = Math.max(c.vy, 0) * 1.2 + c.v * .22;
+      if (COURSE.jumpAssist && c.v > 13) { let g0 = -1, g1 = -1; for (let k = 1; k < 40; k++) { const q = (c.idx + k) % N; if (FALLM[q] & 4) { if (g0 < 0) g0 = k; g1 = k; } else if (g0 >= 0) break; if (g0 < 0 && k > 6) break; }   // すき間の向こうまで届くように
+        if (g0 > 0) { const land = (c.idx + g1 + 2) % N, t = ((g1 + 2) * SEG + 2) / c.v, need = (P[land].y - c.pos.y + 14 * t * t) / t; c.vy = Math.max(c.vy, Math.min(need, 26)); } }
+      c.pos.y += c.vy * dt;
       if (c === player) toast('ジャンプ！');
     } else { c.vy += (vyG - c.vy) * Math.min(1, dt * 12); c.pos.y = gy; }
   }
