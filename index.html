@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月7日 19:55（Ver.138） -->
+<!-- MINI・グランプリ 更新：2026年12月7日 21:15（Ver.139） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 19:55（Ver.138）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 21:15（Ver.139）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -7674,7 +7674,7 @@ function opTick(dt) {
   if (!OP.on) return false;
   if (!OP.go) {   // 曲が鳴り始めてからアニメを動かす（曲がない・鳴らない時は待たない）
     OP.w += dt; const a = BGM.el;
-    if (!audio.on || BGM.ok === false || BGM.cur !== 'opening' || OP.w > 2.5 || (a && !a.paused && a.currentTime > .02)) OP.go = true; else dt = 0;
+    if (!audio.on || BGM.ok === false || BGM.cur !== 'opening' || OP.w > 1.2 || (a && !a.paused && a.currentTime > .02)) OP.go = true; else dt = 0;
   }
   const t = OP.t += dt, c = player;
   // 速さ：最初は 30→36m/s、7.6秒からブレーキで止まる
@@ -7704,6 +7704,7 @@ function opTick(dt) {
   if (cap) cap.textContent = t < 2.7 ? '' : t < 5.2 ? myCar.name : '';
   if (shake > 0) { cp.x += (Math.random() - .5) * shake; cp.y += (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 1.5); }
   cp.y = Math.max(cp.y, terrainH(cp.x, cp.z) + .3);
+  { const asp = camera.aspect || 1.78; if (asp < 1.78) camera.fov = Math.min(100, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * 1.78 / asp) * 180 / Math.PI); }   // 縦長の画面では横の見える幅を横画面と同じにする（車が見切れない）
   camera.lookAt(at); camera.updateProjectionMatrix();
   camPos.copy(cp); camLook.copy(at);
   sun.position.copy(c.pos).addScaledVector(SUN_DIR, 80); sun.target.position.copy(c.pos);
