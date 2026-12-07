@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月7日 0:40（Ver.137） -->
+<!-- MINI・グランプリ 更新：2026年12月7日 19:55（Ver.138） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 0:40（Ver.137）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 19:55（Ver.138）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1950,6 +1950,7 @@ const audio = {
     const thr = E.thr += ((thrIn ? 1 : 0) - E.thr) * Math.min(1, dt * 9);
     const set = (p, val, tc) => p.setTargetAtTime(val, t, tc || .04);
     if (!live || P_.bike) {
+      if (this.gain && !OP.on) set(this.gain.gain, 0, .08);
       set(E.out.gain, 0, .08); set(E.tg.gain, 0, .1); set(E.mg.gain, 0, .1); set(E.rg.gain, 0, .1);
       set(E.wg.gain, live && P_.bike ? Math.min(.05, v * .0016) : 0, .1); set(E.wb.frequency, 300 + v * 25);
       return;
@@ -7607,7 +7608,7 @@ function bgmWant() {
 }
 function bgmTick() {
   if (BGM.ok === false) return;
-  if (!BGM.el) { const a = new Audio(); a.preload = 'auto'; BGM.el = a;
+  if (!BGM.el) { const a = BGM.pre || new Audio(); a.preload = 'auto'; BGM.el = a;   // オープニング曲を先読みした Audio をそのまま使う（タップしてすぐ鳴る）
     a.addEventListener('error', () => { const c = BGM.cur; if (!c) return; if (!BGM.ok && ++BGM.bi < BGM.bases.length) { BGM.cur = null; bgmPlay(c); return; } if (!BGM.ok) { BGM.ok = false; return; } BGM.miss[c] = 1; BGM.cur = null; });
     a.addEventListener('playing', () => { BGM.ok = true; }); }
   let w = audio.on ? bgmWant() : null; if (w && BGM.miss[w]) w = BGM.FB[w] || null;
@@ -7623,7 +7624,8 @@ function bgmTick() {
 function bgmPlay(name) {
   const a = BGM.el; BGM.cur = name;
   if (!name) { try { a.pause(); } catch (e) {} return; }
-  a.loop = !BGM.ONCE[name]; a.src = BGM.bases[BGM.bi] + name + '.mp3'; a.volume = BGM.g ? 1 : 0; BGM.v = 0; if (BGM.g) BGM.g.gain.value = 0; a.currentTime = 0;
+  const url = BGM.bases[BGM.bi] + name + '.mp3'; a.loop = !BGM.ONCE[name]; if (a.src.indexOf(encodeURI(url)) < 0) a.src = url;
+  BGM.v = name === 'opening' ? BGM.vol : 0; a.volume = BGM.g ? 1 : BGM.v; if (BGM.g) BGM.g.gain.value = BGM.v; try { a.currentTime = 0; } catch (e) {}   // オープニングはフェードインせず頭から
   const p = a.play(); if (p && p.catch) p.catch(() => { if (BGM.wait) return; BGM.wait = true; const go = () => { BGM.wait = false; removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); if (BGM.cur) a.play().catch(() => {}); }; addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); });   // 自動再生が止められたら、次のタップでやり直す
 }
 const OP = {on: false, t: 0, s: 0, v: 0, i0: 0, k1: 0, done: false, logo: false, end: 11.6};
@@ -7635,7 +7637,7 @@ function opSplash(ready) {
     el = document.createElement('div'); el.id = 'opSplash';
     el.innerHTML = '<div class="opl">' + logoSVG('s') + '</div><p id="opTap">読み込み中…</p>';
     document.body.appendChild(el);
-    try { const pre = new Audio(); pre.preload = 'auto'; pre.src = BGM.bases[location.protocol === 'file:' ? 1 : 0] + 'opening.mp3'; BGM.pre = pre; pre.load(); } catch (e) {}   // 曲を先に読みこんでおく
+    try { BGM.bi = location.protocol === 'file:' ? 1 : 0; const pre = new Audio(); pre.preload = 'auto'; pre.src = BGM.bases[BGM.bi] + 'opening.mp3'; BGM.pre = pre; pre.load(); } catch (e) {}   // 曲を先に読みこんでおく
     el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); try { bgmTick(); } catch (e2) {} });   // タップの中で曲を鳴らし始める（iPhoneはタップの外だと鳴らない）
   }
   if (ready) { el.classList.add('ready'); $('opTap').textContent = 'タップしてスタート'; }
@@ -7645,9 +7647,11 @@ function opStart() {
   if (!player || !P.length) { OP.done = true; return; }
   // いちばんまっすぐな 330m を探して、そこを走る
   const L = Math.round(330 / SEG); let best = 0, bc = 1e9;
-  for (let i = 0; i < N; i += 8) { let c = 0; for (let j = 0; j < L; j += 6) c += CURV[(i + j) % N]; if (c < bc) { bc = c; best = i; } }
-  Object.assign(OP, {on: true, t: 0, s: best, v: 30, i0: best, k1: (best + Math.round(62 / SEG)) % N, logo: false});
+  for (let i = 0; i < N; i += 8) { let c = 0; for (let j = 0; j < L; j += 6) c += CURV[(i + j) % N]; for (let j = -10; j < L + 20; j++) { const k = (i + j + N) % N; if (RAMP[k] > 0 || (FALLM[k] & 4)) { c += 1e6; break; } } if (c < bc) { bc = c; best = i; } }   // ジャンプ台・すき間のある所は走らない
+  Object.assign(OP, {on: true, t: 0, s: best, v: 30, i0: best, k1: (best + Math.round(62 / SEG)) % N, logo: false, go: false, w: 0});
   for (const c of cars) if (c !== player) c.g.visible = false;
+  for (const o of SNOWOBS) if (o.m) { o.m.userData.opVis = o.m.visible; o.m.visible = false; }   // デモ走行では道のじゃまもの・一般車を消す（すり抜けて見えるため）
+  for (const t of TRAFFIC || []) if (t.g) t.g.visible = false;
   document.body.classList.add('opOn');
   let ov = $('opOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'opOv'; ov.innerHTML = '<i class="bar t"></i><i class="bar b"></i><div class="flash"></div><div class="opl big">' + logoSVG('o') + '</div><div class="cap"></div><button id="opSkip">スキップ ▶</button>'; document.body.appendChild(ov);
@@ -7659,12 +7663,19 @@ function opEnd() {
   if (!OP.on) return;
   OP.on = false; OP.done = true;
   for (const c of cars) c.g.visible = true;
+  for (const o of SNOWOBS) if (o.m && o.m.userData.opVis !== undefined) { o.m.visible = o.m.userData.opVis; delete o.m.userData.opVis; }
+  for (const t of TRAFFIC || []) if (t.g) t.g.visible = true;
+  if (audio.ctx && audio.gain) { const tt = audio.ctx.currentTime; audio.gain.gain.cancelScheduledValues(tt); audio.gain.gain.setTargetAtTime(0, tt, .1); }   // オープニングのエンジン音を止める
   placeGrid(); cars.forEach(c => syncCar(c, 0)); titleT = 0;
   const ov = $('opOv'); if (ov) { ov.className = 'out'; setTimeout(() => { if (!OP.on) ov.className = ''; }, 900); }
   document.body.classList.remove('opOn');
 }
 function opTick(dt) {
   if (!OP.on) return false;
+  if (!OP.go) {   // 曲が鳴り始めてからアニメを動かす（曲がない・鳴らない時は待たない）
+    OP.w += dt; const a = BGM.el;
+    if (!audio.on || BGM.ok === false || BGM.cur !== 'opening' || OP.w > 2.5 || (a && !a.paused && a.currentTime > .02)) OP.go = true; else dt = 0;
+  }
   const t = OP.t += dt, c = player;
   // 速さ：最初は 30→36m/s、7.6秒からブレーキで止まる
   OP.v = t < 7.6 ? 30 + Math.min(6, t * 1.2) : Math.max(0, 36 * (1 - (t - 7.6) / 1.5));
