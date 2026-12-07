@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月7日 21:44（Ver.141） -->
+<!-- MINI・グランプリ 更新：2026年12月8日 0:52（Ver.142） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月7日 21:44（Ver.141）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月8日 0:52（Ver.142）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -3018,7 +3018,11 @@ function textPlane(txt, bg, fg, w, h, font) {
   x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.font = (font || '900 ') + Math.round(cv.height * .62) + 'px "Hiragino Sans","Noto Sans JP",sans-serif'; x.fillText(txt, cv.width / 2, cv.height / 2 + 2, cv.width - 16);
   const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding;
-  return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: t, side: T.DoubleSide}));
+  // 裏から見ても文字が反転しないよう、裏には向きを反対にした板を重ねる（side を FrontSide にした看板は裏の板を出さない）
+  const g = new T.PlaneGeometry(w, h), m = new T.MeshBasicMaterial({map: t}), mesh = new T.Mesh(g, m), back = new T.Mesh(g, new T.MeshBasicMaterial({map: t}));
+  back.rotation.y = Math.PI; back.position.z = -.01; mesh.add(back);
+  Object.defineProperty(m, 'side', {get: () => T.FrontSide, set: v => { back.visible = v !== T.FrontSide; }, configurable: true});
+  return mesh;
 }
 const townZone = i => { const f = i / N, z = COURSE.zones || [.3, .62]; return f < z[0] ? 'shop' : f < z[1] ? 'house' : 'road'; };
 function townAt(i, sd, off, y) { return P[i].clone().addScaledVector(SIDE[i], sd * off).setY((P[i].y || 0) + (y || 0)); }
@@ -4183,6 +4187,7 @@ function buildMicrowaveStage(def) {
     if (!o.isMesh) return;
     const nm = (o.material && o.material.name) || '';
     o.castShadow = false; o.receiveShadow = false;
+    if (/^MwDoor/.test(o.name) || /^MwDoor/.test(o.parent && o.parent.name || '')) { o.visible = false; return; }   // ドアはらせんの道にかかっていたので外して奥の壁に立てかける
     if (/^(TtPlate|Mug)/.test(o.name)) toSpin.push(o);
     if (nm === 'Glass') { o.material = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1.05, 1.15, 1.2), transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false}); o.renderOrder = 1; return; }
     if (nm === 'DoorGlass') { o.material = new T.MeshBasicMaterial({color: 0x1c2428, transparent: true, opacity: .75, side: T.DoubleSide}); return; }
@@ -4190,6 +4195,11 @@ function buildMicrowaveStage(def) {
     if (o.name === 'Wagon_1' || o.name === 'Ladle' || o.name === 'LadleBowl') { o.geometry.computeVertexNormals(); o.material = new T.MeshLambertMaterial({color: 0xc4ccd4, emissive: 0x3a4048, side: T.DoubleSide}); return; }
     o.material = /MwBody|MwInner|Walls|Cabinets|Backsplash|Wagon|Ladle|Fridge|MwDoor|Kettle|RiceCooker/.test(o.name) ? bakedD : baked;
   });
+  { const d = new T.Group(), wM = new T.MeshLambertMaterial({color: 0xf4f4f2}), gM = new T.MeshLambertMaterial({color: 0x30383c});
+    const p = new T.Mesh(new T.BoxGeometry(120, 30, 2.4), wM); p.position.set(60, 15, 0); d.add(p);
+    const gl = new T.Mesh(new T.BoxGeometry(90, 14, .4), gM); gl.position.set(62, 15, -1.4); d.add(gl);
+    for (let k = 0; k < 30; k++) for (let j = 0; j < 4; j++) { const q = new T.Mesh(new T.BoxGeometry(1, 1, .2), new T.MeshBasicMaterial({color: 0x5a6468})); q.position.set(20 + k * 2.9, 9.5 + j * 3.6, -1.7); d.add(q); }
+    d.position.set(-10, 0, 116); d.rotation.x = .1; world.add(d); }
   for (const o of toSpin) { o.updateMatrixWorld(true); const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.translate(-tt[0], 0, -tt[1]); const m = new T.Mesh(g, o.material); m.renderOrder = o.renderOrder; spin.add(m); o.visible = false; }
   // 回転皿の上の区間（レンジの中で皿から6m以内）
   const onTT = new Uint8Array(N); let t0 = -1, t1 = -1;
@@ -4221,16 +4231,16 @@ function buildMicrowaveStage(def) {
   // カウンターの上はマスキングテープの道（黄色いふち）、ワゴンとおたまはステンレス、回転皿の上はふちの線だけ
   const tape = canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#6a6e74', 14, 2400); g.fillStyle = '#f2c83a'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(12, 0, 2, h); g.fillRect(w - 14, 0, 2, h);
     g.fillStyle = '#f4f4f0'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 34); }, true);
-  const steel = canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#a8b0b8', 18, 3000); for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * .08) + ')'; g.fillRect(0, y, w, 1); } g.fillStyle = '#e04030'; g.fillRect(4, 0, 6, h); g.fillRect(w - 10, 0, 6, h); }, true);
+  const steel = canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#868e98', 18, 3000); for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * .08) + ')'; g.fillRect(0, y, w, 1); } g.fillStyle = '#e04030'; g.fillRect(4, 0, 6, h); g.fillRect(w - 10, 0, 6, h); }, true);
   const edge = canvasTex(64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffffff'; for (let y = 0; y < h; y += 32) { g.fillRect(1, y, 5, 18); g.fillRect(w - 6, y, 5, 18); } g.fillStyle = '#ffb030'; g.fillRect(w / 2 - 2, 0, 4, h); }, true);
   const tapeM = new T.MeshBasicMaterial({map: tape, vertexColors: true, side: T.DoubleSide}), steelM = new T.MeshBasicMaterial({map: steel, vertexColors: true, side: T.DoubleSide});
   const GPS = ex.gaps || [[0, -1]], gp = GPS[GPS.length - 1], wg = ex.wagon || [212, 290, -108, 108, -4];
   const isSteel = i => P[i].y < -.6 || (P[i].x > 196 && P[i].x < wg[0] + 2);
   const mk = f => canvasTex(128, 256, f, true);
-  const T2 = {paper: mk((g, w, h) => { noise(g, w, h, '#f4f2ea', 6, 900); g.fillStyle = '#7ac0e8'; for (let y = 8; y < h; y += 32) for (let x = 20; x < w - 16; x += 30) { g.beginPath(); g.arc(x + (y % 64 ? 12 : 0), y, 4, 0, 6.3); g.fill(); } g.fillStyle = '#c8c4b8'; for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 2); g.fillStyle = '#5aa0d8'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); }),
+  const T2 = {paper: mk((g, w, h) => { noise(g, w, h, '#cfdce8', 6, 900); g.fillStyle = '#7ac0e8'; for (let y = 8; y < h; y += 32) for (let x = 20; x < w - 16; x += 30) { g.beginPath(); g.arc(x + (y % 64 ? 12 : 0), y, 4, 0, 6.3); g.fill(); } g.fillStyle = '#c8c4b8'; for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 2); g.fillStyle = '#1a6ad0'; g.fillRect(0, 0, 13, h); g.fillRect(w - 13, 0, 13, h); }),
     spat: mk((g, w, h) => { noise(g, w, h, '#d24a3c', 10, 1200); g.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 24; x < w - 20; x += 22) g.fillRect(x, 0, 8, h); g.fillStyle = '#f0d8a0'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); }),
-    roof: mk((g, w, h) => { noise(g, w, h, '#eceeee', 6, 900); g.fillStyle = '#2a8a3a'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); g.fillStyle = '#ffffff'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 34); }),
-    tray: mk((g, w, h) => { noise(g, w, h, '#b8bec6', 14, 2200); g.strokeStyle = 'rgba(80,86,96,.5)'; g.lineWidth = 2; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.fillStyle = '#f0c020'; g.fillRect(0, 0, 6, h); g.fillRect(w - 6, 0, 6, h); })};
+    roof: mk((g, w, h) => { noise(g, w, h, '#6e747c', 12, 2200); g.fillStyle = '#2aa83a'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h); g.fillStyle = '#ffffff'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 34); }),
+    tray: mk((g, w, h) => { noise(g, w, h, '#8e959e', 14, 2200); g.strokeStyle = 'rgba(80,86,96,.5)'; g.lineWidth = 2; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.fillStyle = '#f0c020'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h); })};
   const M2 = {}; for (const k in T2) M2[k] = new T.MeshBasicMaterial({map: T2[k], vertexColors: true, side: T.DoubleSide});
   const inR2 = (r, i) => r && i >= r[0] && i <= r[1];
   const kindOf = i => GPS.some(g => i >= g[0] && i <= g[1]) ? 'gap' : onTT[i] ? 'tt' : inR2(ex.spiral, i) ? 'paper' : inR2(ex.chop, i) ? 'spat' : inR2(ex.roof, i) ? 'roof' : inR2(ex.slide, i) ? 'tray' : isSteel(i) ? 'steel' : 'tape';
