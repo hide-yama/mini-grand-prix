@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月8日 0:52（Ver.142） -->
+<!-- MINI・グランプリ 更新：2026年12月8日 1:00（Ver.143） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,7 +319,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月8日 0:52（Ver.142）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月8日 1:00（Ver.143）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -4040,6 +4040,14 @@ function updateSushi(dt) {
 }
 // ================= 🧺 洗濯機（Blender：脱衣所の床・洗濯かごのらせん・アイロン台・洗濯機と洗濯槽・排水ホース） =================
 var WASH = null;
+// 見える柵：落ちない側（見えない壁で止まる所）に、やわらかいブロックの柵を立てて道をはっきりさせる
+function edgeFence(skip) { const ftex = canvasTex(256, 32, (g, w, h) => { const cs = ['#f05a5a', '#ffffff', '#3a8ad8', '#ffffff', '#f8c030', '#ffffff']; for (let k = 0; k < 6; k++) { g.fillStyle = cs[k]; g.fillRect(k * w / 6, 0, w / 6, h); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h - 4, w, 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, w, 3); }, true);
+    const fm = new T.MeshBasicMaterial({map: ftex, side: T.DoubleSide}), H = 1.6, OFF = HALF + .85;
+    for (const sg of [-1, 1]) { const bit = sg < 0 ? 1 : 2; let run = [];
+      const flush = () => { if (run.length > 2) { const pos = [], uv = [], idx = []; let d = 0;
+          run.forEach((i, r) => { const p = P[i], sd = SIDE[i]; if (r) d += P[i].distanceTo(P[run[r - 1]]); const x = p.x + sd.x * sg * OFF, z = p.z + sd.z * sg * OFF; pos.push(x, p.y, z, x, p.y + H, z); uv.push(d / 12, 0, d / 12, 1); if (r) { const a = (r - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } });
+          const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); world.add(new T.Mesh(g, fm)); } run = []; };
+      for (let i = 0; i <= N; i++) { const k = i % N; if (i < N && !(FALLM[k] & bit) && !skip(k)) run.push(k); else flush(); } } }
 function buildWasherStage(def) {
   const src = typeof XT !== 'undefined' && XT && XT.stg_washer; if (!src) { WASH = null; return; }
   const ex = src.userData || {}; STAGE.hf = ex.hf || null; STAGE.ex = ex; for (const [a, b] of ex.gaps || []) for (let i = a; i <= b; i++) FALLM[i] |= 4;
@@ -4080,9 +4088,9 @@ function buildWasherStage(def) {
     const m = new T.Mesh(g, mat); world.add(m); return m; };
   const tex = {
     tape: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#6a6e74', 14, 2400); g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h); for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 34); }, true),
-    plastic: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#e8ecf0', 8, 1200); g.fillStyle = '#4a90d8'; g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h); g.fillStyle = 'rgba(74,144,216,.35)'; for (let y = 0; y < h; y += 32) g.fillRect(20, y, w - 40, 3); }, true),
+    plastic: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#8f9aa6', 10, 1600); g.fillStyle = '#4a90d8'; g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h); g.fillStyle = 'rgba(74,144,216,.35)'; for (let y = 0; y < h; y += 32) g.fillRect(20, y, w - 40, 3); }, true),
     board: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7ab0e0'; g.fillRect(0, 0, w, h); for (let k = 0; k < 40; k++) { const x = Math.random() * w, y = Math.random() * h; g.fillStyle = ['#ffffff', '#f8d0e0', '#fff0a0'][k % 3]; for (let q = 0; q < 5; q++) { g.beginPath(); g.arc(x + Math.cos(q * 1.26) * 7, y + Math.sin(q * 1.26) * 7, 5, 0, 6.3); g.fill(); } g.fillStyle = '#f0c040'; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill(); } g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); }, true),
-    top: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#dfe2e6', 8, 1200); g.fillStyle = '#8a9098'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); g.fillStyle = '#5ab0f0'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 30); }, true),
+    top: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#7e858e', 10, 1600); g.fillStyle = '#8a9098'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); g.fillStyle = '#5ab0f0'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 3, y, 6, 30); }, true),
     steel: canvasTex(128, 128, (g, w, h) => { noise(g, w, h, '#b8bec4', 16, 2000); g.fillStyle = '#6a7078'; for (let y = 8; y < h; y += 16) for (let x = 16; x < w - 8; x += 16) { g.beginPath(); g.arc(x + (y % 32 ? 8 : 0), y, 3, 0, 6.3); g.fill(); } g.fillStyle = '#f0c020'; g.fillRect(0, 0, 6, h); g.fillRect(w - 6, 0, 6, h); }, true),
     pole: canvasTex(128, 256, (g, w, h) => { noise(g, w, h, '#d4dae0', 10, 1600); for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * .12) + ')'; g.fillRect(x, 0, 2, h); } g.fillStyle = '#3a7ad8'; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h); g.fillStyle = 'rgba(58,122,216,.5)'; for (let y = 0; y < h; y += 64) g.fillRect(w / 2 - 2, y, 4, 30); }, true),
     towel: canvasTex(128, 256, (g, w, h) => { const cs = ['#f0a0b0', '#f4d870', '#f8f8f4', '#90c890', '#8ab8e8']; for (let k = 0; k < 4; k++) { g.fillStyle = cs[k]; g.fillRect(0, k * 64, w, 64); } for (let q = 0; q < 4000; q++) { g.fillStyle = 'rgba(' + (Math.random() < .5 ? '255,255,255' : '0,0,0') + ',.08)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); }, true),
@@ -4093,6 +4101,7 @@ function buildWasherStage(def) {
   const kindOf = i => GPS.some(g => i >= g[0] && i <= g[1]) ? 'gap' : (i >= BD[0] && i <= BD[1]) ? 'board' : (i >= SPR[0] && i <= SPR[1]) ? 'plastic' : (i >= TOP[0] && i <= TOP[1] + 6) ? 'top' : (i >= IT[0] && i <= IT[1]) ? 'steel' : (i >= HS[0] && i <= HS[1]) ? 'hose' : (i >= PO[0] && i <= PO[1] + 1) ? 'pole' : (i >= TW[0] - 1 && i <= TW[1]) ? 'towel' : 'tape';
   { let a = 0, pk = kindOf(0); for (let i = 1; i <= N; i++) { const k = i === N ? '#' : kindOf(i); if (k !== pk) { if (pk !== 'gap') strip(a, i, M(pk), pk === 'hose' ? 6 : pk === 'steel' ? 8 : 16); a = i; pk = k; } } }
   const std = (color, o) => new T.MeshLambertMaterial(Object.assign({color}, o || {}));
+  edgeFence(i => GPS.some(g => i >= g[0] - 1 && i <= g[1] + 1) || (i >= HS[0] - 2 && i <= HS[1] + 2) || (i >= IT[0] && i <= IT[1]));   // 落ちない側（見えない壁）に見える柵
   // ---- 回転羽根（パルセーター）と水 ----
   const puls = new T.Group(); puls.position.set(tub[0], tub[3] + .1, tub[1]); world.add(puls);
   { const d = new T.Mesh(new T.CylinderGeometry(30, 32, 1.4, 48), std(0xe8eaee)); d.position.y = .7; puls.add(d);
@@ -4248,6 +4257,7 @@ function buildMicrowaveStage(def) {
       if (pk === 'tt') strip(a, i, new T.MeshBasicMaterial({map: edge, transparent: true, depthWrite: false, side: T.DoubleSide}), 12, .05).renderOrder = 2;
       else if (pk !== 'gap') strip(a, i, M2[pk] || (pk === 'steel' ? steelM : tapeM), pk === 'steel' ? 10 : 16);
       a = i; pk = k; } } }
+  edgeFence(i => GPS.some(g => i >= g[0] - 1 && i <= g[1] + 1) || inR2(ex.slide, i) || onTT[i]);   // 落ちない側（見えない壁）に見える柵
   // ---- レンジの表示窓（残り時間）と庫内のオレンジの光 ----
   const dcv = document.createElement('canvas'); dcv.width = 256; dcv.height = 96; const dtx = new T.CanvasTexture(dcv);
   const disp = new T.Mesh(new T.PlaneGeometry(21, 8), new T.MeshBasicMaterial({map: dtx})); disp.position.set(-26, Math.min(46, mw[4] - 6), mw[2] - 1.95); disp.rotation.y = Math.PI; world.add(disp);
