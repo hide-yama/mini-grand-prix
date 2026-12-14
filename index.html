@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月14日 22:00（Ver.146） -->
+<!-- MINI・グランプリ 更新：2026年12月14日 22:30（Ver.147） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -320,7 +320,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 22:00（Ver.146）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 22:30（Ver.147）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -4150,6 +4150,18 @@ function buildWasherStage(def) {
     if (nm === 'LidGlass') { o.material = new T.MeshBasicMaterial({color: 0x3a4652, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false}); return; }
     o.material = /Wm|Tub|Ledge|Ramp|Board|Hose|Basket|Walls|Console|Rim/.test(o.name) ? bakedD : baked;
   });
+  // 洗濯槽の出口：壁と本体の三角形を道の通り道だけ取りのぞいて、本当に穴をあける（隠し扉にしない）
+  { const IT2 = ex.intub || [720, 1025], e = IT2[1];
+    const inHole = (x, y, z) => { for (let i = e - 6; i <= Math.min(N - 1, e + 30); i++) { const p = P[i], dx = x - p.x, dz = z - p.z; const along = dx * TAN[i].x + dz * TAN[i].z; if (Math.abs(along) > SEG * 1.2) continue;
+        const lat = dx * SIDE[i].x + dz * SIDE[i].z; if (Math.abs(lat) < HALF + 1.2 && y > p.y - .6 && y < p.y + 7.5) return true; } return false; };
+    root.traverse(o => { if (!o.isMesh || !/^(TubWall|TubHoles|WmBody)$/.test(o.name)) return;
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), pos = g.attributes.position, keep = [], v = new T.Vector3(), c = new T.Vector3(); let cut = 0;
+      for (let t = 0; t < pos.count; t += 3) { c.set(0, 0, 0); for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, t + k).applyMatrix4(o.matrixWorld); c.add(v); } c.multiplyScalar(1 / 3);
+        if (inHole(c.x, c.y, c.z)) { cut++; continue; } keep.push(t); }
+      if (!cut) return;
+      const ng = new T.BufferGeometry(); for (const nmA in g.attributes) { const A = g.attributes[nmA], sz = A.itemSize, arr = new A.array.constructor(keep.length * 3 * sz);
+        keep.forEach((t, j) => { for (let k = 0; k < 3 * sz; k++) arr[j * 3 * sz + k] = A.array[t * sz + k]; }); ng.setAttribute(nmA, new T.BufferAttribute(arr, sz, A.normalized)); }
+      o.geometry = ng; }); }
   const rng = (k, d) => ex[k] || d;
   const BD = rng('board', [537, 614]), SPR = rng('spiral', [199, 536]), HS = rng('hose', [1026, 1136]), IT = rng('intub', [720, 1025]), TOP = rng('top', [628, 719]), PO = rng('pole', [0, -1]), TW = rng('towel', [0, -1]);
   // ---- 落ちる所 ----
@@ -4246,10 +4258,28 @@ function buildWasherStage(def) {
     const blades = new T.Group(); blades.position.x = 1.2; fanG.add(blades);
     for (let q = 0; q < 5; q++) { const b = new T.Mesh(new T.SphereGeometry(6, 12, 8), bM); b.scale.set(.15, 1.1, .55); b.position.set(0, Math.cos(q * 1.2566) * 7.5, Math.sin(q * 1.2566) * 7.5); b.rotation.x = -q * 1.2566; blades.add(b); }
     fanG.userData.blades = blades; }
-  WASH = {IT, puls, water, wtex, disp, dcv, dtx, ph: 0, mode: 0, sec: -1, ang: 0, tub, wm, bk, fan, fanG, cloth, poleSet, fph: 0, fon: false, fwarn: false};
+  // 洗濯槽の出口（排水口→ホース）を見てわかるように：光る黄色の門・看板・床の矢印・ホースの中の明かり
+  const exitM = (() => { const g = new T.Group(), e = IT[1], q = Math.max(IT[0], e - 2), p = P[q], h = hdg(q), Y = new T.MeshBasicMaterial({color: 0xffc020}), K = new T.MeshBasicMaterial({color: 0x202020});
+    g.position.copy(p); g.rotation.y = h; world.add(g);
+    for (const sd of [-1, 1]) { const post = new T.Mesh(new T.BoxGeometry(.9, 6.2, .9), Y); post.position.set(sd * (HALF + .4), 3.1, 0); g.add(post);
+      for (let k = 0; k < 4; k++) { const st = new T.Mesh(new T.BoxGeometry(.95, .5, .95), K); st.position.set(sd * (HALF + .4), .8 + k * 1.5, 0); st.rotation.z = .5; g.add(st); } }
+    const bar = new T.Mesh(new T.BoxGeometry(2 * HALF + 1.8, .9, .9), Y); bar.position.y = 6.2; g.add(bar);
+    const sg = textPlane('出口 ▶ 排水ホース', '#ffc020', '#1a1a1a', 11, 1.8); sg.material.side = T.FrontSide; sg.position.set(0, 7.8, .5); sg.rotation.y = 0; g.add(sg);
+    const sgB = sg.clone(); sgB.rotation.y = Math.PI; sgB.position.z = -.5; g.add(sgB);
+    const lamps = []; for (const x of [-HALF, -HALF / 2, 0, HALF / 2, HALF]) { const l = glowSprite(0xffd060, 2.6, .9); l.position.set(x, 6.2, .6); g.add(l); lamps.push(l); }
+    // 床の矢印（出口の60m手前から、点滅して流れる）
+    const arM = new T.MeshBasicMaterial({color: 0xffc020, transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4});
+    const shp = new T.Shape(); shp.moveTo(0, 2.2); shp.lineTo(3.2, -1); shp.lineTo(2, -1.9); shp.lineTo(0, .1); shp.lineTo(-2, -1.9); shp.lineTo(-3.2, -1); shp.closePath();
+    const arG = new T.ShapeGeometry(shp).rotateX(-Math.PI / 2); const arrows = [];
+    for (let d = 6; d <= 66; d += 8) { const i = Math.max(IT[0], e - Math.round(d / SEG)), m = new T.Mesh(arG, arM.clone()); m.position.copy(P[i]); m.position.y += .08; m.rotation.y = hdg(i); world.add(m); arrows.push({m, d}); }
+    // ホースの入り口から中を明るく
+    for (let k = 0; k < 8; k++) { const i = Math.min(N - 1, e + 2 + k * Math.round(5 / SEG)); for (const sd of [-1, 1]) { const l = glowSprite(0xfff0b0, 3, .8); l.position.copy(P[i]).addScaledVector(SIDE[i], sd * (HALF - .5)); l.position.y += 3; world.add(l); } }
+    return {lamps, arrows}; })();
+  WASH = {IT, puls, water, wtex, exitM, disp, dcv, dtx, ph: 0, mode: 0, sec: -1, ang: 0, tub, wm, bk, fan, fanG, cloth, poleSet, fph: 0, fon: false, fwarn: false};
 }
 function updateWasher(dt) {
   const W = WASH; if (!W) return;
+  { const tt = performance.now() / 1000; for (const o of W.exitM.arrows) o.m.material.opacity = .35 + .6 * Math.max(0, Math.sin(tt * 6 - o.d * .25)); for (const l of W.exitM.lamps) l.material.opacity = .6 + .4 * Math.sin(tt * 8); }
   const DUR = W.dur || [20, 7, 5], NAME = ['洗い', '脱水', '停止'];
   W.ph += dt; if (W.ph > DUR[W.mode]) { W.ph = 0; W.mode = (W.mode + 1) % 3;
     if (player && Math.hypot(player.pos.x - W.tub[0], player.pos.z - W.tub[1]) < 200) { if (W.mode === 1) { toast('🌀 脱水スタート！ 洗濯槽が高速回転'); audio.beep(660, .15, 'square', .1); setTimeout(() => audio.beep(880, .2, 'square', .1), 160); } else if (W.mode === 2) { audio.beep(1046, .3, 'sine', .1); setTimeout(() => audio.beep(1318, .3, 'sine', .1), 300); setTimeout(() => audio.beep(1568, .5, 'sine', .1), 600); } } }
