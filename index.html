@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月14日 23:50（Ver.150） -->
+<!-- MINI・グランプリ 更新：2026年12月15日 0:10（Ver.151） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -150,6 +150,9 @@ h1 em{font-style:normal;color:var(--accent)}
 .cbtn{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 11px;color:#fff;text-align:left;cursor:pointer;font:inherit}
 .cbtn b{display:block;font-size:15px;margin-bottom:2px}.cbtn span{font-size:12px;color:var(--dim);line-height:1.45}
 .cbtn.sel{border-color:var(--accent);background:rgba(224,38,30,.2)}
+.cbtn .cd{display:none}.cbtn .cbest{display:block;font-size:12px;color:#ffd24a;margin-top:2px}.cbtn .cmore{display:block;font-size:11px;color:var(--dim);margin-top:3px}.cbtn.sel .cmore{display:none}.cbtn.sel .cd{display:block;margin-top:4px}.courses .cbtn.sel{grid-column:1/-1}#courses,#vsBox .courses{padding-bottom:64px}.courses .cbtn{scroll-margin-bottom:84px}
+@keyframes gopulse{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}.go.pulse{animation:gopulse .45s}
+#courseGo,#vsGo{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 22px rgba(0,0,0,.55)}
 .garage{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scroll-snap-type:x mandatory}
 .gcar{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:5px;text-align:left;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:9px;color:#fff;cursor:pointer;font:inherit}
 .gcar.sel{border-color:var(--gold);background:rgba(255,207,58,.14)}
@@ -320,7 +323,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 23:50（Ver.150）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月15日 0:10（Ver.151）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -490,7 +493,7 @@ const COURSES = [
   {id: 'microwave', name: '電子レンジ', desc: 'キッチンのカウンターがコース。開いたドアから電子レンジの中へ入り、まわる回転皿の上をぐるっと（チン！でポップコーンがはじける）。転がるたまごをよけて、キッチンペーパーのロールをらせんで登り、おはしの橋でレンジの屋根へ。やかんの湯気に押されないように屋根でUターンして、端からジャンプ！天板のすべり台でさっきの道をまたいで下り、ワゴンへジャンプ。おたまの橋で戻ったら、しょうゆ差しの間をスラローム', autumn: 0, microwave: true, stage: 'microwave', baked: true, sigs: [],
    jumps: [[-14, 34], [200, 60]],
    ctrl: [[0,-108,0],[-40,-108,0],[-62,-95,0],[-75,-62,0],[-74,-30,0.3],[-68,0,0.3],[-74,26,0.3],[-95,38,0.3],[-116,28,0.3],[-123,5,0.3],[-118,-25,0.3],[-112,-55,0],[-120,-90,0],[-145,-108,0],[-178,-104,0],[-188,-75,0],[-188,-20,0],[-186,40,0],[-176,88,0],[-140,102,0],[-90,104,0],[-40,102,0],[-6,82,0],[8,48,0],[20,16,0],[53.0,1.4,1.38],[64.0,-6.0,2.75],[71.4,-17.0,4.12],[74.0,-30.0,5.5],[71.4,-43.0,6.88],[64.0,-54.0,8.25],[53.0,-61.4,9.62],[40.0,-64.0,11.0],[27.0,-61.4,12.38],[16.0,-54.0,13.75],[8.6,-43.0,15.12],[6.0,-30.0,16.5],[8.6,-17.0,17.88],[16.0,-6.0,19.25],[27.0,1.4,20.62],[40.0,4.0,22.0],[53.0,1.4,23.38],[64.0,-6.0,24.75],[71.4,-17.0,26.12],[74.0,-30.0,27.5],[71.4,-43.0,28.88],[64.0,-54.0,30.25],[53.0,-61.4,31.62],[40.0,-64.0,33.0],[10,-63,33.0],[-18,-52,33.0],[-40,-24,33.0],[-80,-20,33.0],[-112,-20,33.0],[-136,-6,33.0],[-140,18,33.0],[-126,34,33.0],[-90,36,33.0],[-50,35,33.0],[-14,34,33.0],[10,34,30.5],[60,42,23.61],[105,60,17.01],[135,92,11.04],[165,96,6.92],[190,76,2.57],[200,60,0.0],[214,56,-4],[240,66,-4],[264,42,-4],[270,0,-4],[262,-40,-4],[240,-72,-4],[220,-87,-3],[206,-95,-1.5],[190,-102,0],[150,-108,0],[100,-108,0],[50,-108,0]]},
-  {id: 'washer', name: '洗濯機', jumpAssist: true, oneway: 0.9342, desc: '一本道。脱衣所の床をスタートして洗剤ボトルの間をスラローム、棚の板をよじ登り、給水ホースをわたって洗濯機の天面へ。ふたの中へ入って洗濯槽をらせんで下りる（流れてくる靴下と泡、脱水が始まると外へ飛ばされる）。黄色い出口から透明な排水ホースへ、床の排水口から塩ビの配管をぐるぐる下って、雨どいの出口からジャンプで庭へ。物干しの洗濯物の下をくぐり、干した布団の山を越えて、洗濯かごのそばでゴール', autumn: 0, washer: true, stage: 'washer', baked: true, sigs: [],
+  {id: 'washer', name: '洗濯機', jumpAssist: true, oneway: 0.9342, desc: '脱衣所から庭まで一本道。棚をよじ登って洗濯機の上へ、ふたから洗濯槽をらせんで下り、透明な排水ホース→床の排水口→配管を通って庭へ飛び出す。洗濯物と布団を越えて洗濯かごでゴール', autumn: 0, washer: true, stage: 'washer', baked: true, sigs: [],
    jumps: [[-335.9, 182.0]],
    ctrl: [[-240,-250,0],[-170,-262,0],[-110,-238,0],[-50,-262,0],[10,-238,0],[70,-260,0],[118,-238,0],[148,-200,0],[150,-165,2],[150,-110,10],[150,-58,18],[160,-28,20],[184,-20,21],[199,-42,22],[199,-100,30],[198,-150,38],[190,-180,40],[168,-190,41],[150,-176,42],[147,-130,50],[145,-88,57],[138,-58,61],[112,-44,61],[88,-40,60.5],[70,-62,60],[25,-77,60],[-25,-77,60],[-65,-61,60],[-77,-22,60],[-62,8,59.5],[-39.5,14.4,56.5],[-33.4,25.5,54.96],[-24.3,34.2,53.42],[-13,39.9,51.88],[-0.6,42,50.35],[12,40.3,48.81],[23.4,34.9,47.27],[32.7,26.3,45.73],[39.1,15.4,44.19],[41.9,3.1,42.65],[40.9,-9.5,41.12],[36.2,-21.2,39.58],[28.3,-31.1,38.04],[17.7,-38.1,36.5],[5.6,-41.6,34.96],[-7,-41.4,33.42],[-19,-37.4,31.88],[-29.3,-30.1,30.35],[-36.9,-20,28.81],[-41.2,-8.1,27.27],[-41.8,4.5,25.73],[-38.5,16.7,24.19],[-31.8,27.4,22.65],[-22.2,35.6,21.12],[-10.6,40.6,19.58],[2,42,18.04],[14.4,39.5,16.5],[50,62,13],[76,100,7],[45,138,4],[-40,152,3],[-130,152,2],[-196,138,0.5],[-215.4,130,-1],[-225.2,141.4,-4.94],[-238.5,148.3,-8.89],[-253.5,149.8,-12.83],[-268,145.7,-16.78],[-279.9,136.6,-20.72],[-287.6,123.7,-24.67],[-290,108.8,-28.61],[-286.7,94.2,-32.56],[-278.3,81.7,-36.5],[-265.8,73.3,-40.44],[-251.2,70,-44.39],[-236.3,72.4,-48.33],[-223.4,80.1,-52.28],[-214.3,92,-56.22],[-210.2,106.5,-60.17],[-211.7,121.5,-64.11],[-218.6,134.8,-68.06],[-230,144.6,-72],[-300,168,-74],[-336,182,-75.5],[-392,196,-80],[-450,206,-80],[-520,168,-80],[-560,100,-80],[-528,32,-80],[-462,-8,-80],[-470,-80,-80],[-536,-126,-80],[-604,-96,-80],[-664,-126,-77],[-684,-196,-72],[-640,-256,-71],[-570,-262,-74],[-505,-268,-80],[-455,-258,-80],[-405,-248,-70],[-370,-250,-35],[-336,-250,-4],[-300,-250,0]]},
 ];
@@ -7760,9 +7763,10 @@ $('again').onclick = () => {
   startRace();
 };
 function drawCourseButtons() {
-  $('courses').innerHTML = COURSES.map((c, i) => { const bt = Object.keys(TA).filter(k => k.startsWith(i + ':')).map(k => TA[k]); return `<button class="cbtn${i === pCourse ? ' sel' : ''}" data-i="${i}"><b>${i + 1}. ${c.name}</b><span>${c.desc}${bt.length ? '<br>ベスト ' + fmt(Math.min(...bt)) : ''}</span></button>`; }).join('');
-  $('courses').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { pCourse = +b.dataset.i; drawCourseButtons(); });
+  $('courses').innerHTML = COURSES.map((c, i) => { const bt = Object.keys(TA).filter(k => k.startsWith(i + ':')).map(k => TA[k]); return `<button class="cbtn${i === pCourse ? ' sel' : ''}" data-i="${i}"><b>${i + 1}. ${c.name}${c.oneway ? ' <small>（一本道）</small>' : ''}</b>${bt.length ? '<span class="cbest">ベスト ' + fmt(Math.min(...bt)) + '</span>' : ''}<span class="cmore">▸ タップで説明</span><span class="cd">${c.desc}</span></button>`; }).join('');
+  $('courses').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (pCourse === i) { $('courseGo').click(); return; } pCourse = i; drawCourseButtons(); $('courseGo').classList.remove('pulse'); void $('courseGo').offsetWidth; $('courseGo').classList.add('pulse'); });   // 選んだコースをもう一度タップでも進む
   $('courseGo').disabled = pCourse === null; $('courseGo').textContent = pCourse === null ? 'コースを選んでください' : '「' + COURSES[pCourse].name + '」を走る →';
+  if (pCourse !== null) { const sb = $('courses').querySelector('.cbtn.sel'); if (sb && sb.scrollIntoView) sb.scrollIntoView({block: 'nearest'}); }
 }
 function selectCourse(i) {
   if (COURSES[i] !== COURSE) {
@@ -8641,7 +8645,7 @@ function drawVs() {
       <p class="q" style="font-size:16px;margin:10px 0 6px">ゴールのあとに駐車もする？</p>
       <div class="modes"><button class="mbtn${VS.park ? '' : ' sel'}" data-k="0">🏁 レースだけ<small>ゴールの順番で勝負</small></button><button class="mbtn${VS.park ? ' sel' : ''}" data-k="1">🅿️ 駐車あり<small>ゴール後に全員同じステージで駐車。レース＋駐車の合計点で勝負</small></button></div>
       <p class="q" style="font-size:16px;margin:10px 0 6px">どのコースで勝負する？</p>
-      <div class="courses">${COURSES.map((c, i) => `<button class="cbtn${i === VS.pCourse ? ' sel' : ''}" data-c="${i}"><b>${i + 1}. ${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
+      <div class="courses">${COURSES.map((c, i) => `<button class="cbtn${i === VS.pCourse ? ' sel' : ''}" data-c="${i}"><b>${i + 1}. ${c.name}</b><span class="cmore">▸ タップで説明</span><span class="cd">${c.desc}</span></button>`).join('')}</div>
       <button class="go" id="vsGo"${n > 1 && VS.pCourse !== null ? '' : ' disabled'}>${n < 2 ? '参加を待っています' : VS.pCourse === null ? 'コースを選んでください' : `${n}人で「${COURSES[VS.pCourse].name}」スタート →`}</button>`;
     back.textContent = '← 部屋を閉じる';
   } else if (VS.ui === 'joining') {
