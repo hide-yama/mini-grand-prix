@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月14日 23:00（Ver.148） -->
+<!-- MINI・グランプリ 更新：2026年12月14日 23:20（Ver.149） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -320,7 +320,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 23:00（Ver.148）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 23:20（Ver.149）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -3867,7 +3867,7 @@ function buildSomenStage(def) {
     o.castShadow = false; o.receiveShadow = false;
     if (o.name === 'TreeShadow' || nm === 'Leafy') { o.visible = false; return; }
     if (/^(FlLegs|FlumeIn|FlumeOut|FlNode)/.test(o.name)) { o.visible = false; return; }   // 樋はゲームでハーフパイプに組み直す（pipeBuild）、脚も（somenLegs）
-    if (nm === 'FarMtn') { o.geometry.computeVertexNormals(); o.material = new T.MeshLambertMaterial({vertexColors: true, flatShading: true, color: 0x8fb878}); return; }   // 夏の庭：雪山にしない
+    if (nm === 'FarMtn') { o.geometry.computeVertexNormals(); o.visible = false; return; }   // 小人の庭：遠くの山は出さない（縮尺が合わない）
     if (nm === 'Glass') { o.material = new T.MeshBasicMaterial({color: 0xd8f4ff, transparent: true, opacity: .32, side: T.DoubleSide, depthWrite: false}); o.renderOrder = 3; return; }
     if (nm === 'Ice') { o.material = new T.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: .7, color: 0xeefcff}); o.renderOrder = 2; return; }
     if (nm === 'WaterB') { o.material = new T.MeshBasicMaterial({color: 0x7ac8ec, transparent: true, opacity: .75}); return; }
@@ -3909,7 +3909,7 @@ function buildSomenStage(def) {
   // 樋の水しぶきの帯（両はしで波立つ）
   // ---- 木（生け垣と外の林） ----
   { const list = ex.trees || [], m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), mat = new T.MeshLambertMaterial({vertexColors: true, flatShading: true});
-    const geos = [sugiGeo(), broadGeo(0x4e9a3a)];
+    const geos = [broadGeo(0x5a9a40), broadGeo(0x4e9a3a)];   // 庭の植えこみ（森の杉は小人の庭に合わない）
     for (let kind = 0; kind < 2; kind++) { const mine = list.filter(t => t[5] === kind), im = new T.InstancedMesh(geos[kind], mat, mine.length);
       mine.forEach((t, k) => { q.setFromAxisAngle(up, t[4]); m4.compose(new T.Vector3(t[0], t[1], t[2]), q, new T.Vector3(t[3] * 2.2, t[3] * 2.2, t[3] * 2.2)); im.setMatrixAt(k, m4); });
       world.add(im); } }
