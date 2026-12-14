@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月14日 21:15（Ver.145） -->
+<!-- MINI・グランプリ 更新：2026年12月14日 22:00（Ver.146） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -320,7 +320,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 21:15（Ver.145）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 22:00（Ver.146）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -3952,6 +3952,8 @@ function buildSomenStage(def) {
     if (tomato) { const b = new T.Mesh(new T.SphereGeometry(1.5, 14, 10), tom); g.add(b); const h = new T.Mesh(new T.ConeGeometry(.8, .5, 5), hetaM); h.position.y = 1.5; g.add(h); }
     else for (let s = 0; s < 14; s++) { const m = new T.Mesh(new T.CylinderGeometry(.09, .09, 5.5 + Math.random() * 2, 4), nood); m.rotation.x = Math.PI / 2 + (Math.random() - .5) * .3; m.rotation.y = (Math.random() - .5) * .4; m.position.set((Math.random() - .5) * 2.4, .15 + Math.random() * .35, 0); g.add(m); }
     world.add(g); SNOWOBS.push({kind: tomato ? 'tomato' : 'somen', flow: true, noroll: !tomato, u: nb * (k / 7), sp: tomato ? 15 : 11, ph: Math.random() * 6, i: fl[0], lat: 0, r: tomato ? 1.4 : 1.4, m: g, y0: tomato ? 1.5 : .1}); }
+  for (let k = 0; k < 4; k++) { const g = new T.Group(); const b = new T.Mesh(new T.SphereGeometry(1.5, 14, 10), tom); g.add(b); const h = new T.Mesh(new T.ConeGeometry(.8, .5, 5), hetaM); h.position.y = 1.5; g.add(h); g.visible = false;   // ファイナルラップで増えるトマト
+    world.add(g); SNOWOBS.push({kind: 'tomato', extra: true, off: true, flow: true, u: nb * (k + .5) / 4, sp: 13 + k, ph: Math.random() * 6, i: fl[0], lat: 99, r: 1.4, m: g, y0: 1.5}); }
   // ---- 器のおはし ----
   const hashi = new T.Group(); world.add(hashi); hashi.visible = false;
   { const hm = std(0xb07a48); for (const s of [-1, 1]) { const st = new T.Mesh(new T.CylinderGeometry(.5, 1.0, 60, 8), hm); st.position.set(s * 1.3, 30, 0); st.rotation.z = -s * .04; hashi.add(st); }
@@ -4024,7 +4026,7 @@ function updateSomen(dt) {
   }
   // 流れるそうめん
   const nb = (S.fl[1] - S.fl[0]) * SEG;
-  for (const o of SNOWOBS) { if (!o.flow) continue;
+  for (const o of SNOWOBS) { if (!o.flow || o.off) continue;
     o.u += o.sp * dt; if (o.u > nb - 4) o.u = 0;
     o.i = S.fl[0] + Math.min(S.fl[1] - S.fl[0], Math.floor(o.u / SEG)); o.lat = Math.sin(t * .5 + o.ph) * (HALF - 2.5);
     const p = P[o.i]; o.m.position.copy(p).addScaledVector(SIDE[o.i], o.lat); o.m.position.y = p.y + o.y0;
@@ -4118,7 +4120,7 @@ function updateSushi(dt) {
     const r = o.kind === 'shinkansen' ? S.xp : S.be, nb = (r[1] - r[0]) * SEG;
     if (o.kind === 'shinkansen') {
       if (o.wait > 0) { o.wait -= dt; o.m.visible = false; o.lat = 99; if (o.wait <= 0) { o.u = 0; if (player && player.idx >= r[0] - 20 && player.idx <= r[1]) { toast('🚄 うしろから特急レーンの新幹線！'); audio.beep(988, .12, 'square', .1); setTimeout(() => audio.beep(784, .2, 'square', .1), 140); } } continue; }
-      o.u += o.sp * dt; if (o.u > nb - 3) { o.wait = 7 + Math.random() * 4; continue; }
+      o.u += o.sp * dt; if (o.u > nb - 3) { const w = S.wait || [7, 4]; o.wait = w[0] + Math.random() * w[1]; continue; }
       o.m.visible = true; o.lat = 0;
     } else { o.u += o.sp * dt; if (o.u > nb - 2) o.u -= nb - 2; }
     o.i = r[0] + Math.min(r[1] - r[0], Math.floor(o.u / SEG));
@@ -4248,7 +4250,7 @@ function buildWasherStage(def) {
 }
 function updateWasher(dt) {
   const W = WASH; if (!W) return;
-  const DUR = [20, 7, 5], NAME = ['洗い', '脱水', '停止'];
+  const DUR = W.dur || [20, 7, 5], NAME = ['洗い', '脱水', '停止'];
   W.ph += dt; if (W.ph > DUR[W.mode]) { W.ph = 0; W.mode = (W.mode + 1) % 3;
     if (player && Math.hypot(player.pos.x - W.tub[0], player.pos.z - W.tub[1]) < 200) { if (W.mode === 1) { toast('🌀 脱水スタート！ 洗濯槽が高速回転'); audio.beep(660, .15, 'square', .1); setTimeout(() => audio.beep(880, .2, 'square', .1), 160); } else if (W.mode === 2) { audio.beep(1046, .3, 'sine', .1); setTimeout(() => audio.beep(1318, .3, 'sine', .1), 300); setTimeout(() => audio.beep(1568, .5, 'sine', .1), 600); } } }
   const spd = W.mode === 0 ? 1.4 : W.mode === 1 ? 5 : 0;
@@ -4363,7 +4365,7 @@ function buildMicrowaveStage(def) {
   // ---- ポップコーン（チン！のあとに回転皿の上にはじける） ----
   SNOWOBS.forEach(o => world.remove(o.m)); SNOWOBS = [];
   const pops = [], pm = new T.MeshLambertMaterial({color: 0xfff4d0}), pm2 = new T.MeshLambertMaterial({color: 0xf0c860});
-  for (let k = 0; k < 7; k++) { const g = new T.Group();
+  for (let k = 0; k < 12; k++) { const g = new T.Group();
     for (let q = 0; q < 7; q++) { const s = new T.Mesh(new T.SphereGeometry(.7 + Math.random() * .4, 8, 6), q === 0 ? pm2 : pm); s.position.set((Math.random() - .5) * 1.6, .8 + Math.random() * 1.2, (Math.random() - .5) * 1.6); g.add(s); }
     g.scale.setScalar(1.4); g.visible = false; world.add(g); const o = {kind: 'popcorn', noroll: true, i: t0 >= 0 ? t0 : 0, lat: 99, r: 1.8, m: g, y0: 0, vy: 0, h: 0}; pops.push(o); SNOWOBS.push(o); }
   // ---- 転がるたまご（奥の道を横切る）・しょうゆ差しと塩（戻りの直線に置いてある） ----
@@ -4384,12 +4386,12 @@ function mwChin() {
   const near = !player || Math.hypot(player.pos.x - M.tt[0], player.pos.z - M.tt[1]) < 260;
   if (near) { audio.beep(1568, .5, 'sine', .14); setTimeout(() => audio.beep(1568, .4, 'sine', .08), 160); }
   const span = Math.max(1, M.t1 - M.t0 - 16);
-  for (const o of M.pops) { o.i = M.t0 + 8 + Math.floor(Math.random() * span); o.lat = (Math.random() - .5) * (2 * HALF - 3); o.h = 6 + Math.random() * 10; o.vy = 0; o.m.visible = true; o.m.rotation.set(Math.random() * 6, Math.random() * 6, 0); }
+  M.pops.forEach((o, k) => { if (k >= ((M.popN || 1) > 1 ? 12 : 7)) return; o.i = M.t0 + 8 + Math.floor(Math.random() * span); o.lat = (Math.random() - .5) * (2 * HALF - 3); o.h = 6 + Math.random() * 10; o.vy = 0; o.m.visible = true; o.m.rotation.set(Math.random() * 6, Math.random() * 6, 0); });
 }
 function updateMicrowave(dt) {
   const M = MWAVE; if (!M) return;
   const t = performance.now() / 1000, HEAT = 16, REST = 8;
-  M.ph += dt; if (M.heat && M.ph > HEAT) { M.heat = false; M.ph = 0; mwChin(); } else if (!M.heat && M.ph > REST) { M.heat = true; M.ph = 0; for (const o of M.pops) { o.m.visible = false; o.lat = 99; } }
+  M.ph += dt; if (M.heat && M.ph > HEAT) { M.heat = false; M.ph = 0; mwChin(); } else if (!M.heat && M.ph > (M.rest || REST)) { M.heat = true; M.ph = 0; for (const o of M.pops) { o.m.visible = false; o.lat = 99; } }
   if (M.heat) { M.ang += dt * .32 * M.dir; M.spin.rotation.y = -M.ang; M.glow.material.opacity = .16 + .05 * Math.sin(t * 9); } else M.glow.material.opacity = Math.max(0, M.glow.material.opacity - dt * .4);
   // 表示窓
   const sec = M.heat ? Math.ceil(HEAT - M.ph) : 0; if (sec !== M.sec) { M.sec = sec; const g = M.dcv.getContext('2d'); g.fillStyle = '#0a1a12'; g.fillRect(0, 0, 256, 96); g.fillStyle = M.heat ? '#60ff90' : '#ffd040'; g.font = '900 64px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(M.heat ? '0:' + String(sec).padStart(2, '0') : 'チン', 128, 50); M.dtx.needsUpdate = true; }
@@ -6192,6 +6194,39 @@ function wallHit(c, lat, lim) {
     c.wallCD = .25;
   } else c.v *= .995;
 }
+// ================= 流れの力（どのステージでも使える共通のしくみ） =================
+// flowAt(c) → [前へ運ぶ m/s, 横へ押す m/s（＋は SIDE の向き）, 向きを回す rad/s, はじめて入ったときのお知らせ] か null
+function flowAt(c) {
+  const i = c.idx, t = raceT, L = LAPN;
+  if (SOMEN && i >= SOMEN.fl[0] && i <= SOMEN.fl[1]) {   // 樋の水：周回ごとに水量アップ、水が左右にゆれる
+    const pw = [6, 9, 11.5][L - 1], sw = [1.6, 2.8, 3.6][L - 1];
+    return [pw, Math.sin(t * .9 + i * .045) * sw, 0, '💧 水に流される！'];
+  }
+  if (SUSHI && i >= SUSHI.be[0] && i <= SUSHI.be[1]) return [L >= 2 ? 5.5 : 3.5, 0, 0, '🍣 レーンに運ばれる！'];
+  if (MWAVE && MWAVE.heat && MWAVE.onTT[i]) return [L >= 2 ? 7 : 4.5, 0, 0, '🔄 回転皿が回っている！'];
+  if (WASH && i >= WASH.IT[0] && i <= WASH.IT[1]) {
+    const W = WASH, out = Math.sign((P[i].x - W.tub[0]) * SIDE[i].x + (P[i].z - W.tub[1]) * SIDE[i].z) || 1;
+    if (W.mode === 0) return [2, Math.sin(t * 1.25) * 4.5, Math.sin(t * 1.25) * .12, '🫧 水流で左右にゆさぶられる！'];   // 洗い：かくはん翼で左右に
+    if (W.mode === 1) return [7.5, out * 3, .22, '🌀 脱水！ 外へ飛ばされる！'];                                   // 脱水：外へ押し出され、くるくる回される
+  }
+  return null;
+}
+// ================= 周回で変わる（先頭の車が新しい周に入ったら、ステージが変わる） =================
+var LAPN = 1;
+function lapWorldTick(reset) {
+  if (reset) LAPN = 0;
+  if (!cars.length) return;
+  let L = 1; if (!reset) for (const c of cars) if (!c.remote) L = Math.max(L, Math.min(LAPS, c.lap)); L = Math.min(3, Math.max(1, L));
+  if (L === LAPN) return; LAPN = L;
+  const say = m => { if (L > 1 && state === 'race' && player) toast(m); };
+  if (SOMEN) { say(L === 2 ? '💧 2周目：水を増やしたよ！ 流れが速い' : '🍅 ファイナル：トマトがどんどん流れてくる！');
+    for (const o of SNOWOBS) if (o.extra) { o.off = L < 3; o.m.visible = L >= 3; if (o.off) o.lat = 99; } for (const o of SNOWOBS) if (o.kind === 'somen') o.sp = [11, 14, 16][L - 1]; }
+  if (SUSHI) { say(L === 2 ? '🍣 2周目：お昼どき！ レーンが速くなった' : '🚄 ファイナル：特急レーンの新幹線が増便！');
+    for (const o of SNOWOBS) if (o.kind === 'sara') o.sp = L >= 2 ? 10 : 7; SUSHI.wait = L >= 3 ? [3, 2] : [7, 4]; }
+  if (MWAVE) { say(L === 2 ? '🔥 2周目：あたため「強」！ 回転皿が速い' : '🍿 ファイナル：ポップコーン大増量！'); MWAVE.rest = L >= 3 ? 5 : 8; MWAVE.popN = L >= 3 ? 2 : 1; }
+  if (WASH) { say(L === 2 ? '🫧 2周目：すすぎ。泡がふえた！' : '🌀 ファイナル：脱水コース！ 回る時間が長い');
+    for (const o of SNOWOBS) if (o.kind === 'awa') { o.sp = L >= 2 ? 9 : 6; o.m.scale.setScalar(L >= 2 ? 1.5 : 1); o.r = L >= 2 ? 3.6 : 2.6; } WASH.dur = L >= 3 ? [8, 14, 4] : [20, 7, 5]; }
+}
 function physics(c, inp, dt) {
   if (c.wallCD > 0) c.wallCD -= dt;
   if (c.fall > 0) { fallTick(c, dt); return; }
@@ -6206,10 +6241,6 @@ function physics(c, inp, dt) {
   let accPlus = 0;
   if (c.fuel > 0) { c.fuel -= dt; vmax = Math.max(vmax, 39); accPlus = 9; }
   if (c.ev > 0) { c.ev -= dt; accPlus += 4; }
-  if (SOMEN && c.idx <= SOMEN.fl[1] && !c.onSC) { vmax += 5; accPlus += 5; }   // 流しそうめんの水の流れ
-  if (SUSHI && c.idx <= SUSHI.be[1]) { vmax += 2.5; accPlus += 2; }
-  if (MWAVE && MWAVE.heat && MWAVE.onTT[c.idx]) { vmax += 3; accPlus += 3; }
-  if (WASH && c.idx >= WASH.IT[0] && c.idx <= WASH.IT[1]) { if (WASH.mode === 0) { vmax += 2; accPlus += 2; } else if (WASH.mode === 1) { vmax += 6; accPlus += 5; } }   // 洗濯槽の水流・脱水   // 加熱中の回転皿が運んでくれる   // 回転寿司のレーンが運んでくれる
   if (c.shield > 0) c.shield -= dt;
   if (c.magnet > 0) {
     c.magnet -= dt;
@@ -6275,6 +6306,10 @@ function physics(c, inp, dt) {
   f.set(-Math.sin(c.h), 0, -Math.cos(c.h));
   c.pos.addScaledVector(f, c.v * dt);
   if (c.drifting) c.pos.addScaledVector(SIDE[c.idx], 0);  // keep line (arcade)
+  // 流れの力：水・ベルト・回転皿が車そのものを運ぶ（アクセルを離しても流される・逆らうと進まない）
+  c.fv = 0;
+  if (!c.air && !c.onSC) { const F = flowAt(c); if (F) { c.pos.addScaledVector(TAN[c.idx], F[0] * dt).addScaledVector(SIDE[c.idx], F[1] * dt); c.h += F[2] * dt; c.fv = F[0];
+      if (c === player && (F[0] || F[1] || F[2])) { if (!c.inFlow && F[3]) toast(F[3]); c.inFlow = true; } } else if (c === player) c.inFlow = false; }
   // walls
   const lat2 = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]);
   let lim = (COURSE.hw ? HALF + .7 : COURSE.stage ? HALF + .75 : COURSE.park ? HALF + 1.7 : HALF + 9) + (PIT.on && c === player ? PIT.extra : 0);
@@ -6586,7 +6621,7 @@ function finalLapFx() {
 function startRace() {
   if (stageKey(COURSE) && !XT[stageKey(COURSE)] && XCARS[stageKey(COURSE)]) {   // このコースのステージをまだ読んでいない：読んでから始める
     const def = COURSE; ensureStage(def, () => { if (COURSE === def && !def._built) { buildCourse(def); if (player) { placeGrid(); cars.forEach(c => syncCar(c, 0)); } } startRace(); }); return; }
-  audio.bpm = 150; $('finalLap').classList.remove('flgo');
+  audio.bpm = 150; $('finalLap').classList.remove('flgo'); lapWorldTick(true);
   refreshRivals(); audio.unlock(); solo(!GP.on && (mode === 'ta' || mode === 'vs')); setGasLock(false);
   if (mode === 'vs' && VS.on) vsGrid();
   $('title').hidden = true; $('result').hidden = true; $('hud').hidden = false; $('mute').hidden = false; $('pauseBtn').hidden = false; $('viewBtn').hidden = false; setPause(false);
@@ -7664,7 +7699,7 @@ function step(dt) {
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
   updateNight(dt); if (COURSE.stage) updateStage(dt); if (COURSE.snow) updateSnow(dt); if (SNOWOBS.length) updateSnowObs(dt); if (COURSE.coast) updateCoast(dt); if (COURSE.onsen) updateOnsen(dt); if (COURSE.dam) updateDam(dt); if (COURSE.forest) updateForest(dt); if (COURSE.stage === 'town') updateTown(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (COURSE.factory) updateFactory(dt); if (COURSE.somen) updateSomen(dt); if (COURSE.sushi) updateSushi(dt); if (COURSE.microwave) updateMicrowave(dt); if (COURSE.washer) updateWasher(dt); if (state === 'race') tollTick(dt);
-  if (state === 'race') { updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
+  if (state === 'race') { lapWorldTick(); updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
     const gasNow = (key.gas || pad.gas || gasLock || gp.gas) && !AUTO.on;
@@ -7737,7 +7772,7 @@ function step(dt) {
     $('pos').innerHTML = rank(player) + '<small>/' + cars.length + '</small>';
     $('lap').textContent = (LAPS > 1 && player.lap >= LAPS ? 'FINAL ' : 'LAP ') + Math.min(LAPS, Math.max(1, player.lap)) + '/' + LAPS; $('lap').classList.toggle('final', LAPS > 1 && player.lap >= LAPS);
     $('time').textContent = fmt(raceT);
-    $('spd').textContent = Math.round(Math.abs(player.v) * 3.6);
+    $('spd').textContent = Math.round(Math.abs(player.v + (player.fv || 0)) * 3.6);
     const it = $('item');
     if (player.roll > 0) {
       player.roll -= dt; player.rollTick -= dt;
