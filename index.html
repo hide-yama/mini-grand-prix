@@ -401,7 +401,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
 'use strict';
 const T = THREE;
 const $ = id => document.getElementById(id);
-const LAPS = 3, ROAD_W = 16, HALF = ROAD_W / 2;
+let LAPS = 3, FIN = 0; const ROAD_W = 16, HALF = ROAD_W / 2;   // FIN：戻らない一本道コースのゴールの位置（0＝ふつうの周回）
 
 // ---------------- renderer / scene ----------------
 const renderer = new T.WebGLRenderer({canvas: $('gl'), antialias: true});
@@ -692,6 +692,7 @@ function buildCourse(def) {
   CAMC = new Float32Array(N).fill(1); for (const [a, b, v] of CAMCAP[def.id] || []) for (let i = a; i <= b && i < N; i++) CAMC[i] = v / 20;
   { const W = Math.max(4, Math.round(30 / SEG)), src = CAMC.slice(); for (let i = 0; i < N; i++) { let m = 1; for (let k = -W; k <= W; k++) m = Math.min(m, src[(i + k + N) % N]); CAMC[i] = m; } }   // 細切れの区間をつなげて、ころころ切りかわらないように
   RUNW = new Uint8Array(N * 2); for (const [a, b, l, r] of RUNOFF[def.id] || []) for (let i = a; i <= b && i < N; i++) { RUNW[i * 2] = l; RUNW[i * 2 + 1] = r; }
+  FIN = def.oneway ? Math.round(def.oneway * N) : 0; LAPS = FIN ? 1 : 3;   // 一本道：1回走ってゴール（FIN より先は見えないつなぎの道）
   PIPE = null; FALLM = new Uint8Array(N); FALLW = new Float32Array(N).fill(1.3); for (const [a, b, m] of def.fall || []) for (let i = a; i <= b; i++) FALLM[i % N] |= m;   // 落ちる所：1=左 2=右（柵なし）4=すき間 8=水
   let d = 0;
   for (let i = 0; i < N; i++) {
@@ -6313,12 +6314,14 @@ function flowAt(c) {
   }
   return null;
 }
+function sectionOf(c) { if (c.done) return 3; if (c.lap < 1) return 1; return Math.min(3, 1 + Math.floor(Math.min(c.idx, FIN - 1) / (FIN / 3))); }   // 一本道の区間 1〜3
 // ================= 周回で変わる（先頭の車が新しい周に入ったら、ステージが変わる） =================
 var LAPN = 1;
 function lapWorldTick(reset) {
   if (reset) LAPN = 0;
   if (!cars.length) return;
-  let L = 1; if (!reset) for (const c of cars) if (!c.remote) L = Math.max(L, Math.min(LAPS, c.lap)); L = Math.min(3, Math.max(1, L));
+  let L = 1; if (!reset) for (const c of cars) if (!c.remote) L = Math.max(L, FIN ? sectionOf(c) : Math.min(LAPS, c.lap)); L = Math.min(3, Math.max(1, L));
+  if (FIN && L === 3 && LAPN === 2 && !reset) finalLapFx();
   if (L === LAPN) return; LAPN = L;
   const say = m => { if (L > 1 && state === 'race' && player) toast(m); };
   if (SOMEN) { say(L === 2 ? '💧 2周目：水を増やしたよ！ 流れが速い' : '🍅 ファイナル：トマトがどんどん流れてくる！');
@@ -6462,9 +6465,11 @@ function physics(c, inp, dt) {
   if (c.idx > N * .9 && ni < N * .1) {
     c.lap++;
     if (c.lap > LAPS && !c.done) { c.done = true; c.finishT = raceT; finishOrder.push(c); }
+    else if (FIN) {}
     else if (c === player && c.lap >= 1) { if (c.lap === LAPS && LAPS > 1) finalLapFx(); else toast('LAP ' + c.lap + '/' + LAPS); if (c.lap > 1 && c.lap < LAPS) audio.beep(660, .2, 'square', .12); }
   } else if (c.idx < N * .1 && ni > N * .9) c.lap--;
   c.idx = ni;
+  if (FIN && c.lap >= 1 && !c.done && c.idx >= FIN && c.idx < FIN + 40) { c.done = true; c.finishT = raceT; finishOrder.push(c); c.lap = LAPS + 1; }   // 一本道のゴール
   // wrong way
   c.wrong = (!c.onSC && f.dot(TAN[c.idx]) < -.3 && c.v > 4) ? c.wrong + dt : 0;
   // boxes
@@ -6676,14 +6681,15 @@ function drawMini() {
   const W = 256;
   if (!mmB) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-    for (const p of P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+    for (const p of FIN ? P.slice(0, FIN + 1) : P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     const s = (W - 40) / Math.max(x1 - x0, z1 - z0);
     mmB = {x0, z0, s, ox: (W - (x1 - x0) * s) / 2, oz: (W - (z1 - z0) * s) / 2};
   }
   const tx = p => mmB.ox + (p.x - mmB.x0) * mmB.s, tz = p => mmB.oz + (p.z - mmB.z0) * mmB.s;
   mini.clearRect(0, 0, W, W);
   mini.lineWidth = 12; mini.strokeStyle = 'rgba(255,255,255,.85)'; mini.lineJoin = 'round';
-  mini.beginPath(); P.forEach((p, i) => i ? mini.lineTo(tx(p), tz(p)) : mini.moveTo(tx(p), tz(p))); mini.closePath(); mini.stroke();
+  mini.beginPath(); (FIN ? P.slice(0, FIN + 1) : P).forEach((p, i) => i ? mini.lineTo(tx(p), tz(p)) : mini.moveTo(tx(p), tz(p))); if (!FIN) mini.closePath(); mini.stroke();
+  if (FIN) { const g = P[FIN]; mini.fillStyle = '#fff'; mini.fillRect(tx(g) - 7, tz(g) - 7, 14, 14); mini.fillStyle = '#111'; mini.fillRect(tx(g) - 7, tz(g) - 7, 7, 7); mini.fillRect(tx(g), tz(g), 7, 7); }   // ゴールの旗
   mini.lineWidth = 6; mini.strokeStyle = '#4b4d52'; mini.stroke();
   if (SC) { mini.setLineDash([6, 6]); mini.lineWidth = 5; mini.strokeStyle = '#c79a5c'; mini.beginPath(); SC.p.forEach((p, i) => i ? mini.lineTo(tx(p), tz(p)) : mini.moveTo(tx(p), tz(p))); mini.stroke(); mini.setLineDash([]); }
   // スタート／ゴール：チェッカーの線＋旗＋進む向きの矢印
@@ -7877,7 +7883,8 @@ function step(dt) {
   audio.engine(Math.abs(player.v), player.boost > 0, !player.done && (state === 'race' || state === 'count') && (key.gas || pad.gas || gasLock || gp.gas || AUTO.on), dt);
   if (state !== 'title') {
     $('pos').innerHTML = rank(player) + '<small>/' + cars.length + '</small>';
-    $('lap').textContent = (LAPS > 1 && player.lap >= LAPS ? 'FINAL ' : 'LAP ') + Math.min(LAPS, Math.max(1, player.lap)) + '/' + LAPS; $('lap').classList.toggle('final', LAPS > 1 && player.lap >= LAPS);
+    if (FIN) { const k = sectionOf(player); $('lap').textContent = (k >= 3 ? 'FINAL ' : '区間 ') + k + '/3'; $('lap').classList.toggle('final', k >= 3); }
+    else { $('lap').textContent = (LAPS > 1 && player.lap >= LAPS ? 'FINAL ' : 'LAP ') + Math.min(LAPS, Math.max(1, player.lap)) + '/' + LAPS; $('lap').classList.toggle('final', LAPS > 1 && player.lap >= LAPS); }
     $('time').textContent = fmt(raceT);
     $('spd').textContent = Math.round(Math.abs(player.v + (player.fv || 0)) * 3.6);
     const it = $('item');
