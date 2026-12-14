@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月14日 18:30（Ver.144） -->
+<!-- MINI・グランプリ 更新：2026年12月14日 21:15（Ver.145） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -320,7 +320,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 18:30（Ver.144）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月14日 21:15（Ver.145）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -2929,11 +2929,15 @@ function mirrorMesh(c, on) {
   g.position.y = 1.6; c.g.add(g); c.mirrorM = g;
 }
 // ---- 👻 すり抜け（車が半透明に） ----
+const GHOST_DEPTH = new T.MeshBasicMaterial({colorWrite: false});
 function ghostLook(c, on) {
   c.model.traverse(o => {
     if (!o.isMesh) return;
-    if (on) { if (!o.userData.gm0) { o.userData.gm0 = o.material; const cl = m => { const n = m.clone(); n.transparent = true; n.opacity = .35; n.depthWrite = false; return n; }; o.material = Array.isArray(o.material) ? o.material.map(cl) : cl(o.material); } }
-    else if (o.userData.gm0) { o.material = o.userData.gm0; o.userData.gm0 = null; }
+    if (o.userData.gDepth) return;
+    if (on) { if (!o.userData.gm0) { o.userData.gm0 = o.material; const cl = m => { const n = m.clone(); n.transparent = true; n.opacity = .4; n.depthWrite = false; return n; }; o.material = Array.isArray(o.material) ? o.material.map(cl) : cl(o.material);
+      // 先に奥行きだけ書く分身：いちばん外側の面だけが半透明に見え、車の中は透けない
+      const d = new T.Mesh(o.geometry, GHOST_DEPTH); d.userData.gDepth = true; if (o.isSkinnedMesh) return; o.add(d); o.userData.gd = d; } }
+    else if (o.userData.gm0) { o.material = o.userData.gm0; o.userData.gm0 = null; if (o.userData.gd) { o.remove(o.userData.gd); o.userData.gd = null; } }
   });
 }
 function makeSign(txt, bg, fg) {
@@ -6164,7 +6168,7 @@ function fallTick(c, dt) {
   if (c.fallKind === 'water' && !c.splashed && c.pos.y < c.gy - 1.2) { c.splashed = true; for (let q = 0; q < 30; q++) sparks.emit(c.pos.x, c.pos.y + .5, c.pos.z, (Math.random() - .5) * 7, 3 + Math.random() * 6, (Math.random() - .5) * 7, .7, .6, .85, 1); if (c === player) audio.beep(110, .3, 'sine', .2); c.fallVel.multiplyScalar(.2); c.vy *= .25; }
   if (c.fall > 1.5) {   // 復帰：コースの真ん中に半透明で点滅
     const i = c.respawnI; c.pos.copy(P[i]); c.idx = i; c.h = hdg(i); c.v = 0; c.vy = 0; c.air = false; c.fall = 0; c.pitch = 0; c.slip = 0; c.spin = 0; c.drifting = false; c.gy = P[i].y;
-    c.ghost = 2.2; c.respawned = true; ghostLook(c, true);
+    c.ghost = 2.2; c.respawned = true;   // 透けさせず、ふつうの見た目のまま点滅だけ
     if (c === player) { toast('復活！'); audio.beep(880, .1, 'triangle', .12); }
   }
 }
