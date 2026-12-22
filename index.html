@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月23日 1:26（Ver.158） -->
+<!-- MINI・グランプリ 更新：2026年12月23日 1:45（Ver.159） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,6 +26,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .lap,.time{font-size:15px;font-weight:700;color:var(--dim)}
 .tr{position:absolute;right:12px;top:10px;display:flex;gap:10px;align-items:flex-start}
 .item{width:64px;height:64px;border-radius:14px;background:var(--panel);border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font-size:34px}
+.item2{position:absolute;left:-16px;top:46px;width:34px;height:34px;border-radius:10px;background:rgba(12,14,20,.82);border:2px solid var(--gold);display:grid;place-items:center;font-size:18px}.item2[hidden]{display:none}
+.coinhud{display:inline-block;font-style:normal;font-weight:900;font-size:17px;margin-left:10px;padding:2px 10px;border-radius:999px;background:rgba(12,14,20,.62);color:#ffe27a;text-shadow:none;transition:transform .12s;white-space:nowrap}.coinhud[hidden]{display:none}.coinhud.pop{transform:scale(1.22)}.coinhud.max{background:#ffcf3a;color:#3a2500}
+@media (orientation:portrait){.coinhud{display:block;width:max-content;margin:4px 0 0 auto}}.btn.X small{display:none}body.coinOn .btn.X{align-content:center;gap:2px}body.coinOn .btn.X small{display:block;font-size:10px;line-height:1.1;opacity:.85}
 .item.has{border-color:var(--gold);box-shadow:0 0 12px rgba(255,207,58,.6)}
 #mini{width:140px;height:140px;border-radius:12px;background:var(--panel)}
 .spd{position:absolute;right:14px;bottom:150px;text-align:right;text-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -296,8 +299,8 @@ body.hzOn .toast{top:calc(50px + 110px)}
 <div id="foam" style="position:fixed;inset:0;opacity:0;pointer-events:none;z-index:4;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.95) 0 9%,transparent 10%),radial-gradient(circle at 42% 18%,rgba(240,248,255,.9) 0 7%,transparent 8%),radial-gradient(circle at 70% 35%,rgba(255,255,255,.95) 0 11%,transparent 12%),radial-gradient(circle at 85% 70%,rgba(235,245,255,.9) 0 9%,transparent 10%),radial-gradient(circle at 30% 72%,rgba(255,255,255,.95) 0 12%,transparent 13%),radial-gradient(circle at 58% 60%,rgba(245,250,255,.85) 0 8%,transparent 9%),radial-gradient(circle at 10% 88%,rgba(255,255,255,.9) 0 8%,transparent 9%)"></div>
 <div class="hud" id="hud" hidden>
   <div class="tl"><div class="pos" id="pos">7<small>/7</small></div><div class="lap" id="lap">LAP 1/3</div><div class="time" id="time">0:00.00</div><div class="ghgap" id="ghgap" hidden></div></div>
-  <div class="tr"><div class="item" id="item"></div><canvas id="mini" width="256" height="256"></canvas></div>
-  <div class="spd"><b id="spd">0</b> <span>km/h</span></div>
+  <div class="tr"><div class="item" id="item"></div><div class="item2" id="item2" hidden></div><canvas id="mini" width="256" height="256"></canvas></div>
+  <div class="spd"><b id="spd">0</b> <span>km/h</span><em class="coinhud" id="coinHud" hidden></em></div>
   <div class="drift" id="drift"><i></i></div>
   <div class="feelpop" id="feelPop"></div>
   <div id="duelBar" hidden><span></span><b></b></div>
@@ -317,7 +320,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
   <div class="face">
     <div class="btn K" data-k="back">バック</div>
     <div class="btn B" data-k="brake">ブレーキ</div>
-    <div class="btn X" data-k="item">アイテム</div>
+    <div class="btn X" data-k="item">アイテム<small>▲前 ▼後</small></div>
     <div class="btn A" data-k="gas">アクセル</div>
     <div class="btn Y" data-k="drift">ドリ<br>フト</div>
   </div>
@@ -348,7 +351,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 1:26（Ver.158）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 1:45（Ver.159）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -594,6 +597,7 @@ const CAR_ITEM = {ae86: 'mizo', jimny: 'winch', carry: 'suika', gtr: 'nitro', be
 // what you are likely to get: front runners get defensive items, the back of the pack gets speed
 function tinyWorld() { return !!(COURSE && (COURSE.somen || COURSE.sushi || COURSE.microwave || COURSE.washer)); }
 function pickItem(c, pos) {
+  if (feelOn()) return pickFew(c, pos);
   const tbl = c.spec.trait === 'items' ? {oil: 4, cones: 3, horn: 2, shield: 1, foam: 2, wind: 2}
     : pos <= 2 ? {oil: 3, cones: 3, shield: 3, horn: 2, turbo: 1, wind: 1}
     : pos <= 4 ? {turbo: 3, oil: 2, cones: 2, horn: 2, magnet: 2, shield: 1, fuel: 1, foam: 3, camera: 2, wind: 2, fireworks: 1, rain: 2, nav: 2, tomare: 2, police: 2}
@@ -969,6 +973,7 @@ function buildCourse(def) {
   }
   convertColors(world);
   try { setNight(!!def.night); if (def.snow) { scene.background = new T.Color(0xc9d6e2); scene.fog.color.set(0xd6e0ea); scene.fog.near = 60; scene.fog.far = 480; hemiL.color.set(0xeef4ff); hemiL.groundColor.set(0xb8c4d0); hemiL.intensity = .65; sun.color.set(0xf0f4ff); sun.intensity = .9; } if (def.sea) { scene.background = new T.Color(0x7cc4ee); scene.fog.color.set(0xbfe4f6); scene.fog.near = 140; scene.fog.far = 1100; hemiL.color.set(0xeaf6ff); hemiL.groundColor.set(0xd8c89a); hemiL.intensity = .72; sun.color.set(0xfff6e6); sun.intensity = 1.2; } if (def.coast) { scene.background = new T.Color(0xf2b48a); scene.fog.color.set(0xf0c6a4); scene.fog.near = 160; scene.fog.far = 1500; hemiL.color.set(0xffe2c8); hemiL.groundColor.set(0x8a7a6a); hemiL.intensity = .7; sun.color.set(0xffc890); sun.intensity = 1.25; } if (def.forest) { scene.background = new T.Color(0x84c2f0); scene.fog.color.set(0xc8e2f2); scene.fog.near = 160; scene.fog.far = 1100; hemiL.color.set(0xf0f8ff); hemiL.groundColor.set(0x6a8a4a); hemiL.intensity = .72; sun.color.set(0xfff8ee); sun.intensity = 1.2; } if (def.dam) { scene.background = new T.Color(0x8cc6f0); scene.fog.color.set(0xc4e0f2); scene.fog.near = 150; scene.fog.far = 1100; hemiL.color.set(0xf0f8ff); hemiL.groundColor.set(0x6a7a5a); hemiL.intensity = .72; sun.color.set(0xfff8ee); sun.intensity = 1.2; } if (def.onsen) { scene.background = new T.Color(0x9ccbe8); scene.fog.color.set(0xc8dce6); scene.fog.near = 120; scene.fog.far = 900; hemiL.color.set(0xeef6ff); hemiL.groundColor.set(0x6a7a5a); hemiL.intensity = .7; sun.color.set(0xfff2e0); sun.intensity = 1.15; } if (def.park) { scene.background = new T.Color(0x140c34); scene.fog.color.set(0x1c1240); scene.fog.near = 120; scene.fog.far = 900; hemiL.color.set(0x7a6ad0); hemiL.groundColor.set(0x1a1420); hemiL.intensity = .55; sun.color.set(0xc0b0ff); sun.intensity = .45; } } catch (e) {}
+  if (typeof COIN !== 'undefined' && COIN) coinBuild();   // コイン
   if (window.SCN) SCN.build(def);   // 周ごとに変わる情景（海沿いだけ）
   if (window.GFX) { GFX.enable(def); GFX.label(); }   // 映像ハイ（海沿いだけ）
 }
@@ -1672,7 +1677,7 @@ function placeGrid() {
     const lat = col ? 3.2 : -3.2;
     c.pos.copy(P[i]).addScaledVector(SIDE[i], lat);
     c.h = Math.atan2(-TAN[i].x, -TAN[i].z);
-    c.pos.y = P[i].y; Object.assign(c, {vy: 0, air: false, pitch: 0, gy: P[i].y, onSC: false, stall: 0, bounce: 0, v: 0, slip: 0, idx: i, lapIdx: i, lap: 0, done: false, finishT: 0, item: null, boost: 0, spin: 0, drifting: false, driftCharge: 0, wrong: 0, oilImmune: 0});
+    c.pos.y = P[i].y; Object.assign(c, {vy: 0, air: false, pitch: 0, gy: P[i].y, onSC: false, stall: 0, bounce: 0, v: 0, slip: 0, idx: i, lapIdx: i, lap: 0, done: false, finishT: 0, item: null, item2: null, boost: 0, spin: 0, drifting: false, driftCharge: 0, wrong: 0, oilImmune: 0});
     c.lane = (Math.random() - .5) * 8;
   });
   // player starts at the back of the grid
@@ -1680,7 +1685,7 @@ function placeGrid() {
 
 // ---------------- input ----------------
 const key = {left: 0, right: 0, gas: 0, brake: 0, drift: 0, item: 0};
-const KEYMAP = {ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', KeyB: 'back', Space: 'drift', ShiftLeft: 'drift', KeyX: 'item', KeyZ: 'item', Enter: 'item'};
+const KEYMAP = {ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', KeyB: 'back', Space: 'drift', ShiftLeft: 'drift', KeyX: 'item', KeyZ: 'item', Enter: 'item', KeyC: 'itemUp', KeyF: 'itemDn'};
 // accelerator latch: one press keeps it on, the brake releases it
 let gasLock = false;
 function setGasLock(on) { gasLock = on; const a = document.querySelector('.btn.A'); if (a) { a.classList.toggle('lock', on); a.innerHTML = on ? 'アクセル<br><small>ON</small>' : 'アクセル'; } }
@@ -1739,8 +1744,9 @@ const wheelCtl = (function (root, out) {
 })($('steer2'), pad);
 document.querySelectorAll('.btn[data-k]').forEach(b => {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); key[k] = 1; b.classList.add('on'); audio.unlock(); if (k === 'gas') setGasLock(true); if (k === 'brake' || k === 'back') setGasLock(false); });
-  const up = e => { key[k] = 0; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (k === 'item' && feelOn()) b.y0 = e.clientY; else key[k] = 1; b.classList.add('on'); audio.unlock(); if (k === 'gas') setGasLock(true); if (k === 'brake' || k === 'back') setGasLock(false); });
+  const up = e => { if (b.y0 !== undefined) { const d = e.clientY - b.y0; b.y0 = undefined; if (e.type === 'pointerup') { ITEM_TAP.on = true; ITEM_TAP.dir = d < -22 ? 1 : d > 22 ? -1 : 0; } }   // アイテム：上へはじくと前、下へはじくと後ろ
+    key[k] = 0; b.classList.remove('on'); };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
 });
 const isTouch = matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -1830,7 +1836,7 @@ function gpPoll(dt) {
   }
   if (!faceSaved && !gp.calAsked && B.some(Boolean)) { gp.calAsked = true; gp.prev = B; gpCalStart(); return; }
   // レース中：下＝アクセル 左＝ブレーキ 上＝バック 右＝アイテム、L・R＝ドリフト、ZR＝アクセル ZL＝ブレーキ
-  gp.steer = Math.max(-1, Math.min(1, -sx)); gp.gas = B[FACE.D] || B[7] ? 1 : 0; gp.brake = B[FACE.L] || B[6] ? 1 : 0; gp.back = B[FACE.U] ? 1 : 0; gp.drift = B[4] || B[5] ? 1 : 0; gp.item = B[FACE.R] ? 1 : 0;
+  gp.steer = Math.max(-1, Math.min(1, -sx)); gp.gas = B[FACE.D] || B[7] ? 1 : 0; gp.brake = B[FACE.L] || B[6] ? 1 : 0; gp.back = B[FACE.U] ? 1 : 0; gp.drift = B[4] || B[5] ? 1 : 0; gp.item = B[FACE.R] ? 1 : 0; gp.dir = ax[1] < -.55 || B[12] ? 1 : ax[1] > .55 || B[13] ? -1 : 0;
   if (!gpMode && (B.some(Boolean) || Math.abs(sx) > .5)) setGpMode(true);
   const racing = state === 'race' || state === 'count';
   if (B.some(Boolean)) audio.unlock();
@@ -2095,7 +2101,7 @@ function say(c, line) {
 function toast(t) {
   const now = performance.now(), Q = toast.q || (toast.q = []), last = toast.last || (toast.last = {});
   if (last[t] && now - last[t] < 3000) return; last[t] = now;
-  if (Q.includes(t)) return;
+  if (Q.includes(t) || hush(t)) return;
   Q.push(t); if (Q.length > 3) Q.splice(1, Q.length - 3);
   if (!toast.busy) toastNext();
 }
@@ -5907,7 +5913,7 @@ function updateFireworks(dt) {
     if (fw.t < 0) FIREWORKS.splice(k, 1);
   }
 }
-function nearestAhead(c, maxD) { let t = null, bd = maxD; for (const o of cars) if (o !== c && progress(o) > progress(c)) { const d = o.pos.distanceTo(c.pos); if (d < bd) { bd = d; t = o; } } return t; }
+function nearestAhead(c, maxD) { if (ITEM_DIR === -1) return nearestBehind(c, maxD); let t = null, bd = maxD; for (const o of cars) if (o !== c && progress(o) > progress(c)) { const d = o.pos.distanceTo(c.pos); if (d < bd) { bd = d; t = o; } } return t; }
 // an attack lands on o (shield blocks it). returns true when it hit
 function hitCar(o, by, msg, e) {
   const gd = guardOf(o, by); if (gd === 'mirror') { if (by) hitCar(by, null, 'はね返された！ ' + msg, e); return false; } if (gd) return false;
@@ -5958,14 +5964,14 @@ let VS_RX = null;
 function vsGotItem(o) {
   if (o.slot === VS.me || !VS.on || state !== 'race') return;
   const c = VS.cars[o.slot]; if (!c) return;
-  c.item = o.it; VS_RX = o; try { useItem(c); } finally { VS_RX = null; c.item = null; }
+  c.item = o.it; VS_RX = o; try { useItem(c, o.dir); } finally { VS_RX = null; c.item = null; }
 }
-function useItem(c) {
+function useItemNow(c, dir) {
   if (!c.item || c.roll > 0) return;
   const it = c.item; c.item = null;
   const f = new T.Vector3(-Math.sin(c.h), 0, -Math.cos(c.h));
   // 対戦：自分が使ったアイテムはみんなに知らせる（ねらった相手も一緒に送り、同じ相手に当たるようにする）
-  const tx = VS.on && c === player ? {t: 'it', slot: VS.me, it} : null, RX = VS_RX;
+  const tx = VS.on && c === player ? {t: 'it', slot: VS.me, it, dir: dir || 0} : null, RX = VS_RX;
   const slotOf = o => o ? (o === player ? VS.me : o.slot) : -1, carBy = s => s === VS.me ? player : VS.cars[s];
   if (it === 'turbo') { c.boost = Math.max(c.boost, 1.8); if (c === player) { shake = .22; toast('ターボ！'); audio.beep(220, .5, 'sawtooth', .15); } }
   if (it === 'fuel') { c.fuel = 4; if (c === player) { toast('ハイオク満タン！'); audio.beep(300, .4, 'triangle', .14); } }
@@ -6650,6 +6656,90 @@ function duelPrize() {   // 結果画面：宿敵に勝つと賞金
   return D.res.win ? prizeLine('宿敵 ' + n + ' に ' + s + 'で勝った！', 30000 * PRIZE_X[diff]) : `<p class="newcar">宿敵 ${n} に ${s}で負けた。勝てば賞金 ${yen(30000 * PRIZE_X[diff])}</p>`;
 }
 // DUEL-END
+// COIN-BEGIN
+// ===== コインと、しぼったアイテム（2個持ち・前後の投げ分け）。feelOn() のコースだけ =====
+// 直すときは src/coin/coin.js を直して python3 src/coin/inject.py（index.html の COIN-BEGIN〜END に入る）
+var COIN = {n: 0, all: 0, list: [], im: null, spun: false, co: null, pop: 0,
+  MAX: 10,       // 速さに効くのは10枚まで
+  UP: .006,      // 1枚で最高速が何倍のびるか（10枚で +6%）
+  LOSE: 3,       // スピン・落下で落とす枚数
+  YEN: 300,      // ゴールしたときの1枚の賞金（むずかしさの倍率がかかる）
+  BACK: 14};     // 取ったコインがもどるまでの秒数
+function coinOn() { return feelOn() && mode !== 'ta' && mode !== 'vs'; }
+// ---- 置き場所：曲がりの内側・道のはし・ジャンプの先・近道。5枚ずつのまとまり ----
+function coinSpots() {
+  const L = [], put = (i, lat, up) => { i = (i + N) % N; const p = P[i]; L.push({x: p.x + SIDE[i].x * lat, y: p.y + (RAMP[i] || 0) + (up || 1), z: p.z + SIDE[i].z * lat, t: 0}); };
+  const m = d => Math.round(d / SEG), DB = COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
+  const ramps = []; for (let i = 0; i < N; i++) if (RAMP[i] > 0 && !RAMP[(i + 1) % N] && !bridge(i)) ramps.push(i);
+  const nearRamp = i => ramps.some(r => { const d = ((i - r + N * 1.5) % N) - N / 2; return d > -m(26) && d < m(60); });
+  const boxI = boxes.map(b => nearestTrack(b.m.position.x, b.m.position.z, 1)), nearBox = i => boxI.some(b => Math.abs(((i - b + N * 1.5) % N) - N / 2) < m(6));
+  for (const r of ramps) for (let k = 0; k < 6; k++) put(r + m(7 + k * 4), 0, 2.5 + Math.sin((k + .8) / 6.4 * Math.PI) * 1.0);   // ジャンプの弧
+  let sd = 1; for (let i = m(70); i < N - m(40); i += m(82)) {
+    const e = i + step * 4; let bad = false; for (let k = i; k <= e; k++) if (bridge(k) || nearRamp(k) || nearBox(k)) bad = true; if (bad) continue;
+    const t = duelTurn(i, 30); sd = -sd;
+    for (let k = 0; k < 5; k++) { const q = i + step * k, lat = Math.abs(t) > .28 ? -Math.sign(t) * 5.6 : Math.round(i / m(82)) % 3 === 0 ? -5 + k * 2.5 : sd * 5.9; put(q, lat); } }   // 曲がりは内側、直線はななめか、はし
+  if (SC) for (let k = 0; k < 6; k++) { const q = SC.p[Math.round((k + 1.5) / 8 * (SC.p.length - 1))]; L.push({x: q.x, y: q.y + 1, z: q.z, t: 0}); }
+  return L;
+}
+function coinGeo() {   // ふちの高いコイン（立てた形）
+  const out = {p: [], n: []}, add = g => { const q = g.index ? g.toNonIndexed() : g; out.p.push(...q.attributes.position.array); out.n.push(...q.attributes.normal.array); };
+  add(new T.CylinderGeometry(.5, .5, .10, 22).rotateX(Math.PI / 2)); add(new T.TorusGeometry(.5, .085, 6, 22)); add(new T.CylinderGeometry(.2, .2, .17, 4).rotateX(Math.PI / 2));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(out.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(out.n, 3)); return g;
+}
+function coinBuild() {   // コースを作り終わったあと
+  COIN.im = null; COIN.list = []; COIN.co = COURSE; if (!feelOn()) return;
+  COIN.list = coinSpots(); if (!COIN.list.length) return;
+  const m = new T.MeshStandardMaterial({color: new T.Color(1, .56, .08), metalness: .45, roughness: .28, emissive: new T.Color(.50, .24, .02)});
+  const im = COIN.im = new T.InstancedMesh(coinGeo(), m, COIN.list.length); im.name = 'Coins'; im.frustumCulled = false; world.add(im); coinPose();
+}
+function coinReset() { Object.assign(COIN, {n: 0, all: 0, spun: false, pop: 0}); for (const q of COIN.list) q.t = 0; document.body.classList.toggle('coinOn', feelOn()); coinHud(); }
+const _cm = new T.Matrix4(), _cq = new T.Quaternion(), _cu = new T.Vector3(0, 1, 0), _cp = new T.Vector3(), _cs = new T.Vector3();
+function coinPose() {
+  const im = COIN.im; if (!im) return; im.visible = coinOn(); if (!im.visible) return; const t = performance.now() / 1000;
+  COIN.list.forEach((q, k) => { const s = q.t > 0 ? 0 : 1; _cm.compose(_cp.set(q.x, q.y + Math.sin(t * 2.4 + k * .5) * .08, q.z), _cq.setFromAxisAngle(_cu, t * 3 + k * .35), _cs.set(s, s, s)); im.setMatrixAt(k, _cm); }); im.instanceMatrix.needsUpdate = true;
+}
+function coinTick(dt) {
+  if (COIN.co !== COURSE || !COIN.im) return; coinPose(); if (state !== 'race' || !coinOn() || !player) return; const c = player;
+  for (const q of COIN.list) { if (q.t > 0) { q.t -= dt; continue; } if (c.done) continue; const dx = q.x - c.pos.x, dz = q.z - c.pos.z, dy = q.y - (c.pos.y + .8);
+    if (dx * dx + dz * dz < 3.6 && Math.abs(dy) < 2.4) { q.t = COIN.BACK; COIN.all++; COIN.n = Math.min(COIN.MAX, COIN.n + 1); COIN.pop = .25;
+      audio.beep(988, .05, 'square', .05); setTimeout(() => audio.beep(1319, .12, 'square', .05), 45); for (let k = 0; k < 5; k++) sparks.emit(q.x, q.y, q.z, (Math.random() - .5) * 4, 2 + Math.random() * 2, (Math.random() - .5) * 4, .4, 1, .75, .15); if (COIN.all === 1) toast('🪙 集めると最高速アップ！'); } }
+  const hurt = c.spin > .4 || c.fall > 0; if (hurt && !COIN.spun && COIN.n > 0) { const k = Math.min(COIN.n, COIN.LOSE); COIN.n -= k; for (let q = 0; q < k * 7; q++) sparks.emit(c.pos.x, c.pos.y + 1, c.pos.z, (Math.random() - .5) * 9, 3 + Math.random() * 4, (Math.random() - .5) * 9, .8, 1, .72, .12); } COIN.spun = hurt;
+  if (COIN.pop > 0) COIN.pop -= dt; coinHud();
+}
+function coinHud() {
+  const e = $('coinHud'), on = coinOn(); if (!e) return; e.hidden = !on; if (on) { const s = '🪙 ' + COIN.n + (COIN.n >= COIN.MAX ? ' MAX' : ''); if (e.textContent !== s) e.textContent = s; e.classList.toggle('pop', COIN.pop > 0); e.classList.toggle('max', COIN.n >= COIN.MAX); }
+  const b = $('item2'); if (b) { const it = player && player.item2; b.hidden = !it; if (it && b.textContent !== ITEMS[it]) b.textContent = ITEMS[it]; }
+}
+function coinPrize() { return coinOn() && player.done && COIN.all ? prizeLine('コイン ' + COIN.all + '枚', COIN.all * COIN.YEN * PRIZE_X[diff]) : ''; }
+
+// ---- アイテムは11種類＋その車だけの1種類 ----
+const ITEM12 = ['turbo', 'surf', 'magnet', 'shield', 'oil', 'cones', 'crab', 'foam', 'wave', 'wind', 'fireworks'];
+function pickFew(c, pos) {
+  const t = c.spec.trait === 'items' ? {oil: 4, cones: 3, crab: 2, shield: 1, foam: 2, wind: 2}
+    : pos <= 2 ? {shield: 3, oil: 2.4, cones: 2.4, crab: 2.4, turbo: 1.3, surf: .8, wind: .6}
+    : pos <= 4 ? {turbo: 2.4, surf: 2, magnet: 1.4, shield: 1.2, oil: 1, cones: 1, crab: 1.2, foam: 2.4, wave: 2.4, wind: 1.4, fireworks: .8}
+    : {turbo: 3, surf: 2.8, magnet: 2.4, shield: .6, foam: 2, wave: 2.4, wind: 1.2, fireworks: 1.8};
+  if (!c.spec.player) for (const a of ['foam', 'wave', 'wind', 'fireworks']) if (t[a]) t[a] *= [0, .5, 1, 1.2][diff];
+  if (!COURSE.coast) { delete t.wave; delete t.surf; delete t.crab; }
+  const ci = CAR_ITEM[c.modelId || (c.spec && c.spec.model)]; if (ci) t[ci] = pos <= 1 ? 1.4 : 2.6;
+  if (c === player && c.item) delete t[c.item];   // 2個めは別の物
+  let s = 0; for (const k in t) s += t[k]; let r = Math.random() * s; for (const k in t) if ((r -= t[k]) <= 0) return k; return 'turbo';
+}
+// 使う向き：0＝いつもの向き、1＝前へ、-1＝後ろへ
+let ITEM_DIR = 0; const ITEM_TAP = {on: false, dir: 0};
+function useItem(c, dir) {
+  if (!c.item || c.roll > 0) return; dir = feelOn() ? dir || 0 : 0; const it = c.item, a = oils.length, b = shots.length; ITEM_DIR = c.remote ? 0 : dir;
+  try { useItemNow(c, dir); } finally { ITEM_DIR = 0; }
+  if (dir === 1) for (const o of oils.slice(a)) {   // 置く物を30m先に投げる
+    const lat = tmpV.subVectors(o.m.position, c.pos).dot(SIDE[c.idx]), i = (c.idx + Math.round(30 / SEG)) % N, h = o.m.position.y - c.gy, l0 = latOf(c); o.m.position.copy(P[i]).addScaledVector(SIDE[i], Math.max(-7, Math.min(7, l0 + lat))); o.m.position.y = P[i].y + (RAMP[i] || 0) + h; }
+  if (dir === -1) for (const s of shots.slice(b)) if (s.f && s.kind === 'foam') { s.f.negate(); s.m.position.copy(c.pos).addScaledVector(s.f, 3).setY(c.pos.y + 1.1); }
+  if (c === player && c.item2) { c.item = c.item2; c.item2 = null; }
+}
+function nearestBehind(c, maxD) { let t = null, bd = maxD; for (const o of cars) if (o !== c && !o.done && progress(o) < progress(c)) { const d = o.pos.distanceTo(c.pos); if (d < bd) { bd = d; t = o; } } return t; }
+// ---- お知らせをへらす：同じ文は1レースに1回（よく出る物）か2回まで ----
+const HUSH = /^(ジャンプ！|💨 スリップ|アイテム：|ターボ！|オイルを置いた|パイロンを置いた|空中で|跳ね橋ジャンプ|マグネット|つむじ風！|🦀 カニの行列を放した|バンパーガード！|🏄|あわあわ洗車、発射)/;
+function hush(t) { if (state !== 'race' || !feelOn()) return false; const S = toast.seen || (toast.seen = {}); S[t] = (S[t] || 0) + 1; return S[t] > (HUSH.test(t) ? 1 : 2); }
+// COIN-END
 function physics(c, inp, dt) {
   if (c.wallCD > 0) c.wallCD -= dt;
   if (c.fall > 0) { fallTick(c, dt); return; }
@@ -6693,6 +6783,7 @@ function physics(c, inp, dt) {
     if (inp.back) c.v -= (c.v > 0 ? 26 : 14) * dt;   // バック：止まってからすぐ後ろへ
     if (!inp.gas && !inp.brake && !inp.back) c.v -= Math.sign(c.v) * 4 * dt;
     draftTick(c, dt); if (c.draft > 0) { vmax += 3.2 * c.draft; if (inp.gas) c.v += 3.5 * c.draft * dt; }
+    if (c === player && COIN.n && coinOn() && !off) { vmax *= 1 + COIN.UP * COIN.n; }
     if (c.rain > 0) vmax *= .86;
     if (c.campaign > 0) vmax *= .9;
     if (c.v > vmax) c.v = Math.max(vmax, c.v - (FL && !off ? 13 : 30) * dt);   // 海沿い：ダッシュのあとも速さがのびる
@@ -6807,7 +6898,7 @@ function physics(c, inp, dt) {
       c.item = pickItem(c, pos || 4);
       c.itemT = (c.spec.trait === 'items' ? .5 : 1) + Math.random() * 4;
       if (c === player) { c.roll = 1.1; c.rollTick = 0; }
-    }
+    } else if (c === player && feelOn() && !c.item2 && !(c.roll > 0)) { c.item2 = pickItem(c, finishOrder.length ? 4 : rank(c)); toast('アイテム：' + ITEM_NAME[c.item2]); audio.beep(880, .14, 'triangle', .14); }
   }
   // oil
   if (c.oilImmune > 0) c.oilImmune -= dt;
@@ -7063,7 +7154,7 @@ function finalLapFx() {
 function startRace() {
   if (stageKey(COURSE) && !XT[stageKey(COURSE)] && XCARS[stageKey(COURSE)]) {   // このコースのステージをまだ読んでいない：読んでから始める
     const def = COURSE; ensureStage(def, () => { if (COURSE === def && !def._built) { buildCourse(def); if (player) { placeGrid(); cars.forEach(c => syncCar(c, 0)); } } startRace(); }); return; }
-  audio.bpm = 150; $('finalLap').classList.remove('flgo'); lapWorldTick(true); if (window.SCN) SCN.reset();
+  audio.bpm = 150; $('finalLap').classList.remove('flgo'); lapWorldTick(true); if (window.SCN) SCN.reset(); coinReset();
   refreshRivals(); audio.unlock(); solo(!GP.on && (mode === 'ta' || mode === 'vs')); setGasLock(false);
   if (mode === 'vs' && VS.on) vsGrid();
   $('title').hidden = true; $('result').hidden = true; $('hud').hidden = false; $('mute').hidden = false; $('pauseBtn').hidden = false; $('viewBtn').hidden = false; setPause(false);
@@ -7076,7 +7167,7 @@ function startRace() {
   spawnTraffic();
   for (const b of boxes) { b.t = 0; b.m.visible = mode !== 'ta'; }   // タイムアタックはアイテムなし
   $('item').style.visibility = mode === 'ta' ? 'hidden' : '';
-  toast.q = []; toast.last = {}; finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
+  toast.q = []; toast.last = {}; toast.seen = {}; finishOrder = []; raceT = 0; countT = 3.999; state = 'count'; rocket.downAt = null; pitClear(); PIT.used = false; PIT.res = null; PB.on = false; pbAudio(false); if (PB.el) { PB.el.remove(); PB.el = null; }
   const D = DIFFS[diff];
   for (const c of cars) { c.skill = c.spec.trait === 'steady' ? (D.skill[0] + D.skill[1]) / 2 + .01 : D.skill[0] + Math.random() * (D.skill[1] - D.skill[0]); c.roll = 0; c.ahead = null; c.fuel = 0; c.magnet = 0; c.shield = 0; }
   // プロだけ：改造で速くなりすぎた車には、ライバルも本気で合わせてくる
@@ -7739,7 +7830,7 @@ function finishRace() {
     }
   }
   BGM.res = mode === 'ta' || (player.done && order.indexOf(player) < 3) ? 'win' : 'lose';
-  $('stdBox').innerHTML += duelPrize() + pitResultHtml() + sigFineHtml();
+  $('stdBox').innerHTML += duelPrize() + coinPrize() + pitResultHtml() + sigFineHtml();
   if (cars.length > 1 && mode === 'vs') { PODIUM.start(order); $('result').classList.add('pdm'); }   // 表彰台はグランプリの全レースが終わったあと（と対戦）だけ
   $('result').hidden = false; $('padL').hidden = true; $('padR').hidden = true; $('pauseBtn').hidden = true; $('viewBtn').hidden = true;
 }
@@ -7856,7 +7947,8 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
       <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く。海沿いは紫まで）</span>
       <b>ジャンプ技</b><span>海沿いだけ：空中でドリフトのボタンを押すと技、着地でダッシュ（左右に曲げながらだと、ひねり）</span>
-      <b>アイテム</b><span>X キーで使う。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺道路工事（後ろに工事現場。道の半分がふさがり、鉄板の上は徐行）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>信号と踏切</b>：赤信号と遮断機が下りた踏切では自動で止まる（150m手前から画面の上に予告）。違反はなし。信号は青になる直前にアクセルでダッシュ。<br>🛑一時停止（攻撃アイテム）：前の車の先に「止まれ」を置く。置かれた車は自動で止まり「左・右・確認OK」のあとアクセルでダッシュ（カウント中に押すとエンスト）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
+      <b>コイン</b><span>海沿いだけ：取るごとに最高速が上がる（10枚まで）。スピンや落下で3枚落とす。取った枚数はゴールの賞金になる</span>
+      <b>アイテム</b><span>X キーで使う。海沿いは12種類にしぼり、2個まで持てる。スマホはアイテムのボタンを上へはじくと前、下へはじくと後ろへ（キーボードは C＝前、F＝後ろ）。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺道路工事（後ろに工事現場。道の半分がふさがり、鉄板の上は徐行）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>信号と踏切</b>：赤信号と遮断機が下りた踏切では自動で止まる（150m手前から画面の上に予告）。違反はなし。信号は青になる直前にアクセルでダッシュ。<br>🛑一時停止（攻撃アイテム）：前の車の先に「止まれ」を置く。置かれた車は自動で止まり「左・右・確認OK」のあとアクセルでダッシュ（カウント中に押すとエンスト）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
       <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム（はじめてつないだときに、4つのボタンの位置を押して合わせます）。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んで右のボタンで決定、下のボタンでもどる、車選びはL／Rでも切りかえ</span>
       <b>スマホ</b><span>左のハンドルを指でつかんで回す（手を離すとまっすぐに戻る）。下の◀▶を押しっぱなしでも曲がれます。右の4つのボタンはコントローラーと同じ並びで、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム。アイテムの上の青いボタンでドリフト（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>
@@ -8142,7 +8234,8 @@ function step(dt) {
   for (const b of boxes) { b.m.rotation.y += dt * 1.6; b.m.rotation.x = .35; if (b.t > 0) { b.t -= dt; if (b.t <= 0) b.m.visible = true; } }
   for (let k = waves.length - 1; k >= 0; k--) { const w = waves[k]; w.t += dt; w.m.scale.setScalar(1 + w.t * 22); w.m.material.opacity = Math.max(0, .8 - w.t * 1.6); if (w.t > .5) { scene.remove(w.m); waves.splice(k, 1); } }
   for (let k = oils.length - 1; k >= 0; k--) { oils[k].t -= dt; if (oils[k].t < 0) { scene.remove(oils[k].m); oils.splice(k, 1); } }
-  updateNight(dt); if (COURSE.stage) updateStage(dt); if (COURSE.snow) updateSnow(dt); if (SNOWOBS.length) updateSnowObs(dt); if (COURSE.coast) { updateCoast(dt); if (window.SCN) SCN.tick(dt); } if (COURSE.onsen) updateOnsen(dt); if (COURSE.dam) updateDam(dt); if (COURSE.forest) updateForest(dt); if (COURSE.stage === 'town') updateTown(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (COURSE.factory) updateFactory(dt); if (COURSE.somen) updateSomen(dt); if (COURSE.sushi) updateSushi(dt); if (COURSE.microwave) updateMicrowave(dt); if (COURSE.washer) updateWasher(dt); if (state === 'race') tollTick(dt);
+  updateNight(dt); if (COURSE.stage) updateStage(dt); if (COURSE.snow) updateSnow(dt); if (SNOWOBS.length) updateSnowObs(dt); if (COURSE.coast) { updateCoast(dt); if (window.SCN) SCN.tick(dt); }
+  if (feelOn()) coinTick(dt); if (COURSE.onsen) updateOnsen(dt); if (COURSE.dam) updateDam(dt); if (COURSE.forest) updateForest(dt); if (COURSE.stage === 'town') updateTown(dt); if (COURSE.sea) updateSea(dt); if (COURSE.air) updateAirport(dt); if (COURSE.factory) updateFactory(dt); if (COURSE.somen) updateSomen(dt); if (COURSE.sushi) updateSushi(dt); if (COURSE.microwave) updateMicrowave(dt); if (COURSE.washer) updateWasher(dt); if (state === 'race') tollTick(dt);
   if (state === 'race') { lapWorldTick(); updateShots(dt); updateSigs(); updateRules(dt); updateFireworks(dt); updateFast(dt); updateTraffic(dt); } else { updatePeds(dt); if ($('sigwarn')) $('sigwarn').style.display = 'none'; }
 
   if (state === 'count' && !INTRO.on) {
@@ -8187,7 +8280,7 @@ function step(dt) {
           if (g && !c.sigGasPrev) { const L = sigLeft(c.sigWait); c.sigTry = c.sigWait.ph === 'r' && L <= .6 ? 'ok' : c.sigWait.ph === 'r' && L <= 1.2 ? 'meh' : 'bad'; }
           c.sigGasPrev = g; inp.gas = 0;
         }
-        const itm = key.item || gp.item; if (itm && !itemLatch) useItem(c);
+        const itm = key.item || key.itemUp || key.itemDn || gp.item; if (ITEM_TAP.on) { ITEM_TAP.on = false; useItem(c, ITEM_TAP.dir); } else if (itm && !itemLatch) useItem(c, key.itemUp ? 1 : key.itemDn ? -1 : gp.item ? gp.dir || 0 : 0);
         itemLatch = itm;
       } else if (c.remote) continue;
       else inp = aiInput(c, dt);
@@ -8221,7 +8314,7 @@ function step(dt) {
     const it = $('item');
     if (player.roll > 0) {
       player.roll -= dt; player.rollTick -= dt;
-      if (player.rollTick <= 0) { player.rollTick = .07 + (1.1 - player.roll) * .06; const ks = Object.keys(ITEMS); it.textContent = ITEMS[ks[Math.floor(Math.random() * ks.length)]]; audio.beep(1200, .03, 'square', .06); }
+      if (player.rollTick <= 0) { player.rollTick = .07 + (1.1 - player.roll) * .06; const ks = feelOn() ? ITEM12 : Object.keys(ITEMS); it.textContent = ITEMS[ks[Math.floor(Math.random() * ks.length)]]; audio.beep(1200, .03, 'square', .06); }
       if (player.roll <= 0) { it.textContent = ITEMS[player.item]; toast('アイテム：' + ITEM_NAME[player.item]); audio.beep(880, .14, 'triangle', .14); }
     } else it.textContent = player.item ? ITEMS[player.item] : '';
     it.classList.toggle('has', !!player.item); it.classList.toggle('roll', player.roll > 0);
