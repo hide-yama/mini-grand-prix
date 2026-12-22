@@ -48,7 +48,7 @@ function feelTick(c, inp, dt) {   // physics のはじめに毎回
   if (c.trick) c.trLast = c.trick.k;
   if (c === player) {   // ボタンを光らせて「いま押すと技」を教える
     const cue = c.air && !c.trick && c.airT < .5 && airLeft(c) > .3; if (cue !== FEEL.cue) { FEEL.cue = cue; const b = document.querySelector('.btn.Y'); if (b) { b.classList.toggle('cue', cue); b.innerHTML = cue ? '技！' : 'ドリ<br>フト'; } }
-    if (cue && FEEL.told < 2 && c.airT < .06) { FEEL.told++; toast(isTouch ? '空中で「技！」ボタン → 着地でダッシュ' : '空中でドリフトボタン → 技、着地でダッシュ'); }
+    if (cue && FEEL.told < 2 && c.airT < .06) { FEEL.told++; toast(isTouch ? '空中で「技！」を押そう' : '空中でドリフトボタン → 技、着地でダッシュ'); }
   }
 }
 function feelReset() {

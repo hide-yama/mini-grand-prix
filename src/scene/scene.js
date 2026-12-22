@@ -9,10 +9,12 @@ const NB = 6;   // 同時に開く花火の数
 const U = {
   uAmb: {value: V3(1, 1, 1)}, uGlow: {value: V3(1, 1, 1)}, uDN: {value: new T.Vector4(0, 0, 1, 0)},   // まわりの明るさ・太陽（月）の色・[日暮れ, 夜, 影の濃さ, 街灯]
   uLm: {value: null}, uLmR: {value: new T.Vector4(0, 0, 1, 1)}, uHead: {value: new T.Vector4(0, 0, 0, 0)}, uHeadD: {value: V3(0, 0, -1)},   // 街灯の明かりの地図・自分のヘッドライト
+  // ほかのコースの空と光（gfx.js の THEMES が入れる。uTk＝0 なら海沿いの夕方〜夜）
+  uTk: {value: 0}, uTz: {value: V3(0, 0, 0)}, uTm: {value: V3(0, 0, 0)}, uTh: {value: V3(0, 0, 0)}, uTl: {value: V3(0, 0, 0)}, uTd: {value: V3(0, 0, 0)}, uTs: {value: V3(0, 0, 0)}, uTf: {value: new T.Vector4(0, 0, 0, 1)}, uTx: {value: new T.Vector4(0, 1.75, 0, 0)}, uLf: {value: new T.Vector2(1, 1)},
   uFwP: {value: Array.from({length: NB}, () => new T.Vector4(0, -999, 0, 0))}, uFwC: {value: Array.from({length: NB}, () => V3(0, 0, 0))}
 };
 const GL = `
-uniform vec3 uAmb, uGlow, uHeadD; uniform vec4 uDN, uLmR, uHead; uniform sampler2D uLm;
+uniform vec3 uAmb, uGlow, uHeadD, uTz, uTm, uTh, uTl, uTd, uTs; uniform float uTk; uniform vec2 uLf; uniform vec4 uDN, uLmR, uHead, uTf, uTx; uniform sampler2D uLm;   // uTx＝[雲の量, 焼きこみの明るさ, 路面のしめり, 車のまわりの映りこみを道に使う]
 vec3 gx3(vec3 a, vec3 b, vec3 c){ return mix(mix(a, b, uDN.x), c, uDN.y); }
 vec3 gxLm(vec3 w, float soft){ vec4 t = texture2D(uLm, (w.xz - uLmR.xy) * uLmR.zw); float dy = max(abs(w.y - (t.g * 80. - 4.)) - 2., 0.) * soft; return vec3(2.5,1.42,.62) * t.r * t.r * exp(-dy * dy); }
 vec3 gxLamp(vec3 w){   // 街灯＋自分のヘッドライト（あたる光の量）
