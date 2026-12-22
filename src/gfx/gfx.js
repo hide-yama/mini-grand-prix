@@ -6,26 +6,27 @@
 'use strict';
 // HDR の下描きに描くときは露出を負の値にして、材質ごとの色調変換をとばす（仕上げでまとめて変換する）
 T.ShaderChunk.tonemapping_fragment = '#if defined( TONE_MAPPING )\n if ( toneMappingExposure < 0.0 ) gl_FragColor.rgb *= - toneMappingExposure; else gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );\n#endif';
-const SUN = new T.Vector3(.598, .276, .752).normalize();   // Blender の焼きこみと同じ夕日の向き
+const SUN = SCN.sun;   // 夕日の向き（はじめは Blender の焼きこみと同じ。周が進むとしずみ、夜は月になる＝scene.js）
 const U = {   // どのシェーダーも同じ値を見る
   uSun: {value: SUN}, uTime: {value: 0}, uNoise: {value: null}, uAsph: {value: null}, uWatN: {value: null}, uCube: {value: null}, uCarSun: {value: 1},
   uLand: {value: null}, uLandR: {value: new T.Vector4()}, uWet: {value: new T.Vector4()}, uTrees: {value: null}, uCar: {value: new T.Vector3()}
 };
+Object.assign(U, SCN.U); const SKEYS = Object.keys(SCN.U).filter(k => !/^uFw/.test(k));   // 情景（夕方〜夜）の値
 const GFX = window.GFX = {on: false, want: true, ok: !!renderer.capabilities.isWebGL2, scale: 1, undo: [], U};
 try { GFX.want = localStorage.getItem('mgp_gfx') !== '0'; } catch (e) {}
 
 // ---------------- 共通の GLSL ----------------
-const SKY_GL = `
+const SKY_GL = SCN.GL + `
 uniform vec3 uSun; uniform float uTime; uniform sampler2D uNoise;
 vec3 gxSky(vec3 d){
   float h = max(d.y, 0.); vec2 dh = normalize(d.xz + 1e-5), sh = normalize(uSun.xz);
   float a = dot(dh, sh) * .5 + .5, a2 = a * a;
-  vec3 zen = mix(vec3(.045,.150,.40), vec3(.075,.185,.42), a);
-  vec3 mid = mix(vec3(.36,.335,.52), vec3(.76,.36,.26), a2);
-  vec3 hor = mix(vec3(.86,.48,.40), vec3(1.32,.49,.15), a2 * a);
+  vec3 zen = gx3(mix(vec3(.045,.150,.40), vec3(.075,.185,.42), a), mix(vec3(.018,.035,.15), vec3(.035,.055,.20), a), vec3(.004,.008,.026));
+  vec3 mid = gx3(mix(vec3(.36,.335,.52), vec3(.76,.36,.26), a2), mix(vec3(.10,.10,.26), vec3(.36,.15,.30), a2), vec3(.010,.020,.055));
+  vec3 hor = gx3(mix(vec3(.86,.48,.40), vec3(1.32,.49,.15), a2 * a), mix(vec3(.27,.18,.34), vec3(1.25,.36,.12), a2 * a), mix(vec3(.026,.042,.092), vec3(.060,.052,.10), a2 * a));
   vec3 c = mix(hor, mid, smoothstep(0., .17, h)); c = mix(c, zen, smoothstep(.10, .60, h));
   float g = max(dot(d, uSun), 0.);
-  return c + vec3(1.5,.70,.26) * pow(g, 18.) * .16 + vec3(2.4,1.1,.40) * pow(g, 160.) * .7;
+  return c + (vec3(1.5,.70,.26) * pow(g, 18.) * .16 + vec3(2.4,1.1,.40) * pow(g, 160.) * .7) * uGlow;
 }
 vec4 gxCloud(vec3 d){   // rgb=明るさ, a=濃さ
   float h = d.y; if (h < .015) return vec4(0.);
@@ -37,8 +38,8 @@ vec4 gxCloud(vec3 d){   // rgb=明るさ, a=濃さ
   float den = smoothstep(.47, .66, a) * smoothstep(.015, .10, h);
   float lit = clamp(.55 + (a - b) * 4.2, 0., 1.);
   float g = max(dot(d, uSun), 0.);
-  vec3 dark = mix(vec3(.30,.26,.40), vec3(.55,.30,.30), g), lite = mix(vec3(1.15,.64,.50), vec3(2.3,.95,.38), g * g);
-  vec3 c = mix(dark, lite, lit) + vec3(2.2,1.2,.5) * pow(g, 24.) * (1. - den) * .9;
+  vec3 dark = gx3(mix(vec3(.30,.26,.40), vec3(.55,.30,.30), g), vec3(.085,.07,.16), vec3(.007,.011,.026)), lite = gx3(mix(vec3(1.15,.64,.50), vec3(2.3,.95,.38), g * g), mix(vec3(.42,.20,.30), vec3(1.7,.42,.24), g * g), mix(vec3(.030,.042,.080), vec3(.20,.25,.36), g * g * g));
+  vec3 c = mix(dark, lite, lit) + vec3(2.2,1.2,.5) * pow(g, 24.) * (1. - den) * .9 * uGlow;
   return vec4(c, den * .92);
 }
 vec3 gxFull(vec3 d){ vec3 c = gxSky(d); vec4 k = gxCloud(d); return mix(c, k.rgb, k.a); }
@@ -47,7 +48,7 @@ const FOG_GL = `
 vec3 gxFog(vec3 c, vec3 w){
   vec3 d = w - cameraPosition; float L = length(d); vec3 v = d / max(L, .001);
   float g = max(dot(v, uSun), 0.), a = dot(normalize(v.xz + 1e-5), normalize(uSun.xz)) * .5 + .5;
-  vec3 hz = mix(vec3(.46,.38,.52), vec3(.92,.40,.24), a * a) + vec3(1.1,.52,.18) * pow(g, 10.) * .35;
+  vec3 hz = gx3(mix(vec3(.46,.38,.52), vec3(.92,.40,.24), a * a), mix(vec3(.17,.14,.30), vec3(.58,.22,.24), a * a), vec3(.018,.030,.068)) + vec3(1.1,.52,.18) * pow(g, 10.) * .35 * uGlow;
   float f = 1. - exp(-pow(L * .00082, 1.3) * exp(-max(w.y, 0.) * .006));
   return mix(c, hz, clamp(f, 0., .90));
 }
@@ -56,7 +57,7 @@ const OUT_GL = `
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 `;
-const share = (own, keys) => { const o = own || {}; for (const k of keys || Object.keys(U)) o[k] = U[k]; return o; };
+const share = (own, keys) => { const o = own || {}; for (const k of keys || Object.keys(U)) o[k] = U[k]; if (!keys || keys.includes('uSun')) for (const k of SKEYS) o[k] = U[k]; return o; };
 
 // ---------------- 素材の模様（くり返せるノイズ・アスファルト・波・葉っぱ）をその場で作る ----------------
 function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -119,8 +120,12 @@ const skyVS = 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionM
 function skyMesh(disc) {
   const m = new T.ShaderMaterial({uniforms: share({}, ['uSun', 'uTime', 'uNoise']), side: T.BackSide, depthWrite: false, depthTest: disc, fog: false,
     vertexShader: skyVS, fragmentShader: SKY_GL + `varying vec3 vD; void main(){ vec3 d = normalize(vD); vec3 c;
-      ${disc ? `float g = dot(d, uSun); vec4 k = gxCloud(d); c = gxSky(d) + vec3(22.,13.,6.) * smoothstep(.99885,.99925, g) + vec3(4.,1.9,.7) * pow(max(g,0.), 700.); c = mix(c, k.rgb, k.a * (1. - .75 * smoothstep(.998,.9998,g)));
-        if (d.y < 0.) c = mix(c, vec3(.55,.40,.42), smoothstep(0., -.25, d.y));` : `c = gxFull(d); if (d.y < 0.) c = mix(c * .55, vec3(.10,.085,.085), smoothstep(0., -.22, d.y));`}
+      ${disc ? `float g = dot(d, uSun); vec4 k = gxCloud(d); c = gxSky(d); vec3 sg = mix(vec3(1.), uGlow, .6) * step(.02, uGlow.r) * (1. - uDN.y); c += (vec3(22.,13.,6.) * smoothstep(.99885,.99925, g) + vec3(4.,1.9,.7) * pow(max(g,0.), 700.)) * sg * smoothstep(-.012, .006, d.y);
+        if (uDN.y > .01) { float cv = (1. - k.a) * uDN.y; vec2 q = d.xz / (1. + max(d.y, 0.)) * 78., ce = floor(q); vec3 r = fract(sin(vec3(dot(ce, vec2(12.99,78.23)), dot(ce, vec2(39.35,11.13)), dot(ce, vec2(73.16,52.24)))) * 43758.5); float px = max(fwidth(q.x), fwidth(q.y)), sr = max(.035 + .05 * r.z * r.z, px * .8);
+          c += mix(vec3(1.,.82,.66), vec3(.72,.84,1.), r.y) * smoothstep(sr, sr * .3, length(fract(q) - .2 - .6 * r.yz)) * step(.80, r.x) * (.25 + 2.2 * r.z * r.z) * (.75 + .25 * sin(uTime * (2. + 3. * r.y) + r.z * 40.)) * smoothstep(.0, .14, d.y) * cv;
+          float mo = smoothstep(.99955, .99968, g); vec2 mq = (d.xz - uSun.xz) * 26.; vec3 mc = vec3(3.0,2.85,2.45) * (.62 + .55 * texture2D(uNoise, mq * .16 + .3).g); c = mix(c, mc, mo * uDN.y) + vec3(.30,.36,.46) * pow(max(g, 0.), 900.) * uDN.y; }
+        c = mix(c, k.rgb, k.a * (1. - .75 * smoothstep(.998,.9998,g)));
+        if (d.y < 0.) c = mix(c, vec3(.55,.40,.42) * uAmb * .8, smoothstep(0., -.25, d.y));` : `c = gxFull(d); if (d.y < 0.) c = mix(c * .55, vec3(.10,.085,.085) * uAmb, smoothstep(0., -.22, d.y));`}
       gl_FragColor = vec4(c, 1.); ${OUT_GL} }`});
   const s = new T.Mesh(new T.SphereGeometry(10, 48, 32), m); s.frustumCulled = false; s.renderOrder = -10; return s;
 }
@@ -160,7 +165,7 @@ void main(){
   #endif
   if (dot(N, V) < 0.) N = -N;
   float sh = getShadowMask(), lum = dot(vC, vec3(.3,.59,.11));
-  vec3 col = vC, spec = vec3(0.); float near = exp(-dist * .022), mid = exp(-dist * .006);
+  vec3 col = vC, spec = vec3(0.), emi = vec3(0.); float night = clamp(uDN.x, 0., 1.), near = exp(-dist * .022), mid = exp(-dist * .006);
   float ndl = max(dot(N, uSun), 0.), shK = .62;
   #if defined(ROAD)
     float lat = (vUv.x - .5) * 16., s = vUv.y * 24.; float light = vC.g;
@@ -192,7 +197,7 @@ void main(){
     vec3 sky = mix(gxSky(normalize(Rf + vec3(0.,.12,0.))), gxFull(Rf), pud);
     spec = sky * (F * mix(.20,.92, pud) * mix(1., 1.35, damp) + .035 * pud) * mix(.35, 1., smoothstep(.1,.45, light));
     vec3 Hh = normalize(V + uSun); float nh = max(dot(Nd, Hh), 0.);
-    spec += vec3(3.4,1.9,.9) * lit * mix(sh, 1., .12) * (pow(nh, mix(38., 900., pud)) * mix(.30, 5., pud) * (.12 + F * 2.2));
+    spec += uGlow * vec3(3.4,1.9,.9) * lit * mix(sh, 1., .12) * (pow(nh, mix(38., 900., pud)) * mix(.30, 5., pud) * (.12 + F * 2.2));
     shK = .70 * lit;
   #elif defined(TERRAIN)
     float sum = vC.r + vC.g + vC.b + .001; vec3 hue = vC / sum;
@@ -209,7 +214,7 @@ void main(){
     col = mix(mix(s1, g1, grs), r1, steep);
     float dn = (texture2D(uNoise, vW.xz * .21 + uSun.xz * .012).r - a.r) * near * 3.; col *= 1. - dn;
     float lit = smoothstep(.08,.24, lum);
-    float rim = pow(1. - max(dot(N, V), 0.), 3.) * max(dot(-V, uSun), 0.); spec = vec3(1.4,.9,.35) * rim * grs * lit * .35;   // 逆光で草の先が光る
+    float rim = pow(1. - max(dot(N, V), 0.), 3.) * max(dot(-V, uSun), 0.); spec = uGlow * vec3(1.4,.9,.35) * rim * grs * lit * .35;   // 逆光で草の先が光る
     if (vW.y < .9) col *= mix(.55, 1., smoothstep(.05,.9, vW.y));   // 波うちぎわは濡れて暗い
     shK = .66 * lit;
   #else
@@ -217,7 +222,7 @@ void main(){
     vec3 a = texture2D(uNoise, p * .23).rgb, b = texture2D(uNoise, p * vec2(.045,.02)).rgb;
     float gain = 1.45, sp = .12, gl = 24.; vec3 lift = vec3(.05,.05,.065) * (.6 + .4 * N.y);
     #if defined(WINDOW)
-      vec3 hc = floor(vW * vec3(.45,.36,.45) + .5); float hw = fract(sin(dot(hc, vec3(12.98,78.23,37.7))) * 4375.5); col = col * .8 + vec3(2.3,1.15,.38) * step(.52, hw) * (.55 + .45 * a.r) * .75;   // あかりのついた窓
+      vec3 hc = floor(vW * vec3(.45,.36,.45) + .5); float hw = fract(sin(dot(hc, vec3(12.98,78.23,37.7))) * 4375.5); col *= .8; emi = vec3(2.3,1.15,.38) * step(mix(.52, .30, uDN.x), hw) * (.55 + .45 * a.r) * mix(1.09, 1.5, uDN.x);   // あかりのついた窓
     #elif defined(ROOF)
       vec2 dn = N.y < .97 ? normalize(N.xz + 1e-5) : vec2(1., 0.); float al = dot(vW.xz, dn), ac = dot(vW.xz, vec2(-dn.y, dn.x));
       float row = fract(al * 1.9), cc = sin(ac * 15.7); float k = near * 1.3; k = min(k, 1.);
@@ -233,10 +238,21 @@ void main(){
     col = col * gain + lift * (col / (lum + .08)) * .9;
     float F = pow(1. - max(dot(N, V), 0.), 5.); float lit = smoothstep(.05,.25, ndl) * smoothstep(.06,.2, lum);
     spec = gxSky(normalize(reflect(-V, N) * vec3(1.,0.,1.) + vec3(0., abs(reflect(-V, N).y) + .02, 0.))) * F * sp;
-    spec += vec3(3.,1.8,.9) * pow(max(dot(N, normalize(V + uSun)), 0.), gl) * sp * .5 * lit * sh;
+    spec += uGlow * vec3(3.,1.8,.9) * pow(max(dot(N, normalize(V + uSun)), 0.), gl) * sp * .5 * lit * sh;
     shK = .6 * lit;
   #endif
-  col *= mix(vec3(1.), mix(vec3(.62,.70,.95), vec3(1.), sh), shK) * mix(1., mix(.55, 1., sh), shK);
+  shK *= uDN.z; col *= mix(vec3(1.), mix(vec3(.62,.70,.95), vec3(1.), sh), shK) * mix(1., mix(.55, 1., sh), shK);
+  if (uDN.x > .001) {   // 日がしずむと焼きこんだ日なたを平らにならし、街灯とヘッドライトで照らす
+    float l2 = dot(col, vec3(.3,.59,.11)); vec3 ab = col / (l2 + .10) * .30;
+    #if defined(ROAD)
+      ab = alb * 1.7; 
+    #endif
+    col *= mix(vec3(1.), uAmb * .34 / (l2 + .20), uDN.x); col += ab * gxLamp(vW) * (.55 + .45 * abs(N.y));
+    #if defined(ROAD)   // ぬれた所に街灯がうつる
+      vec3 rl = vW + vec3(Rf.x, 0., Rf.z) * min(5.5 / max(Rf.y, .12), 26.); spec += gxLm(vec3(rl.x, vW.y, rl.z), .1) * uDN.w * (.03 + F * .5) * (.4 + pud * 1.6);
+    #endif
+  }
+  col += emi;
   col = gxFog(col + spec, vW);
   gl_FragColor = vec4(col, 1.);
   ${OUT_GL}
@@ -278,9 +294,9 @@ function rasterLand(mesh) {
 
 // ---------------- 海 ----------------
 function seaMesh() {
-  const m = new T.ShaderMaterial({uniforms: share({}, ['uSun', 'uTime', 'uNoise', 'uWatN', 'uLand', 'uLandR']), transparent: true, depthWrite: false,
+  const m = new T.ShaderMaterial({uniforms: share({}, ['uSun', 'uTime', 'uNoise', 'uWatN', 'uLand', 'uLandR', 'uFwP', 'uFwC']), transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: SKY_GL + FOG_GL + `varying vec3 vW; uniform sampler2D uWatN, uLand; uniform vec4 uLandR;
+    fragmentShader: SKY_GL + FOG_GL + `varying vec3 vW; uniform sampler2D uWatN, uLand; uniform vec4 uLandR; uniform vec4 uFwP[6]; uniform vec3 uFwC[6];
     void main(){
       vec3 V = cameraPosition - vW; float dist = length(V); V /= dist; vec2 p = vW.xz; float t = uTime;
       vec2 luv = (p - uLandR.xy) * uLandR.zw; float inside = step(0., luv.x) * step(luv.x, 1.) * step(0., luv.y) * step(luv.y, 1.);
@@ -291,17 +307,20 @@ function seaMesh() {
       float nv = max(dot(N, V), 0.), F = .02 + .98 * pow(1. - nv, 5.); F = min(F, .74);
       vec3 R = reflect(-V, N); R.y = abs(R.y) + .10; R = normalize(R);
       vec3 sky = gxSky(R); vec4 k = gxCloud(R); sky = mix(sky, k.rgb, k.a * .7);
-      vec3 deep = vec3(.010,.105,.185), shal = vec3(.045,.38,.38), body = mix(shal, deep, smoothstep(.2, 4.6, dep));
-      body += vec3(.05,.20,.16) * pow(max(dot(-V, uSun), 0.), 3.) * smoothstep(.45,.8, a.a);   // 波の先を光が抜ける
+      vec3 deep = vec3(.010,.105,.185), shal = vec3(.045,.38,.38), body = mix(shal, deep, smoothstep(.2, 4.6, dep)) * uAmb * mix(1., .75, uDN.y);
+      body += uGlow * vec3(.05,.20,.16) * pow(max(dot(-V, uSun), 0.), 3.) * smoothstep(.45,.8, a.a);   // 波の先を光が抜ける
       vec3 col = mix(body, sky, F);
       float rs = max(dot(R, uSun), 0.), far = smoothstep(60., 900., dist);
       float gl = pow(rs, mix(420., 130., far)) * mix(16., 5., far), tw = pow(texture2D(uNoise, p * .35 + t * .05).b, 6.) * 9. * exp(-dist * .006);
-      col += vec3(2.4,1.15,.42) * (gl + pow(rs, 26.) * .34 + pow(rs, 90.) * tw);
+      col += uGlow * mix(1., .38, uDN.y) * vec3(2.4,1.15,.42) * mix(vec3(1.), vec3(.8,1.4,2.6), uDN.y) * (gl + pow(rs, 26.) * .34 + pow(rs, 90.) * tw);
+      if (uDN.w > .01) {   // 港や橋の灯り・花火が水にゆれてうつる
+        vec2 rd = normalize(R.xz + 1e-5); vec3 lg = vec3(0.); for (int i = 0; i < 5; i++) { float q = 5. + float(i * i) * 5.; lg += gxLm(vec3(p.x + rd.x * q + n.x * 7., 2., p.y + rd.y * q + n.y * 7.), .035); } col += lg * uDN.w * (F * .55 + .05) * (.35 + 1.3 * a.a);
+        for (int i = 0; i < 6; i++) { vec3 fd = uFwP[i].xyz - vW; float fl = length(fd); float fs = max(dot(R, fd / fl), 0.); col += uFwC[i] * (pow(fs, 40.) * .55 + pow(fs, 7.) * .035) * (.3 + 1.2 * a.a); } }
       float ns = texture2D(uNoise, p * .11 + t * .012).g, ns2 = texture2D(uNoise, p * .5 - t * .02).b;
       float w1 = sin(dep * 6. - t * 1.15 + ns * 5.) * .5 + .5;
       float foam = smoothstep(.75, 0., dep) * .9 + smoothstep(2.1, .3, dep) * pow(w1, 5.) * .8; foam *= smoothstep(.28,.62, ns * .55 + ns2 * .6); foam *= inside;
       foam += smoothstep(.80,.92, a.a * .5 + b.a * .5) * smoothstep(.45,.7, ns2) * .28 * exp(-dist * .004);
-      col = mix(col, vec3(1.02,.86,.76), clamp(foam, 0., .92));
+      col = mix(col, vec3(1.02,.86,.76) * mix(vec3(1.), uAmb * .8, uDN.x) + gxLm(vW, .12) * .2 * uDN.w, clamp(foam, 0., .92));
       float al = mix(.35, 1., smoothstep(.0, 1.5, dep)); al = max(al, max(clamp(foam, 0., 1.), F));
       col = mix(col, gxFog(col, vW), .72); gl_FragColor = vec4(col, al); ${OUT_GL} }`});
   const s = new T.Mesh(new T.PlaneGeometry(9000, 9000), m); s.rotation.x = -Math.PI / 2; s.position.set(100, -.05, -200); s.renderOrder = 1; return s;
@@ -311,7 +330,7 @@ function seaMesh() {
 const FOL_GL = `
 vec3 gxLeaf(vec3 alb, vec3 N, vec3 w, float lit, float ao){
   vec3 V = normalize(cameraPosition - w); float d = dot(N, uSun), tr = pow(max(dot(-V, uSun), 0.), 4.);
-  vec3 L = vec3(3.1,1.95,1.05) * lit * (max(d * .75 + .25, 0.) + tr * .95 * vec3(.95,1.1,.45)) + mix(vec3(.17,.15,.17), vec3(.34,.37,.56), N.y * .5 + .5) * 1.1;
+  vec3 L = uGlow * vec3(3.1,1.95,1.05) * lit * (max(d * .75 + .25, 0.) + tr * .95 * vec3(.95,1.1,.45)) + mix(vec3(.17,.15,.17), vec3(.34,.37,.56), N.y * .5 + .5) * 1.1 * uAmb * mix(1., 1.3, uDN.y) + gxLamp(w) * .8;
   return alb * L * ao;
 }`;
 function quadStrip(P0, out) { out.push(P0); }
@@ -418,12 +437,15 @@ function shootProbe(n) {   // 1回に1面ずつ（6回で1周）
 }
 const VARY_V = ['#include <project_vertex>', '#include <project_vertex>\n{ vec4 gw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n gw = instanceMatrix * gw;\n#endif\n vGxW = (modelMatrix * gw).xyz; }'];
 function patch(m, kind) {   // three.js の材質に、かすみ（car なら映りこみも）を足す
-  if (m.userData.gx) return; m.userData.gx = 1; const ob = m.onBeforeCompile, ck = m.customProgramCacheKey, keep = {e: m.envMapIntensity, cc: m.clearcoat, r: m.roughness};
+  if (m.userData.gx || m.userData.glow) return; m.userData.gx = 1; const ob = m.onBeforeCompile, ck = m.customProgramCacheKey, keep = {e: m.envMapIntensity, cc: m.clearcoat, r: m.roughness};
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, share({}, ['uSun', 'uTime', 'uNoise', 'uCube', 'uCarSun']));
     s.vertexShader = 'varying vec3 vGxW;\n' + s.vertexShader.replace(...VARY_V);
     let f = 'varying vec3 vGxW;\n' + s.fragmentShader;
     f = f.replace('void main() {', SKY_GL + FOG_GL + 'uniform samplerCube uCube; uniform float uCarSun;\nvoid main() {').replace('#include <fog_fragment>', '').replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = gxFog(gl_FragColor.rgb, vGxW);\n#include <tonemapping_fragment>');
+    f = f.replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n reflectedLight.indirectDiffuse *= uAmb; reflectedLight.directDiffuse += diffuseColor.rgb * gxLm(vGxW, .17) * uDN.w * .4;');   // Lambert
+    if (m.isMeshBasicMaterial) f = f.replace('gl_FragColor.rgb = gxFog(', 'gl_FragColor.rgb *= mix(vec3(1.), uAmb * 1.5 + gxLamp(vGxW) * .5, uDN.x);\ngl_FragColor.rgb = gxFog(');
+    if (kind !== 'car') f = f.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= uAmb; reflectedLight.indirectSpecular *= uAmb; reflectedLight.directDiffuse += diffuseColor.rgb * gxLamp(vGxW) * .7;');
     if (kind === 'car') f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 gV = normalize(vGxW - cameraPosition), gN = inverseTransformDirection(normal, viewMatrix), gR = reflect(gV, gN);
         float ro = roughnessFactor, f0 = pow(1. - max(dot(-gV, gN), 0.), 5.);
@@ -433,10 +455,11 @@ function patch(m, kind) {   // three.js の材質に、かすみ（car なら映
         vec3 e = textureCubeLodEXT(uCube, gR, ro * 6.5).rgb; vec3 sc = mix(vec3(GXF), diffuseColor.rgb, metalnessFactor);
         vec3 F = sc + (max(vec3(1. - ro), sc) - sc) * f0;
         reflectedLight.indirectSpecular = e * F * GXK * smoothstep(-.35, .15, gN.y + .25);
-        reflectedLight.directDiffuse *= uCarSun * GXS; reflectedLight.directSpecular *= uCarSun; }`.replace('GXS', /^Paint/.test(m.name) ? '.52' : '.8').replace('GXF', /^Paint/.test(m.name) ? '.13' : '.05').replace('GXK', (m.name || '').startsWith('Glass') || /Gloss|Lens/.test(m.name) ? '2.2' : /^Paint/.test(m.name) ? '1.35' : '1.0'));
+        reflectedLight.directDiffuse *= uCarSun * GXS; reflectedLight.directSpecular *= uCarSun; reflectedLight.indirectDiffuse *= mix(vec3(1.), uAmb * 1.25, uDN.x);
+        if (uDN.w > .01) { vec3 lm = gxLm(vGxW, .17) * uDN.w; reflectedLight.directDiffuse += diffuseColor.rgb * lm * (.25 + .5 * max(gN.y, 0.)); reflectedLight.directSpecular += lm * F * pow(max(gR.y, 0.), 6.) * 2.5; } }`.replace('GXS', /^Paint/.test(m.name) ? '.52' : '.8').replace('GXF', /^Paint/.test(m.name) ? '.13' : '.05').replace('GXK', (m.name || '').startsWith('Glass') || /Gloss|Lens/.test(m.name) ? '2.2' : /^Paint/.test(m.name) ? '1.35' : '1.0'));
     s.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'gx' + kind + (kind === 'car' ? (/^Glass|Gloss|Lens/.test(m.name) ? 'g' : /^Paint/.test(m.name) ? 'p' : 'o') : '');
+  m.customProgramCacheKey = () => 'gx' + kind + (m.isMeshBasicMaterial ? 'b' : '') + (kind === 'car' ? (/^Glass|Gloss|Lens/.test(m.name) ? 'g' : /^Paint/.test(m.name) ? 'p' : 'o') : '');
   if (kind === 'car') { m.envMapIntensity = .75; if (/^Lens/.test(m.name)) { keep.col = m.color.clone(); m.color.multiplyScalar(.3); keep.op = [m.transparent, m.opacity, m.depthWrite]; m.transparent = true; m.opacity = .22; m.depthWrite = false; }
     if (/^(LED|Tail_Line|Tail_Red)/.test(m.name)) { keep.em = m.emissive.clone(); keep.ei = m.emissiveIntensity; if (m.name === 'LED') m.emissiveIntensity = 5; else { m.emissive.setRGB(1, .035, .02); m.emissiveIntensity = m.name === 'Tail_Line' ? 2.2 : .25; } } if (/^Paint/.test(m.name) && m.clearcoat !== undefined) { m.clearcoat = 1; m.clearcoatRoughness = .03; m.roughness = Math.max(.5, m.roughness); if (!/White|Roof/.test(m.name)) { keep.col = m.color.clone(); m.color.r *= .80; m.color.g *= .55; m.color.b *= .6; } } }
   m.dispose(); m.needsUpdate = true;   // 前に作ったプログラムを捨てる（使い回すと映りこみの画像が渡らない）
@@ -466,7 +489,7 @@ function buildPuff(add) {
     vertexShader: 'attribute vec4 aC; attribute vec2 aS; varying vec4 vC; varying float vR; varying vec3 vW; uniform float uH; void main(){ vC = aC; vR = aS.y; vW = position; vec4 p = viewMatrix * vec4(position,1.); gl_Position = projectionMatrix * p; gl_PointSize = min(aS.x * uH / max(-p.z, .3), 420.); if (aC.a <= 0.) gl_Position = vec4(2.,2.,2.,1.); }',
     fragmentShader: SKY_GL + FOG_GL + `varying vec4 vC; varying float vR; varying vec3 vW; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; float cs = cos(vR), sn = sin(vR); vec2 u = mat2(cs, sn, -sn, cs) * q; float n = texture2D(uNoise, u * .16 + vR).r * .7 + texture2D(uNoise, u * .42 + vR * 2.).g * .4;
       float a = smoothstep(1., .1, r) * smoothstep(.42, .95, n + (1. - r) * .30) * vC.a * smoothstep(1.5, 7., length(vW - cameraPosition)); vec3 V = normalize(vW - cameraPosition); float g = pow(max(dot(V, uSun), 0.), 5.);
-      vec3 c = vC.rgb * (vec3(.42,.40,.52) + vec3(1.5,.95,.55) * (.45 + .55 * clamp(-q.y * .6 + .5, 0., 1.)) * (.6 + n * .5) + vec3(2.4,1.3,.6) * g * (1. - a * .5)); gl_FragColor = vec4(gxFog(c, vW), a); ${OUT_GL} }`});
+      vec3 c = vC.rgb * (vec3(.42,.40,.52) * uAmb + gxLamp(vW) * .35 + uGlow * vec3(1.5,.95,.55) * (.45 + .55 * clamp(-q.y * .6 + .5, 0., 1.)) * (.6 + n * .5) + uGlow * vec3(2.4,1.3,.6) * g * (1. - a * .5)); gl_FragColor = vec4(gxFog(c, vW), a); ${OUT_GL} }`});
   PUFF.pts = new T.Points(g, m); PUFF.pts.frustumCulled = false; PUFF.pts.renderOrder = 5; add(PUFF.pts); GFX.noProbe.push(PUFF.pts);
 }
 function puff(x, y, z, vx, vy, vz, life, size, grow, col, a, grav) { const p = PUFF.list[PUFF.head]; PUFF.head = (PUFF.head + 1) % PUFF.n; Object.assign(p, {x, y, z, vx, vy, vz, life, max: life, size, grow, col, a, grav: grav || 0, r: Math.random() * 6.3}); }
@@ -539,8 +562,9 @@ function sizeRT() {
 const _v = new T.Vector3(); let spS = 0, slow = 0, fast = 0;
 function placeSun() {   // 影をくっきりさせる：車の少し前を中心に、せまい範囲だけ写す
   const c = player.pos, f = _v.set(-Math.sin(player.h), 0, -Math.cos(player.h)), t = sun.target.position.copy(c).addScaledVector(f, 13); const cam = sun.shadow.camera, st = (cam.right - cam.left) / sun.shadow.mapSize.x;
-  const rx = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), SUN).normalize(), uy = new T.Vector3().crossVectors(SUN, rx), a = t.dot(rx), b = t.dot(uy); t.addScaledVector(rx, Math.round(a / st) * st - a).addScaledVector(uy, Math.round(b / st) * st - b); sun.position.copy(t).addScaledVector(SUN, 110); sun.target.updateMatrixWorld();
+  const rx = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), SCN.shadow).normalize(), uy = new T.Vector3().crossVectors(SCN.shadow, rx), a = t.dot(rx), b = t.dot(uy); t.addScaledVector(rx, Math.round(a / st) * st - a).addScaledVector(uy, Math.round(b / st) * st - b); sun.position.copy(t).addScaledVector(SCN.shadow, 110); sun.target.updateMatrixWorld();
 }
+GFX.rtH = () => RT ? RT.h : renderer.domElement.height;
 GFX.render = dt => {
   try { sizeRT(); } catch (e) { console.error(e); GFX.ok = false; GFX.disable(); renderer.render(scene, camera); return; }
   U.uTime.value += dt; for (const c of cars) { if (!c.g.visible && !c.gx) continue; dressCar(c); suspension(c, dt); carPuffs(c, dt); } wavePuffs(); tickPuff(dt); tickWood(dt); tickBirds(dt); placeSun();
@@ -550,11 +574,11 @@ GFX.render = dt => {
   const ex = renderer.toneMappingExposure, near = camera.near; camera.near = .3; camera.updateProjectionMatrix(); renderer.toneMappingExposure = -1; PUFF.H.value = RT.h / (2 * Math.tan(camera.fov * Math.PI / 360));
   renderer.setRenderTarget(RT.main); renderer.render(scene, camera);
   let src = RT.main.texture, sw = RT.w, sh = RT.h; RT.mip.forEach((m, k) => { PM.down.uniforms.t.value = src; PM.down.uniforms.px.value.set(1 / sw, 1 / sh); PM.down.uniforms.th.value = k ? 0 : .9; pass(PM.down, m, true); src = m.texture; sw = m.width; sh = m.height; });
-  const s = _v.copy(camera.position).addScaledVector(SUN, 500).project(camera), front = SUN.dot(camera.getWorldDirection(new T.Vector3())) > .1, sx = s.x * .5 + .5, sy = s.y * .5 + .5, off = Math.max(Math.abs(s.x), Math.abs(s.y)), ray = front ? Math.max(0, 1 - Math.max(0, off - .9) * 1.6) : 0;
+  const s = _v.copy(camera.position).addScaledVector(SUN, 500).project(camera), front = SUN.dot(camera.getWorldDirection(new T.Vector3())) > .1, sx = s.x * .5 + .5, sy = s.y * .5 + .5, off = Math.max(Math.abs(s.x), Math.abs(s.y)), ray = front ? Math.max(0, 1 - Math.max(0, off - .9) * 1.6) * (1 - U.uDN.value.y) * Math.min(1, U.uGlow.value.x) : 0;
   PM.rays.uniforms.t.value = RT.mip[1].texture; PM.rays.uniforms.s.value.set(sx, sy, ray); pass(PM.rays, RT.ray, true);
   for (let k = RT.mip.length - 1; k > 0; k--) { PM.up.uniforms.t.value = RT.mip[k].texture; PM.up.uniforms.px.value.set(1 / RT.mip[k].width, 1 / RT.mip[k].height); PM.up.uniforms.k.value = .9; pass(PM.up, RT.mip[k - 1], false); }
   const v = player && (state === 'race') ? Math.abs(player.v) : 0, tg = Math.max(0, Math.min(1, (v - 17) / 20)) * .75 + (player && player.boost > 0 ? .5 : 0); spS += (tg - spS) * Math.min(1, dt * 5);
-  const F = PM.fin.uniforms; F.t.value = RT.main.texture; F.b.value = RT.mip[0].texture; F.r.value = RT.ray.texture; F.sun.value.set(sx, sy, front && off < 1.05 ? 1 : 0, 0); F.sp.value = GFX.still ? 0 : spS; F.asp.value = RT.w / RT.h; F.ex.value = 1.0; F.tm.value = (F.tm.value + 7.13) % 97;
+  const F = PM.fin.uniforms; F.t.value = RT.main.texture; F.b.value = RT.mip[0].texture; F.r.value = RT.ray.texture; F.sun.value.set(sx, sy, front && off < 1.05 && SUN.y > -.02 ? (1 - U.uDN.value.y) * Math.min(1, U.uGlow.value.x) : 0, 0); F.sp.value = GFX.still ? 0 : spS; F.asp.value = RT.w / RT.h; F.ex.value = 1 + .25 * U.uDN.value.y; F.tm.value = (F.tm.value + 7.13) % 97;
   _v.copy(player.pos).setY(player.pos.y + .8).project(camera); F.ctr.value.set(Math.max(.3, Math.min(.7, _v.x * .5 + .5)), Math.max(.3, Math.min(.65, _v.y * .5 + .56)));
   pass(PM.fin, null, true); camera.near = near; camera.updateProjectionMatrix(); renderer.toneMappingExposure = ex;
   // 重いときは細かさを自動で下げる
@@ -565,9 +589,9 @@ GFX.ups = 0;
 // ---------------- カモメ ----------------
 let BIRDS = null;
 function buildBirds(add) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([0, 0, .28, 0, 0, -.32, -.55, .05, -.02, -1.15, 0, -.16, .55, .05, -.02, 1.15, 0, -.16, 0, .03, 0], 3)); g.setAttribute('aW', new T.Float32BufferAttribute([0, 0, .5, 1, .5, 1, 0], 1)); g.setIndex([0, 2, 1, 2, 3, 1, 0, 1, 4, 4, 1, 5]);
-  const m = new T.ShaderMaterial({uniforms: share({}, ['uSun', 'uTime', 'uNoise']), side: T.DoubleSide, vertexShader: 'attribute float aW; varying vec3 vW; uniform float uTime; void main(){ vec3 p = position; float ph = instanceMatrix[3].x; p.y += sin(uTime * 7. + ph) * aW * aW * .5 * (.35 + .65 * step(0., sin(uTime * .6 + ph))); vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: SKY_GL + FOG_GL + `varying vec3 vW; void main(){ vec3 V = normalize(vW - cameraPosition); gl_FragColor = vec4(gxFog(mix(vec3(.8,.66,.6), vec3(.18,.13,.15), pow(max(dot(V, uSun), 0.), 2.)), vW), 1.); ${OUT_GL} }`});
+  const m = new T.ShaderMaterial({uniforms: share({}, ['uSun', 'uTime', 'uNoise']), side: T.DoubleSide, vertexShader: 'attribute float aW; varying vec3 vW; uniform float uTime; void main(){ vec3 p = position; float ph = instanceMatrix[3].x; p.y += sin(uTime * 7. + ph) * aW * aW * .5 * (.35 + .65 * step(0., sin(uTime * .6 + ph))); vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: SKY_GL + FOG_GL + `varying vec3 vW; void main(){ vec3 V = normalize(vW - cameraPosition); gl_FragColor = vec4(gxFog(mix(vec3(.8,.66,.6), vec3(.18,.13,.15), pow(max(dot(V, uSun), 0.), 2.)) * uAmb, vW), 1.); ${OUT_GL} }`});
   BIRDS = new T.InstancedMesh(g, m, 26); BIRDS.frustumCulled = false; add(BIRDS); }
-function tickBirds() { if (!BIRDS) return; const t = U.uTime.value; for (let k = 0; k < 26; k++) { const C = [[60, 16, -120], [255, 50, -500], [330, 34, -330], [40, 18, 40]][k % 4], r = 14 + (k * 7) % 26, a = t * (.22 + (k % 5) * .03) + k * 1.9; _m.compose(_p.set(C[0] + Math.cos(a) * r, C[1] + (k % 6) * 1.6 + Math.sin(t * .7 + k), C[2] + Math.sin(a) * r), _q.setFromAxisAngle(_up, -a), _s.set(1, 1, 1)); BIRDS.setMatrixAt(k, _m); } BIRDS.instanceMatrix.needsUpdate = true; }
+function tickBirds() { if (!BIRDS) return; BIRDS.visible = U.uDN.value.y < .3; if (!BIRDS.visible) return; const t = U.uTime.value; for (let k = 0; k < 26; k++) { const C = [[60, 16, -120], [255, 50, -500], [330, 34, -330], [40, 18, 40]][k % 4], r = 14 + (k * 7) % 26, a = t * (.22 + (k % 5) * .03) + k * 1.9; _m.compose(_p.set(C[0] + Math.cos(a) * r, C[1] + (k % 6) * 1.6 + Math.sin(t * .7 + k), C[2] + Math.sin(a) * r), _q.setFromAxisAngle(_up, -a), _s.set(1, 1, 1)); BIRDS.setMatrixAt(k, _m); } BIRDS.instanceMatrix.needsUpdate = true; }
 
 // ---------------- 入れる・もどす ----------------
 let envTex = null;
