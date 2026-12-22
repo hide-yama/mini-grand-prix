@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月22日 23:55（Ver.153） -->
+<!-- MINI・グランプリ 更新：2026年12月22日 23:20（Ver.154） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -325,7 +325,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月22日 23:55（Ver.153）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月22日 23:20（Ver.154）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -6516,7 +6516,12 @@ function physics(c, inp, dt) {
     }
   } else {
     if ((FALLM[c.idx] & 4) && !c.onSC && !c.remote) { startFall(c, 'gap'); return; }   // 届かずにすき間へ
-    if (COAST && COAST.ramp > .12 && COAST.DB && Math.abs(c.idx - (COAST.DB[0] + COAST.DB[1]) / 2) <= 1.5 && !c.remote) { startFall(c, 'water'); return; }   // 上がった跳ね橋のすき間から海へ
+    if (COAST && COAST.ramp > .12 && COAST.DB && Math.abs(c.idx - (COAST.DB[0] + COAST.DB[1]) / 2) <= 1.5 && !c.remote) {   // 上がった跳ね橋：勢いがあればジャンプ台として向こうの床へ飛ぶ。とても遅いときだけすき間から海へ
+      if (c.v < 7) { startFall(c, 'water'); return; }
+      c.air = true; c.pos.y = Math.max(c.pos.y, gy); c.vy = Math.max(5.5, c.v * Math.tan(COAST.ramp) * .9);
+      if (c === player) { toast('跳ね橋ジャンプ！'); shake = Math.max(shake, .15); }
+      return;
+    }
     const vyG = (gy - c.pos.y) / Math.max(dt, 1e-3);
     if ((vyG < c.vy - 7 || (COURSE.jumpAssist && (FALLM[(c.idx + 2) % N] & 4) && !(FALLM[c.idx] & 4))) && c.v > 12 && !c.onSC && (RAMP[c.idx] > 0 || RAMP[(c.idx + N - 2) % N] > 0)) {
       c.air = true; c.vy = Math.max(c.vy, 0) * 1.2 + c.v * .22;
