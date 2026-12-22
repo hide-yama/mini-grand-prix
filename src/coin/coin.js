@@ -9,13 +9,13 @@ var COIN = {n: 0, all: 0, list: [], im: null, spun: false, co: null, pop: 0,
 function coinOn() { return feelOn() && mode !== 'ta' && mode !== 'vs'; }
 // ---- 置き場所：曲がりの内側・道のはし・ジャンプの先・近道。5枚ずつのまとまり ----
 function coinSpots() {
-  const L = [], put = (i, lat, up) => { i = (i + N) % N; const p = P[i]; L.push({x: p.x + SIDE[i].x * lat, y: p.y + (RAMP[i] || 0) + (up || 1), z: p.z + SIDE[i].z * lat, t: 0}); };
+  const L = [], put = (i, lat, up) => { i = (i + N) % N; const p = P[i]; L.push({x: p.x + SIDE[i].x * lat, y: p.y + (RAMP[i] || 0) + (up || 1) + (pipeIn(i) ? pipeY(lat) : 0), z: p.z + SIDE[i].z * lat, t: 0}); };
   const m = d => Math.round(d / SEG), DB = COURSE.coast && COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
   const ramps = []; for (let i = 0; i < N; i++) if (RAMP[i] > 0 && !RAMP[(i + 1) % N] && !bridge(i)) ramps.push(i);
   const nearRamp = i => ramps.some(r => { const d = ((i - r + N * 1.5) % N) - N / 2; return d > -m(26) && d < m(60); });
   const boxI = boxes.map(b => nearestTrack(b.m.position.x, b.m.position.z, 1)), nearBox = i => boxI.some(b => Math.abs(((i - b + N * 1.5) % N) - N / 2) < m(6));
   for (const r of ramps) for (let k = 0; k < 6; k++) put(r + m(7 + k * 4), 0, 2.5 + Math.sin((k + .8) / 6.4 * Math.PI) * 1.0);   // ジャンプの弧
-  let sd = 1; for (let i = m(70); i < N - m(40); i += m(82)) {
+  let sd = 1; for (let i = m(70); i < (FIN || N) - m(40); i += m(82)) {
     const e = i + step * 4; let bad = false; for (let k = i; k <= e; k++) if (bridge(k) || (FALLM[k % N] & 4) || (TOLL && Math.abs(((k - TOLL.fi + N * 1.5) % N) - N / 2) < m(45)) || nearRamp(k) || nearBox(k)) bad = true; if (bad) continue;
     const t = duelTurn(i, 30); sd = -sd;
     for (let k = 0; k < 5; k++) { const q = i + step * k, lat = Math.abs(t) > .28 ? -Math.sign(t) * 5.6 : Math.round(i / m(82)) % 3 === 0 ? -5 + k * 2.5 : sd * 5.9; put(q, lat); } }   // 曲がりは内側、直線はななめか、はし
