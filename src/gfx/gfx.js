@@ -482,7 +482,9 @@ function carPuffs(c, dt) {
   const f = _p.set(-Math.sin(c.h), 0, -Math.cos(c.h)).clone(), sx = -f.z, sz = f.x, lat = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]), v = Math.abs(c.v), inWet = COAST && GFX.wet && c.idx > GFX.wet[0] && c.idx < GFX.wet[1];
   const rate = (r) => Math.random() < r * dt * 60;
   for (const s of [-1, 1]) { const x = c.pos.x - f.x * 1.35 + sx * s * .75, z = c.pos.z - f.z * 1.35 + sz * s * .75, y = c.pos.y + .12, r = () => Math.random() - .5;
-    if (c.drifting && v > 8 && rate(.5)) puff(x, y + .15, z, f.x * v * .25 + r() * 1.6 + sx * s, .8 + Math.random(), f.z * v * .25 + r() * 1.6 + sz * s, 1.1 + Math.random() * .6, .5, 2.0, SMK, .34);
+    if (c.drifting && v > 8) { const L = driftLv(c.driftCharge), q = FEEL.COL[L];   // けむりはうすく、たまりの色の光をタイヤの下に
+      if (rate(L ? .34 : .5)) puff(x, y + .15, z, f.x * v * .25 + r() * 1.6 + sx * s, .8 + Math.random(), f.z * v * .25 + r() * 1.6 + sz * s, 1.0 + Math.random() * .5, .45, 1.8, L ? SMK.map((m, i) => m * .55 + q[i] * .5) : SMK, L ? .24 : .32);
+      if (L) for (let n = 0; n < 2; n++) puff(x + r() * .25, y + .12, z + r() * .25, f.x * v * .72 + r() * 2.5 + sx * s, .5 + Math.random() * 1.8, f.z * v * .72 + r() * 2.5 + sz * s, .16 + Math.random() * .12, .34, .5, q.map(m => m * 4.5), .9); }
     else if (Math.abs(lat) > HALF - .4 && v > 7 && rate(.6)) puff(x, y, z, f.x * v * .3 + r() * 1.5, .9 + Math.random(), f.z * v * .3 + r() * 1.5, 1 + Math.random() * .6, .5, 2., DUST, .36);
     else if (inWet && v > 10 && rate(.55)) puff(x, y, z, f.x * v * .35 + sx * s * 1.4 + r(), 1.6 + Math.random() * 1.4, f.z * v * .35 + sz * s * 1.4 + r(), .55, .25, 1.5, WHITE, .26, 5); }
 }
