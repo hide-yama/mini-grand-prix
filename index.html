@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月23日 0:08（Ver.155） -->
+<!-- MINI・グランプリ 更新：2026年12月23日 0:12（Ver.156） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -91,6 +91,10 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .opOn #title,.opOn .mute,.opOn .topbtns{display:none!important}
 #opSplash{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 40%,#1b2747,#05070d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer;touch-action:none}
 #opSplash p{color:#cfd6e6;font-weight:900;font-size:18px;letter-spacing:.1em}
+#opSnd{display:flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+#opSnd button{min-width:124px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:none;color:#aeb8cd;font-size:16px;font-weight:900;cursor:pointer;touch-action:manipulation}
+#opSnd button.sel{background:#fff;color:#131a2c}
+@media (orientation:landscape) and (max-height:480px){#opSplash{gap:14px}}
 #opSplash.ready p{animation:opBlink 1.2s infinite;color:#fff}
 @keyframes opBlink{50%{opacity:.35}}
 .opl .logoSvg{display:block;width:min(92vw,720px);height:auto;margin:0 auto;overflow:visible}
@@ -330,7 +334,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 0:08（Ver.155）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 0:12（Ver.156）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -2045,7 +2049,11 @@ const audio = {
     o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur);
   }
 };
-$('mute').onclick = () => { audio.on = !audio.on; $('mute').textContent = audio.on ? '🔊' : '🔇'; };
+// 音のオン・オフ（スタート画面で選ぶ／レース中は左下の🔊）。選んだほうを覚えておく（mgp_snd、駐車も同じものを見る）
+function soundShow() { $('mute').textContent = audio.on ? '🔊' : '🔇'; for (const b of document.querySelectorAll('#opSnd button')) { const s = (b.dataset.s === '1') === audio.on; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); } }
+function setSound(on) { audio.on = on; try { localStorage.setItem('mgp_snd', on ? '1' : '0'); } catch (e) {} soundShow(); if (!on && window.speechSynthesis) speechSynthesis.cancel(); }
+try { audio.on = localStorage.getItem('mgp_snd') !== '0'; } catch (e) {} soundShow();
+$('mute').onclick = () => { setSound(!audio.on); audio.unlock(); try { bgmTick(); } catch (e) {} };   // 曲はタップの中で鳴らし始める（iPhone）
 
 // ---------------- game state ----------------
 let state = 'title', raceT = 0, countT = 0, finishOrder = [], player = null, titleT = 0;
@@ -8201,8 +8209,10 @@ function opSplash(ready) {
   if (OP_SKIP || OP.done) { if (el) el.remove(); return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'opSplash';
-    el.innerHTML = '<div class="opl">' + logoSVG('s') + '</div><p id="opTap">読み込み中…</p>';
-    document.body.appendChild(el);
+    el.innerHTML = '<div class="opl">' + logoSVG('s') + '</div><p id="opTap">読み込み中…</p><div id="opSnd"><button data-s="1">🔊 音あり</button><button data-s="0">🔇 音なし</button></div>';
+    document.body.appendChild(el); soundShow();
+    $('opSnd').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });   // 音を選ぶタップではスタートしない
+    for (const b of el.querySelectorAll('#opSnd button')) b.onclick = e => { e.stopPropagation(); setSound(b.dataset.s === '1'); };
     try { BGM.bi = location.protocol === 'file:' ? 1 : 0; const pre = new Audio(); pre.preload = 'auto'; pre.src = BGM.bases[BGM.bi] + 'opening.mp3'; BGM.pre = pre; pre.load(); } catch (e) {}   // 曲を先に読みこんでおく
     el.addEventListener('pointerdown', e => { e.preventDefault(); if (!el.classList.contains('ready')) return; audio.unlock(); el.remove(); opStart(); try { bgmTick(); } catch (e2) {} });   // タップの中で曲を鳴らし始める（iPhoneはタップの外だと鳴らない）
   }

@@ -1166,7 +1166,7 @@ window.__park = {get pose() { return pose; }, get notch() { return notch; }, get
 // 🎵 駐車の曲（music/parking.mp3、Mac版は 音楽/parking.mp3）。最初のタップで鳴りはじめる
 (function () {
   const bases = ['music/', '音楽/']; let bi = 0, on = true, started = false; const a = new Audio(); a.loop = true; a.volume = .45;
-  try { on = localStorage.getItem('mgp_pk_bgm') !== '0'; } catch (e) {}
+  try { on = localStorage.getItem('mgp_pk_bgm') !== '0' && localStorage.getItem('mgp_snd') !== '0'; } catch (e) {}   // mgp_snd＝スタート画面の「音なし」
   const btn = document.getElementById('bgmBtn'); const show = () => { btn.textContent = on ? '🔊' : '🔇'; }; show();
   a.addEventListener('error', () => { if (++bi < bases.length) { a.src = bases[bi] + 'parking.mp3'; if (on && started) a.play().catch(() => {}); } else btn.hidden = true; });
   a.src = bases[0] + 'parking.mp3';

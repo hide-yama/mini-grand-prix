@@ -434,7 +434,7 @@ function addPen(kind, money, msg) { S.pen.push({kind, money}); toast(msg + '　�
 const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
 function toast(t) { const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.opacity = 0, 1600); }
 let AC = null;
-function beep(f, d) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .07; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
+function beep(f, d) { try { if (localStorage.getItem('mgp_snd') === '0') return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .07; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
 
 function spawnPlayer() {
   const st = G.places.find(p => p.kind === 'st' && /武蔵小金井/.test(p.name)) || G.places[0] || {gx: 0, gz: 0};
