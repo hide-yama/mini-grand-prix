@@ -10,13 +10,13 @@ function coinOn() { return feelOn() && mode !== 'ta' && mode !== 'vs'; }
 // ---- 置き場所：曲がりの内側・道のはし・ジャンプの先・近道。5枚ずつのまとまり ----
 function coinSpots() {
   const L = [], put = (i, lat, up) => { i = (i + N) % N; const p = P[i]; L.push({x: p.x + SIDE[i].x * lat, y: p.y + (RAMP[i] || 0) + (up || 1), z: p.z + SIDE[i].z * lat, t: 0}); };
-  const m = d => Math.round(d / SEG), DB = COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
+  const m = d => Math.round(d / SEG), DB = COURSE.coast && COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
   const ramps = []; for (let i = 0; i < N; i++) if (RAMP[i] > 0 && !RAMP[(i + 1) % N] && !bridge(i)) ramps.push(i);
   const nearRamp = i => ramps.some(r => { const d = ((i - r + N * 1.5) % N) - N / 2; return d > -m(26) && d < m(60); });
   const boxI = boxes.map(b => nearestTrack(b.m.position.x, b.m.position.z, 1)), nearBox = i => boxI.some(b => Math.abs(((i - b + N * 1.5) % N) - N / 2) < m(6));
   for (const r of ramps) for (let k = 0; k < 6; k++) put(r + m(7 + k * 4), 0, 2.5 + Math.sin((k + .8) / 6.4 * Math.PI) * 1.0);   // ジャンプの弧
   let sd = 1; for (let i = m(70); i < N - m(40); i += m(82)) {
-    const e = i + step * 4; let bad = false; for (let k = i; k <= e; k++) if (bridge(k) || nearRamp(k) || nearBox(k)) bad = true; if (bad) continue;
+    const e = i + step * 4; let bad = false; for (let k = i; k <= e; k++) if (bridge(k) || (FALLM[k % N] & 4) || (TOLL && Math.abs(((k - TOLL.fi + N * 1.5) % N) - N / 2) < m(45)) || nearRamp(k) || nearBox(k)) bad = true; if (bad) continue;
     const t = duelTurn(i, 30); sd = -sd;
     for (let k = 0; k < 5; k++) { const q = i + step * k, lat = Math.abs(t) > .28 ? -Math.sign(t) * 5.6 : Math.round(i / m(82)) % 3 === 0 ? -5 + k * 2.5 : sd * 5.9; put(q, lat); } }   // 曲がりは内側、直線はななめか、はし
   if (SC) for (let k = 0; k < 6; k++) { const q = SC.p[Math.round((k + 1.5) / 8 * (SC.p.length - 1))]; L.push({x: q.x, y: q.y + 1, z: q.z, t: 0}); }
@@ -30,7 +30,7 @@ function coinGeo() {   // ふちの高いコイン（立てた形）
 function coinBuild() {   // コースを作り終わったあと
   COIN.im = null; COIN.list = []; COIN.co = COURSE; if (!feelOn()) return;
   COIN.list = coinSpots(); if (!COIN.list.length) return;
-  const m = new T.MeshStandardMaterial({color: new T.Color(1, .56, .08), metalness: .45, roughness: .28, emissive: new T.Color(.50, .24, .02)});
+  const m = new T.MeshStandardMaterial({color: new T.Color(1, .56, .08), metalness: .45, roughness: .28, emissive: COURSE.coast ? new T.Color(.50, .24, .02) : new T.Color(.85, .46, .03)});
   const im = COIN.im = new T.InstancedMesh(coinGeo(), m, COIN.list.length); im.name = 'Coins'; im.frustumCulled = false; world.add(im); coinPose();
 }
 function coinReset() { Object.assign(COIN, {n: 0, all: 0, spun: false, pop: 0}); for (const q of COIN.list) q.t = 0; document.body.classList.toggle('coinOn', feelOn()); coinHud(); }

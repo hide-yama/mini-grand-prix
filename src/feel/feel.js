@@ -1,10 +1,10 @@
-// ===== 手ざわり（ジャンプ技・3段階ドリフト・速さのカメラ・ぶつかった手ごたえ）。いまは海沿いだけ =====
+// ===== 手ざわり（ジャンプ技・3段階ドリフト・速さのカメラ・ぶつかった手ごたえ）。COURSE_PAR にあるコースだけ =====
 // 直すときは src/feel/feel.js を直して python3 src/feel/inject.py（index.html の FEEL-BEGIN〜END に入る）
 const FEEL = {stop: 0, kick: 0, kv: 0, roll: 0, back: 0, told: 0, slow: 1,
   LV: [1.1, 2.2, 3.6],              // ドリフトのたまり：青・オレンジ・紫
   DASH: [.8, 1.4, 2.2],             // 放したときのダッシュの長さ（秒）
   COL: [[1, .9, .6], [.35, .7, 1], [1, .55, .12], [.78, .35, 1]], CSS: ['#9aa', '#4fb5ff', '#ff9f1c', '#b85cff']};
-function feelOn() { return !!(COURSE && COURSE.coast); }
+function feelOn() { return !!(COURSE && COURSE.par); }
 function driftLv(q) { return q > FEEL.LV[2] && feelOn() ? 3 : q > FEEL.LV[1] ? 2 : q > FEEL.LV[0] ? 1 : 0; }
 function feelStop(sec) { if (feelOn() && mode !== 'vs') FEEL.stop = Math.max(FEEL.stop, sec); }   // ほんの一瞬だけ時間を遅くして、当たった感じを出す（対戦ではずれるので使わない）
 function feelDt(dt) { if (FEEL.stop > 0) { FEEL.stop -= dt; return dt * .12; } return dt; }

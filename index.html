@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月23日 1:45（Ver.159） -->
+<!-- MINI・グランプリ 更新：2026年12月23日 1:48（Ver.160） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -351,7 +351,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 1:45（Ver.159）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 1:48（Ver.160）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -525,6 +525,9 @@ const COURSES = [
    jumps: [[-335.9, 182.0]],
    ctrl: [[-240,-250,0],[-170,-262,0],[-110,-238,0],[-50,-262,0],[10,-238,0],[70,-260,0],[118,-238,0],[148,-200,0],[150,-165,2],[150,-110,10],[150,-58,18],[160,-28,20],[184,-20,21],[199,-42,22],[199,-100,30],[198,-150,38],[190,-180,40],[168,-190,41],[150,-176,42],[147,-130,50],[145,-88,57],[138,-58,61],[112,-44,61],[88,-40,60.5],[70,-62,60],[25,-77,60],[-25,-77,60],[-65,-61,60],[-77,-22,60],[-62,8,59.5],[-39.5,14.4,56.5],[-33.4,25.5,54.96],[-24.3,34.2,53.42],[-13,39.9,51.88],[-0.6,42,50.35],[12,40.3,48.81],[23.4,34.9,47.27],[32.7,26.3,45.73],[39.1,15.4,44.19],[41.9,3.1,42.65],[40.9,-9.5,41.12],[36.2,-21.2,39.58],[28.3,-31.1,38.04],[17.7,-38.1,36.5],[5.6,-41.6,34.96],[-7,-41.4,33.42],[-19,-37.4,31.88],[-29.3,-30.1,30.35],[-36.9,-20,28.81],[-41.2,-8.1,27.27],[-41.8,4.5,25.73],[-38.5,16.7,24.19],[-31.8,27.4,22.65],[-22.2,35.6,21.12],[-10.6,40.6,19.58],[2,42,18.04],[14.4,39.5,16.5],[50,62,13],[76,100,7],[45,138,4],[-40,152,3],[-130,152,2],[-196,138,0.5],[-215.4,130,-1],[-225.2,141.4,-4.94],[-238.5,148.3,-8.89],[-253.5,149.8,-12.83],[-268,145.7,-16.78],[-279.9,136.6,-20.72],[-287.6,123.7,-24.67],[-290,108.8,-28.61],[-286.7,94.2,-32.56],[-278.3,81.7,-36.5],[-265.8,73.3,-40.44],[-251.2,70,-44.39],[-236.3,72.4,-48.33],[-223.4,80.1,-52.28],[-214.3,92,-56.22],[-210.2,106.5,-60.17],[-211.7,121.5,-64.11],[-218.6,134.8,-68.06],[-230,144.6,-72],[-300,168,-74],[-336,182,-75.5],[-392,196,-80],[-450,206,-80],[-520,168,-80],[-560,100,-80],[-528,32,-80],[-462,-8,-80],[-470,-80,-80],[-536,-126,-80],[-604,-96,-80],[-664,-126,-77],[-684,-196,-72],[-640,-256,-71],[-570,-262,-74],[-505,-268,-80],[-455,-258,-80],[-405,-248,-70],[-370,-250,-35],[-336,-250,-4],[-300,-250,0]]},
 ];
+// 全開だけの運転で3周したタイム（秒、機械で測定）。ここにあるコースで、技・3段階ドリフト・競り合い・コインが働く。コースの形を変えたら測り直す
+const COURSE_PAR = {sea: 208, forest: 134, pass: 156, town: 138, night: 188, park: 156, snow: 215, air: 150, onsen: 137, dam: 160};
+for (const c of COURSES) c.par = COURSE_PAR[c.id] || 0;
 let COURSE = COURSES[0];
 const world = new T.Group(); scene.add(world);
 const N = 1200;
@@ -4808,6 +4811,7 @@ function buildSnow(def) {
   const bankM = std(0xf4f8fc, {roughness: .95});
   for (const sd of [-1, 1]) { ribbon(sd > 0 ? HALF + 1.4 : -HALF - 3.2, sd > 0 ? HALF + 3.2 : -HALF - 1.4, .55, bankM, 6); }
   // ロッジ（スタートの横）
+  if (!def.lodge) return;   // ステージの読みこみ待ち（読めたら作り直す）
   const L = def.lodge, lg = new T.Group(); lg.position.set(L[0], at(L[0], L[1]), L[1]); lg.rotation.y = L[2] || 0; world.add(lg);
   const wood = std(0x7a4a2a), roofS = std(0xf6f9ff, {roughness: .9});
   const body = new T.Mesh(new T.BoxGeometry(22, 8, 14), wood); body.position.y = 4; body.castShadow = true; lg.add(body);
@@ -6437,13 +6441,13 @@ function lapWorldTick(reset) {
     for (const o of SNOWOBS) if (o.kind === 'awa') { o.sp = L >= 2 ? 9 : 6; o.m.scale.setScalar(L >= 2 ? 1.5 : 1); o.r = L >= 2 ? 3.6 : 2.6; } WASH.dur = L >= 3 ? [8, 14, 4] : [20, 7, 5]; }
 }
 // FEEL-BEGIN
-// ===== 手ざわり（ジャンプ技・3段階ドリフト・速さのカメラ・ぶつかった手ごたえ）。いまは海沿いだけ =====
+// ===== 手ざわり（ジャンプ技・3段階ドリフト・速さのカメラ・ぶつかった手ごたえ）。COURSE_PAR にあるコースだけ =====
 // 直すときは src/feel/feel.js を直して python3 src/feel/inject.py（index.html の FEEL-BEGIN〜END に入る）
 const FEEL = {stop: 0, kick: 0, kv: 0, roll: 0, back: 0, told: 0, slow: 1,
   LV: [1.1, 2.2, 3.6],              // ドリフトのたまり：青・オレンジ・紫
   DASH: [.8, 1.4, 2.2],             // 放したときのダッシュの長さ（秒）
   COL: [[1, .9, .6], [.35, .7, 1], [1, .55, .12], [.78, .35, 1]], CSS: ['#9aa', '#4fb5ff', '#ff9f1c', '#b85cff']};
-function feelOn() { return !!(COURSE && COURSE.coast); }
+function feelOn() { return !!(COURSE && COURSE.par); }
 function driftLv(q) { return q > FEEL.LV[2] && feelOn() ? 3 : q > FEEL.LV[1] ? 2 : q > FEEL.LV[0] ? 1 : 0; }
 function feelStop(sec) { if (feelOn() && mode !== 'vs') FEEL.stop = Math.max(FEEL.stop, sec); }   // ほんの一瞬だけ時間を遅くして、当たった感じを出す（対戦ではずれるので使わない）
 function feelDt(dt) { if (FEEL.stop > 0) { FEEL.stop -= dt; return dt * .12; } return dt; }
@@ -6538,16 +6542,17 @@ function feelCam(c, dt) {   // 速さで視界が広がる・曲がると傾く�
 function feelFov(c) { return Math.max(0, Math.min(1, (Math.abs(c.v) - 12) / 24)) * 9 + (c.boost > 0 ? 9 : 0) - 3; }
 // FEEL-END
 // DUEL-BEGIN
-// ===== 競り合い（ライバルの速さの調整・ドリフト・最終周の宿敵）。いまは海沿いだけ =====
+// ===== 競り合い（ライバルの速さの調整・ドリフト・最終周の宿敵）。COURSE_PAR にあるコースだけ =====
 // 直すときは src/duel/duel.js を直して python3 src/duel/inject.py（index.html の DUEL-BEGIN〜END に入る）
 const DUEL = {
-  PAR: [276, 246, 218, 196],        // むずかしさごとの「目安の3周タイム」（秒）。これより速く走ると前に出られ、遅いと追いかける側になる
+  PAR: [276, 246, 218, 196],        // むずかしさごとの「目安の3周タイム」（秒、海沿いの場合。ほかのコースは COURSE_PAR の比で変わる）。これより速く走ると前に出られ、遅いと追いかける側になる
   RANGE: [[.8, 1.1], [.82, 1.12], [.84, 1.12], [.86, 1.12]],   // ライバルが合わせられる幅（目安の速さの何倍まで）。これより速い人は引き離せる
   HUNT: [1.12, 1.25, 1.3, 1.35],
   FAIR: [.955, .985, 1.0, 1.012],   // 最後の直線勝負で、宿敵が出す速さ（自分のそのレースの平均の何倍か）
   SLOT: [24, 9, -7, -19, -34, -52], // 自分から見た持ち場（m、＋＝前）
   c: null, st: 0, cd: 0, res: null, r: 1, HD: null, HDN: 0, t0: 0};
 function duelOn() { return feelOn() && !!player && mode !== 'ta' && mode !== 'vs' && cars.length > 2; }
+function duelPace0() { return N * SEG * LAPS / (DUEL.PAR[diff] * COURSE.par / 208); }   // 目安の速さ（m/秒）。COURSE.par＝そのコースを全開だけで3周したタイム
 function duelGap(c) { return (progress(c) - progress(player)) * SEG; }   // ＋＝自分より前（m）
 function duelTurn(idx, m) {   // この先 m メートルでどれだけ曲がるか（＋＝左）
   if (DUEL.HDN !== N || !DUEL.HD) { DUEL.HDN = N; DUEL.HD = new Float32Array(N); for (let i = 0; i < N; i++) { const a = TAN[i], b = TAN[(i + 1) % N]; let d = Math.atan2(-b.x, -b.z) - Math.atan2(-a.x, -a.z); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; DUEL.HD[i] = d; } }
@@ -6564,7 +6569,7 @@ function duelStart() {
 function duelPace(c, vmax, curv) {
   if (c === player || c.duSlot === undefined) return vmax;   // 自動運転のときの自分
   if (c.done || player.done) return Math.min(vmax, 33);
-  const D = DUEL, vp = N * SEG * LAPS / D.PAR[diff], gap = duelGap(c), R = D.RANGE[diff];
+  const D = DUEL, vp = duelPace0(), gap = duelGap(c), R = D.RANGE[diff];
   let want = c.duSlot + Math.sin(raceT * c.duW + c.duPh) * 11 + (D.r < 1 ? (1 - D.r) * 330 : (1 - D.r) * 260);   // 自分が目安より速いほど、みんな後ろへ
   want = Math.max(-75, Math.min(70, want));
   let hi = R[1], base = Math.max(24, player.vAvg || vp);
@@ -6611,7 +6616,7 @@ const DUEL_SAY = {
   chaser: ['待ってたぜ、この1周を！', 'やるな…次は負けねえ！', 'な、最後に笑うのはオレだろ？']};
 function duelLine(k) { return (DUEL_SAY[DUEL.c.spec.trait] || DUEL_SAY.steady)[k]; }
 function duelTick(dt) {   // step の中で毎回（レース中）
-  if (!duelOn()) return; const D = DUEL, vp = N * SEG * LAPS / D.PAR[diff];
+  if (!duelOn()) return; const D = DUEL, vp = duelPace0();
   if (D.cd > 0) D.cd -= dt;
   if (!player.done) {
     const dist = Math.max(0, (player.lap - 1) * N + player.idx) * SEG; D.r = (dist + 25 * vp) / ((raceT + 25) * vp);
@@ -6669,13 +6674,13 @@ function coinOn() { return feelOn() && mode !== 'ta' && mode !== 'vs'; }
 // ---- 置き場所：曲がりの内側・道のはし・ジャンプの先・近道。5枚ずつのまとまり ----
 function coinSpots() {
   const L = [], put = (i, lat, up) => { i = (i + N) % N; const p = P[i]; L.push({x: p.x + SIDE[i].x * lat, y: p.y + (RAMP[i] || 0) + (up || 1), z: p.z + SIDE[i].z * lat, t: 0}); };
-  const m = d => Math.round(d / SEG), DB = COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
+  const m = d => Math.round(d / SEG), DB = COURSE.coast && COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
   const ramps = []; for (let i = 0; i < N; i++) if (RAMP[i] > 0 && !RAMP[(i + 1) % N] && !bridge(i)) ramps.push(i);
   const nearRamp = i => ramps.some(r => { const d = ((i - r + N * 1.5) % N) - N / 2; return d > -m(26) && d < m(60); });
   const boxI = boxes.map(b => nearestTrack(b.m.position.x, b.m.position.z, 1)), nearBox = i => boxI.some(b => Math.abs(((i - b + N * 1.5) % N) - N / 2) < m(6));
   for (const r of ramps) for (let k = 0; k < 6; k++) put(r + m(7 + k * 4), 0, 2.5 + Math.sin((k + .8) / 6.4 * Math.PI) * 1.0);   // ジャンプの弧
   let sd = 1; for (let i = m(70); i < N - m(40); i += m(82)) {
-    const e = i + step * 4; let bad = false; for (let k = i; k <= e; k++) if (bridge(k) || nearRamp(k) || nearBox(k)) bad = true; if (bad) continue;
+    const e = i + step * 4; let bad = false; for (let k = i; k <= e; k++) if (bridge(k) || (FALLM[k % N] & 4) || (TOLL && Math.abs(((k - TOLL.fi + N * 1.5) % N) - N / 2) < m(45)) || nearRamp(k) || nearBox(k)) bad = true; if (bad) continue;
     const t = duelTurn(i, 30); sd = -sd;
     for (let k = 0; k < 5; k++) { const q = i + step * k, lat = Math.abs(t) > .28 ? -Math.sign(t) * 5.6 : Math.round(i / m(82)) % 3 === 0 ? -5 + k * 2.5 : sd * 5.9; put(q, lat); } }   // 曲がりは内側、直線はななめか、はし
   if (SC) for (let k = 0; k < 6; k++) { const q = SC.p[Math.round((k + 1.5) / 8 * (SC.p.length - 1))]; L.push({x: q.x, y: q.y + 1, z: q.z, t: 0}); }
@@ -6689,7 +6694,7 @@ function coinGeo() {   // ふちの高いコイン（立てた形）
 function coinBuild() {   // コースを作り終わったあと
   COIN.im = null; COIN.list = []; COIN.co = COURSE; if (!feelOn()) return;
   COIN.list = coinSpots(); if (!COIN.list.length) return;
-  const m = new T.MeshStandardMaterial({color: new T.Color(1, .56, .08), metalness: .45, roughness: .28, emissive: new T.Color(.50, .24, .02)});
+  const m = new T.MeshStandardMaterial({color: new T.Color(1, .56, .08), metalness: .45, roughness: .28, emissive: COURSE.coast ? new T.Color(.50, .24, .02) : new T.Color(.85, .46, .03)});
   const im = COIN.im = new T.InstancedMesh(coinGeo(), m, COIN.list.length); im.name = 'Coins'; im.frustumCulled = false; world.add(im); coinPose();
 }
 function coinReset() { Object.assign(COIN, {n: 0, all: 0, spun: false, pop: 0}); for (const q of COIN.list) q.t = 0; document.body.classList.toggle('coinOn', feelOn()); coinHud(); }
@@ -7945,10 +7950,10 @@ $('cPrev').onclick = () => viewCar(carView - 1); $('cNext').onclick = () => view
   el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
   el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) viewCar(carView + (dx < 0 ? 1 : -1)); }); }
 const HOWTXT = `<b>走る</b><span>↑ アクセル（1回押すと押しっぱなし）／ ↓ ブレーキ（アクセルも解除）／ ←→ ハンドル</span>
-      <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジで強く。海沿いは紫まで）</span>
-      <b>ジャンプ技</b><span>海沿いだけ：空中でドリフトのボタンを押すと技、着地でダッシュ（左右に曲げながらだと、ひねり）</span>
-      <b>コイン</b><span>海沿いだけ：取るごとに最高速が上がる（10枚まで）。スピンや落下で3枚落とす。取った枚数はゴールの賞金になる</span>
-      <b>アイテム</b><span>X キーで使う。海沿いは12種類にしぼり、2個まで持てる。スマホはアイテムのボタンを上へはじくと前、下へはじくと後ろへ（キーボードは C＝前、F＝後ろ）。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺道路工事（後ろに工事現場。道の半分がふさがり、鉄板の上は徐行）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>信号と踏切</b>：赤信号と遮断機が下りた踏切では自動で止まる（150m手前から画面の上に予告）。違反はなし。信号は青になる直前にアクセルでダッシュ。<br>🛑一時停止（攻撃アイテム）：前の車の先に「止まれ」を置く。置かれた車は自動で止まり「左・右・確認OK」のあとアクセルでダッシュ（カウント中に押すとエンスト）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
+      <b>ドリフト</b><span>スペースを押しながら曲がる → 放すとダッシュ（青→オレンジ→紫で強く）</span>
+      <b>ジャンプ技</b><span>空中でドリフトのボタンを押すと技、着地でダッシュ（左右に曲げながらだと、ひねり）</span>
+      <b>コイン</b><span>取るごとに最高速が上がる（10枚まで）。スピンや落下で3枚落とす。取った枚数はゴールの賞金になる</span>
+      <b>アイテム</b><span>X キーで使う。2個まで持てる（びっくりカップは1個）。スマホはアイテムのボタンを上へはじくと前、下へはじくと後ろへ（キーボードは C＝前、F＝後ろ）。🚀ターボ（一瞬で加速）／ ⛽ハイオク満タン（長めの加速）／ 🧲マグネット（前の車に追いつくまで吸い寄せられる）／ 🛡️バンパーガード（しばらく無敵、ぶつかった相手をはじく）<br>攻撃：🫧あわあわ洗車（前の車を追いかけて泡だらけに）／ 📸ネズミ捕り（4台をランダムに減速。前の車から優先）／ 🌪️つむじ風（大きな竜巻がコースを先へ進み、道幅いっぱいの車をスピン）／ 🎆おめでとう花火（自分以外の全員の画面が「おめでとう！」で真っ白に）／ 🌧️ゲリラ豪雨（自分以外の全員が土砂降りで6秒すべる）／ 🗺️カーナビ誤案内（前の車のハンドルが5秒さかさま）<br>先頭を守る：🪞カーブミラー（次の攻撃を相手にはね返す）／ 👻すり抜け（5秒間、攻撃・障害物・車をすり抜ける）／ 🦆カルガモの親子（後ろをカルガモがわたり、後ろの車は止まる）／ 🦺道路工事（後ろに工事現場。道の半分がふさがり、鉄板の上は徐行）／ 🚜トラクター（後ろの車の前をふさぐ）／ 💨砂ぼこり（後ろ100mの車の前が見えない）／ 📢選挙カー（すぐ後ろの車に選挙カーがぴったり並ぶ）<br>アイテムの出方は車の速さ（改造こみ）で変わる。遅い車ほど攻撃と加速、速い車ほど守りとじゃまが出やすい。プロでは改造しすぎるとライバルも速くなる<br><b>信号と踏切</b>：赤信号と遮断機が下りた踏切では自動で止まる（150m手前から画面の上に予告）。違反はなし。信号は青になる直前にアクセルでダッシュ。<br>🛑一時停止（攻撃アイテム）：前の車の先に「止まれ」を置く。置かれた車は自動で止まり「左・右・確認OK」のあとアクセルでダッシュ（カウント中に押すとエンスト）。ときどき引越しトラックが追い抜いて荷物を落とす／ 🛢️オイル（後ろに置く）／ 🚧パイロン（後ろに3本並べる）／ 📯クラクション（周りの車をひるませる）</span>
       <b>コントローラー</b><span>Switchのプロコン・Joy-Con、PS、Xboxのコントローラーが使えます。スティック（十字キー）＝ハンドル。右手の4つのボタンは、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム（はじめてつないだときに、4つのボタンの位置を押して合わせます）。L・R＝ドリフト、ZR＝アクセル、ZL＝ブレーキ、＋＝一時停止、−＝ビュー。つなぐと画面のボタンは自動で消えます（一時停止メニューで出し入れ）。メニューはスティックで選んで右のボタンで決定、下のボタンでもどる、車選びはL／Rでも切りかえ</span>
       <b>スマホ</b><span>左のハンドルを指でつかんで回す（手を離すとまっすぐに戻る）。下の◀▶を押しっぱなしでも曲がれます。右の4つのボタンはコントローラーと同じ並びで、下＝アクセル、左＝ブレーキ、上＝バック、右＝アイテム。アイテムの上の青いボタンでドリフト（横向きがおすすめ）</span>
       <b>ビュー</b><span>📷 ボタン（V キー）で、自分の車を前から映す小窓を出す</span>

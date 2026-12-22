@@ -1,13 +1,14 @@
-// ===== 競り合い（ライバルの速さの調整・ドリフト・最終周の宿敵）。いまは海沿いだけ =====
+// ===== 競り合い（ライバルの速さの調整・ドリフト・最終周の宿敵）。COURSE_PAR にあるコースだけ =====
 // 直すときは src/duel/duel.js を直して python3 src/duel/inject.py（index.html の DUEL-BEGIN〜END に入る）
 const DUEL = {
-  PAR: [276, 246, 218, 196],        // むずかしさごとの「目安の3周タイム」（秒）。これより速く走ると前に出られ、遅いと追いかける側になる
+  PAR: [276, 246, 218, 196],        // むずかしさごとの「目安の3周タイム」（秒、海沿いの場合。ほかのコースは COURSE_PAR の比で変わる）。これより速く走ると前に出られ、遅いと追いかける側になる
   RANGE: [[.8, 1.1], [.82, 1.12], [.84, 1.12], [.86, 1.12]],   // ライバルが合わせられる幅（目安の速さの何倍まで）。これより速い人は引き離せる
   HUNT: [1.12, 1.25, 1.3, 1.35],
   FAIR: [.955, .985, 1.0, 1.012],   // 最後の直線勝負で、宿敵が出す速さ（自分のそのレースの平均の何倍か）
   SLOT: [24, 9, -7, -19, -34, -52], // 自分から見た持ち場（m、＋＝前）
   c: null, st: 0, cd: 0, res: null, r: 1, HD: null, HDN: 0, t0: 0};
 function duelOn() { return feelOn() && !!player && mode !== 'ta' && mode !== 'vs' && cars.length > 2; }
+function duelPace0() { return N * SEG * LAPS / (DUEL.PAR[diff] * COURSE.par / 208); }   // 目安の速さ（m/秒）。COURSE.par＝そのコースを全開だけで3周したタイム
 function duelGap(c) { return (progress(c) - progress(player)) * SEG; }   // ＋＝自分より前（m）
 function duelTurn(idx, m) {   // この先 m メートルでどれだけ曲がるか（＋＝左）
   if (DUEL.HDN !== N || !DUEL.HD) { DUEL.HDN = N; DUEL.HD = new Float32Array(N); for (let i = 0; i < N; i++) { const a = TAN[i], b = TAN[(i + 1) % N]; let d = Math.atan2(-b.x, -b.z) - Math.atan2(-a.x, -a.z); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; DUEL.HD[i] = d; } }
@@ -24,7 +25,7 @@ function duelStart() {
 function duelPace(c, vmax, curv) {
   if (c === player || c.duSlot === undefined) return vmax;   // 自動運転のときの自分
   if (c.done || player.done) return Math.min(vmax, 33);
-  const D = DUEL, vp = N * SEG * LAPS / D.PAR[diff], gap = duelGap(c), R = D.RANGE[diff];
+  const D = DUEL, vp = duelPace0(), gap = duelGap(c), R = D.RANGE[diff];
   let want = c.duSlot + Math.sin(raceT * c.duW + c.duPh) * 11 + (D.r < 1 ? (1 - D.r) * 330 : (1 - D.r) * 260);   // 自分が目安より速いほど、みんな後ろへ
   want = Math.max(-75, Math.min(70, want));
   let hi = R[1], base = Math.max(24, player.vAvg || vp);
@@ -71,7 +72,7 @@ const DUEL_SAY = {
   chaser: ['待ってたぜ、この1周を！', 'やるな…次は負けねえ！', 'な、最後に笑うのはオレだろ？']};
 function duelLine(k) { return (DUEL_SAY[DUEL.c.spec.trait] || DUEL_SAY.steady)[k]; }
 function duelTick(dt) {   // step の中で毎回（レース中）
-  if (!duelOn()) return; const D = DUEL, vp = N * SEG * LAPS / D.PAR[diff];
+  if (!duelOn()) return; const D = DUEL, vp = duelPace0();
   if (D.cd > 0) D.cd -= dt;
   if (!player.done) {
     const dist = Math.max(0, (player.lap - 1) * N + player.idx) * SEG; D.r = (dist + 25 * vp) / ((raceT + 25) * vp);
