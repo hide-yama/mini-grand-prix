@@ -2,7 +2,7 @@
 """src/shintoko/*.js と data/town.json を1つにまとめて shintoko.html を作る。"""
 import datetime, pathlib
 D = pathlib.Path(__file__).parent; ROOT = D.parent.parent
-js = 'const STD = ' + (D/'data/town.json').read_text() + ';\n' + '\n'.join((D/f).read_text() for f in ('a_base.js', 'b_town.js', 'c_world.js', 'd_kids.js', 'e_build.js', 'g_net.js', 'f_game.js'))
+js = 'const STD = ' + (D/'data/town.json').read_text() + ';\n' + '\n'.join((D/f).read_text() for f in ('a_base.js', 'b_town.js', 'c_world.js', 'd_kids.js', 'e_build.js', 'g_net.js', 'h_tag.js', 'f_game.js'))
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
 out = (D/'shell.html').read_text().replace('@@DATE@@', f'{now.year}/{now.month}/{now.day} {now:%H:%M}').replace('@@CODE@@', js)
 (ROOT/'shintoko.html').write_text(out); print('shintoko.html', len(out)//1024, 'KB')
