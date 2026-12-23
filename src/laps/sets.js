@@ -41,7 +41,7 @@ const bulbs = (list, size) => { const m = lightPoints(list, size); return m; };
 SETS.kit = {press, cut, strip, gate, sign, at, std, glowM, gnd};
 
 SETS.build = def => {
-  SETS.on = null; SETS.ticks = []; SETS.flow = null; if (SETS.restore) { SETS.restore(); SETS.restore = null; } const f = def && def._built && SETS[def.id]; if (typeof f !== 'function') return;
+  SETS.on = null; SETS.ticks = []; SETS.flow = null; if (SETS.restore) { SETS.restore(true); SETS.restore = null; } const f = def && def._built && SETS[def.id]; if (typeof f !== 'function') return;
   try { SETS.on = def.id; f(def); } catch (e) { console.error(e); }
 };
 SETS.reset = () => { if (SETS.restore) SETS.restore(); for (const f of SETS.ticks) if (f.reset) f.reset(); };
@@ -63,6 +63,8 @@ function miniShell(m, glass) {   // 組み立て中の MINI の形（横から�
   const g = new T.ExtrudeGeometry(s, {depth: 1.5, bevelEnabled: true, bevelThickness: .09, bevelSize: .06, bevelSegments: 2, curveSegments: 7}); g.translate(0, 0, -.75); g.rotateY(Math.PI / 2); const G = new T.Group(); G.add(new T.Mesh(g, m));
   const w = new T.Shape(); w.moveTo(-.78, 1.09); w.lineTo(-.36, 1.45); w.lineTo(1.5, 1.42); w.lineTo(1.62, 1.09); const wg = new T.ExtrudeGeometry(w, {depth: 1.72, bevelEnabled: false}); wg.translate(0, 0, -.86); wg.rotateY(Math.PI / 2); G.add(new T.Mesh(wg, glass)); return G;
 }
+// 塗りかえた色をもとに戻す（映像の切りかえで材質が複製されても、もとの色 c0 は userData で付いてくる）
+const painted = new Set(), unpaint = end => { const f = m => { if (m.userData.c0) { m.color.fromArray(m.userData.c0); if (end) m.userData.c0 = undefined; } }; painted.forEach(f); if (end) painted.clear(); for (const c of cars) if (c.model) c.model.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(f); }); };
 const PAINTS = [[0xc8102e, 'チリレッド'], [0x12407a, 'スターライトブルー'], [0xf2c21a, 'ソーラーイエロー'], [0x0f5a3c, 'ブリティッシュグリーン'], [0xff7a1a, 'ボルカニックオレンジ'], [0x55c8d8, 'アイスブルー'], [0x7a3ab8, 'ミッドナイトパープル'], [0xf4f4f0, 'ペッパーホワイト']];
 SETS.factory = def => {
   const ex = STAGE.ex, H = ex.hall, inHall = i => { const p = P[(i + N) % N]; return p.x > H[0] - 1 && p.x < H[1] + 1 && p.z > H[2] && p.z < H[3] && p.y < 3; };
@@ -82,7 +84,7 @@ SETS.factory = def => {
   if (FACT) FACT.bodies.forEach((q, k) => { while (q.g.children.length) q.g.remove(q.g.children[0]); const m = miniShell(std(PAINTS[(k * 3 + 1) % 8][0], {roughness: .25, metalness: .25}), glass); m.position.y = .25; q.g.add(m); });
   // ---- 塗装ブース：くぐると自分の車の色がかわる ----
   const bi = [Math.min(b - m2i(14), a + Math.round((b - a) * .78)), 1000 < N ? Math.round(N * .5) : 600], fogs = [];
-  let col = -1; const orig = new Map(), restore = SETS.restore = () => { for (const [m, c] of orig) m.color.copy(c); orig.clear(); };
+  let col = -1; SETS.restore = unpaint;
   const booth = (i, L) => { const g = new T.Group(); g.position.copy(P[(i + N) % N]); g.rotation.y = hdg((i + N) % N); world.add(g); const w = HALF + 1.5, wl = boxes3(), lt = boxes3(), nz = boxes3();
     for (const s of [-1, 1]) { box(wl, s * w, 2.9, 0, .3, 6.4, L, 0); for (let z = -L / 2 + 1; z < L / 2; z += 2) { box(lt, s * (w - .2), 4.6, z, .06, .9, 1.3, 0); box(nz, s * (w - .55), 2.2, z, .7, .16, .16, 0); box(nz, s * (w - .55), 1.1, z, .7, .16, .16, 0); } } box(wl, 0, 6.2, 0, w * 2 + .3, .3, L, 0); for (let z = -L / 2 + 1; z < L / 2; z += 2) for (const x of [-4, 0, 4]) box(lt, x, 6.02, z, 2.4, .06, .8, 0);
     const wm = std(0xe8edf0, {roughness: .35, side: T.DoubleSide}); add(new T.Mesh(geoOf(wl), wm), 0, 0, 0, g); add(new T.Mesh(geoOf(lt), glowM(2.2, 2.5, 2.7)), 0, 0, 0, g); add(new T.Mesh(geoOf(nz), std(0x50585e, {metalness: .5})), 0, 0, 0, g);
@@ -91,7 +93,7 @@ SETS.factory = def => {
   const B = [booth(bi[0], 13)];
   const mist = c => { for (const f of fogs) f.m.material.color.setHex(c); }; mist(PAINTS[0][0]);
   tick(() => { const t = performance.now() / 1000; for (const f of fogs) f.m.material.opacity = .13 + .07 * Math.sin(t * 3 + f.k);
-    for (const q of B) if (passed(q.o, q.i)) { col = (col + 1) % PAINTS.length; const [hx, nm] = PAINTS[col], c = new T.Color(hx).convertSRGBToLinear(); player.model.traverse(o => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (/^Paint_(ChiliRed|Body)/.test(m.name)) { if (!orig.has(m)) orig.set(m, m.color.clone()); m.color.copy(c); } });
+    for (const q of B) if (passed(q.o, q.i)) { col = (col + 1) % PAINTS.length; const [hx, nm] = PAINTS[col], c = new T.Color(hx).convertSRGBToLinear(); player.model.traverse(o => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (/^Paint_(ChiliRed|Body)/.test(m.name)) { if (!m.userData.c0) m.userData.c0 = m.color.toArray(); m.color.copy(c); painted.add(m); } });
         toast('🎨 ' + nm + 'に塗りかわった！'); audio.beep(880, .1, 'sine', .1); setTimeout(() => audio.beep(1320, .22, 'sine', .1), 90); for (let k = 0; k < 40; k++) sparks.emit(player.pos.x + (Math.random() - .5) * 3, player.pos.y + Math.random() * 2, player.pos.z + (Math.random() - .5) * 3, (Math.random() - .5) * 5, Math.random() * 3, (Math.random() - .5) * 5, .7, c.r * 2 + .1, c.g * 2 + .1, c.b * 2 + .1); mist(PAINTS[(col + 1) % PAINTS.length][0]); } }, () => { col = -1; mist(PAINTS[0][0]); for (const q of B) q.o = {}; });
   // ---- 屋上のテストコース：門・タイヤの壁・旗・ヘリポート ----
   const g0 = ex.gaps[0][0], roof = []; for (let i = 0; i < N; i++) if (P[i].y > 14.5) roof.push(i); const r0 = roof[0], r1 = roof[roof.length - 1];

@@ -74,7 +74,7 @@ function rpCam(S, u, c, cut) {
   else if (S.kind === 'side') { const a = -.55 + u * 1.0; cp.copy(c.pos).addScaledVector(sd, S.s * Math.cos(a) * 5.2 * tall).addScaledVector(f, Math.sin(a) * 5.6 * tall); cp.y += .95; }
   else { cp.copy(c.pos).addScaledVector(f, -5.4 * tall).addScaledVector(sd, S.s * (2.2 - u * 3.4)); cp.y += .85; }
   if (S.kind !== 'road') { let b = c.idx, bd = 1e9; for (let k = -12; k <= 12; k++) { const j = (c.idx + k + N) % N, dx = P[j].x - cp.x, dz = P[j].z - cp.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; b = j; } }
-    const l = (cp.x - P[b].x) * SIDE[b].x + (cp.z - P[b].z) * SIDE[b].z, m = HALF - .4; if (Math.abs(l) > m) cp.addScaledVector(SIDE[b], Math.sign(l) * m - l);   // かべの外へ出ない
+    const l = (cp.x - P[b].x) * SIDE[b].x + (cp.z - P[b].z) * SIDE[b].z, m = HALF - .4; if (Math.abs(l) > m && !wmFree(b)) cp.addScaledVector(SIDE[b], Math.sign(l) * m - l);   // かべの外へ出ない
     cp.y = Math.max(cp.y, P[b].y + (RAMP[b] || 0) + .55, Math.abs(l) > m - 1 ? terrainH(cp.x, cp.z) + .4 : -1e9); }
   if (cut) { camera.position.copy(cp); camLook.copy(_rl); camera.fov = fov; } else { camera.position.lerp(cp, S.kind === 'road' ? 1 : .35); camLook.lerp(_rl, S.kind === 'road' ? .55 : .6); camera.fov += (fov - camera.fov) * .3; }
   camera.lookAt(camLook); camera.updateProjectionMatrix(); camPos.copy(camera.position);
@@ -119,7 +119,7 @@ function rpTick(dt) {
   R.t += d; if (R.t >= C.b) { rpNext(); if (!R.on) return; }
   const D = R.clips[R.ci]; rpPose(R.t);
   for (const c of cars) { syncCar(c, d); if (c.g.visible) carFx(c, d); }
-  sparks.update(d); smoke.update(d, true); spray.update(d); updateNight(d); if (COURSE.coast && window.SCN) SCN.tick(d); else if (window.LAPV) LAPV.tick(d); if (COURSE.sea) updateSea(d);
+  sparks.update(d); smoke.update(d, true); spray.update(d); updateNight(d); if (COURSE.coast && window.SCN) SCN.tick(d); else if (window.LAPV) LAPV.tick(d); if (COURSE.sea) updateSea(d); if (STG[COURSE.stage] && STG[COURSE.stage].replay) STG[COURSE.stage].replay(R.t, d);
   const si = R.t < D.shots[0].b ? 0 : 1, S = D.shots[si], cut = si !== R.si; R.si = si; rpCam(S, Math.max(0, Math.min(1, (R.t - S.a) / (S.b - S.a))), cars[D.who], cut);
   const cp = camera.position, who = cars[D.who];   // カメラにかぶった車は、その間だけ消す
   for (const c of cars) if (c !== who && c.g.visible && c.pos.distanceTo(cp) < (c.duo || carSize(c.spec) > 1.2 ? 6 : 3.9)) c.g.visible = false;

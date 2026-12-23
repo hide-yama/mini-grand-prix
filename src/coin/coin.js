@@ -10,6 +10,7 @@ function coinOn() { return feelOn() && mode !== 'ta' && mode !== 'vs'; }
 // ---- 置き場所：曲がりの内側・道のはし・ジャンプの先・近道。5枚ずつのまとまり ----
 function coinSpots() {
   const L = [], put = (i, lat, up) => { i = (i + N) % N; const p = P[i]; L.push({x: p.x + SIDE[i].x * lat, y: p.y + (RAMP[i] || 0) + (up || 1) + (pipeIn(i) ? pipeY(lat) : 0), z: p.z + SIDE[i].z * lat, t: 0}); };
+  if (WASH && COURSE.washer) { wmCoins(put); return L; }
   const m = d => Math.round(d / SEG), DB = COURSE.coast && COAST && COAST.DB, bridge = i => DB && i > DB[0] - m(12) && i < DB[1] + m(26), step = m(4.2);
   const ramps = []; for (let i = 0; i < N; i++) if (RAMP[i] > 0 && !RAMP[(i + 1) % N] && !bridge(i)) ramps.push(i);
   const nearRamp = i => ramps.some(r => { const d = ((i - r + N * 1.5) % N) - N / 2; return d > -m(26) && d < m(60); });
