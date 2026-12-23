@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月23日 9:19（Ver.165） -->
+<!-- MINI・グランプリ 更新：2026年12月23日 9:54（Ver.166） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -357,7 +357,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 9:19（Ver.165）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 9:54（Ver.166）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -7773,6 +7773,54 @@ const PODIUM = (() => {
   return {start, stop, tick, render, get on() { return on; }, load};
 })();
 // ---------------- 車屋さん・カスタムショップ：クラシックな「MOTOR WORKS」（外観・店内・職人の源さん・入店アニメ・ガレージから走り出す演出） ----------------
+// GENZO-BEGIN（正は src/shop/genzo.js）
+// 源さん（骨と表情のある人の体）を使えるようにする。呼吸・目線・まばたき・口・手のしぐさ
+function makeGenzo(T, src) {
+  const k = new T.Group(), g = src; k.add(g); g.scale.setScalar(1.06);
+  const B = {}, M = [], tex = (g.userData && g.userData.tex) || {}, mats = {};
+  // 絵は読み終わってから貼る（読む前に貼ると真っ黒に見えるため）
+  const img = (m, slot, u, lin, rep) => { if (!u) return; const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.flipY = false; t.encoding = lin ? T.LinearEncoding : T.sRGBEncoding; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; m[slot] = t; if (slot === 'map') m.color.set(0xffffff); m.needsUpdate = true; }; i.src = u; };
+  g.traverse(o => {
+    if (o.isBone) B[o.name] = o;
+    if (!o.isMesh) return;
+    o.frustumCulled = false; const m = o.material, n = m.name; mats[n] = m; o.castShadow = o.receiveShadow = n !== 'lens' && !n.startsWith('hair'); if (n === 'lens') { o.renderOrder = 3; m.depthWrite = false; }
+    if (n === 'wrench') { o.name = 'wrench'; o.visible = false; }
+    if (o.morphTargetInfluences) M.push(o);
+    const c = o.geometry.attributes.color; if (c && !c._sq) { const a = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { a[i * 3] = c.getX(i); a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = c.getZ(i); } const s = c.normalized ? 1 / 255 : 1; for (let i = 0; i < a.length; i++) { const v = a[i] * s; a[i] = v * v; } const q = new T.BufferAttribute(a, 3); q._sq = true; o.geometry.setAttribute('color', q); m.vertexColors = true; }
+    if (n === 'skin') { m.color.set(0xb98a68); img(m, 'map', tex.skin); img(m, 'normalMap', tex.skinN, true); }
+    else if (tex[n]) img(m, 'map', tex[n], false, true);
+    m.needsUpdate = true;
+  });
+  const S = {t: Math.random() * 20, bl: 0, nb: 1.5, lk: [0, 0], lkT: [0, 0], nl: 1, wave: 0, waveT: 0, talk: 0, jaw: 0, smile: .25, brow: 0, hy: 0, hp: 0, tune: 0};
+  const mor = (n, v) => { for (const o of M) { const i = o.morphTargetDictionary[n]; if (i !== undefined) o.morphTargetInfluences[i] = v; } };
+  const v = new T.Vector3(), cl = (x, a, b) => x < a ? a : x > b ? b : x, ap = (a, b, r) => a + (b - a) * r;
+  // look: 見る相手（ワールド座標）、o.talk: 話している、o.wave: 手をあげる、o.tune: 作業場
+  function tick(dt, look, o) {
+    dt = Math.min(dt, .1); S.t += dt; const t = S.t, e = r => 1 - Math.exp(-dt * r);
+    const br = Math.sin(t * 1.55), sw = Math.sin(t * .43) + .5 * Math.sin(t * .71 + 1);
+    B.Hips.rotation.set(.004 * br, .02 * Math.sin(t * .31), .012 * sw); B.Chest.rotation.set(-.012 * br, .015 * Math.sin(t * .37 + 2), -.012 * sw); B.Chest.scale.setScalar(1 + .005 * br);
+    // 首と目：目が先に動き、頭がゆっくりついていく
+    k.updateMatrixWorld(); B.Neck.getWorldPosition(v); k.worldToLocal(v); const n = v.clone(); v.copy(look); k.worldToLocal(v); v.sub(n); v.y -= .13;
+    const yw = Math.atan2(v.x, v.z), pt = -Math.atan2(v.y, Math.hypot(v.x, v.z)); S.nl -= dt; if (S.nl < 0) { S.nl = 1.2 + Math.random() * 3; const far = Math.random() < .25 ? 1 : .22; S.lkT = [(Math.random() - .5) * .5 * far, (Math.random() - .5) * .22 * far]; }
+    S.lk[0] = ap(S.lk[0], S.lkT[0], e(18)); S.lk[1] = ap(S.lk[1], S.lkT[1], e(18));
+    S.hy = ap(S.hy, cl(yw, -1.15, 1.15) + S.lkT[0] * .4, e(3.2)); S.hp = ap(S.hp, cl(pt, -.35, .4), e(3));
+    const nod = S.talk * (.035 * Math.sin(t * 5.1) + .025 * Math.sin(t * 2.3)), ti = .035 * Math.sin(t * .53) + S.talk * .03 * Math.sin(t * 1.7);
+    B.Neck.rotation.set(S.hp * .4 + nod * .4, S.hy * .42, ti * .4); B.Head.rotation.set(S.hp * .55 + nod, S.hy * .55, ti);
+    for (const q of [B.EyeL, B.EyeR]) q.rotation.set(cl(pt - S.hp * .95 + S.lk[1], -.3, .3), cl(yw - S.hy * .97 + S.lk[0], -.45, .45), 0);
+    // まばたき・口・表情
+    S.nb -= dt; if (S.nb < 0) { S.bl = 1; S.nb = Math.random() < .18 ? .28 : 2 + Math.random() * 3.6; } S.bl = Math.max(0, S.bl - dt * 6.2); const bk = S.bl > .55 ? (1 - S.bl) / .45 : S.bl / .55;
+    S.talk = ap(S.talk, o.talk ? 1 : 0, e(9)); const j = S.talk * cl(.42 + .42 * Math.sin(t * 17) + .3 * Math.sin(t * 11.3 + 1) - .25 * Math.sin(t * 5.7), 0, 1); S.jaw = ap(S.jaw, j, e(26));
+    S.smile = ap(S.smile, o.wave ? 1 : o.talk ? .7 : .7, e(4)); S.brow = ap(S.brow, o.wave ? .8 : S.talk * (.3 + .3 * Math.sin(t * 1.9)), e(5));
+    mor('blink', cl(bk * (1 - .25 * S.smile), 0, 1)); mor('jaw', S.jaw); mor('smile', S.smile); mor('brow', S.brow);
+    // 腕：ふだんは力を抜いて、あいさつのときはひじを曲げて手をあげる
+    S.wave = ap(S.wave, o.wave ? 1 : 0, e(o.wave ? 5.5 : 3.5)); const w = S.wave * S.wave * (3 - 2 * S.wave), sh = Math.sin(t * 8.5) * w, tk = S.talk * (1 - w); S.tune = ap(S.tune, o.tune ? 1 : 0, e(4));
+    const g1 = tk * (.5 + .5 * Math.sin(t * 2.1)), g2 = tk * (.5 + .5 * Math.sin(t * 1.6 + 2));
+    B.ArmR.rotation.set(-.62 * w - .10 * g1 + .015 * br, .1 * w, .34 * w + .02 * sw); B.ForeR.rotation.set(-1.72 * w - .55 * g1, .25 * g1, .10 * w + .16 * sh); B.HandR.rotation.set(-.12 * w - .1 * g1, 1.35 * w - .5 * g1, .10 * sh);
+    B.ArmL.rotation.set(-.12 * g2 + .015 * br - .25 * S.tune, 0, -.02 * sw); B.ForeL.rotation.set(-.5 * g2 - .75 * S.tune, -.25 * g2 + .3 * S.tune, 0); B.HandL.rotation.set(-.08 * g2, .45 * g2, 0);
+  }
+  k.userData = {genzo: true, bones: B, morph: mor, tick, S, arms: [B.ArmL, B.ArmR], head: B.Head, torso: B.Chest}; return k;
+}
+// GENZO-END
 var SHOP = (() => {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 400);
   sc.environment = null;
@@ -7814,7 +7862,8 @@ var SHOP = (() => {
   const artDrop = (g, w, h) => { g.fillStyle = '#f2c230'; g.beginPath(); g.moveTo(w / 2, 80); g.bezierCurveTo(w / 2 + 70, 170, w / 2 + 50, 240, w / 2, 240); g.bezierCurveTo(w / 2 - 50, 240, w / 2 - 70, 170, w / 2, 80); g.fill(); };
   // ---- the keeper: 源さん ----
   function makeKeeper() {
-    if (XT.keeper) {   // Blender版の源さん（職人のおじいちゃん）
+    if (XT.keeper && XT.keeper.getObjectByName('Hips')) return makeGenzo(T, XT.keeper);   // 人の体の源さん（骨・表情つき）
+    if (XT.keeper) {   // 前のBlender版
       const k = new T.Group(), g = XT.keeper.clone(true); g.scale.setScalar(1.1); k.add(g);
       g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       const by = n => g.getObjectByName(n), w = by('Wrench');
@@ -8017,6 +8066,7 @@ var SHOP = (() => {
   }
   function talk(txt, ms) {
     const el = $('shopTalk'); if (!el) return; const sp = el.querySelector('span'); clearInterval(talk.iv); clearTimeout(talkTm);
+    talk.end = performance.now() + txt.length * 45 + 150;
     el.classList.add('show'); let n = 0; sp.textContent = ''; lastTalk = txt;
     talk.iv = setInterval(() => { n++; sp.textContent = txt.slice(0, n); if (n % 2) audio.beep(520 + Math.random() * 80, .03, 'square', .03); if (n >= txt.length) clearInterval(talk.iv); }, 45);
     if (ms && phase !== 'browse') talkTm = setTimeout(() => el.classList.remove('show'), Math.max(ms, txt.length * 110 + 1800));
@@ -8047,9 +8097,10 @@ var SHOP = (() => {
   const P_STREET = [[0, 1.75, 15], [0, 2.6, 0]], P_DOOR = [[0, 1.7, 3.4], [0, 1.9, -4]], P_IN = [[0, 1.7, -1.8], [0, 1.4, -9]];
   function keeperPose() {
     if (kind === 'tune') return [[6.0, 1.7, -6.4], [7.9, 1.45, -9.2]];
-    return [[-4.0, 1.75, -2.8], [-5.4, 1.45, -5.45]];
+    return [[-4.65, 1.62, -3.85], [-5.4, 1.53, -5.45]];
   }
   function browsePose() {
+    if (kind === 'shop' && !car && keeper && keeper.userData.genzo && !$('stAsk').hidden) return innerWidth > innerHeight ? [[-4.68, 1.6, -3.9], [-5.4, 1.42, -5.45]] : [[-4.62, 1.62, -3.75], [-5.4, 1.42, -5.45]];
     if (kind === 'tune') return [[.8, 2.1, -5.0], [5.4, 1.4, -11.8]];
     return innerWidth > innerHeight ? [[3.4, 2.1, -.2], [-.6, .8, -7.2]] : [[2.4, 1.85, -1.4], [-.4, .9, -7.2]];
   }
@@ -8061,7 +8112,8 @@ var SHOP = (() => {
     sway += dt;
     if (turn) turn.rotation.y += dt * .35;
     const kd = keeper.userData;
-    kd.torso.scale.y = 1 + Math.sin(sway * 2.2) * .012;
+    if (kd.genzo) kd.tick(dt, cam.position, {talk: performance.now() < (talk.end || 0), wave: phase === 'intro' && t > 4.0 && t < 6.1, tune: kind === 'tune'});
+    else kd.torso.scale.y = 1 + Math.sin(sway * 2.2) * .012;
     if (phase === 'intro') {
       t += dt; const T1 = 2.1, T2 = 3.6, TK = 4.6, TH = 5.9, T3 = 7.2, KP = keeperPose();
       if (t < T1) pose(P_STREET, P_DOOR, ease(t / T1), PP);
@@ -8072,17 +8124,17 @@ var SHOP = (() => {
       const du = ease((t - 1.35) / 1.0); doors[0].rotation.y = du * 1.5; doors[1].rotation.y = -du * 1.5;
       if (t > 1.35 && !tick.bell) { tick.bell = 1; bell(); }
       if (t > TK - .5 && !tick.hi) { tick.hi = 1; talk(kind === 'tune' ? 'おう、来たね。どこをいじる？' : 'いらっしゃい。車を買うかい？ それとも今の車をいじるかい？', 0); }
-      kd.arms[1].rotation.z = t > TK - .6 && t < TH + .4 ? 2.6 + Math.sin(t * 9) * .35 : kd.arms[1].rotation.z * .9;
-      if (t >= T3) { phase = 'browse'; tick.bell = tick.hi = 0; document.body.classList.remove('shopAnim'); kd.arms[1].rotation.z = 0; kind === 'tune' ? drawTune() : drawGarage(); }
-      cam.position.copy(v1); cam.lookAt(v2);
+      if (!kd.genzo) kd.arms[1].rotation.z = t > TK - .6 && t < TH + .4 ? 2.6 + Math.sin(t * 9) * .35 : kd.arms[1].rotation.z * .9;
+      if (t >= T3) { phase = 'browse'; tick.bell = tick.hi = 0; document.body.classList.remove('shopAnim'); if (!kd.genzo) kd.arms[1].rotation.z = 0; kind === 'tune' ? drawTune() : drawGarage(); }
+      cam.position.copy(v1); cam.lookAt(v2); (tick.lk = tick.lk || v2.clone()).copy(v2);
     } else if (phase === 'browse') {
       const bp = browsePose(); pose(bp, bp, 0, PP); v1.x += Math.sin(sway * .3) * .25; v1.y += Math.sin(sway * .23) * .08;
-      cam.position.lerp(v1, 1 - Math.pow(.05, dt)); cam.lookAt(v2);
+      cam.position.lerp(v1, 1 - Math.pow(.05, dt)); if (!tick.lk) tick.lk = v2.clone(); tick.lk.lerp(v2, 1 - Math.pow(.02, dt)); cam.lookAt(tick.lk);
       doors[0].rotation.y = 1.5; doors[1].rotation.y = -1.5;
-      kd.arms[1].rotation.z *= .92;
+      if (!kd.genzo) kd.arms[1].rotation.z *= .92;
     } else if (phase === 'out') outTick(dt);
     // 源さんは客のほうを見る
-    if (phase !== 'out') { const hp = keeper.localToWorld(new T.Vector3(0, 1.6, 0)); const a = Math.atan2(cam.position.x - hp.x, cam.position.z - hp.z) - keeper.rotation.y; kd.head.rotation.y += (Math.max(-1, Math.min(1, a)) - kd.head.rotation.y) * Math.min(1, dt * 4); }
+    if (phase !== 'out' && !kd.genzo) { const hp = keeper.localToWorld(new T.Vector3(0, 1.6, 0)); const a = Math.atan2(cam.position.x - hp.x, cam.position.z - hp.z) - keeper.rotation.y; kd.head.rotation.y += (Math.max(-1, Math.min(1, a)) - kd.head.rotation.y) * Math.min(1, dt * 4); }
   }
   // ---- 購入・改造のあと：暗いガレージのシャッターが開き、逆光の中へ走り出す ----
   let outLights = [], outName = '', outKind = 'buy';
