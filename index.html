@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月23日 9:54（Ver.166） -->
+<!-- MINI・グランプリ 更新：2026年12月23日 10:00（Ver.167） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -357,7 +357,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 9:54（Ver.166）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 10:00（Ver.167）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -8311,12 +8311,14 @@ function drawGarage() {
   const slot = $('garage').querySelector('.gpv'); if (slot && !(window.SHOP && SHOP.on)) slot.appendChild(PV.show(c, false, lv));
   if (window.SHOP && SHOP.on && mode === 'shop') SHOP.setCar(c, lv);
 }
+const SECRET_SHIN = 'RRLLRLRL';   // 放課後（src/shintoko/）
 const SECRET_SEQ = 'LLRRLRLR'; let secretKeys = '', secretT = 0;
 function secretPress(k) {
   if ($('stAsk').hidden) return; const now = performance.now(); if (now - secretT > 2500) secretKeys = ''; secretT = now;
   secretKeys = (secretKeys + k).slice(-SECRET_SEQ.length);
-  if (secretKeys !== SECRET_SEQ) return; secretKeys = '';
+  const shin = secretKeys === SECRET_SHIN; if (secretKeys !== SECRET_SEQ && !shin) return; secretKeys = '';
   try { audio.beep(660, .1, 'triangle', .06); setTimeout(() => audio.beep(990, .16, 'triangle', .06), 120); } catch (e) {}
+  if (shin) { askTalk = {i: 0, shin: 1}; $('askBox').classList.add('talking'); $('stAsk').classList.add('askTalking'); $('askQ').textContent = '源さん「……」'; askTalkStep(); return; }
   if (MODELS.includes(SECRET_BIKE)) { SHOP.say('ラレーならもう渡したろう？ 車を買うかい、いじるかい？', 0); return; }
   askTalk = {i: 0}; $('askBox').classList.add('talking'); $('stAsk').classList.add('askTalking'); $('askQ').textContent = '源さん「……」'; askTalkStep();
 }
@@ -8388,7 +8390,12 @@ const SECRET_TALK = ['……ん？ いまの合図……', 'そいつを知っ�
 function askDraw() { document.querySelectorAll('.askopt').forEach((b, i) => b.classList.toggle('sel', i === askSel)); }
 function askReset() { askSel = 0; askTalk = null; secretKeys = ''; $('askBox').classList.remove('talking'); $('stAsk').classList.remove('askTalking'); $('askGo').textContent = '決定'; $('askQ').textContent = '源さん「買うかい？ いじるかい？」'; askDraw(); }
 function askMove(d) { if (askTalk) return; secretPress(d < 0 ? 'L' : 'R'); if (askTalk) return; askSel = (askSel + d + 2) % 2; askDraw(); audio.beep(520, .03, 'square', .03); }
+const SHIN_TALK = ['……その合図、だれに教わった？', 'そうか、新所沢の子か。あの町なら、よく覚えてるよ', '団地に、パルコに、5時のチャイム……', '車じゃ行けない所でな。ランドセルを背負ってなきゃ、入れないんだ', 'さあ、目をつぶって。兄弟なかよくな。暗くなる前に帰ってこいよ'];
 function askTalkStep() {
+  if (askTalk.shin) {   // 隠しステージ「放課後」へ
+    const k = askTalk.i++; if (k < SHIN_TALK.length) { SHOP.say(SHIN_TALK[k], 0); $('askGo').textContent = k === SHIN_TALK.length - 1 ? '🎒 目をつぶる' : '▶ つづき'; return; }
+    if (askTalk.go) return; askTalk.go = 1; addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f7ecd2;opacity:0;transition:opacity 1.6s ease-in'; document.body.appendChild(d); try { [784, 659, 523, 392].forEach((f, i) => setTimeout(() => audio.beep(f, .7, 'sine', .06), i * 380)); } catch (e) {} requestAnimationFrame(() => requestAnimationFrame(() => { d.style.opacity = 1; })); setTimeout(() => { location.href = 'shintoko.html?from=genzo'; }, 1900); return;
+  }
   const k = askTalk.i++;
   if (k < SECRET_TALK.length) { SHOP.say(SECRET_TALK[k], 0); $('askGo').textContent = k === SECRET_TALK.length - 1 ? '🚲 受け取る' : '▶ つづき'; if (k === 3) { try { audio.beep(330, .2, 'sawtooth', .04); } catch (e) {} addSecretBike(); SHOP.setCar(SECRET_BIKE.colors[0].car, null, true); } return; }
   askTalk = null; addSecretBike(); $('stAsk').classList.remove('askTalking'); mode = 'shop'; showStep('stCar');
