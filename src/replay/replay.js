@@ -21,7 +21,7 @@ function rpRec(dt) {
     a[o + 16] = K ? RP_TR.indexOf(K.k) : 0; a[o + 17] = K ? Math.min(1, K.t / K.dur) : 0;
   });
   TRAFFIC.forEach((t, k) => { const o = n * W + k * 4, p = t.g.position; a[o] = p.x; a[o + 1] = p.y; a[o + 2] = p.z; a[o + 3] = t.g.rotation.y; });
-  REPLAY.F.push({t: raceT, n: window.SCN ? SCN.n : 0, a});
+  REPLAY.F.push({t: raceT, n: window.LAPV && LAPV.on ? LAPV.p : window.SCN ? SCN.n : 0, a});
   rpWatch();
 }
 function rpWatch() {   // 見どころを見つけて点数をつける
@@ -92,7 +92,7 @@ function rpPose(t) {
     const k1 = a[o + 16], v1 = b[o + 16] === k1 ? L(17) : a[o + 17] + (1 - a[o + 17]) * u; c.trick = k1 ? {k: RP_TR[k1], t: v1, dur: 1} : null;
   });
   TRAFFIC.forEach((q, k) => { const o = cars.length * W + k * 4; if (o + 3 >= a.length) return; const far = Math.abs(b[o] - a[o]) + Math.abs(b[o + 2] - a[o + 2]) > 25 ? 0 : u; q.g.position.set(a[o] + (b[o] - a[o]) * far, a[o + 1] + (b[o + 1] - a[o + 1]) * far, a[o + 2] + (b[o + 2] - a[o + 2]) * far); q.g.rotation.y = rpLerpA(a[o + 3], b[o + 3], far); });
-  if (window.SCN && COURSE.coast) SCN.force = A.n + (B.n - A.n) * u;
+  if (window.SCN && COURSE.coast) SCN.force = A.n + (B.n - A.n) * u; else if (window.LAPV) LAPV.force = A.n + (B.n - A.n) * u;
 }
 function rpStart() {
   if (REPLAY.on || mode === 'vs' || REPLAY.F.length < 60 || !cars.length) return false;
@@ -119,7 +119,7 @@ function rpTick(dt) {
   R.t += d; if (R.t >= C.b) { rpNext(); if (!R.on) return; }
   const D = R.clips[R.ci]; rpPose(R.t);
   for (const c of cars) { syncCar(c, d); if (c.g.visible) carFx(c, d); }
-  sparks.update(d); smoke.update(d, true); spray.update(d); updateNight(d); if (COURSE.coast && window.SCN) SCN.tick(d); if (COURSE.sea) updateSea(d);
+  sparks.update(d); smoke.update(d, true); spray.update(d); updateNight(d); if (COURSE.coast && window.SCN) SCN.tick(d); else if (window.LAPV) LAPV.tick(d); if (COURSE.sea) updateSea(d);
   const si = R.t < D.shots[0].b ? 0 : 1, S = D.shots[si], cut = si !== R.si; R.si = si; rpCam(S, Math.max(0, Math.min(1, (R.t - S.a) / (S.b - S.a))), cars[D.who], cut);
   const cp = camera.position, who = cars[D.who];   // カメラにかぶった車は、その間だけ消す
   for (const c of cars) if (c !== who && c.g.visible && c.pos.distanceTo(cp) < (c.duo || carSize(c.spec) > 1.2 ? 6 : 3.9)) c.g.visible = false;
@@ -128,7 +128,7 @@ function rpTick(dt) {
   audio.drift(player.drifting); audio.engine(Math.abs(player.v), player.boost > 0, true, d);
 }
 function rpClose() {   // 画面の後しまつだけ
-  const R = REPLAY; R.on = false; const e = $('rpHud'); if (e) e.className = ''; document.body.classList.remove('introOn'); if (window.SCN) SCN.force = undefined; audio.drift(false);
+  const R = REPLAY; R.on = false; const e = $('rpHud'); if (e) e.className = ''; document.body.classList.remove('introOn'); if (window.SCN) SCN.force = undefined; if (window.LAPV) LAPV.force = undefined; audio.drift(false);
   for (const q of TRAFFIC) q.g.visible = true;
   for (const m of R.hid || []) m.visible = true; R.hid = null;
   if (R.save) cars.forEach((c, k) => { const q = R.save.cars[k]; if (q && c.tag) c.tag.visible = q.tag; });
