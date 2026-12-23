@@ -74,7 +74,7 @@ function rpCam(S, u, c, cut) {
   else if (S.kind === 'side') { const a = -.55 + u * 1.0; cp.copy(c.pos).addScaledVector(sd, S.s * Math.cos(a) * 5.2 * tall).addScaledVector(f, Math.sin(a) * 5.6 * tall); cp.y += .95; }
   else { cp.copy(c.pos).addScaledVector(f, -5.4 * tall).addScaledVector(sd, S.s * (2.2 - u * 3.4)); cp.y += .85; }
   if (S.kind !== 'road') { let b = c.idx, bd = 1e9; for (let k = -12; k <= 12; k++) { const j = (c.idx + k + N) % N, dx = P[j].x - cp.x, dz = P[j].z - cp.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; b = j; } }
-    const l = (cp.x - P[b].x) * SIDE[b].x + (cp.z - P[b].z) * SIDE[b].z, m = HALF - .4; if (Math.abs(l) > m) cp.addScaledVector(SIDE[b], Math.sign(l) * m - l);   // かべの外へ出ない
+    const l = (cp.x - P[b].x) * SIDE[b].x + (cp.z - P[b].z) * SIDE[b].z, m = HALF - .4; if (Math.abs(l) > m && !wmFree(b)) cp.addScaledVector(SIDE[b], Math.sign(l) * m - l);   // かべの外へ出ない
     cp.y = Math.max(cp.y, P[b].y + (RAMP[b] || 0) + .55, Math.abs(l) > m - 1 ? terrainH(cp.x, cp.z) + .4 : -1e9); }
   if (cut) { camera.position.copy(cp); camLook.copy(_rl); camera.fov = fov; } else { camera.position.lerp(cp, S.kind === 'road' ? 1 : .35); camLook.lerp(_rl, S.kind === 'road' ? .55 : .6); camera.fov += (fov - camera.fov) * .3; }
   camera.lookAt(camLook); camera.updateProjectionMatrix(); camPos.copy(camera.position);

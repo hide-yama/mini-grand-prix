@@ -627,7 +627,7 @@ function tickPuff(dt) {
 }
 const WHITE = [1, .97, .94], DUST = [.72, .58, .42], SMK = [.86, .84, .86];
 function carPuffs(c, dt) {
-  if (state !== 'race' || c.pos.distanceToSquared(player.pos) > 4900 || c.air) return;
+  if (state !== 'race' || c.pos.distanceToSquared(player.pos) > 4900 || c.air || COURSE.washer) return;
   const f = _p.set(-Math.sin(c.h), 0, -Math.cos(c.h)).clone(), sx = -f.z, sz = f.x, lat = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]), v = Math.abs(c.v), inWet = COURSE.coast && COAST && GFX.wet && c.idx > GFX.wet[0] && c.idx < GFX.wet[1];
   const rate = (r) => Math.random() < r * dt * 60;
   for (const s of [-1, 1]) { const x = c.pos.x - f.x * 1.35 + sx * s * .75, z = c.pos.z - f.z * 1.35 + sz * s * .75, y = c.pos.y + .12, r = () => Math.random() - .5;

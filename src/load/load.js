@@ -3,7 +3,7 @@
 // 直したら python3 src/load/inject.py で index.html の <script id="load"> に入れる。
 const LD = window.LD = {on: false, pend: null, buf: {}, order: [], tm: 0};
 // データの大きさ（MB）。圧縮して届くので全体の大きさが分からないときに、進み具合を出すのに使う
-const LD_MB = {air: 6.2, dam: 2.8, factory: 6.5, forest: 3.5, microwave: 4.4, momiji: 7.1, night: 7.7, onsen: 6.0, park: 11.5, sea: 8.6, snow: 7.1, sushi: 6.2, town: 5.0, washer: 8.2};
+const LD_MB = {air: 6.2, dam: 2.8, factory: 6.5, forest: 3.5, microwave: 4.4, momiji: 7.1, night: 7.7, onsen: 6.0, park: 11.5, sea: 8.6, snow: 7.1, town: 5.0};
 
 // ---------------- 先に取っておく ----------------
 LD.fetch = (def, onp) => {   // データだけを取る（組み立てはしない）。もう取ってあればすぐ終わる
