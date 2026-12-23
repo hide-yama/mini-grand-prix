@@ -12,6 +12,7 @@ function feelPop(txt, col) {   // 画面の下寄りに出る短い文字（お�
   const e = $('feelPop'); if (!e) return; e.textContent = txt; e.style.color = col || '#fff'; e.classList.remove('fpgo'); void e.offsetWidth; e.classList.add('fpgo');
 }
 function airLeft(c) {   // あと何秒で着地するか
+  if (c.pj) return Math.max(0, c.pj.T - c.pj.t);   // 樋のふちから飛んだとき
   for (let t = .05; t < 2; t += .05) { const i = (c.idx + Math.round(c.v * t / SEG)) % N; if (c.pos.y + c.vy * t - 14 * t * t <= P[i].y + (RAMP[i] || 0)) return t; }
   return 2;
 }

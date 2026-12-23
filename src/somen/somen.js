@@ -5,6 +5,40 @@ var SOMEN = null, PIPE = null;
 function pipeIn(i) { if (!PIPE) return false; for (const [a, b] of PIPE.rs) if (i >= a && i <= b) return true; return false; }
 function pipeY(lat) { const R = PIPE.R, d = Math.min(R, Math.max(0, Math.abs(lat) - HALF)); return R - Math.sqrt(R * R - d * d); }
 function pipeSlope(lat) { const R = PIPE.R, d = Math.min(R * .98, Math.max(0, Math.abs(lat) - HALF)); return Math.atan2(d, Math.sqrt(R * R - d * d)); }
+// ふちを越えたら、ぶつからずに飛び上がって同じ側面へ戻る（スノーボードのハーフパイプ）。c.pj＝飛んでいる間の記録
+const PJ = {G: 19, LAND: 3.4, MIN: 2.2, IN: .26};   // 重力・戻ってくる所（HALF から m）・飛ぶのに要る外向きの速さ・戻るときの内向きの角度
+function pipeLip(c, lat, lim) {
+  const sg = Math.sign(lat), th = hdg(c.idx), rel = Math.atan2(Math.sin(c.h - th), Math.cos(c.h - th)), out = -Math.sin(rel) * sg * c.v + (c.latV || 0) * sg;   // out＝外向きの速さ
+  if (!c.remote && !c.air && out > PJ.MIN && c.v > 9 && !(c.spin > 0)) {
+    const i0 = c.idx, base = P[i0].y + (P[(i0 + 1) % N].y - P[i0].y) * Math.max(0, Math.min(1, tmpV.subVectors(c.pos, P[i0]).dot(TAN[i0]) / SEG)), vy = Math.min(13.5, 8 + out * .42), y0 = Math.max(2.4, Math.min(pipeY(lim), c.pos.y - base)), T1 = pipeAirT(vy, y0 - pipeY(HALF + PJ.LAND)), fv = (flowAt(c) || [0])[0], n = Math.ceil((c.v + fv + 4) * (T1 + .35) / SEG); let ok = Math.abs(rel) < 2;
+    for (let k = 0; k <= n && ok; k++) { const i = (c.idx + k) % N; if (!pipeIn(i) || (FALLM[i] & 4) || RAMP[i] > 0) ok = false; }   // すき間や樋の終わりの手前では飛ばない
+    if (ok) {
+      if (c.drifting) { const lv = driftLv(c.driftCharge); if (lv) c.boost = Math.max(c.boost, FEEL.DASH[lv - 1]); c.drifting = false; c.driftCharge = 0; }
+      if (c.drPrev) c.trBuf = .25;   // ドリフトボタンを押したまま飛び出しても技になる
+      c.pj = {sg, t: 0, T: T1, l0: lim, y0, vy, fv, top: vy * vy / (2 * PJ.G), h0: rel}; c.air = true; c.airT = 0; c.latV = 0; c.pos.y += .05;
+      for (let q = 0; q < 22; q++) { const b = .75 + Math.random() * .25; spray.emit(c.pos.x, c.pos.y + .1, c.pos.z, SIDE[c.idx].x * sg * Math.random() * 3 + TAN[c.idx].x * c.v * .5 * Math.random(), 4 + Math.random() * vy * .8, SIDE[c.idx].z * sg * Math.random() * 3 + TAN[c.idx].z * c.v * .5 * Math.random(), .7, b * .92, b * .97, b); }
+      if (c === player) { audio.beep(300, .16, 'sine', .12); gpVibrate(.25, 60); }
+      return;
+    }
+  }
+  // 勢いがないときは、ふちに沿ってすべり、向きだけゆっくり内へ
+  c.pos.addScaledVector(SIDE[c.idx], sg * lim - lat); c.latV = Math.min(0, (c.latV || 0) * sg) * sg - sg * 1.2;
+  if (Math.abs(rel) < 1.6) c.h += (sg * .10 - rel) * .16; else if (c.v < 6) c.pos.addScaledVector(SIDE[c.idx], -sg * .1);
+}
+function pipeAirT(vy, drop) { return (vy + Math.sqrt(vy * vy + 2 * PJ.G * drop)) / PJ.G; }
+function pipeFly(c, lat, dt) {   // 飛んでいる間：道に沿って進みながら、少し外へふくらんで側面へ戻る。true＝着地した
+  const J = c.pj, i = c.idx; J.t += dt; const u = Math.min(1, J.t / J.T), e = u * u * (3 - 2 * u), l = J.l0 + (HALF + PJ.LAND - J.l0) * e + Math.sin(Math.PI * u) ** 2 * 1.1;
+  c.pos.addScaledVector(SIDE[i], J.sg * l - lat).addScaledVector(TAN[i], J.fv * dt); c.fv = J.fv;
+  const th = hdg(i), rel = Math.atan2(Math.sin(c.h - th), Math.cos(c.h - th)); c.h += (J.sg * PJ.IN - rel) * Math.min(1, dt * (2.2 + 5 * u));   // 頂上あたりで、車の向きが下りへ変わる
+  c.bankT = J.sg * (pipeSlope(HALF + PIPE.lim) * (1 - e) + pipeSlope(HALF + PJ.LAND) * e);
+  const base = P[i].y + (P[(i + 1) % N].y - P[i].y) * Math.max(0, Math.min(1, tmpV.subVectors(c.pos, P[i]).dot(TAN[i]) / SEG)); c.vy = J.vy - PJ.G * J.t; c.pos.y = base + J.y0 + J.vy * J.t - PJ.G / 2 * J.t * J.t;
+  c.gy = base + pipeY(l);
+  if (u < 1 && (u < .6 || c.pos.y > c.gy)) return false;
+  c.pos.y = c.gy; c.air = false; c.pj = null; c.vy = 0; c.latV = -J.sg * 2.5; c.v += 1.2;   // 斜面にそって下りるので、はずまない
+  for (let q = 0; q < 26; q++) { const a = Math.random() * 6.283, r = 3 + Math.random() * 4, b = .75 + Math.random() * .25; spray.emit(c.pos.x, c.pos.y + .3, c.pos.z, Math.cos(a) * r + TAN[i].x * c.v * .5, 2.5 + Math.random() * 4, Math.sin(a) * r + TAN[i].z * c.v * .5, .7, b * .92, b * .97, b); }
+  if (c === player) { audio.beep(110, .12, 'sine', .12); gpVibrate(.4, 80); if (!c.trCount) feelPop('エア ' + J.top.toFixed(1) + 'm', '#bfeaff'); }
+  return true;
+}
 
 const SM = {sun: new T.Vector3(.34, .66, -.67).normalize(), U: null, H: 400};
 // ---------------- 共通の光（日ざし・空・竹の影・もや） ----------------
@@ -382,6 +416,8 @@ function updateSomen(dt) {
   for (const c of cars) { if (c.fall || c.air || !pipeIn(c.idx)) continue; const cu = c.idx * SEG, cl = tmpV.subVectors(c.pos, P[c.idx]).dot(SIDE[c.idx]); for (const B of S.bundles) if (cu < B.u && cu > B.u - S.LEN - 8 && Math.abs(cl - B.lat) < 2.6) { if (c.v > 11) c.v -= c.v * .8 * dt; if (c === player && !(c.tangle > 0)) { toast('🍜 そうめんがからまる！'); c.tangle = 2.5; } } if (c.tangle > 0) c.tangle -= dt; }
   // すき間の手前は水のいきおいで必ず飛べる速さになり、飛んでいる間は速さが落ちない（とどかずに落ちないように）
   for (const c of cars) { if (c.remote || c.fall > 0 || c.lap < 1) continue;
+    { let g = !!(FALLM[c.idx] & 4) && c.idx < S.land; if (!g && pipeIn(c.idx) && !c.pj) for (let k = 1; k <= 12; k++) if (FALLM[(c.idx + k) % N] & 4) g = true;   // すき間の手前と上：水が車を樋の口へ集める（ななめのまま飛んで落ちないように）
+      if (g) { const h0 = hdg(c.idx), r = Math.atan2(Math.sin(c.h - h0), Math.cos(c.h - h0)), l = latOf(c); if (Math.abs(r) < 1.7) c.h -= (r - Math.max(-.16, Math.min(.16, r))) * Math.min(1, dt * 7); if (Math.abs(l) > 6) c.pos.addScaledVector(SIDE[c.idx], -Math.sign(l) * Math.min(9, (Math.abs(l) - 6) * 2.6) * dt); } }
     if (c.air) { if (!c.jv) c.jv = c.v; if ((FALLM[c.idx] & 4) || pipeIn(c.idx)) c.v = Math.max(c.v, Math.min(c.jv, 46)); continue; } c.jv = 0;
     if (c.v < 28 && pipeIn(c.idx) && !(FALLM[c.idx] & 4) && (FALLM[(c.idx + 10) % N] & 4)) c.v = Math.min(28, Math.max(c.v, 8) + 50 * dt); }
   // 流れるトマト・氷
