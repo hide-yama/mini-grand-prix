@@ -119,7 +119,7 @@ function rpTick(dt) {
   R.t += d; if (R.t >= C.b) { rpNext(); if (!R.on) return; }
   const D = R.clips[R.ci]; rpPose(R.t);
   for (const c of cars) { syncCar(c, d); if (c.g.visible) carFx(c, d); }
-  sparks.update(d); smoke.update(d, true); spray.update(d); updateNight(d); if (COURSE.coast && window.SCN) SCN.tick(d); if (COURSE.sea) updateSea(d);
+  sparks.update(d); smoke.update(d, true); spray.update(d); updateNight(d); if (COURSE.coast && window.SCN) SCN.tick(d); if (COURSE.sea) updateSea(d); if (STG[COURSE.stage] && STG[COURSE.stage].replay) STG[COURSE.stage].replay(R.t, d);
   const si = R.t < D.shots[0].b ? 0 : 1, S = D.shots[si], cut = si !== R.si; R.si = si; rpCam(S, Math.max(0, Math.min(1, (R.t - S.a) / (S.b - S.a))), cars[D.who], cut);
   const cp = camera.position, who = cars[D.who];   // カメラにかぶった車は、その間だけ消す
   for (const c of cars) if (c !== who && c.g.visible && c.pos.distanceTo(cp) < (c.duo || carSize(c.spec) > 1.2 ? 6 : 3.9)) c.g.visible = false;
