@@ -444,16 +444,23 @@ const LEAF_VS = `attribute float aAo; attribute vec3 aTint;
 #ifdef TINT
 attribute vec3 aCol; varying vec3 vK;
 #endif
+#ifdef GRASS
+uniform vec2 uFar;
+#endif
 varying vec2 vUv; varying vec3 vW, vN, vT; varying float vA; uniform float uTime; uniform float uBend;
 void main(){
 #ifdef TINT
  vK = aCol;
 #endif
- vUv = uv; vA = aAo; vT = aTint; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+ vUv = uv; vA = aAo; vT = aTint; vec3 q = position;
+#ifdef GRASS
+ vT.x = abs(aTint.x); float R = aTint.x < 0. ? uFar.y : uFar.x; q *= smoothstep(0., 1., (R - distance(cameraPosition.xz, instanceMatrix[3].xz)) / (R * .5));   // 遠くでは地面に埋もれ、近づくほど伸びる（急に現れない）
+#endif
+ vec4 w = modelMatrix * instanceMatrix * vec4(q, 1.); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
   float h = max(position.y, 0.) * uBend; float ph = w.x * .11 + w.z * .07; w.x += (sin(uTime * 1.3 + ph) * .5 + sin(uTime * 3.7 + ph * 5. + position.x) * .14) * h * h; w.z += cos(uTime * 1.1 + ph * 1.3 + position.z * .4) * .4 * h * h;
   vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const TINT_GL = 'vec3 gxTint(vec3 t, vec3 k, vec3 n, float snow){ vec3 a = mix(k * t.g * t.g * 2.3, t * t * vec3(.42,.46,.50), smoothstep(.05, .12, t.r - t.b)); return mix(a, vec3(.80,.84,.90) * (.55 + .5 * t.g), snow * smoothstep(.10, .62, n.y)); }';
-const leafMat = (bend, grass, K) => new T.ShaderMaterial({defines: K ? {TINT: 1} : {}, uniforms: Object.assign(share({}, ['uSun', 'uTime', 'uNoise', 'uTrees']), {uBend: {value: bend}, uSnow: {value: K ? K.snow || 0 : 0}}, K ? {uTrees: ATL2} : {}), side: T.DoubleSide, vertexShader: LEAF_VS, alphaToCoverage: true,
+const leafMat = (bend, grass, K) => new T.ShaderMaterial({defines: grass ? {GRASS: 1} : K ? {TINT: 1} : {}, uniforms: Object.assign(share({}, ['uSun', 'uTime', 'uNoise', 'uTrees']), {uFar: {value: new T.Vector2(GR_FAR, GR_THIN)}, uBend: {value: bend}, uSnow: {value: K ? K.snow || 0 : 0}}, K ? {uTrees: ATL2} : {}), side: T.DoubleSide, vertexShader: LEAF_VS, alphaToCoverage: true,
   fragmentShader: SKY_GL + FOG_GL + FOL_GL + TINT_GL + `varying vec2 vUv; varying vec3 vW, vN, vT; varying float vA; uniform sampler2D uTrees; uniform float uSnow;
 #ifdef TINT
 varying vec3 vK;
@@ -503,7 +510,8 @@ varying vec3 vK;
  gl_FragColor = vec4(gxFog(gxLeaf(al, N, vW, vL, 1.), vW), a); ${OUT_GL} }`});
   const me = new T.Mesh(g, m); me.frustumCulled = false; return me;
 }
-const NEAR = 85; const CAP = 320; let WOOD = null;
+const NEAR = 85; const CAP = 320, GR_FAR = 92, GR_THIN = 62, GR_PAD = 7;   // 草：92m先から伸びはじめ、うち3割は62mから（PAD＝次に選び直すまでに進む分）
+let WOOD = null;
 const litAt = (x, z) => { const c = LAND.rgb(x, z), l = c[0] * .3 + c[1] * .59 + c[2] * .11; return Math.max(.18, Math.min(1, (l - .035) / .11)); };
 function buildWood(add, ex, TK) {   // TK＝ほかのコースの木（種類ごとの形・色・大きさ）
   const all = [[], [], []]; for (const t of ex.trees || []) { const o = t.length > 6 ? 1 : 0, kd = o ? t[0] : t[5], K = TK && TK[kd]; if (TK && !K) continue; const q = {x: t[o], y: t[1 + o], z: t[2 + o], s: t[3 + o], r: t[4 + o], lit: litAt(t[o], t[2 + o])}; if (K) { const v = .82 + ((q.x * 7.3 + q.z * 3.1) % 1 + 1) % 1 * .36, w = .9 + ((q.x * 3.7 - q.z * 5.9) % 1 + 1) % 1 * .2; let c = K.col; if (o && !K.keep) { _tc.setHex(t[6]); c = [_tc.r, _tc.g, _tc.b]; if (K.lin) c = c.map(x => Math.pow(x, 2.2) * K.lin); } q.c = [c[0] * v * w, c[1] * v, c[2] * v]; q.r += .001; } all[kd].push(q); }
@@ -513,13 +521,13 @@ function buildWood(add, ex, TK) {   // TK＝ほかのコースの木（種類ご
   for (let k = 0; k < 3; k++) { const K = TK && TK[k]; if (TK && (!K || !all[k].length)) continue; const geo = treeGeo(K ? K.g : k); if (K) { geo.scale(K.w, K.h, K.w); geo.computeBoundingBox(); } const shot = shootTree(geo, K && ATL2); add(farTrees(shot, all[k], K));
     const im = new T.InstancedMesh(geo, leafMat(K ? .035 : [.085, .03, .05][k], false, K), CAP); im.frustumCulled = false; im.castShadow = true; im.customDepthMaterial = K ? dep2 : dep; im.count = 0; if (K) geo.setAttribute('aCol', new T.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(T.DynamicDrawUsage)); im.instanceMatrix.setUsage(T.DynamicDrawUsage);
     geo.setAttribute('aTint', new T.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(T.DynamicDrawUsage)); add(im); WOOD.kinds.push({im, list: all[k]}); }
-  // 道ばたの草（道にそって約2万株の置き場所を決めておき、近い所だけ描く）
+  // 道ばたの草（道にそって約2万株の置き場所を決めておき、カメラの近くだけ描く）
   const R = rng(99), tuft = []; for (let i = 0; i < N; i++) { tuft.push([]); for (let k = 0; k < 24; k++) { const sd = R() < .5 ? -1 : 1, o = HALF + .9 + Math.pow(R(), 1.6) * 17, p = P[i], x = p.x + SIDE[i].x * sd * o + (R() - .5) * 2, z = p.z + SIDE[i].z * sd * o + (R() - .5) * 2, y = LAND.at(x, z); if (y < (TK ? -20 : .8) || Math.abs(y - p.y) > 9) continue;
       const c = LAND.rgb(x, z), sum = c[0] + c[1] + c[2] + 1e-4; if (c[1] / sum < .405 || (TK && c[1] < .075)) continue; let near = false; for (let q = 0; q < N; q += 5) { const dx = P[q].x - x, dz = P[q].z - z; if (dx * dx + dz * dz < 64 && Math.abs(P[q].y - y) < 5) { near = true; break; } } if (near) continue;
       tuft[i].push({x, y: y - .04, z, s: .5 + R() * .75, r: R() * 6.28, lit: litAt(x, z), c}); } }
   const pos = [], nor = [], uv = [], ao = [], idx = []; for (let k = 0; k < 3; k++) { const a = k * 1.047, c = Math.cos(a) * .55, s = Math.sin(a) * .55, b = pos.length / 3; for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(x * c, y * .85, x * s); nor.push(0, 1, 0); uv.push(x < 0 ? .502 : .748, y ? .505 : .995); ao.push(y); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('aAo', new T.Float32BufferAttribute(ao, 1)); g.setIndex(idx);
-  const M = 2600; g.setAttribute('aTint', new T.InstancedBufferAttribute(new Float32Array(M * 3), 3).setUsage(T.DynamicDrawUsage));
+  const M = 4200; g.setAttribute('aTint', new T.InstancedBufferAttribute(new Float32Array(M * 3), 3).setUsage(T.DynamicDrawUsage));
   const gm = new T.InstancedMesh(g, leafMat(.35, true), M); gm.frustumCulled = false; gm.count = 0; gm.instanceMatrix.setUsage(T.DynamicDrawUsage); add(gm); WOOD.grass = {im: gm, tuft, M};
 }
 const _tc = new T.Color(), _m = new T.Matrix4(), _q = new T.Quaternion(), _up = new T.Vector3(0, 1, 0), _p = new T.Vector3(), _s = new T.Vector3();
@@ -527,8 +535,9 @@ function put(im, k, t, a, b, c) { _m.compose(_p.set(t.x, t.y, t.z), _q.setFromAx
 function tickWood(dt) {
   if (!WOOD) return; WOOD.t += dt; if (WOOD.t < .12 && !WOOD.force) return; WOOD.t = 0; WOOD.force = false; const cp = camera.position;
   for (const K of WOOD.kinds) { let n = 0; for (const t of K.list) { const dx = t.x - cp.x, dz = t.z - cp.z; if (dx * dx + dz * dz < (NEAR + 7) ** 2 && n < CAP) put(K.im, n++, t, t.lit, 0, 0); } K.im.count = n; K.im.instanceMatrix.needsUpdate = true; K.im.geometry.attributes.aTint.needsUpdate = true; if (K.im.geometry.attributes.aCol) K.im.geometry.attributes.aCol.needsUpdate = true; }
-  const G = WOOD.grass, i0 = player ? player.idx : 0; let n = 0;
-  for (let k = -9; k < 74 && n < G.M; k++) for (const t of G.tuft[(i0 + k + N) % N]) { if (n >= G.M) break; if (k > 34 && t.r < 2) continue; put(G.im, n++, t, t.c[0] * 1.9 + .02, t.c[1] * 1.7 + .02, t.c[2] * 1.2); }
+  const G = WOOD.grass, f = camera.getWorldDirection(_p), fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl, R2 = (GR_FAR + GR_PAD) ** 2, r2 = (GR_THIN + GR_PAD) ** 2; let n = 0;
+  for (let i = 0; i < N && n < G.M; i++) { const a = P[i].x - cp.x, b = P[i].z - cp.z; if (a * a + b * b > (GR_FAR + GR_PAD + 24) ** 2) continue;
+    for (const t of G.tuft[i]) { const dx = t.x - cp.x, dz = t.z - cp.z, d = dx * dx + dz * dz, thin = t.r < 2; if (d > (thin ? r2 : R2) || dx * fx + dz * fz < -9) continue; if (n >= G.M) break; put(G.im, n++, t, (t.c[0] * 1.9 + .02) * (thin ? -1 : 1), t.c[1] * 1.7 + .02, t.c[2] * 1.2); } }
   G.im.count = n; G.im.instanceMatrix.needsUpdate = true; G.im.geometry.attributes.aTint.needsUpdate = true;
 }
 
@@ -681,6 +690,8 @@ function placeSun() {   // 影をくっきりさせる：車の少し前を中�
   const c = player.pos, f = _v.set(-Math.sin(player.h), 0, -Math.cos(player.h)), t = sun.target.position.copy(c).addScaledVector(f, 13); const cam = sun.shadow.camera, st = (cam.right - cam.left) / sun.shadow.mapSize.x;
   const rx = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), SCN.shadow).normalize(), uy = new T.Vector3().crossVectors(SCN.shadow, rx), a = t.dot(rx), b = t.dot(uy); t.addScaledVector(rx, Math.round(a / st) * st - a).addScaledVector(uy, Math.round(b / st) * st - b); sun.position.copy(t).addScaledVector(SCN.shadow, 110); sun.target.updateMatrixWorld();
 }
+GFX.target = () => { sizeRT(); renderer.setRenderTarget(RT.main); };   // 読みこみ画面で先に描く準備をするとき（src/load）
+GFX.wood = () => WOOD;
 GFX.rtH = () => RT ? RT.h : renderer.domElement.height;
 GFX.render = dt => {
   try { sizeRT(); } catch (e) { console.error(e); GFX.ok = false; GFX.disable(); renderer.render(scene, camera); return; }

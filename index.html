@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月23日 9:04（Ver.164） -->
+<!-- MINI・グランプリ 更新：2026年12月23日 9:19（Ver.165） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -357,7 +357,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 9:04（Ver.164）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月23日 9:19（Ver.165）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -8305,14 +8305,14 @@ function showStep(id) {
   if (id === 'stAsk') askReset();
   if (id === 'stVs') drawVs();
   $('title').classList.toggle('carstep', id === 'stCar');
-  if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carTabs').hidden = mode !== 'shop'; $('carQn').textContent = mode === 'shop' ? '🚗 MOTOR WORKS（車を買う）' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? CUPS[cup].name + '（' + DIFFS[diff].name + '）　4／4' : 'タイムアタック（' + COURSE.name + '）　どの車・色でもOK') + '　3／3'; drawGarage(); }
+  if (id === 'stCar') { carView = myCar.grp; colView = myCar.ci; buyAsk = false; $('carQ').textContent = mode === 'shop' ? 'どの車を買う？' : 'どの車で走る？'; $('carTabs').hidden = mode !== 'shop'; $('carQn').textContent = mode === 'shop' ? '🚗 MOTOR WORKS（車を買う）' : mode === 'vs' ? '対戦　1／2（どの車・色でもOK）' : (mode === 'gp' ? CUPS[cup].name + '（' + DIFFS[diff].name + '）　4／4' : 'タイムアタック（' + (LD.pend || COURSE).name + '）　どの車・色でもOK') + '　3／3'; drawGarage(); }
   if (player) player.g.visible = true;
 }
 // tap to choose, then press the button to go on (same as the car select)
 var pDiff = null, pCourse = null;
 $('diffGo').onclick = () => { if (pDiff === null) return; diff = pDiff; drawTitle(); showStep('stCup'); };
-$('cupGo').onclick = () => { if (!cupOpen(pCup)) return; cup = pCup; drawTitle(); showStep('stCar'); };
-$('courseGo').onclick = () => { if (pCourse === null) return; selectCourse(pCourse); showStep('stCar'); };
+$('cupGo').onclick = () => { if (!cupOpen(pCup)) return; cup = pCup; LD.pre(COURSES[CUPS[cup].courses[0]], 1); drawTitle(); showStep('stCar'); };
+$('courseGo').onclick = () => { if (pCourse === null) return; LD.pend = COURSES[pCourse]; LD.pre(LD.pend, 1); drawTitle(); showStep('stCar'); };   // 組み立ては車を決めたあと（車を選ぶあいだにデータを取っておく）
 function drawTitle() {
   drawRivals();
   if (!cupOpen(pCup)) pCup = 0;
@@ -8325,9 +8325,9 @@ function drawTitle() {
   $('diffGo').disabled = pDiff === null; $('diffGo').textContent = pDiff === null ? 'むずかしさを選んでください' : '「' + DIFFS[pDiff].name + '」にする →';
   drawCourseButtons(); drawRecord(); drawGarage();
 }
-document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => { mode = b.dataset.m; pDiff = pCourse = null; if (mode === 'gp') ownedFallback(); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : mode === 'vs' ? 'stCar' : 'stCourse'); });
+document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => { mode = b.dataset.m; LD.pend = null; pDiff = pCourse = null; if (mode === 'gp') ownedFallback(); drawTitle(); showStep(mode === 'gp' ? 'stDiff' : mode === 'vs' ? 'stCar' : 'stCourse'); });
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showStep(b.dataset.back));
-$('carBack').onclick = () => { if (mode === 'vs' || mode === 'shop') { showStep('stHome'); return; } pDiff = diff; pCourse = COURSES.indexOf(COURSE); drawTitle(); showStep(mode === 'gp' ? 'stCup' : 'stCourse'); };
+$('carBack').onclick = () => { if (mode === 'vs' || mode === 'shop') { showStep('stHome'); return; } pDiff = diff; pCourse = COURSES.indexOf(LD.pend || COURSE); drawTitle(); showStep(mode === 'gp' ? 'stCup' : 'stCourse'); };
 // ---- 車屋さん・カスタムショップ ----
 $('toShop').onclick = () => { mode = 'shop'; ownedFallback(); showStep('stAsk'); };
 // ---- 店に入ったら源さんが「買う？ 改造する？」と聞く。ここで ◀◀▶▶◀▶◀▶ と入れると裏メニューの会話になる ----
@@ -8443,7 +8443,7 @@ function ghostSave() {   // ベスト更新のときだけ、その走りを保�
 let TA = {}; try { TA = JSON.parse(localStorage.getItem('mgp_ta') || '{}'); } catch (e) {}
 function startGP() {
   GP.on = true; GP.race = 0; GP.pts = new Map(); GP_COURSES = CUPS[cup].courses.slice();
-  selectCourse(GP_COURSES[0]); startRace();
+  LD.race(COURSES[GP_COURSES[0]], startRace);
 }
 function podium() {
   const st = standings(), pr = st.indexOf(player) + 1;
@@ -8474,20 +8474,21 @@ $('start').onclick = () => {
   }
   if (!usable(c)) return;
   if (mode === 'vs') { VS.ui = 'menu'; VS.err = ''; showStep('stVs'); return; }
-  mode === 'gp' ? startGP() : (GP.on = false, startRace());
+  mode === 'gp' ? startGP() : (GP.on = false, LD.race(LD.pend || COURSE, startRace));
 };
 $('again').onclick = () => {
+  if (LD.on) return;
   if (mode === 'vs' && VS.on) { vsAgain(); return; }
   if (podium.shown) { podium.shown = false; startGP(); return; }
   if (GP.on) {
     if (GP.race === GP_COURSES.length - 1) { podium(); return; }
-    GP.race++; selectCourse(GP_COURSES[GP.race]);
+    GP.race++; LD.race(COURSES[GP_COURSES[GP.race]], startRace); return;
   }
   startRace();
 };
 function drawCourseButtons() {
   $('courses').innerHTML = COURSES.map((c, i) => { const bt = Object.keys(TA).filter(k => k.startsWith(i + ':')).map(k => TA[k]); return `<button class="cbtn${i === pCourse ? ' sel' : ''}" data-i="${i}"><b>${i + 1}. ${c.name}${c.oneway ? ' <small>（一本道）</small>' : ''}</b>${bt.length ? '<span class="cbest">ベスト ' + fmt(Math.min(...bt)) + '</span>' : ''}<span class="cmore">▸ タップで説明</span><span class="cd">${c.desc}</span></button>`; }).join('');
-  $('courses').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (pCourse === i) { $('courseGo').click(); return; } pCourse = i; drawCourseButtons(); $('courseGo').classList.remove('pulse'); void $('courseGo').offsetWidth; $('courseGo').classList.add('pulse'); });   // 選んだコースをもう一度タップでも進む
+  $('courses').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (pCourse === i) { $('courseGo').click(); return; } pCourse = i; LD.pre(COURSES[i]); drawCourseButtons(); $('courseGo').classList.remove('pulse'); void $('courseGo').offsetWidth; $('courseGo').classList.add('pulse'); });   // 選んだコースをもう一度タップでも進む
   $('courseGo').disabled = pCourse === null; $('courseGo').textContent = pCourse === null ? 'コースを選んでください' : '「' + COURSES[pCourse].name + '」を走る →';
   if (pCourse !== null) { const sb = $('courses').querySelector('.cbtn.sel'); if (sb && sb.scrollIntoView) sb.scrollIntoView({block: 'nearest'}); }
 }
@@ -8555,6 +8556,7 @@ addEventListener('keydown', e => { if ((e.code === 'Escape' || e.code === 'KeyP'
 document.addEventListener('visibilitychange', () => { if (document.hidden && !paused) setPause(true); });
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (window.LD && LD.on) { requestAnimationFrame(frame); return; }   // 読みこみ画面のあいだは進めない
   try { gpPoll(dt); } catch (e) {}
   try { bgmTick(); } catch (e) {}
   if (!paused) step(feelDt(GOALCAM.on ? dt * .35 : dt));
@@ -8714,14 +8716,15 @@ function smoothRoadlight(scene) {   // 焼きこみの道の明るさのムラ�
 }
 function loadOneX(k, cb) {
   const ok = g => { XT[k] = g.scene; if (k.startsWith('stg_')) smoothRoadlight(g.scene); cb(); }, ng = e => { console.error(e); cb(); }, el = document.getElementById('x_' + k);
-  if (el) new T.GLTFLoader().parse(el.textContent, '', ok, ng); else new T.GLTFLoader().load(XCARS[k], ok, undefined, ng);
+  const pre = !el && window.LD && LD.take(k);   // 先に取っておいたデータ
+  if (el) new T.GLTFLoader().parse(el.textContent, '', ok, ng); else if (pre) new T.GLTFLoader().parse(pre, '', ok, ng); else new T.GLTFLoader().load(XCARS[k], ok, undefined, ng);
 }
 const STG_LOAD = {};
 function ensureStage(def, cb) {
   const k = stageKey(def); if (!k || !XCARS[k] || XT[k]) return cb();
   if (STG_LOAD[k]) { STG_LOAD[k].push(cb); return; }
   STG_LOAD[k] = [cb];
-  for (const o of Object.keys(XT)) if (o.startsWith('stg_') && o !== k) { try { XT[o].traverse(m => { if (m.geometry) m.geometry.dispose(); }); } catch (e) {} delete XT[o]; }
+  for (const o of Object.keys(XT)) if (o.startsWith('stg_') && o !== k) { try { XT[o].traverse(m => { if (m.geometry) m.geometry.dispose(); for (const q of m.material ? [].concat(m.material) : []) if (q.map) q.map.dispose(); }); } catch (e) {} delete XT[o]; }
   const el = $('stgLoad'); if (el) el.hidden = false;
   loadOneX(k, () => { if (el) el.hidden = true; const cbs = STG_LOAD[k]; delete STG_LOAD[k]; for (const f of cbs) f(); });
 }
@@ -9243,7 +9246,7 @@ function vsGo() {   // ホストがスタート
 }
 function vsStart() {
   VS.on = true; VS.paid = false; VS.prizeHtml = ''; VS.snaps = {}; VS.lostSet = {}; VS.wait = false; VS.pks = {};
-  mode = 'vs'; GP.on = false; selectCourse(VS.course);
+  mode = 'vs'; GP.on = false;
   vsClearCars();
   for (const r of VS.roster) if (r.slot !== VS.me) {
     const o = vsCarOf(r.slot);
@@ -9251,7 +9254,7 @@ function vsStart() {
     c.remote = true; c.slot = r.slot; VS.cars[r.slot] = c;
   }
   $('restart').hidden = true; $('again').disabled = false;
-  startRace();
+  LD.race(COURSES[VS.course], startRace);
 }
 // スタート位置は部屋に入った順（ホストが先頭）
 function vsGrid() {
@@ -9388,7 +9391,7 @@ function drawVs() {
   }
   box.innerHTML = h;
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { VS.pick = b.dataset.p; VS.err = ''; drawVs(); if (VS.pick === 'join') setTimeout(() => $('vsCode') && $('vsCode').focus(), 50); });
-  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { VS.pCourse = +b.dataset.c; drawVs(); });
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { VS.pCourse = +b.dataset.c; LD.pre(COURSES[VS.pCourse]); drawVs(); });
   box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { VS.park = b.dataset.k === '1'; vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn, park: VS.park}); drawVs(); });
   box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { VS.tuneOn = b.dataset.t === '1'; vsBroadcast({t: 'roster', roster: VS.roster, tune: VS.tuneOn, park: VS.park}); drawVs(); });
   const go = $('vsGo'), code = $('vsCode');
@@ -9621,6 +9624,110 @@ SCN.apply = () => {
 };
 if (typeof COURSE !== 'undefined' && COURSE && COURSE.coast) SCN.build(COURSE);
 })();
+</script>
+<script id="load">
+// レースの読みこみ：コースのデータ → 組み立て → 描く準備 を1つの画面で進み具合つきで済ませる。
+// 途中で何度も画面をゆずるので固まって見えない。次に走りそうなコースは、先にデータだけ取っておく（LD.pre）。
+// 直したら python3 src/load/inject.py で index.html の <script id="load"> に入れる。
+const LD = window.LD = {on: false, pend: null, buf: {}, order: [], tm: 0};
+// データの大きさ（MB）。圧縮して届くので全体の大きさが分からないときに、進み具合を出すのに使う
+const LD_MB = {air: 6.2, dam: 2.8, factory: 6.5, forest: 3.5, microwave: 4.4, momiji: 7.1, night: 7.7, onsen: 6.0, park: 11.5, sea: 8.6, snow: 7.1, sushi: 6.2, town: 5.0, washer: 8.2};
+
+// ---------------- 先に取っておく ----------------
+LD.fetch = (def, onp) => {   // データだけを取る（組み立てはしない）。もう取ってあればすぐ終わる
+  const k = stageKey(def); if (!k || !XCARS[k] || XT[k] || document.getElementById('x_' + k)) return Promise.resolve();
+  let q = LD.buf[k];
+  if (!q) {
+    q = LD.buf[k] = {r: 0, on: [], data: null}; LD.order.push(k); while (LD.order.length > 2) { const o = LD.order.shift(); if (o !== k) delete LD.buf[o]; }   // 持っておくのは2コース分まで
+    const L = new T.FileLoader(), mb = (LD_MB[k.slice(4)] || 7) * 1e6; L.setResponseType('arraybuffer');
+    q.p = new Promise((ok, ng) => L.load(XCARS[k], d => { q.data = d; q.r = 1; ok(); }, e => { q.r = Math.min(.99, e.loaded / (e.lengthComputable ? e.total : mb)); for (const f of q.on) f(q.r); }, e => { LD.drop(k); ng(e); }));
+  }
+  if (onp) { q.on.push(onp); onp(q.r); }
+  return q.p;
+};
+LD.drop = k => { delete LD.buf[k]; LD.order = LD.order.filter(o => o !== k); };
+LD.pre = (def, wait) => { clearTimeout(LD.tm); if (!def || LD.on) return; LD.tm = setTimeout(() => LD.fetch(def).catch(() => {}), wait || 250); };
+LD.take = k => { const q = LD.buf[k], d = q && q.data; if (d) LD.drop(k); return d; };   // loadOneX が使う
+
+// ---------------- 画面 ----------------
+const LD_CSS = `#ldr{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:24px;background:radial-gradient(120% 90% at 50% 30%,#22407e 0%,#101c44 55%,#070c22 100%);transition:opacity .35s;touch-action:none;overflow:hidden}
+#ldr[hidden]{display:none}#ldr.out{opacity:0;pointer-events:none}
+#ldr small{font-size:14px;font-weight:700;opacity:.8}#ldr>b{font-size:clamp(26px,6.4vw,46px);font-weight:900;line-height:1.15;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+#ldr .rd{position:relative;width:min(520px,82vw);height:46px;margin-top:20px}
+#ldr .ln{position:absolute;left:0;right:0;bottom:0;height:14px;border-radius:7px;background:#2a3355;overflow:hidden}
+#ldr .ln i{position:absolute;inset:0;border-radius:7px;background:linear-gradient(90deg,#d6202b,#ff5a3c);transform-origin:0 50%;transform:scaleX(0);transition:transform .3s ease-out}
+#ldr .ln u{position:absolute;top:6px;left:-60px;right:0;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 16px,transparent 16px 30px);animation:ldrun .5s linear infinite}
+#ldr .cr{position:absolute;left:0;right:0;bottom:13px;transition:transform .3s ease-out}#ldr .cr span{position:absolute;left:-19px;bottom:0;width:46px;animation:ldbob .34s ease-in-out infinite alternate}
+#ldr .cr svg{display:block;width:46px;height:27px}
+#ldr .st{font-size:14px;font-weight:700;opacity:.9;font-variant-numeric:tabular-nums;min-height:22px}
+#ldr .er{display:flex;gap:12px;margin-top:8px}#ldr .er[hidden]{display:none}#ldr .er button{font:inherit;font-weight:800;font-size:16px;padding:12px 20px;border:0;border-radius:12px;background:#fff;color:#14204a}
+@keyframes ldrun{to{transform:translateX(30px)}}@keyframes ldbob{to{transform:translateY(-2px)}}`;
+const LD_CAR = '<svg viewBox="0 0 92 54"><path d="M6 40V27q0-4 5-5l9-2 8-13q2-3 6-3h28q4 0 6 3l8 14 10 3q4 1 4 6v10q0 3-3 3H9q-3 0-3-3z" fill="#e0242f"/><path d="M27 8q2-4 7-4h28q4 0 6 4l-1 1H27z" fill="#fff"/><path d="M29 11h17v11H23zM50 11h16l6 11H50z" fill="#16264d"/><path d="M83 28h6v5h-6z" fill="#ffe9a0"/><path d="M6 27h4v6H6z" fill="#7d0d14"/><g fill="#10131c"><circle cx="24" cy="43" r="9"/><circle cx="71" cy="43" r="9"/></g><g fill="#cfd6e4"><circle cx="24" cy="43" r="4.4"/><circle cx="71" cy="43" r="4.4"/></g></svg>';
+let ldEl = null;
+function ldShow(def, sub) {
+  if (!ldEl) {
+    const s = document.createElement('style'); s.textContent = LD_CSS; document.head.appendChild(s);
+    ldEl = document.createElement('div'); ldEl.id = 'ldr'; ldEl.innerHTML = '<small></small><b></b><div class="rd"><div class="cr"><span>' + LD_CAR + '</span></div><div class="ln"><i></i><u></u></div></div><div class="st"></div><div class="er" hidden><button data-r="1">もう一度</button><button data-r="0">タイトルへ</button></div>';
+    document.body.appendChild(ldEl); for (const t of ['pointerdown', 'touchstart', 'click']) ldEl.addEventListener(t, e => { if (!e.target.closest('button')) e.stopPropagation(); });
+  }
+  ldEl.querySelector('small').textContent = sub; ldEl.querySelector('b').textContent = def.name; ldEl.querySelector('.er').hidden = true; ldEl.hidden = false; ldEl.className = ''; ldSet(0, 'コースを読みこみ中');
+}
+function ldSet(r, tx) {
+  LD.r = r; ldEl.querySelector('.ln i').style.transform = 'scaleX(' + r + ')'; ldEl.querySelector('.cr').style.transform = 'translateX(' + r * 100 + '%)';
+  if (tx) LD.tx = tx; ldEl.querySelector('.st').textContent = LD.tx + '　' + Math.round(r * 100) + '%';
+}
+const ldPaint = () => new Promise(ok => { let d = 0; const f = () => { if (!d) { d = 1; ok(); } }; requestAnimationFrame(() => setTimeout(f, 0)); setTimeout(f, 120); });   // 画面に出してから次へ（裏のタブでも止まらない）
+
+// ---------------- 読みこんで始める ----------------
+LD.race = async (def, go) => {   // go＝組み立てが済んだら呼ぶ（スタート位置へ並べるなど）
+  if (LD.on) return; LD.on = true; LD.pend = null; clearTimeout(LD.tm); audio.unlock();   // 音はボタンを押した瞬間にしか許可されない（iPhone）
+  if (document.activeElement) document.activeElement.blur();
+  ldShow(def, GP.on ? CUPS[cup].name + '　第' + (GP.race + 1) + '戦／全' + GP_COURSES.length + '戦' : mode === 'ta' ? 'タイムアタック' : mode === 'vs' ? '対戦' : 'レース');
+  let started = false;
+  try {
+    await ldPaint();
+    if (COURSE !== def || !def._built) {
+      await LD.fetch(def, r => { if (LD.on && LD.r < .55) ldSet(r * .55); });
+      ldSet(.56, 'コースを組み立て中'); await ldPaint();
+      await new Promise(ok => ensureStage(def, ok)); if (stageKey(def) && !XT[stageKey(def)]) throw new Error('stage');
+      ldSet(.64); await ldPaint();
+      buildCourse(def); drawCourseButtons();
+    }
+    ldSet(.74, 'スタートの準備中'); await ldPaint();
+    started = true; go(); await ldPaint();
+    await ldWarm(r => ldSet(.76 + r * .23)); ldSet(1); await ldPaint();
+  } catch (e) {
+    console.error(e);
+    if (!started) {   // 電波が切れたなど：やり直せるようにする
+      ldEl.querySelector('.st').textContent = 'コースを読みこめませんでした。電波のよい所でもう一度ためしてください。'; ldEl.querySelector('.er').hidden = false;
+      const again = await new Promise(ok => ldEl.querySelectorAll('.er button').forEach(b => b.onclick = () => ok(b.dataset.r === '1')));
+      LD.on = false; if (again) return LD.race(def, go); ldEl.hidden = true; $('pick').click(); return;
+    }
+  }
+  LD.on = false; ldEl.className = 'out'; setTimeout(() => { if (!LD.on) ldEl.hidden = true; }, 380);
+  if (GP.on && GP.race + 1 < GP_COURSES.length) LD.pre(COURSES[GP_COURSES[GP.race + 1]], 12000);   // 走っているあいだに次のコースのデータを取っておく
+};
+// 描く準備：色や光の計算（シェーダー）と絵を、少しずつスマホに渡しておく。しないと走り出しで長く止まる
+async function ldWarm(onp) {
+  const objs = [], tex = new Set(), seen = new Set(), gx = window.GFX && GFX.on;
+  const addT = t => { if (t && t.isTexture && !t.isRenderTargetTexture && t.image && !(t.image.complete === false)) tex.add(t); };
+  scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) {
+    const k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.receiveShadow ? 's' : '') + (o.isSkinnedMesh ? 'k' : ''); if (seen.has(k)) continue; seen.add(k); objs.push(o);
+    for (const n of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'lightMap', 'bumpMap']) addT(m[n]); if (m.uniforms) for (const n in m.uniforms) addT(m.uniforms[n] && m.uniforms[n].value); } });
+  const jobs = objs.map(o => () => { scene.traverse = f => f(o); try { renderer.compile(scene, camera); } finally { delete scene.traverse; } }).concat([...tex].map(t => () => { if (t.version > 0) renderer.initTexture(t); }));
+  const chk = renderer.debug.checkShaderErrors, old = renderer.getRenderTarget(); renderer.debug.checkShaderErrors = false;
+  try {
+    if (gx) GFX.target(); let t0 = performance.now();
+    for (let k = 0; k < jobs.length; k++) {
+      try { jobs[k](); } catch (e) { console.warn(e); }
+      if (performance.now() - t0 > 45) { onp(k / jobs.length * .85); renderer.setRenderTarget(old); await ldPaint(); if (gx) GFX.target(); t0 = performance.now(); }
+    }
+  } finally { renderer.debug.checkShaderErrors = chk; renderer.setRenderTarget(old); }
+  onp(.88); await ldPaint();
+  const cul = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints || o.isLine)) { cul.push(o); o.frustumCulled = false; } });   // 1回だけ、見えていない所まで全部描いて形も渡す
+  if (gx) GFX.fresh = false;   // 車への映りこみ（6方向）はここでは要らない
+  try { updateCamera(0, true); if (gx) GFX.render(0); else renderer.render(scene, camera); } finally { for (const o of cul) o.frustumCulled = true; if (gx) GFX.fresh = true; }
+}
 </script>
 <script id="gfx">
 // ================= ✨ 映像ハイ（海沿いシーサイドラインの試作） =================
@@ -10069,16 +10176,23 @@ const LEAF_VS = `attribute float aAo; attribute vec3 aTint;
 #ifdef TINT
 attribute vec3 aCol; varying vec3 vK;
 #endif
+#ifdef GRASS
+uniform vec2 uFar;
+#endif
 varying vec2 vUv; varying vec3 vW, vN, vT; varying float vA; uniform float uTime; uniform float uBend;
 void main(){
 #ifdef TINT
  vK = aCol;
 #endif
- vUv = uv; vA = aAo; vT = aTint; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+ vUv = uv; vA = aAo; vT = aTint; vec3 q = position;
+#ifdef GRASS
+ vT.x = abs(aTint.x); float R = aTint.x < 0. ? uFar.y : uFar.x; q *= smoothstep(0., 1., (R - distance(cameraPosition.xz, instanceMatrix[3].xz)) / (R * .5));   // 遠くでは地面に埋もれ、近づくほど伸びる（急に現れない）
+#endif
+ vec4 w = modelMatrix * instanceMatrix * vec4(q, 1.); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
   float h = max(position.y, 0.) * uBend; float ph = w.x * .11 + w.z * .07; w.x += (sin(uTime * 1.3 + ph) * .5 + sin(uTime * 3.7 + ph * 5. + position.x) * .14) * h * h; w.z += cos(uTime * 1.1 + ph * 1.3 + position.z * .4) * .4 * h * h;
   vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const TINT_GL = 'vec3 gxTint(vec3 t, vec3 k, vec3 n, float snow){ vec3 a = mix(k * t.g * t.g * 2.3, t * t * vec3(.42,.46,.50), smoothstep(.05, .12, t.r - t.b)); return mix(a, vec3(.80,.84,.90) * (.55 + .5 * t.g), snow * smoothstep(.10, .62, n.y)); }';
-const leafMat = (bend, grass, K) => new T.ShaderMaterial({defines: K ? {TINT: 1} : {}, uniforms: Object.assign(share({}, ['uSun', 'uTime', 'uNoise', 'uTrees']), {uBend: {value: bend}, uSnow: {value: K ? K.snow || 0 : 0}}, K ? {uTrees: ATL2} : {}), side: T.DoubleSide, vertexShader: LEAF_VS, alphaToCoverage: true,
+const leafMat = (bend, grass, K) => new T.ShaderMaterial({defines: grass ? {GRASS: 1} : K ? {TINT: 1} : {}, uniforms: Object.assign(share({}, ['uSun', 'uTime', 'uNoise', 'uTrees']), {uFar: {value: new T.Vector2(GR_FAR, GR_THIN)}, uBend: {value: bend}, uSnow: {value: K ? K.snow || 0 : 0}}, K ? {uTrees: ATL2} : {}), side: T.DoubleSide, vertexShader: LEAF_VS, alphaToCoverage: true,
   fragmentShader: SKY_GL + FOG_GL + FOL_GL + TINT_GL + `varying vec2 vUv; varying vec3 vW, vN, vT; varying float vA; uniform sampler2D uTrees; uniform float uSnow;
 #ifdef TINT
 varying vec3 vK;
@@ -10128,7 +10242,8 @@ varying vec3 vK;
  gl_FragColor = vec4(gxFog(gxLeaf(al, N, vW, vL, 1.), vW), a); ${OUT_GL} }`});
   const me = new T.Mesh(g, m); me.frustumCulled = false; return me;
 }
-const NEAR = 85; const CAP = 320; let WOOD = null;
+const NEAR = 85; const CAP = 320, GR_FAR = 92, GR_THIN = 62, GR_PAD = 7;   // 草：92m先から伸びはじめ、うち3割は62mから（PAD＝次に選び直すまでに進む分）
+let WOOD = null;
 const litAt = (x, z) => { const c = LAND.rgb(x, z), l = c[0] * .3 + c[1] * .59 + c[2] * .11; return Math.max(.18, Math.min(1, (l - .035) / .11)); };
 function buildWood(add, ex, TK) {   // TK＝ほかのコースの木（種類ごとの形・色・大きさ）
   const all = [[], [], []]; for (const t of ex.trees || []) { const o = t.length > 6 ? 1 : 0, kd = o ? t[0] : t[5], K = TK && TK[kd]; if (TK && !K) continue; const q = {x: t[o], y: t[1 + o], z: t[2 + o], s: t[3 + o], r: t[4 + o], lit: litAt(t[o], t[2 + o])}; if (K) { const v = .82 + ((q.x * 7.3 + q.z * 3.1) % 1 + 1) % 1 * .36, w = .9 + ((q.x * 3.7 - q.z * 5.9) % 1 + 1) % 1 * .2; let c = K.col; if (o && !K.keep) { _tc.setHex(t[6]); c = [_tc.r, _tc.g, _tc.b]; if (K.lin) c = c.map(x => Math.pow(x, 2.2) * K.lin); } q.c = [c[0] * v * w, c[1] * v, c[2] * v]; q.r += .001; } all[kd].push(q); }
@@ -10138,13 +10253,13 @@ function buildWood(add, ex, TK) {   // TK＝ほかのコースの木（種類ご
   for (let k = 0; k < 3; k++) { const K = TK && TK[k]; if (TK && (!K || !all[k].length)) continue; const geo = treeGeo(K ? K.g : k); if (K) { geo.scale(K.w, K.h, K.w); geo.computeBoundingBox(); } const shot = shootTree(geo, K && ATL2); add(farTrees(shot, all[k], K));
     const im = new T.InstancedMesh(geo, leafMat(K ? .035 : [.085, .03, .05][k], false, K), CAP); im.frustumCulled = false; im.castShadow = true; im.customDepthMaterial = K ? dep2 : dep; im.count = 0; if (K) geo.setAttribute('aCol', new T.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(T.DynamicDrawUsage)); im.instanceMatrix.setUsage(T.DynamicDrawUsage);
     geo.setAttribute('aTint', new T.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(T.DynamicDrawUsage)); add(im); WOOD.kinds.push({im, list: all[k]}); }
-  // 道ばたの草（道にそって約2万株の置き場所を決めておき、近い所だけ描く）
+  // 道ばたの草（道にそって約2万株の置き場所を決めておき、カメラの近くだけ描く）
   const R = rng(99), tuft = []; for (let i = 0; i < N; i++) { tuft.push([]); for (let k = 0; k < 24; k++) { const sd = R() < .5 ? -1 : 1, o = HALF + .9 + Math.pow(R(), 1.6) * 17, p = P[i], x = p.x + SIDE[i].x * sd * o + (R() - .5) * 2, z = p.z + SIDE[i].z * sd * o + (R() - .5) * 2, y = LAND.at(x, z); if (y < (TK ? -20 : .8) || Math.abs(y - p.y) > 9) continue;
       const c = LAND.rgb(x, z), sum = c[0] + c[1] + c[2] + 1e-4; if (c[1] / sum < .405 || (TK && c[1] < .075)) continue; let near = false; for (let q = 0; q < N; q += 5) { const dx = P[q].x - x, dz = P[q].z - z; if (dx * dx + dz * dz < 64 && Math.abs(P[q].y - y) < 5) { near = true; break; } } if (near) continue;
       tuft[i].push({x, y: y - .04, z, s: .5 + R() * .75, r: R() * 6.28, lit: litAt(x, z), c}); } }
   const pos = [], nor = [], uv = [], ao = [], idx = []; for (let k = 0; k < 3; k++) { const a = k * 1.047, c = Math.cos(a) * .55, s = Math.sin(a) * .55, b = pos.length / 3; for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(x * c, y * .85, x * s); nor.push(0, 1, 0); uv.push(x < 0 ? .502 : .748, y ? .505 : .995); ao.push(y); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('aAo', new T.Float32BufferAttribute(ao, 1)); g.setIndex(idx);
-  const M = 2600; g.setAttribute('aTint', new T.InstancedBufferAttribute(new Float32Array(M * 3), 3).setUsage(T.DynamicDrawUsage));
+  const M = 4200; g.setAttribute('aTint', new T.InstancedBufferAttribute(new Float32Array(M * 3), 3).setUsage(T.DynamicDrawUsage));
   const gm = new T.InstancedMesh(g, leafMat(.35, true), M); gm.frustumCulled = false; gm.count = 0; gm.instanceMatrix.setUsage(T.DynamicDrawUsage); add(gm); WOOD.grass = {im: gm, tuft, M};
 }
 const _tc = new T.Color(), _m = new T.Matrix4(), _q = new T.Quaternion(), _up = new T.Vector3(0, 1, 0), _p = new T.Vector3(), _s = new T.Vector3();
@@ -10152,8 +10267,9 @@ function put(im, k, t, a, b, c) { _m.compose(_p.set(t.x, t.y, t.z), _q.setFromAx
 function tickWood(dt) {
   if (!WOOD) return; WOOD.t += dt; if (WOOD.t < .12 && !WOOD.force) return; WOOD.t = 0; WOOD.force = false; const cp = camera.position;
   for (const K of WOOD.kinds) { let n = 0; for (const t of K.list) { const dx = t.x - cp.x, dz = t.z - cp.z; if (dx * dx + dz * dz < (NEAR + 7) ** 2 && n < CAP) put(K.im, n++, t, t.lit, 0, 0); } K.im.count = n; K.im.instanceMatrix.needsUpdate = true; K.im.geometry.attributes.aTint.needsUpdate = true; if (K.im.geometry.attributes.aCol) K.im.geometry.attributes.aCol.needsUpdate = true; }
-  const G = WOOD.grass, i0 = player ? player.idx : 0; let n = 0;
-  for (let k = -9; k < 74 && n < G.M; k++) for (const t of G.tuft[(i0 + k + N) % N]) { if (n >= G.M) break; if (k > 34 && t.r < 2) continue; put(G.im, n++, t, t.c[0] * 1.9 + .02, t.c[1] * 1.7 + .02, t.c[2] * 1.2); }
+  const G = WOOD.grass, f = camera.getWorldDirection(_p), fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl, R2 = (GR_FAR + GR_PAD) ** 2, r2 = (GR_THIN + GR_PAD) ** 2; let n = 0;
+  for (let i = 0; i < N && n < G.M; i++) { const a = P[i].x - cp.x, b = P[i].z - cp.z; if (a * a + b * b > (GR_FAR + GR_PAD + 24) ** 2) continue;
+    for (const t of G.tuft[i]) { const dx = t.x - cp.x, dz = t.z - cp.z, d = dx * dx + dz * dz, thin = t.r < 2; if (d > (thin ? r2 : R2) || dx * fx + dz * fz < -9) continue; if (n >= G.M) break; put(G.im, n++, t, (t.c[0] * 1.9 + .02) * (thin ? -1 : 1), t.c[1] * 1.7 + .02, t.c[2] * 1.2); } }
   G.im.count = n; G.im.instanceMatrix.needsUpdate = true; G.im.geometry.attributes.aTint.needsUpdate = true;
 }
 
@@ -10306,6 +10422,8 @@ function placeSun() {   // 影をくっきりさせる：車の少し前を中�
   const c = player.pos, f = _v.set(-Math.sin(player.h), 0, -Math.cos(player.h)), t = sun.target.position.copy(c).addScaledVector(f, 13); const cam = sun.shadow.camera, st = (cam.right - cam.left) / sun.shadow.mapSize.x;
   const rx = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), SCN.shadow).normalize(), uy = new T.Vector3().crossVectors(SCN.shadow, rx), a = t.dot(rx), b = t.dot(uy); t.addScaledVector(rx, Math.round(a / st) * st - a).addScaledVector(uy, Math.round(b / st) * st - b); sun.position.copy(t).addScaledVector(SCN.shadow, 110); sun.target.updateMatrixWorld();
 }
+GFX.target = () => { sizeRT(); renderer.setRenderTarget(RT.main); };   // 読みこみ画面で先に描く準備をするとき（src/load）
+GFX.wood = () => WOOD;
 GFX.rtH = () => RT ? RT.h : renderer.domElement.height;
 GFX.render = dt => {
   try { sizeRT(); } catch (e) { console.error(e); GFX.ok = false; GFX.disable(); renderer.render(scene, camera); return; }
