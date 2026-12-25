@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月25日 1:00（Ver.176） -->
+<!-- MINI・グランプリ 更新：2026年12月25日 15:30（Ver.177） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -357,7 +357,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月25日 1:00（Ver.176）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月25日 15:30（Ver.177）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -752,6 +752,7 @@ function buildCourse(def) {
   RUNW = new Uint8Array(N * 2); for (const [a, b, l, r] of RUNOFF[def.id] || []) for (let i = a; i <= b && i < N; i++) { RUNW[i * 2] = l; RUNW[i * 2 + 1] = r; }
   FIN = def.oneway ? Math.round(def.oneway * N) : 0; LAPS = FIN ? 1 : 3;   // 一本道：1回走ってゴール（FIN より先は見えないつなぎの道）
   for (const k in STG) if (STG[k].leave) STG[k].leave();   // 前のコースの表示をかたづける
+  suRoofOff();   // 屋根にのったお寿司も、次のコースには持っていかない
   PIPE = null; FALLM = new Uint8Array(N); FALLW = new Float32Array(N).fill(1.3); for (const [a, b, m] of def.fall || []) for (let i = a; i <= b; i++) FALLM[i % N] |= m;   // 落ちる所：1=左 2=右（柵なし）4=すき間 8=水
   let d = 0;
   for (let i = 0; i < N; i++) {
@@ -5786,9 +5787,11 @@ function sushiSection(L, say) {
 }
 function sushiReset() { const S = SUSHI; if (!S || !S.live) return; for (const p of S.plates) { p.t = 0; p.fly = 0; } for (const c of cars) suClear(c); S.train.on = false; S.train.g.visible = false; S.train.wait = 0; S.told = 0; S.hudN = -1; S.got = 0; for (const o of SNOWOBS) o.pop = 0; }
 function suClear(c) { const q = c.su; if (q) { q.n = 0; for (const m of q.m) m.visible = false; } }
+var SU_ON = [];   // ネタをのせたことのある車の台（ひとり走行などで cars から外れた車もふくむ）
+function suRoofOff() { for (const q of SU_ON || []) { q.n = 0; for (const m of q.m) m.visible = false; if (q.g.parent) q.g.parent.remove(q.g); q.c.suG = 0; if (q.c.su === q) q.c.su = null; } SU_ON = []; }   // 屋根のネタを全部おろす：コースを変えるとき・メニューにもどるとき
 const SU_S = .43;
 function suStack(c, k) {   // 車の屋根にネタをのせる（5枚まで重なる）
-  let q = c.su; if (!q || q.o !== SUSHI) { if (q && q.g.parent) q.g.parent.remove(q.g); const g = new T.Group(), b = new T.Box3(), r = c.g.rotation.clone(), p = c.g.position.clone(); c.g.updateMatrixWorld(true); const ry = new T.Raycaster(new T.Vector3(0, 6, .2).applyMatrix4(c.g.matrixWorld), new T.Vector3(0, -1, 0).transformDirection(c.g.matrixWorld), 0, 8); let h = 1.45; try { const l = []; c.g.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && !o.isSkinnedMesh) l.push(o); }); const hit = ry.intersectObjects(l, false)[0]; if (hit) h = Math.max(.7, Math.min(2.6, 6 - hit.distance)); } catch (e) {} void b; void r; void p; g.position.set(0, h, .15); c.g.add(g); q = c.su = {o: SUSHI, g, n: 0, m: [], w: 0}; }
+  let q = c.su; if (!q || q.o !== SUSHI) { if (q && q.g.parent) q.g.parent.remove(q.g); const g = new T.Group(), b = new T.Box3(), r = c.g.rotation.clone(), p = c.g.position.clone(); c.g.updateMatrixWorld(true); const ry = new T.Raycaster(new T.Vector3(0, 6, .2).applyMatrix4(c.g.matrixWorld), new T.Vector3(0, -1, 0).transformDirection(c.g.matrixWorld), 0, 8); let h = 1.45; try { const l = []; c.g.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && !o.isSkinnedMesh) l.push(o); }); const hit = ry.intersectObjects(l, false)[0]; if (hit) h = Math.max(.7, Math.min(2.6, 6 - hit.distance)); } catch (e) {} void b; void r; void p; g.position.set(0, h, .15); c.g.add(g); q = c.su = {o: SUSHI, c, g, n: 0, m: [], w: 0}; SU_ON.push(q); }
   const K = SUSHI.K, i = q.n % 5; let m = q.m[i]; if (!m) { m = q.m[i] = new T.Mesh(); m.frustumCulled = false; q.g.add(m); }
   if (!SUSHI.nm) SUSHI.nm = {}; const mt = SUSHI.nm[k] || (SUSHI.nm[k] = k === 8 ? SU.mat(SU.ikuraF) : SU.netaMat(k)); m.geometry = k === 8 ? K.gk.eggs : K.ng[k]; m.material = mt; m.visible = true; m.scale.set(SU_S, SU_S, SU_S); m.position.set(0, (k === 8 ? -2.45 : -1.72) * SU_S + i * .27, 0); m.rotation.y = (i % 2 ? 1 : -1) * .09 * i; q.n = i + 1; q.w = .6; return q.n;
 }
@@ -9975,6 +9978,7 @@ drawRivals();
 // ---- title: one question per screen ----
 const DIFF_NOTE = ['ライバルはのんびり。まずはここから', 'ふつうの速さ。軽バンだと少し大変', 'ライバルが本気。優勝でローバーMINI', 'すべてが鬼。腕だめしに'];
 function showStep(id) {
+  suRoofOff();   // お寿司をのせたままメニューにもどらない
   for (const s of ['stHome', 'stDiff', 'stCup', 'stCourse', 'stCar', 'stVs', 'stTune', 'stAsk']) $(s).hidden = s !== id;
   if (window.SHOP) { if ((id === 'stCar' && mode === 'shop') || id === 'stTune' || id === 'stAsk') SHOP.enter(id === 'stTune' ? 'tune' : 'shop'); else if (SHOP.on && SHOP.pending) { for (const s of ['stHome', 'stDiff', 'stCup', 'stCourse', 'stCar', 'stVs', 'stTune', 'stAsk']) $(s).hidden = s !== (SHOP.lastStep || 'stTune'); const p = SHOP.take(); SHOP.out(p.c, p.k, p.lv, () => showStep(id)); return; } else SHOP.exit(); }
   if (window.SHOP) SHOP.lastStep = id;
