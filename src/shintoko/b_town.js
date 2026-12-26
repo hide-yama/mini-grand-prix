@@ -26,10 +26,11 @@ function stBike(B, f, y, R) {
   F(-wb * .46, 0, .34, .14, r * 2.3, r * 2.3 + .02, m); if (!kid) { const x = wb * .5 + .15; for (const s of [-1, 1]) { F(x, s * .16, .3, .012, r * 2.3, r * 2.3 + .2, m); F(x + s * .15, 0, .012, .32, r * 2.3, r * 2.3 + .2, m); } F(x, 0, .3, .32, r * 2.3, r * 2.3 + .012, m); }   // 荷台・前かご
   F(-wb * .02, .09, .03, .03, .01, r, m); stBoxCol(f, 0, 0, wb + r * 2, .22, y - 1, y + r * 2.9, 'low');
 }
+const ST_SANBON = 115;   // 三本道（STD.roads の番号）。棟と道の間に芝生を残さず、庭も通路の溝も道のきわまで
 // ---- テラスハウスの庭 ----
 // 庭の奥行き：建物の南のかべから、溝・道・となりの建物の手前まで（前に棟が並ぶ所は必ず溝のきわまで。道や広場に面した所は 6.6m まで）
 function stYardDepth(f, d, lx, near) {
-  let r = 6.6; for (let q = 1.6; q < 15.5; q += .15) { const [x, z] = stL(f, lx, d / 2 + q), [rd, o] = stRoad(x, z); if (rd < (o && stMain(o[5]) ? 3.1 : .55) || stHit(x, z, .35)) return Math.min(r, q - .15);
+  let r = 6.6; for (let q = 1.6; q < 15.5; q += .15) { const [x, z] = stL(f, lx, d / 2 + q), [rd, o] = stRoad(x, z); if (rd < (o && stMain(o[5]) ? 3.1 : .55) || stHit(x, z, .35)) return o && o[6] === ST_SANBON && rd < .55 ? q - .15 : Math.min(r, q - .15);
     for (const [g, w2, d2, k] of near) { const dx = x - g.x, dz = z - g.z, u = Math.abs(dx * g.c + dz * g.s), v = -dx * g.s + dz * g.c; if (u < w2 / 2 + (k === 'T' ? 3 : .6) && v > -d2 / 2 - (k === 'T' ? 3.62 : .6) && v < d2 / 2 + .6) return k === 'T' ? q - .15 : Math.min(r, q - .15); } }
   return r;
 }
