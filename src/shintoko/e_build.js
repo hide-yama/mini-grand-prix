@@ -9,7 +9,7 @@ function stBuild(scene) {
   for (const b of STD.b) if ('TMY'.includes(b[0])) stBoxCol(stF(b[1], b[2], b[5]), 0, 0, b[3], b[4], -99, 0, 'pre');
   for (const b of STD.b) { const k = b[0]; if (k === 'H') stHouse(B, b, R); else if (k === 'K') stShed(B, b, R); else if ('SAOG'.includes(k)) stBlock(B, b, R); }
   for (const b of STD.b) { if (b[0] === 'T') stTerrace(B, b, R); else if (b[0] === 'M') stMid(B, b, R); else if (b[0] === 'Y') stStar(B, b, R); }
-  stParco(B, add); stStation(B, add); stCanal(B, add); stStreet(B, R); stPlaces(B, R, add); for (const k of ST.koi) 0;
+  stParco(B, add); stStation(B, add); stCanal(B, add); stStreet(B, R); stPlaces(B, R, add); stRails(B);
   const fm = ST.vmat(ST.FVS, ST.FFS, {side: T.FrontSide}); B.mk(fm, add, cast); ST.ribEnd(); ST.signEnd(); { const m = add(new T.Mesh(ST.solid.geo(), ST.mat(ST.SOLID))); m.frustumCulled = false; cast(m); } stPlants(add, cast); stMove(scene);
   for (const l of ST.col.values()) for (let i = l.length - 1; i >= 0; i--) if (l[i].k === 'pre') l.splice(i, 1);
   for (const g of ST.ground) cast(g); ST.casters = cs; ST.tBuild = performance.now() - t0;
@@ -35,6 +35,23 @@ function stStreet(B, R) {
   { let n = 0; for (let i = 0; i < 60 && n < 16; i++) { const f = stF(-112, 66, -.64), x = -28 + (i % 12) * 4.6, z = -8 + Math.floor(i / 12) * 6.2, p = stL(f, x, z); if (stRoad(...p)[0] < 1.6 || stHit(...p, 2.3) || R() < .35) continue; stCarAt(...p, -.64 + 1.5708 + (R() < .5 ? Math.PI : 0), ['#e9e8e2', '#c9ccce', '#7d2a24', '#24406b', '#d8cfae', '#3c5a44'][Math.floor(R() * 6)]); n++; } }
   // 止まっている車
   const cc = ['#e9e8e2', '#c9ccce', '#7d2a24', '#24406b', '#d8cfae', '#3c5a44', '#e6e4dd', '#8b8f93']; let n = 0; for (const [ri, r] of STD.roads.entries()) { if (!'ut'.includes(r[0]) || n > 34) continue; const q = stCurve(r[2], 1); if (q.length < 30) continue; const i = Math.floor(q.length * (.3 + R() * .4)), a = q[i - 1], b = q[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = r[1] / 2 - 1.05, x = q[i][0] - (b[1] - a[1]) / l * o, z = q[i][1] + (b[0] - a[0]) / l * o; if (!inBox(x, z) || stHit(x, z, 1.6) || stRoad(x, z, ri)[0] < 3) continue; stCarAt(x, z, Math.atan2(b[1] - a[1], b[0] - a[0]), cc[Math.floor(R() * 8)]); n++; }
+}
+// ---------------- 大きい道路のガードレール（車道と歩道の間） ----------------
+// 横断歩道・脇道の入口・交差点・校門・歩道橋はあける。ほかも28mごとに4mあけて、歩道へ出入りできるようにする
+function stRails(B) {
+  const inBox = (x, z) => x > STD.box[0] - 40 && x < STD.box[1] + 20 && z > STD.box[2] && z < STD.box[3] + 30, wh = stC('#eceae2'), dk = stC('#cfcdc4'), pc = stC('#d9d7ce'), gates = Object.keys(ST).filter(k => k.startsWith('gate') && Array.isArray(ST[k])).map(k => ST[k]); let n = 0;
+  const segs = []; STD.roads.forEach((r, ri) => { for (let k = 0; k + 1 < r[2].length; k++) { const [a, b] = [r[2][k], r[2][k + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > .3) segs.push([a[0], a[1], (b[0] - a[0]) / l, (b[1] - a[1]) / l, l, r[1] / 2, ri]); } });
+  const mouth = (x, z, tx, tz, ri) => { for (const s of segs) { if (s[6] === ri || Math.abs(s[2] * tz - s[3] * tx) < .5) continue; const t = Math.max(0, Math.min(s[4], (x - s[0]) * s[2] + (z - s[1]) * s[3])); if (Math.hypot(s[0] + s[2] * t - x, s[1] + s[3] * t - z) < s[5] + 2.6) return 1; } return 0; };
+  STD.roads.forEach((r, ri) => { if (!stMain(r[0])) return; const q = stCurve(r[2], 1), o = r[1] / 2 + .38, at = (i, s) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [q[i][0] - (b[1] - a[1]) / l * s * o, q[i][1] + (b[0] - a[0]) / l * s * o, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    for (const s of [-1, 1]) { const ok = i => { if (i < 0 || i + 4 >= q.length || i % 28 === 24) return 0; for (const j of [i, i + 2, i + 4]) { const [x, z, tx, tz] = at(j, s); if (!inBox(x, z) || ST.junc.some(e => Math.hypot(e.p[0] - x, e.p[1] - z) < 12) || Math.hypot(x + 381, z - 207) < 7 || gates.some(e => Math.hypot(e[0] - x, e[1] - z) < 6.5) || stRoad(x, z, ri)[0] < .5 && stMain(stRoad(x, z, ri)[1][5]) || mouth(x, z, tx, tz, ri) || stHit(x, z, .28)) return 0; } return 1; }, use = []; for (let i = 0; i + 4 < q.length; i += 4) use.push(ok(i));
+      use.forEach((u, k) => { if (!u || !use[k - 1] && !use[k + 1]) return; const a = at(k * 4, s), b = at(k * 4 + 4, s), l = Math.hypot(b[0] - a[0], b[1] - a[1]), f = stF((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0])), ya = stGr(a[0], a[1]), yb = stGr(b[0], b[1]), nx = -f.s, nz = f.c; n++;
+        // 波形の板：上下の山（車道がわへ出る）と、間の谷
+        const strip = (d0, h0, d1, h1, c) => { const e = -s, P = (p, y, d, h) => [p[0] + nx * e * d, y + h, p[1] + nz * e * d], A = P(a, ya, d0, h0), C = P(b, yb, d0, h0), D = P(b, yb, d1, h1), E = P(a, ya, d1, h1), dh = h1 - h0, dd = d1 - d0, m = Math.hypot(dh, dd) || 1, uv = [0, 0, l, 0, l, m, 0, m]; for (const g of [1, -1]) { const N = [nx * e * dh / m * g, -dd / m * g, nz * e * dh / m * g], cr = (C[0] - A[0]) * 0 + ((C[1] - A[1]) * (E[2] - A[2]) - (C[2] - A[2]) * (E[1] - A[1])) * N[0] + ((C[2] - A[2]) * (E[0] - A[0]) - (C[0] - A[0]) * (E[2] - A[2])) * N[1] + ((C[0] - A[0]) * (E[1] - A[1]) - (C[1] - A[1]) * (E[0] - A[0])) * N[2]; if (cr > 0) B.q(A, C, D, E, N, uv, 0, .2, l, 1, 1, c); else B.q(C, A, E, D, N, uv, 0, .2, l, 1, 1, c); } };
+        strip(.05, .40, .11, .45, wh); strip(.11, .45, .11, .51, wh); strip(.11, .51, .05, .56, dk); strip(.05, .56, .11, .61, wh); strip(.11, .61, .11, .67, wh); strip(.11, .67, .05, .72, dk);
+        for (const t of [-.5, 0].concat(use[k + 1] ? [] : [.5])) { const p = stL(f, t * l, 0), y = stGr(...p); B.b(stF(...p, Math.atan2(f.s, f.c)), 0, 0, .11, .11, y - .3, y + .76, 0, pc, 0); }
+        for (const [e, p, y] of [[-1, a, ya], [1, b, yb]]) if (!use[k + e]) { const x = p[0] - nx * s * .06, z = p[1] - nz * s * .06; ST.solid.cyl(x + f.c * e * .06, y + .39, z + f.s * e * .06, .10, .10, .34, '#eceae2', 10); }   // はしの丸い板
+        stBoxCol(f, 0, -s * .04, l + .1, .16, Math.min(ya, yb) - 1, Math.max(ya, yb) + .74, 'low'); }); } });
+  ST.nRail = n;
 }
 // ---------------- 場所ごとの仕上げ：団地の公園・北小・中央公園・向陽中・駅前 ----------------
 function stPlaces(B, R, add) {
