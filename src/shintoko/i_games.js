@@ -1,8 +1,8 @@
 // ================= 思い出のミニゲーム =================
 // ガッタン（12/27 ひでさん「よく遊んでた」）：箱ブランコの背もたれの上に立ち、上の横棒を鉄棒のように握る。足を伸ばす・しゃがむで勢いをつけ、
-// 手前の柱が反対側の横棒にぶつかると「ガッタン」。30秒ずつ交代して、回数の多いほうが勝ち。
+// 箱がいちばん上まで上がると、手前のいすの柱が、反対側の横棒に下から当たる＝「ガッタン」（HIT は当たる角度）。30秒ずつ交代して、回数の多いほうが勝ち。
 // 自分の番の動きは自分の端末で計算し、相手の端末へ送る。
-const MG = {LEN: 30, READY: 3.4, HIT: 1.02, W2: 6.05, DAMP: .10, UP: .55, DN: -.33, LAG: [.35, .24, .10], hold: 0};
+const MG = {LEN: 30, READY: 3.4, HIT: 1.56, W2: 6.05, DAMP: .10, UP: .83, DN: -.50, LAG: [.35, .24, .10], hold: 0};
 const mgOwn = () => MG.ord[MG.i] === G.me || !MG.net || !NET.c, mgAuto = () => MG.ord[MG.i] !== G.me;
 const mgNear = p => MU.s < 2 && G.mode === 'walk' && !G.mg && !p.air && !p.cl && !p.sk && Math.hypot(ST.hako[0].x - p.x, ST.hako[0].z - p.z) < 2.7;
 // ---- はじめ・交代・おわり ----
@@ -22,14 +22,14 @@ function mgFinish() {
   $('rh').textContent = w < 0 ? '引き分け' : w === G.me ? 'あなたの勝ち！' : `${KID[w].n}の勝ち！`; $('rn').textContent = `${a} 対 ${b}`; $('rt').textContent = `${{gat: 'ガッタンの回数。', mato: '10球ずつの点。', bat: '打った点。8球ずつ。', soc: '10本ずつの点。', pk: 'ゴールの数。5本ずつ。'}[mgKey()]}\nこれまでの勝ち数\nたかひろ ${t[0]}　ひでき ${t[1]}`; const g = MG.net && NET.c && !NET.host; $('again').hidden = g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = MG.back || HUB.on ? 'さんぽにもどる' : 'タイトルへ'; setTimeout(() => { if (G.mg && G.end) $('res').hidden = false; }, 1300);
 }
 function mgAgain() { if (MG.net && NET.c) netGo(); else if (G.mg === 2) blStart(0, MG.back); else mgStart(0, MG.back); }
-function mgOff() { G.mg = 0; blHide(); document.body.classList.remove('mgon'); for (const id of ['mg', 'res', 'mgBack', 'vsb']) $(id).hidden = true; $('again').hidden = false; ST.hakoTh = null; G.end = 0; G.free = 0; kids.forEach(o => { o.scale.setScalar(1); o.userData.hip.rotation.set(0, 0, 0); }); }
+function mgOff() { G.mg = 0; blHide(); document.body.classList.remove('mgon'); for (const id of ['mg', 'res', 'mgBack', 'vsb']) $(id).hidden = true; $('again').hidden = false; ST.hakoTh = null; G.end = 0; G.free = 0; kids.forEach(o => { o.scale.setScalar(1); o.userData.hip.rotation.set(0, 0, 0); o.rotation.x = 0; }); }
 function mgExit() {
-  if (HUB.on) { hubBack(); return; } if (MG.net) { netClose(); location.reload(); return; } G.mg = 0; blHide(); $('bj').hidden = false; G.free = 0; G.end = 0; G.cx = 0; document.body.classList.remove('mgon'); $('mg').hidden = $('res').hidden = $('mgBack').hidden = true; $('again').hidden = false; $('vsb').hidden = true; $('cap').className = ''; $('bh').hidden = $('bd').hidden = false; $('bj').textContent = 'ジャンプ'; ST.hakoTh = null; kids.forEach(o => { o.scale.setScalar(1); o.userData.hip.rotation.set(0, 0, 0); });
+  if (HUB.on) { hubBack(); return; } if (MG.net) { netClose(); location.reload(); return; } G.mg = 0; blHide(); $('bj').hidden = false; G.free = 0; G.end = 0; G.cx = 0; document.body.classList.remove('mgon'); $('mg').hidden = $('res').hidden = $('mgBack').hidden = true; $('again').hidden = false; $('vsb').hidden = true; $('cap').className = ''; $('bh').hidden = $('bd').hidden = false; $('bj').textContent = 'ジャンプ'; ST.hakoTh = null; kids.forEach(o => { o.scale.setScalar(1); o.userData.hip.rotation.set(0, 0, 0); o.rotation.x = 0; });
   if (MG.back) { $('memo').hidden = false; P.forEach((p, i) => { const s = MG.sv[i]; Object.assign(p, {x: s[0], y: s[1], z: s[2], a: s[3]}); }); G.trail = []; } else { G.on = false; $('hud').hidden = true; $('title').hidden = false; document.body.classList.remove('play'); P.forEach((p, i) => { Object.assign(p, {x: -478 + (i ? .29 : -.29), z: 158 + (i ? .32 : -.32), a: 2.3}); p.y = stGr(p.x, p.z); }); }
 }
 // ---- 1コマ ----
 function mgStep(dt, hold) {   // 振り子＋こぐ力。ぶつかったら 1 を返す
-  MG.e += ((hold ? 1 : 0) - MG.e) * Math.min(1, dt * 9); MG.w += (-MG.W2 * Math.sin(MG.th) - MG.DAMP * MG.w + MG.DN + (MG.UP - MG.DN) * MG.e) * dt; MG.th += MG.w * dt; if (MG.th < -.95 && MG.w < 0) MG.w *= .8;
+  MG.e += ((hold ? 1 : 0) - MG.e) * Math.min(1, dt * 9); MG.w += (-MG.W2 * Math.sin(MG.th) - MG.DAMP * MG.w + MG.DN + (MG.UP - MG.DN) * MG.e) * dt; MG.th += MG.w * dt; if (MG.th < -1.35 && MG.w < 0) MG.w *= .8;
   if (MG.th > MG.HIT && MG.w > 0) { MG.th = MG.HIT; MG.sp = MG.w; MG.w *= -.5; return 1; } return 0;
 }
 function mgAi(dt) { const A = MG.ai, want = MG.w > .02 || MG.w > -.02 && MG.th <= 0 ? 1 : 0; A.t -= dt; A.q.push(want); const n = Math.round((MG.LAG[TAG.lv] + (A.j || 0)) * 120); if (want !== A.lw) { A.lw = want; A.j = (Math.random() - .5) * .16; } while (A.q.length > n + 1) A.q.shift(); return A.q[0]; }
@@ -55,11 +55,11 @@ function mgTick(dt) {
 }
 function mgSkip() { const k = MG.ord[MG.i]; if (G.end || !mgAuto() || MG.net) return; MG.c = Math.max(0, MG.c); while (MG.c < MG.LEN) { MG.c += 1 / 120; if (mgStep(1 / 120, mgAi(1 / 120))) MG.n[k]++; } say(`${KID[k].n}は ${MG.n[k]}回`, '', 2); mgHud(); mgNext(0); }
 function mgCam(dt) {   // 公園のほうから、横むきに見る。縦の画面では少し遠くから
-  const w = ST.hako[0], tv = Math.tan(cam.fov * Math.PI / 360), D = Math.max(3.9, Math.min(6.0, 2.35 / (tv * cam.aspect))), t = .35 + .10 * MG.th, a = stL(w.f, t + .55, D), b = stL(w.f, t, 0); MG.shk = Math.max(0, (MG.shk || 0) - dt); const s = Math.sin(G.t * 75) * .07 * MG.shk; cam.position.set(a[0], Math.max(w.y, stGr(a[0], a[1])) + 1.55 + s, a[1]); cam.lookAt(b[0], w.y + 1.22 + s, b[1]); G.yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+  const w = ST.hako[0], tv = Math.tan(cam.fov * Math.PI / 360), D = Math.max(4.1, Math.min(6.6, 2.5 / (tv * cam.aspect))), t = .22 + .24 * MG.th, a = stL(w.f, t + .55, D), b = stL(w.f, t, 0); MG.shk = Math.max(0, (MG.shk || 0) - dt); const s = Math.sin(G.t * 75) * .07 * MG.shk; cam.position.set(a[0], Math.max(w.y, stGr(a[0], a[1])) + 1.55 + s, a[1]); cam.lookAt(b[0], w.y + 1.22 + s, b[1]); G.yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
 }
 // ---- こぐ姿：手は上の横棒、足は背もたれの上。その間のきょりに合わせて、ひじ・腰・ひざを決める（i＝ゆれる向き、h＝高さ） ----
 function mgPose(o, kd) {
-  const u = o.userData, k = u.k, n = HK.h - HK.fl, th = MG.th, w = ST.hako[0], Hx = -HK.r, Hy = HK.h, ft0 = HK.h - HK.t, bx = Hx + ft0 * Math.sin(th), by = Hy - ft0 * Math.cos(th), A = k.tor * .5, aL = A * 1.98, Lt = k.leg * .48, Ls = k.leg * .52 - .05, lL = Lt + Ls, tb = .06 + k.tor * .90; let d = Math.hypot(bx - Hx, by - Hy); const ux = (bx - Hx) / d, uy = (by - Hy) / d; d -= .055;
+  const u = o.userData, k = u.k, th = MG.th, w = ST.hako[0], Hx = -HK.r, Hy = HK.h, sn0 = Math.sin(th), cs0 = Math.cos(th), bx = Hx + HK.et * sn0 - HK.ex * cs0, by = HK.pv - HK.et * cs0 - HK.ex * sn0, A = k.tor * .5, aL = A * 1.98, Lt = k.leg * .48, Ls = k.leg * .52 - .05, lL = Lt + Ls, tb = .06 + k.tor * .90; let d = Math.hypot(bx - Hx, by - Hy); const ux = (bx - Hx) / d, uy = (by - Hy) / d; d -= .055;
   const S = Math.max(1, d / ((aL + tb + lL + .02) * .985)), Fx = Hx + ux * d, Fy = Hy + uy * d, a = aL * S * .97, b = tb * S, q = Math.max(0, Math.min(1, (d - .72) / .6)), lg = lL * S * Math.min(.99, .60 + .22 * MG.e + .25 * q), an = Math.atan2(uy, ux); let bs = null;   // an＝手から足への向き。背中がわ＝an から時計回り
   for (let j = 0; j <= 60 && !bs; j++) for (const sg of [1, -1]) { const be = (1 - q) * 1.12 + sg * j * .025; if (be < -.1 || be > 1.7) continue; const sx = Hx + a * Math.cos(an - be), sy = Hy + a * Math.sin(an - be), D = Math.hypot(Fx - sx, Fy - sy); if (D > b + lg || D < Math.abs(b - lg)) continue; const c = (b * b + D * D - lg * lg) / (2 * b * D), v = Math.atan2(Fy - sy, Fx - sx) - Math.acos(Math.max(-1, Math.min(1, c))); bs = [sx, sy, sx + b * Math.cos(v), sy + b * Math.sin(v)]; break; }
   if (!bs) { const f = d / (a + b + lL * S), m = t => [Hx + ux * t, Hy + uy * t]; bs = [...m(a * f), ...m((a + b) * f)]; }
@@ -68,16 +68,16 @@ function mgPose(o, kd) {
   o.scale.setScalar(S); o.rotation.set(0, Math.atan2(w.f.c, w.f.s), 0); u.hip.position.y = u.y0; u.hip.rotation.set(T0, 0, 0); u.tor.rotation.set(0, 0, 0); const p = stL(w.f, px, 0); o.position.set(p[0], w.y + py - u.y0 * S, p[1]); u.head.rotation.set(Math.max(-.5, Math.min(.75, -T0 * .55)), 0, 0); u.bag.position.y = 0; u.bag.rotation.x = 0; u.fuk.rotation.set(-T0, 0, 0);
   for (const [l, s] of [[u.lL, 1], [u.lR, -1]]) { l[0].rotation.set(t1 - T0, 0, s * .05); l[1].rotation.set(t2 - t1, 0, 0); l[2].rotation.set(ft - t2, 0, 0); } for (const m of [u.aL, u.aR]) { m[0].rotation.set(r1 - T0, 0, 0); m[1].rotation.set(r2 - r1, 0, 0); }
 }
-// もう1人は、こぐ人と向かいあって箱の中の椅子に座る（12/27 ひでさん「もう1人が乗っている状態に」）。
-// 背もたれは柱と一緒にかたむくので、ガッタンの時は背中を押されて前に折りたたまれる（同「ものすごく体を折り曲げた状態」）。F＝前、U＝上
+// もう1人は、反対のいすに座る（12/27 ひでさん「もう1人が乗っている状態に」）。いすごと回るので、体はいすにそって動き、床が近づく分だけ、ひざを折りたたむ
+// （同「ものすごく体を折り曲げた状態」）。いすの中の位置で考える：F＝前（こぐ人のほう）、U＝上、原点は柱の下
 function mgSit(o) {
-  const u = o.userData, k = u.k, n = HK.h - HK.fl, th = MG.th, w = ST.hako[0], sn = Math.sin(th), cs = Math.cos(th), Lt = k.leg * .48, Ls = k.leg * .52 - .05, A = k.tor * .47, sh = .41, fy = HK.fl + n * (1 - cs), hx = .55 + (n - sh) * sn, hu = sh * cs + k.tor * .16, bk = Math.max(-.62, Math.min(1.2, th * 1.08 - .06));
+  const u = o.userData, k = u.k, th = MG.th, w = ST.hako[0], sn = Math.sin(th), cs = Math.cos(th), Lt = k.leg * .48, Ls = k.leg * .52 - .05, A = k.tor * .47, q = Math.max(0, Math.min(1, th / 1.5)), hF = -.20 + .03 * q, hU = HK.n - HK.st + .03 + k.tor * .16, bk = -.10 + .42 * q;
   const two = (F, V, a, b, sd) => { const D = Math.max(Math.abs(a - b) + .002, Math.min(a + b - .002, Math.hypot(F, V))), g = Math.atan2(F, V) + sd * Math.acos(Math.max(-1, Math.min(1, (a * a + D * D - b * b) / (2 * a * D)))); return [g, Math.atan2(F - a * Math.sin(g), V - a * Math.cos(g))]; };   // 下からの角度（前がプラス）
-  const [l0, l1] = two(.33 - sh * sn * .75, hu - .06, Lt, Ls, 1), S = k.tor * .90, py = .64, [a0, a1] = two(.16 + (py - sh) * sn - S * Math.sin(bk), hu + S * Math.cos(bk) - py * cs, A, A, -1);
-  o.scale.setScalar(1); o.rotation.set(0, Math.atan2(-w.f.c, -w.f.s), 0); const p = stL(w.f, hx, 0); o.position.set(p[0], w.y + fy + hu - u.y0, p[1]); u.hip.position.y = u.y0; u.hip.rotation.set(0, 0, 0); u.tor.rotation.set(bk, 0, 0); u.head.rotation.set(bk > 0 ? -bk * .30 : -bk * .7, 0, 0); u.bag.position.y = 0; u.bag.rotation.x = 0; u.fuk.rotation.set(-bk, 0, 0);
-  for (const [l, s] of [[u.lL, 1], [u.lR, -1]]) { l[0].rotation.set(-l0, 0, s * .12); l[1].rotation.set(l0 - l1, 0, 0); l[2].rotation.set(l1, 0, -s * .12); } for (const [m, s] of [[u.aL, 1], [u.aR, -1]]) { m[0].rotation.set(-a0 - bk, 0, s * .42); m[1].rotation.set(a0 - a1, 0, 0); }   // 両手は、いつも椅子のパイプをにぎる
+  const X = -.24 + .02 * q, V0 = -.13 + .075, fF = -X * cs - V0 * sn * -1, fU = X * sn * -1 + V0 * cs, S = k.tor * .90, [l0, l1] = two(Math.max(.02, fF - hF), hU - .06 - fU, Lt, Ls, 1), [a0, a1] = two(-.02 - hF - S * Math.sin(bk), hU + S * Math.cos(bk) - (HK.n - HK.et - .15), A, A, -1);
+  o.scale.setScalar(1); o.rotation.order = 'YXZ'; o.rotation.set(th, Math.atan2(-w.f.c, -w.f.s), 0); const i = HK.L + HK.n * sn - hF * cs - (hU - u.y0) * sn, h = HK.pv - HK.n * cs - hF * sn + (hU - u.y0) * cs, p = stL(w.f, i, 0); o.position.set(p[0], w.y + h, p[1]); u.hip.position.y = u.y0; u.hip.rotation.set(0, 0, 0); u.tor.rotation.set(bk, 0, 0); u.head.rotation.set(-.55 * q - bk * .4, 0, 0); u.bag.position.y = 0; u.bag.rotation.x = 0; u.fuk.rotation.set(-bk - th, 0, 0);
+  for (const [l, s] of [[u.lL, 1], [u.lR, -1]]) { l[0].rotation.set(-l0, 0, s * .14); l[1].rotation.set(l0 - l1, 0, 0); l[2].rotation.set(l1 - th * .9, 0, -s * .14); } for (const [m, s] of [[u.aL, 1], [u.aR, -1]]) { m[0].rotation.set(-a0 - bk, 0, s * .42); m[1].rotation.set(a0 - a1, 0, 0); }   // 両手は、ひじかけのパイプをにぎる
 }
-function mgKids() { const k = MG.ord[Math.min(1, MG.i)], w = ST.hako[0]; mgSit(kids[1 - k]); mgPose(kids[k], k); ST.U.uCars.value[k].set(w.x + w.f.c * (HK.h - HK.fl) * Math.sin(MG.th), w.y, w.z + w.f.s * (HK.h - HK.fl) * Math.sin(MG.th), 0); ST.U.uCars.value[1 - k].set(0, -999, 0, 0); }
+function mgKids() { const k = MG.ord[Math.min(1, MG.i)], w = ST.hako[0]; mgSit(kids[1 - k]); mgPose(kids[k], k); ST.U.uCars.value[k].set(w.x + w.f.c * HK.n * Math.sin(MG.th), w.y, w.z + w.f.s * HK.n * Math.sin(MG.th), 0); ST.U.uCars.value[1 - k].set(0, -999, 0, 0); }
 function mgCtrl() {
   addEventListener('pointerdown', e => { if (!G.mg) return; const b = e.target.closest && e.target.closest('button'); if (!b && G.mg !== 2 || b && b.id === 'bj') { MG.hold = 1; MG.hp = e.pointerId; } }, true); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, e => { if (n === 'blur' || e.pointerId === MG.hp) MG.hold = 0; }, true);
   $('mgSkip').onclick = () => { if (G.mg === 2) blSkip(); else mgSkip(); }; $('mgQuit').onclick = mgExit; $('muQuit').onclick = muExit; $('muP').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); muBaitTap(+b.dataset.c); } }); $('mgBack').onclick = () => { if (G.mg) mgExit(); else if (MU.s) muExit(); else if (HUB.on) hubBack(); }; $('toGat').onclick = () => { $('title').hidden = true; $('gat').hidden = false; }; $('gatBack').onclick = () => { $('gat').hidden = true; $('title').hidden = false; }; document.querySelectorAll('[data-gk]').forEach(b => { b.onclick = () => { $('gat').hidden = true; netClose(); NET.ai = 1; G.me = +b.dataset.gk; if (MG.pick === 'tag') tagSolo(G.me); else if (MG.pick === 'muu') { G.mode = 'walk'; muGame(1); } else if (BL.N[MG.pick]) blStart(0, 0, MG.pick); else mgStart(0, 0); }; });
