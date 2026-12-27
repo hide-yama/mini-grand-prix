@@ -52,8 +52,13 @@ void main(){ vec3 N = normalize(vN); vec2 p = vW.xz; float u = vA.x, v = vA.y, k
     float wear = .55 + .45 * smoothstep(.30, .55, b.b); vec3 wh = vec3(.70,.70,.67);
     if (k == 0.) { alb = mix(alb, wh, ln(e - .55, .06) * wear * .55 * step(4., vA.w)); alb = mix(alb, vec3(.40,.39,.36), 1. - smoothstep(.22, .26, e)); }
     else { alb = mix(alb, wh, ln(e - .45, .07) * wear * vF); float dsh = k == 6. ? 1. : step(fract(v / 9.), .55); alb = mix(alb, k == 6. ? vec3(.72,.48,.08) : wh, ln(u, .07) * dsh * wear * vF); } }
-  else if (k == 1.) {   // 団地のコンクリートの道：つぎ目・ひび・しみ・草
-    alb = mix(vec3(.40,.385,.345), vec3(.52,.50,.45), a.r) * (.82 + .30 * b.r); alb *= mix(1., .84 + .32 * c.b, far); float j = max(ln(fract(v / 4.) * 4. - 2., .018), ln(u, .014)); alb *= 1. - .55 * j; float cr = 1. - smoothstep(0., .010, abs(texture2D(uNz, p * .06).g - .52)); alb *= 1. - .45 * cr * far; alb = mix(alb, alb * vec3(.70,.66,.58), smoothstep(.55, .8, b.g) * .7); alb = mix(alb, vec3(.13,.19,.05), smoothstep(.55, .75, c.b) * (j * .8 + smoothstep(.45, .0, e) * .9)); }
+  else if (k == 1.) {   // 団地のコンクリートの道：一枚に打ったコンクリート。目地は横に約9mごとの細い線だけ。ほうき目・骨材・しみ・すりへり・ところどころのひび
+    vec3 big = texture2D(uNz, p * .011 + .37).rgb, broom = texture2D(uNz, vec2(u * .10, v * 3.1)).rgb; alb = mix(vec3(.315,.308,.288), vec3(.405,.396,.368), smoothstep(.25, .75, a.r * .6 + big.g * .4)) * (.86 + .24 * b.r);
+    float near = exp(-length(vW - cameraPosition) * .09); alb *= mix(1., .80 + .40 * c.b, far); alb *= mix(1., .90 + .20 * broom.b, near); alb = mix(alb, vec3(.50,.48,.44), smoothstep(.70, .84, texture2D(uNz, p * 3.7).b) * near * .45);
+    alb *= 1. - .13 * smoothstep(.45, .8, b.g) - .16 * smoothstep(.52, .75, big.r); alb *= 1. + .07 * (1. - smoothstep(.0, .9, abs(abs(u) - vA.w * .17))); alb *= .84 + .16 * smoothstep(.0, .55, e + (b.g - .5) * .35);
+    float jv = fract(v / 9.) * 9. - 4.5, jo = ln(jv + (b.r - .5) * .03, .007) * (.45 + .4 * a.g); alb *= 1. - .5 * jo * far;
+    float cr = (1. - smoothstep(0., .006, abs(texture2D(uNz, p * .045 + .13).g - .50))) * smoothstep(.56, .70, texture2D(uNz, p * .017 + .61).r); alb *= 1. - .42 * cr * far;
+    alb = mix(alb, vec3(.13,.17,.06), smoothstep(.58, .78, c.b) * smoothstep(.28, .0, e) * .75); }
   else if (k == 2.) { alb = mix(vec3(.40,.33,.235), vec3(.48,.42,.31), a.r) * (.78 + .24 * b.r + .22 * c.b); al = smoothstep(0., .5, e + (b.g - .5) * .5); }
   else if (k == 3. || k == 4.) { vec2 q = vec2(u, v) / (k == 3. ? .30 : .36); float o = mod(floor(q.y), 2.) * .5; vec2 f = abs(fract(vec2(q.x + o, q.y)) - .5); float id = stH(floor(vec2(q.x + o, q.y))); vec3 t0 = k == 3. ? mix(vec3(.46,.33,.25), vec3(.52,.44,.36), id) : mix(vec3(.40,.385,.36), vec3(.46,.44,.41), id); alb = mix(t0 * (.8 + .3 * b.r), vec3(.42,.38,.33) * .75, smoothstep(.44, .49, max(f.x, f.y)) * far); if (k == 4.) alb = mix(alb, vec3(.52,.51,.48), 1. - smoothstep(.16, .20, e)); al = 1.; }
   else if (k == 7.) { alb = vec3(.42,.40,.37) * (.75 + .35 * step(.18, fract(v / .4))) * (.85 + .25 * b.r); }
