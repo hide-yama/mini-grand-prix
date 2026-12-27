@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>新所沢・放課後</title>
 <meta name="claude:search" content="1980年代の新所沢の町を、ランドセルの小学生2人で走り回る3Dの散策ゲーム。昔の団地、駅前、公園、学校をめぐり、5時のチャイムまでに8つの宝ものを集める。スマホ、キーボード、ゲームパッドで遊べる。">
-<!-- 更新：2026/12/27 19:32 -->
+<!-- 更新：2026/12/27 19:33 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -1047,7 +1047,7 @@ function mgTurn() {
 function mgNext(send) { if (send && MG.net) netSend({t: 'mge', i: MG.i, n: MG.n}); if (++MG.i < 2) { AU.tone(660, 0, .3, .12); mgTurn(); } else mgFinish(); }
 const mgWins = add => { let w = {}; try { w = JSON.parse(localStorage.getItem('shin_wins')) || {}; } catch (e) {} const a = w.gat || [0, 0]; if (add !== undefined) { a[add]++; w.gat = a; try { localStorage.setItem('shin_wins', JSON.stringify(w)); } catch (e) {} } return a; };
 function mgFinish() {
-  G.end = 1; AU.chime(); $('mg').hidden = true; $('cap').className = ''; $('bj').classList.remove('on'); const [a, b] = [MG.n[G.me], MG.n[1 - G.me]], w = a === b ? -1 : a > b ? G.me : 1 - G.me, t = mgWins(w < 0 ? undefined : w); MG.ch = [0, 1].map(k => w < 0 || w === k ? 9 : 0);
+  G.end = 1; AU.chime(); $('mg').hidden = true; $('cap').className = ''; $('bj').classList.remove('on'); const [a, b] = [MG.n[G.me], MG.n[1 - G.me]], w = a === b ? -1 : a > b ? G.me : 1 - G.me, t = mgWins(w < 0 ? undefined : w);
   $('rh').textContent = w < 0 ? '引き分け' : w === G.me ? 'あなたの勝ち！' : `${KID[w].n}の勝ち！`; $('rn').textContent = `${a} 対 ${b}`; $('rt').textContent = `ガッタンの回数。\nこれまでの勝ち数\nたかひろ ${t[0]}　ひでき ${t[1]}`; const g = MG.net && NET.c && !NET.host; $('again').hidden = g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = MG.back ? 'さんぽにもどる' : 'タイトルへ'; setTimeout(() => { if (G.mg && G.end) $('res').hidden = false; }, 1300);
 }
 function mgAgain() { if (MG.net && NET.c) netGo(); else mgStart(0, MG.back); }
@@ -1332,7 +1332,7 @@ function frame(t, dt) {
     if (G.hint > 0) { G.hint -= dt; const it = G.ht, a = Math.atan2(it.x - p.x, it.z - p.z) - G.yaw; $('arr').style.opacity = Math.min(1, G.hint * 2); $('arr').firstElementChild.style.transform = `rotate(${-a * 57.3}deg)`; $('arr').lastElementChild.textContent = `${it.p}　${Math.round(Math.hypot(it.x - p.x, it.z - p.z) / 10) * 10}m`; } else if (!NET.on) $('arr').style.opacity = 0;
     muTick(dt, p);
   } else if (!G.on) { G.yaw = 2.3 + 3.14 + Math.sin(G.t * .12) * .4; p.sp = q.sp = 0; }
-  skTick(dt); kids.forEach((o, i) => { const u = P[i]; o.position.set(u.x, u.y, u.z); o.rotation.order = 'YXZ'; o.rotation.y = u.a; const h0 = Math.floor(o.userData.ph / Math.PI); stPose(o, dt, u.sp || 0, u.air, u.vy, u.tn, G.t + i * 2, G.mg ? MG.ch[i] > 0 : G.end || i === me && G.cheer > 0); stClimb(o, dt, u.cl === 1, u.y); stSkate(o, dt, u, G.t); if (i === me && !u.air && !u.sk && u.sp > 1.5 && Math.floor(o.userData.ph / Math.PI) !== h0) { AU.step(); if (Math.random() < .5) AU.bag(); } ST.U.uCars.value[i].set(u.x, u.air || u.cl ? floorAt(u.x, u.z, u.y)[0] : u.y, u.z, 0); });
+  skTick(dt); kids.forEach((o, i) => { const u = P[i]; o.position.set(u.x, u.y, u.z); o.rotation.order = 'YXZ'; o.rotation.y = u.a; const h0 = Math.floor(o.userData.ph / Math.PI); stPose(o, dt, u.sp || 0, u.air, u.vy, u.tn, G.t + i * 2, !G.mg && (G.end || i === me && G.cheer > 0)); stClimb(o, dt, u.cl === 1, u.y); stSkate(o, dt, u, G.t); if (i === me && !u.air && !u.sk && u.sp > 1.5 && Math.floor(o.userData.ph / Math.PI) !== h0) { AU.step(); if (Math.random() < .5) AU.bag(); } ST.U.uCars.value[i].set(u.x, u.air || u.cl ? floorAt(u.x, u.z, u.y)[0] : u.y, u.z, 0); });
   if (G.mg) mgKids(); ST.train(G.t); ST.swingT(G.t); if (!G.free) view(dt, p, k); ren.render(scene, cam);
 }
 // もう1人は、すぐ横をいっしょに走る（同じ所をたどるので、跳ぶ所では跳ぶ）

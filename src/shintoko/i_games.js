@@ -17,7 +17,7 @@ function mgTurn() {
 function mgNext(send) { if (send && MG.net) netSend({t: 'mge', i: MG.i, n: MG.n}); if (++MG.i < 2) { AU.tone(660, 0, .3, .12); mgTurn(); } else mgFinish(); }
 const mgWins = add => { let w = {}; try { w = JSON.parse(localStorage.getItem('shin_wins')) || {}; } catch (e) {} const a = w.gat || [0, 0]; if (add !== undefined) { a[add]++; w.gat = a; try { localStorage.setItem('shin_wins', JSON.stringify(w)); } catch (e) {} } return a; };
 function mgFinish() {
-  G.end = 1; AU.chime(); $('mg').hidden = true; $('cap').className = ''; $('bj').classList.remove('on'); const [a, b] = [MG.n[G.me], MG.n[1 - G.me]], w = a === b ? -1 : a > b ? G.me : 1 - G.me, t = mgWins(w < 0 ? undefined : w); MG.ch = [0, 1].map(k => w < 0 || w === k ? 9 : 0);
+  G.end = 1; AU.chime(); $('mg').hidden = true; $('cap').className = ''; $('bj').classList.remove('on'); const [a, b] = [MG.n[G.me], MG.n[1 - G.me]], w = a === b ? -1 : a > b ? G.me : 1 - G.me, t = mgWins(w < 0 ? undefined : w);
   $('rh').textContent = w < 0 ? '引き分け' : w === G.me ? 'あなたの勝ち！' : `${KID[w].n}の勝ち！`; $('rn').textContent = `${a} 対 ${b}`; $('rt').textContent = `ガッタンの回数。\nこれまでの勝ち数\nたかひろ ${t[0]}　ひでき ${t[1]}`; const g = MG.net && NET.c && !NET.host; $('again').hidden = g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = MG.back ? 'さんぽにもどる' : 'タイトルへ'; setTimeout(() => { if (G.mg && G.end) $('res').hidden = false; }, 1300);
 }
 function mgAgain() { if (MG.net && NET.c) netGo(); else mgStart(0, MG.back); }
