@@ -30,7 +30,7 @@ const ST_SANBON = 115;   // 三本道（STD.roads の番号）。棟と道の間
 // ---- テラスハウスの庭 ----
 // 庭の奥行き：建物の南のかべから、溝・道・となりの建物の手前まで（前に棟が並ぶ所は必ず溝のきわまで。道や広場に面した所は 6.6m まで）
 function stYardDepth(f, d, lx, near) {
-  let r = 6.6; for (let q = 1.6; q < 15.5; q += .15) { const [x, z] = stL(f, lx, d / 2 + q), [rd, o] = stRoad(x, z); if (rd < (o && stMain(o[5]) ? 3.1 : .55) || stHit(x, z, .35)) return o && o[6] === ST_SANBON && rd < .55 ? q - .15 : Math.min(r, q - .15);
+  let r = 6.6; for (let q = 1.6; q < 15.5; q += .15) { const [x, z] = stL(f, lx, d / 2 + q), [rd, o] = stRoad(x, z), side = o && o[5] === 'c' && Math.abs(-o[2] * f.s + o[3] * f.c) > .8 * Math.hypot(o[2], o[3]); if (rd < (o && stMain(o[5]) ? 3.1 : side ? .05 : .55) || stHit(x, z, .35)) return o && o[6] === ST_SANBON && rd < .55 ? q - .15 : Math.min(r, q - .15);
     for (const [g, w2, d2, k] of near) { const dx = x - g.x, dz = z - g.z, u = Math.abs(dx * g.c + dz * g.s), v = -dx * g.s + dz * g.c; if (u < w2 / 2 + (k === 'T' ? 3 : .6) && v > -d2 / 2 - (k === 'T' ? 3.62 : .6) && v < d2 / 2 + .6) return k === 'T' ? q - .15 : Math.min(r, q - .15); } }
   return r;
 }
@@ -40,10 +40,12 @@ function stGardens(B, f, w, d, U, uw, R, hc) {
   // 生けがき：地面の坂に合わせて短く切り、高さを少しずつ変える
   const hedge = (x0, z0, x1, z1, h, c) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .35) return; const n = Math.max(1, Math.round(L / 2.8)), al = Math.abs(x1 - x0) > Math.abs(z1 - z0), t = .5; for (let i = 0; i < n; i++) { const cx = x0 + (x1 - x0) * (i + .5) / n, cz = z0 + (z1 - z0) * (i + .5) / n, l = L / n + .02, y = yG(cx, cz), hh = h + (R() - .5) * .1, sd = R(); B.b(f, cx, cz, al ? l : t, al ? t : l, y - .35, y + hh, 19, c, 19, sd); stBoxCol(f, cx, cz, al ? l : t, al ? t : l, y - 1, y + hh, 'hedge'); } };
   const fence = (x0, x1, z) => { const L = x1 - x0; if (L < .35) return; const n = Math.max(1, Math.round(L / 1.2)), m = stC('#c9c4b6'), y = yG((x0 + x1) / 2, z); for (let j = 0; j <= n; j++) B.b(f, x0 + j * L / n, z, .07, .07, y - .3, y + .95, 0, m, 0); for (const h of [.35, .85]) B.b(f, (x0 + x1) / 2, z, L, .05, y + h, y + h + .07, 0, m, 0); stBoxCol(f, (x0 + x1) / 2, z, L, .12, y - 1, y + .95, 'hedge'); };
-  const dep = lx => stYardDepth(f, d, lx, near), G = []; for (let u = 0; u < U; u++) { const l = -w / 2 + u * uw; G.push(Math.min(dep(l + .5), dep(l + uw / 2), dep(l + uw - .5))); }
+  const dep = lx => stYardDepth(f, d, lx, near), G = [], E = [];
+  // はしの家の庭は、横の道がななめに食いこむ分だけ幅をせばめる
+  for (let u = 0; u < U; u++) { let l = -w / 2 + u * uw, r = l + uw; const m = dep(l + uw / 2) * .8; if (!u) while (l < r - 3.2 && dep(l + .3) < m) l += .25; if (u === U - 1) while (r > l + 3.2 && dep(r - .3) < m) r -= .25; E.push([l, r]); G.push(Math.min(dep(l + .3), dep((l + r) / 2), dep(r - .3))); }
   // となりとの境（両はしの家の外がわも）
-  for (let u = 0; u <= U; u++) { const lx = Math.max(-w / 2 + .1, Math.min(w / 2 - .1, -w / 2 + u * uw)), g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); if (g > 2.2) hedge(lx, S + .75, lx, S + g + .22, 1.12 + R() * .22, hc()); }
-  for (let u = 0; u < U; u++) { const g = G[u], l0 = -w / 2 + u * uw, l1 = l0 + uw, lx = l0 + uw / 2, sx = l0 + uw * .62; if (g < 2.2) continue;
+  for (let u = 0; u <= U; u++) { const lx = !u ? E[0][0] + .1 : u === U ? E[U - 1][1] - .1 : -w / 2 + u * uw, g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); if (g > 2.2) hedge(lx, S + .75, lx, S + g + .22, 1.12 + R() * .22, hc()); }
+  for (let u = 0; u < U; u++) { const g = G[u], [l0, l1] = E[u], lx = (l0 + l1) / 2, sx = Math.max(l0 + .9, Math.min(l1 - .9, -w / 2 + (u + .62) * uw)); if (g < 2.2) continue;
     // 通路がわ：生けがき（ときどき白いさく）と出入り口
     const gw = 1.5, gx = Math.max(l0 + 1.05, Math.min(l1 - 1.05, sx + (R() - .5) * 2.6)), c = hc(), h = .95 + R() * .25, z = S + g; if (R() < .84) { hedge(l0 + .2, z, gx - gw / 2, z, h, c); hedge(gx + gw / 2, z, l1 - .2, z, h, c); } else { fence(l0 + .25, gx - gw / 2, z); fence(gx + gw / 2, l1 - .25, z); }
     ST.gates.push([...stL(f, gx, z - 1.3), ...stL(f, gx, z + 1.2)]);
@@ -56,16 +58,16 @@ function stGardens(B, f, w, d, U, uw, R, hc) {
       const pw = 1.7, pl = Math.min(2.6, room - .5), px = ex - side * (pw / 2 + .15), pz = S + 1.5 + pl / 2, y = yG(px, pz), leaf = stC(pick(['#6f9a3c', '#4f8034', '#86a94a'])); B.b(f, px, pz, pw, pl, y - .3, y + .05, 13, stC('#6b4f36'), 13, R()); for (const s of [-1, 0, 1]) { B.b(f, px + s * .55, pz, .32, pl - .2, y, y + .15, 13, stC('#5c422d'), 13, R()); const tall = s === side; for (let q = -pl / 2 + .35; q < pl / 2 - .2; q += tall ? .62 : .42) { const hh = tall ? .8 + R() * .35 : .2 + R() * .14, b = tall ? .3 : .26; if (tall) B.b(f, px + s * .55, pz + q, .03, .03, y, y + 1.35, 0, stC('#b7a06a'), 0); B.b(f, px + s * .55, pz + q, b, b, y + .12, y + .15 + hh, 19, leaf, 19, R()); if (tall && R() < .7) B.b(f, px + s * .55 - side * .15, pz + q, .09, .09, y + .5, y + .6, 0, stC('#cf3a28'), 0); } }
     } else if (t < .52) {   // 花だん
       const fl = pick([['#d9486a', '#f0a7b8'], ['#e8c23a', '#f4efdc'], ['#8a63b8', '#d9c3e8'], ['#e2562f', '#f2d25a']]), pl = Math.min(3.2, room), px = ex - side * .42, pz = S + 1.35 + pl / 2, y = yG(px, pz); B.b(f, px, pz, .8, pl, y - .3, y + .13, 13, stC('#a58a70'), 13, R(), stC('#604630')); const gl = stC('#5d8a3a'), fc = fl.map(stC); for (let q = -pl / 2 + .2; q < pl / 2 - .1; q += .34) for (const s of [-.2, .16]) { const hh = .14 + R() * .2, e = stF(...stL(f, px + s + (R() - .5) * .14, pz + q + (R() - .5) * .16), R() * 1.5); B.b(e, 0, 0, .2, .2, y + .1, y + .12 + hh, 19, gl, 19, R()); for (const j of [0, 1]) B.b(e, (j - .5) * .15, (R() - .5) * .16, .085, .085, y + .1 + hh, y + .17 + hh + R() * .05, [0, -1, 0, -1], pick(fc), 0); }
-    } else if (t < .66 && room > 2.4) {   // 物置
+    } else if (t < .66 && room > 2.4 && Math.abs(ex - side * .62 - gx) > 1.6) {   // 物置（出入り口の前はふさがない）
       const px = ex - side * .62, pz = z - 1.15, y = yG(px, pz), c2 = stC(pick(['#a9b3a4', '#b8ad96', '#8fa3ad'])); B.b(f, px, pz, .95, 1.5, y - .3, y + 1.72, 13, c2, 13, R()); B.b(f, px, pz, 1.08, 1.62, y + 1.72, y + 1.8, 13, stMul(c2, .7), 13); B.b(f, px - side * .485, pz, .02, .03, y + .08, y + 1.6, 0, stMul(c2, .45), 0); stBoxCol(f, px, pz, .95, 1.5, y - 1, y + 1.8); ST.shrubs.push([...stL(f, ex - side * .5, S + 1.8), .4 + R() * .25, R()]);
     } else if (room > 2) {   // 庭木（柿や梅くらいの大きさ）と低い植えこみ
       const p = stL(f, ex - side * (1.05 + R() * .3), z - 1.25 - R() * .6); if (R() < .8) ST.trees.push([...p, 2.6 + R() * 1.5, 1, R()]); for (let j = 0; j < 3; j++) ST.shrubs.push([...stL(f, ex - side * (.4 + R() * .4), S + 1.3 + (j + R() * .6) * room / 3.6), .32 + R() * .26, R()]); }
     if (R() < .55) for (let j = 0, n = 2 + Math.floor(R() * 4); j < n; j++) { const px = l0 + .45 + j * .34 + R() * .06, y = yG(px, S + .75), hh = .16 + R() * .1; if (Math.abs(px - sx) < 1.05) continue; B.b(f, px, S + .78, .22, .22, y - .1, y + hh, 13, stC(pick(['#a5562f', '#b9683d', '#7d8a8c'])), 13, R()); B.b(f, px, S + .78, .26, .26, y + hh, y + hh + .15 + R() * .22, 19, hc(), 19, R()); }   // 植木ばち
     if (R() < .6 && g > 3) {   // 物干しざおと洗たくもの
-      const zz = S + 2.0, yy = yG(lx, zz), m = stC('#b8bcbe'), y1 = yy + 1.75, k = Math.min(1.5, uw / 2 - .75); for (const s of [-1, 1]) B.b(f, lx + s * k, zz, .06, .06, yy - .2, y1 + .1, 0, m, 0); B.b(f, lx, zz, k * 2 + .3, .035, y1, y1 + .035, 0, m, 0); const cols = ['#f4f4f2', '#f4f4f2', '#dfe8f2', '#e9b9b4', '#8fb1d3', '#f0dd9a', '#5a7396']; for (let q = -k + .1; q < k - .3;) { const ww = .4 + R() * .6, hh = .45 + R() * .75; B.b(f, lx + q + ww / 2, zz, ww, .03, y1 - hh, y1, 0, stC(pick(cols)), 0); q += ww + .06; } } }
+      const zz = S + 2.0, yy = yG(lx, zz), m = stC('#b8bcbe'), y1 = yy + 1.75, k = Math.min(1.5, (l1 - l0) / 2 - .75); for (const s of [-1, 1]) B.b(f, lx + s * k, zz, .06, .06, yy - .2, y1 + .1, 0, m, 0); B.b(f, lx, zz, k * 2 + .3, .035, y1, y1 + .035, 0, m, 0); const cols = ['#f4f4f2', '#f4f4f2', '#dfe8f2', '#e9b9b4', '#8fb1d3', '#f0dd9a', '#5a7396']; for (let q = -k + .1; q < k - .3;) { const ww = .4 + R() * .6, hh = .45 + R() * .75; B.b(f, lx + q + ww / 2, zz, ww, .03, y1 - hh, y1, 0, stC(pick(cols)), 0); q += ww + .06; } } }
 }
 // 号棟の番号と軒数が分かっている棟だけ（12/26 聞きとり）。ほかの棟は、分かるまで壁に番号を書かない
-const ST_KNOWN = {'-275.2,52.9': ['36', 8]};
+const ST_KNOWN = {'-272.2,50.6': ['36', 8]};
 function stTerrace(B, e, R, add) {
   let [, x, z, w, d, a] = e; if (Math.cos(a) < 0) a += Math.PI; const f = stF(x, z, a), kn = ST_KNOWN[e[1] + ',' + e[2]], U = kn ? kn[1] : Math.max(2, Math.round(w / 5.4)), uw = w / U, sd = R(), y = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => stGr(...stL(f, i * w / 2, j * d / 2)))), c = stC(ST_CREAM[Math.floor(R() * 5)]), oc = stC(ST_OCH[Math.floor(R() * 4)]), bd = stC(ST_BAND[Math.floor(R() * 3)]), g0 = y - .3, H = 5.75, k = 1.15;
   const P0 = (lx, lz) => stL(f, lx, lz), al = P0(-w / 2, d / 2), bl = P0(w / 2, d / 2), an = P0(-w / 2, -d / 2), bn = P0(w / 2, -d / 2), o = {F: uw * k, H: H * k};
