@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>新所沢・放課後</title>
 <meta name="claude:search" content="1980年代の新所沢の町を、ランドセルの小学生2人で走り回る3Dの散策ゲーム。昔の団地、駅前、公園、学校をめぐり、5時のチャイムまでに8つの宝ものを集める。スマホ、キーボード、ゲームパッドで遊べる。">
-<!-- 更新：2026/12/27 18:22 -->
+<!-- 更新：2026/12/27 18:30 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -610,6 +610,21 @@ function stPlants(add, cast) {
 const stPole = (x, z, h, r, c) => { const y = stGr(x, z); ST.solid.cyl(x, y - .3, z, r, r * .75, h + .3, c, 8); stAddCol({x, z, r: r + .02, y0: y - 1, y1: y + h, k: 'tree'}); return y; };
 function stLampAt(x, z) { const y = stPole(x, z, 4.4, .07, '#4c5a50'); ST.solid.sph(x, y + 4.6, z, .24, '#f6f1df', 1, 1, 1, .5); ST.solid.cyl(x, y + 4.32, z, .13, .16, .1, '#4c5a50', 8); }
 function stBench(x, z, a) { const f = stF(x, z, a), y = stGr(x, z), B = ST.B; for (const i of [-.17, 0, .17]) B.b(f, 0, i, 1.6, .13, y + .40, y + .45, 16, stC('#8a5b38'), 0); for (const s of [-.6, .6]) B.b(f, s, 0, .12, .42, y - .1, y + .40, 13, stC('#c6c1b4'), 0); stBoxCol(f, 0, 0, 1.6, .5, y - 1, y + .45, 'low'); }
+// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、かごは4本のつり棒で水平のままゆれる。寸法は推定、色は仮
+const HK = {h: 1.92, L: .72, z: .47, t: 1.12, fl: .30, top: .74, bot: 1.25, w: .70, r: .60, col: '#5f7f8c', cage: '#c9793f', wood: '#b8935f', floor: '#83898c', rod: '#6b6f73'};
+function stHako(x, z, a) {
+  const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, C = HK.col, R = .026;
+  for (const s of [-1, 1]) { for (const k of [-1, 1]) { S.limb(P(s * HK.bot, .03, k * HK.w), P(s * HK.top, HK.h, k * HK.w), R, C, 0, 10); const q = stL(f, s * (HK.bot - .1), k * HK.w); stAddCol({x: q[0], z: q[1], r: .09, y0: y - 1, y1: y + HK.h}); S.sph(...P(s * HK.top, HK.h, k * HK.w), R * 1.15, C); S.sph(...P(s * HK.bot, .03, k * HK.w), R * 1.15, C); }
+    S.limb(P(s * HK.bot, .03, -HK.w), P(s * HK.bot, .03, HK.w), R, C, 0, 10); S.limb(P(s * HK.top, HK.h, -HK.w), P(s * HK.top, HK.h, HK.w), R, C, 0, 10); S.limb(P(-HK.bot, .03, s * HK.w), P(HK.bot, .03, s * HK.w), R, C, 0, 10); S.limb(P(-HK.top, HK.h, s * HK.w), P(HK.top, HK.h, s * HK.w), R, C, 0, 10); }
+  stBoxCol(f, 0, 0, HK.L * 2 + .1, HK.z * 2 + .1, y - 1, y + HK.t); (ST.hako = ST.hako || []).push({f, x, y, z});
+}
+function stHakoGeo() {   // [かご, つり棒2本]。かごの原点は地面の高さ、つり棒の原点は上の支点
+  const s = new StS(), {L, z, t, fl} = HK, r = .018, C = HK.cage, W = HK.wood, bx = (x, y, k, w, h, d, c) => s.put(new T.BoxGeometry(w, h, d), new T.Matrix4().makeTranslation(x, y, k), c), se = fl + .38, i = .34, l = (a, b) => s.limb(a, b, r, C, 0, 8), j = p => s.sph(...p, r * 1.12, C);
+  for (const k of [-z, z]) { l([-L, fl, k], [L, fl, k]); for (const e of [-1, 1]) { l([e * L, fl, k], [e * L, t, k]); l([e * L, t, k], [e * (i + .07), t - .10, k]); l([e * (i + .07), t - .10, k], [e * i, t - .20, k]); l([e * i, t - .20, k], [e * i, fl, k]); for (const p of [[e * L, fl, k], [e * L, t, k], [e * (i + .07), t - .10, k], [e * i, t - .20, k]]) j(p); s.sph(e * HK.r, t - .04, k * 1.11, .035, HK.rod); s.limb([e * HK.r, t - .04, k], [e * HK.r, t - .04, k * 1.13], .016, HK.rod); } }
+  for (const e of [-1, 1]) { for (const h of [fl, t, .90]) l([e * L, h, -z], [e * L, h, z]); for (const x of [i, L - .02]) l([e * x, se - .02, -z], [e * x, se - .02, z]); for (let q = 0; q < 3; q++) bx(e * (i + .06 + q * .125), se + .01, 0, .112, .026, z * 2 + .03, W); }
+  bx(0, fl + .012, 0, L * 2, .012, z * 2, HK.floor); for (let q = -5; q <= 5; q++) bx(q * .125, fl + .021, 0, .03, .006, z * 2 - .06, stMul(stC(HK.floor), 1.15));
+  const g = new StS(), n = HK.h - t + .04; for (const k of [-1, 1]) { g.limb([0, 0, k * z * 1.11], [0, -n, k * z * 1.11], .014, HK.rod, 0, 7); g.limb([0, 0, k * z * 1.11], [0, 0, k * HK.w], .016, HK.rod); } return [s.geo(), g.geo(), n];
+}
 // o＝{col 柱の色, seat 座面の色, wrap 柵の幅（あれば、前後からコの字で囲む柵）}
 function stSwing(x, z, a, n, o = {}) { const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, L = n * 1.3, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, bl = o.col || '#b8392e'; for (const s of [-1, 1]) for (const k of [-1, 1]) { S.limb(P(s * (L / 2 + .3), -.1, k * 1), P(s * L / 2, 2.5, 0), .045, bl); const q = stL(f, s * (L / 2 + .3), k); stAddCol({x: q[0], z: q[1], r: .1, y0: y - 1, y1: y + 2}); } S.limb(P(-L / 2 - .05, 2.5, 0), P(L / 2 + .05, 2.5, 0), .045, bl); ST.swings = ST.swings || []; for (let i = 0; i < n; i++) { const lx = (i - (n - 1) / 2) * 1.3; ST.swings.push({f, lx, y, seat: o.seat || '#9a6b42'}); }
   if (o.wrap) { const W = o.wrap / 2, K = 2.2, D = 1.05, r = .32, H = .6, c = '#e0b52c', low = (i, k, w, d) => { const q = stL(f, i, k); stAddCol({x: q[0], z: q[1], w, d, c: f.c, s: f.s, y0: y - 1, y1: y + H + .03, k: 'low'}); };
@@ -686,7 +701,7 @@ function stBuild(scene) {
   for (const b of STD.b) { const k = b[0]; if (k === 'H') stHouse(B, b, R); else if (k === 'K') stShed(B, b, R); else if ('SAOG'.includes(k)) stBlock(B, b, R); }
   for (const b of STD.b) { if (b[0] === 'T') stTerrace(B, b, R); else if (b[0] === 'M') stMid(B, b, R); else if (b[0] === 'Y') stStar(B, b, R); }
   stParco(B, add); stStation(B, add); stCanal(B, add); stStreet(B, R); stPlaces(B, R, add); stRails(B);
-  const fm = ST.vmat(ST.FVS, ST.FFS, {side: T.FrontSide}); B.mk(fm, add, cast); ST.ribEnd(); ST.signEnd(); { const m = add(new T.Mesh(ST.solid.geo(), ST.mat(ST.SOLID))); m.frustumCulled = false; cast(m); } stPlants(add, cast); stMove(scene);
+  const fm = ST.vmat(ST.FVS, ST.FFS, {side: T.FrontSide}); B.mk(fm, add, cast); ST.ribEnd(); ST.signEnd(); { const m = add(new T.Mesh(ST.solid.geo(), ST.mat(ST.SOLID))); m.frustumCulled = false; cast(m); } stPlants(add, cast); stMove(scene, cast);
   for (const l of ST.col.values()) for (let i = l.length - 1; i >= 0; i--) if (l[i].k === 'pre') l.splice(i, 1);
   for (const g of ST.ground) cast(g); ST.casters = cs; ST.tBuild = performance.now() - t0;
 }
@@ -739,6 +754,7 @@ function stPlaces(B, R, add) {
   { const f = stF(0, 0, -.64); ST.trees = ST.trees.filter(p => !stIn(stSoko().poly, p[0], p[1])); stSand(...stL(f, -270, -96.2), -.64); stBench(...stL(f, -276.3, -96.4), -.64 + Math.PI / 2);
     // コンクリートの板が2枚（12/27 ひでさんの線と色と高さ）：手前は約1mの色あせたピンク、砂場がわは約1.5mの色あせたザラザラの青。厚さ15cmは推定
     for (const [u0, u1, v, h, st, c, sd] of [[-275.9, -270.9, -101.4, 1, 23, '#c6aaa2', .21], [-272.8, -267.2, -99.5, 1.5, 24, '#a9bbc5', .64]]) { const g = stF(...stL(f, (u0 + u1) / 2, v), -.64), w = u1 - u0, y = Math.min(...[-.5, 0, .5].map(k => stGr(...stL(g, k * w, 0)))), y1 = Math.max(...[-.5, 0, .5].map(k => stGr(...stL(g, k * w, 0)))) + h; B.b(g, 0, 0, w, .15, y - .02, y1, st, stC(c), st, sd); stBoxCol(g, 0, 0, w, .15, y - 1, y1); }
+    stHako(...stL(f, -268.35, -116.3), -.64 + Math.PI / 2);
     ST.trees.push([...stL(f, -276.35, -114), 8.8, 4, .28]);   // 通路の手前の右すみの、少し太めの木（12/27 ひでさんの絵）
     for (const [u, v, h, s] of [[-276, -123.8, 8.2, .13], [-276, -120.4, 7.6, .58], [-268.1, -123, 8, .36], [-268, -119.6, 7.7, .81], [-276, -126, 7, .27], [-267.6, -125.6, 6.5, .66], [-276.2, -107.5, 6, .44], [-276.1, -103.4, 7, .92], [-269.3, -103.2, 6.6, .05]]) ST.trees.push([...stL(f, u, v), h, 0, s]); }
   // 三本道（12/26 ひでさんの思い出）：中央公園の道路から4棟めの先にある、車の入れないコンクリートの道。出入り口ごとに、コンクリートの四角錐の車止めが3つ
@@ -779,7 +795,7 @@ function stPlaces(B, R, add) {
   for (let i = 0; i < 4; i++) { const t = 2.1 + i * .34, x = -48.5 + Math.cos(t) * 15.5, z = -31 + Math.sin(t) * 14; if (!stHit(x, z, 2)) stCarAt(x, z, t + 1.57, ['#e9b81c', '#e9b81c', '#2f6b4a', '#c8422e'][i], 1); } stBridge(-385, 201, -376, 213.5);
 }
 // ---------------- 動くもの：電車・こいのぼり・ぶらんこ・噴水 ----------------
-function stMove(scene) {
+function stMove(scene, cast) {
   const W = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(ST.wires, 3)), new T.ShaderMaterial({uniforms: ST.U, vertexShader: 'varying vec3 vW; void main(){ vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: '#define SHT 1.\n#define SHQ 1\n' + ST.GL + 'varying vec3 vW; void main(){ float a = exp(-length(vW - cameraPosition) * .012); gl_FragColor = vec4(stFog(vec3(.04), vW), a * .85);' + ST.OUT, transparent: true, depthWrite: false})); W.frustumCulled = false; scene.add(W);
   // 黄色い電車 4両
   const L = STD.rails[0], len = [0]; for (let i = 1; i < L.length; i++) len.push(len[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const at = s => { let i = 1; while (i < L.length - 1 && len[i] < s) i++; const t = (s - len[i - 1]) / (len[i] - len[i - 1]); return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * t, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * t]; }; const b = new StB(), f = stF(0, 0, 0); b.b(f, 0, 0, 19.4, 2.8, .9, 3.75, [22, 0, 22, 0], stC('#e9b91c'), 0, .3, stC('#9da1a0')); b.b(f, 0, 0, 18, 2.4, .25, .9, 0, stC('#33363a'), -1); for (const x of [-9.72, 9.72]) b.b(f, x, 0, .04, 2.2, 1.9, 3.1, 14, stC('#2a2d30'), 0); for (const x of [-5, 5]) b.b(f, x, 0, 3, 1.6, 3.75, 4.05, 0, stC('#8f9492'), 0);
@@ -790,6 +806,9 @@ function stMove(scene) {
     const m = new T.Mesh(g, ST.vmat('varying vec3 vW, vN, vC; attribute vec4 aA; attribute vec3 aC; uniform float uTime; void main(){ float t = aA.x, s = position.x * .7 + position.y; float w = uTime * 3.2 - t * 5. + s; vec3 d = vec3(normal.x * .97, normal.y - t * t * .55 + sin(w) * .10 * t * normal.x, normal.z + cos(w * .8) * .14 * t * normal.x); float a = .5 + .15 * sin(uTime * .4 + s); vec3 r = vec3(d.x * cos(a) - d.z * sin(a), d.y, d.x * sin(a) + d.z * cos(a)); vW = position + r; vC = aC; vN = normalize(vec3(-sin(a) * cos(aA.y), sin(aA.y), cos(a) * cos(aA.y))); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }', 'varying vec3 vW, vN, vC; void main(){ gl_FragColor = vec4(stFog(stLit(vC, normalize(vN), vW, 1.) + vC * .25, vW), 1.);', {side: T.DoubleSide})); m.frustumCulled = false; scene.add(m); }
   // ぶらんこ
   { const g = [], G = {}, seat = c => { if (G[c]) return G[c]; const s = new StS(); s.put(new T.BoxGeometry(.46, .04, .2), new T.Matrix4().makeTranslation(0, -2.05, 0), c); for (const q of [-.2, .2]) s.limb([q, 0, 0], [q, -2.05, 0], .012, '#a9adb0', 0, 5); return G[c] = s.geo(); }, mt = ST.mat(ST.SOLID); for (const w of ST.swings) { const m = new T.Mesh(seat(w.seat), mt), p = stL(w.f, w.lx, 0); m.position.set(p[0], w.y + 2.48, p[1]); m.rotation.order = 'YXZ'; m.rotation.y = -Math.atan2(w.f.s, w.f.c); scene.add(m); g.push(m); } ST.swingT = t => g.forEach((m, i) => { m.rotation.x = Math.sin(t * 2.1 + i * 1.7) * (i % 4 === 1 ? .28 : .05); }); }
+  // 箱ブランコ：かごは水平のまま、つり棒の先といっしょに弧をえがく
+  { const [bg, rg, n] = stHakoGeo(), mt = ST.mat(ST.SOLID), g = ST.hako.map(w => { const q = -Math.atan2(w.f.s, w.f.c), mk = (o, i, h) => { const m = new T.Mesh(o, mt), p = stL(w.f, i, 0); m.position.set(p[0], w.y + h, p[1]); m.rotation.order = 'YXZ'; m.rotation.y = q; scene.add(m); cast(m); return m; }; return [w, mk(bg, 0, 0), mk(rg, -HK.r, HK.h), mk(rg, HK.r, HK.h)]; }), t0 = ST.swingT;
+    ST.swingT = t => { t0(t); g.forEach(([w, b, r0, r1]) => { const a = Math.sin(t * 2.6) * .09, d = Math.sin(a) * n; b.position.set(w.x + w.f.c * d, w.y + n * (1 - Math.cos(a)), w.z + w.f.s * d); r0.rotation.z = r1.rotation.z = a; }); }; }
   // 噴水のしぶき
   { const F = ST.fount, n = 420, P = new Float32Array(n * 3), S = new Float32Array(n * 4), R = stR(6); for (let i = 0; i < n; i++) { const j = i % 14, a = j < 6 ? j * 1.047 : j * .785; S.set([a, R(), j < 6 ? 0 : 1, R()], i * 4); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('aS', new T.BufferAttribute(S, 4)); const m = new T.Points(g, new T.ShaderMaterial({uniforms: Object.assign({uF: {value: new T.Vector3(F.x, F.y, F.z)}, uP: {value: 1}}, ST.U), vertexShader: 'attribute vec4 aS; uniform float uTime, uP; uniform vec3 uF; varying float vK; void main(){ float t = fract(uTime * .75 + aS.y), h = aS.z; float r0 = mix(1.15, 4.3, h), v = mix(2.6, -2.6, h), y0 = mix(.9, .5, h), vy = mix(2.2, 4.1, h), tt = t * mix(.62, .86, h); vec3 p = uF + vec3(cos(aS.x) * (r0 + v * tt), y0 + vy * tt - 4.9 * tt * tt, sin(aS.x) * (r0 + v * tt)) + (aS.w - .5) * .08; vec4 q = viewMatrix * vec4(p, 1.); vK = 1. - t * .6; gl_Position = projectionMatrix * q; gl_PointSize = uP * 46. / max(1., -q.z); }', fragmentShader: 'varying float vK; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(1., 1., 1., (1. - d * 2.) * vK * .55); }', transparent: true, depthWrite: false})); m.frustumCulled = false; scene.add(m); }
 }
