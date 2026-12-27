@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>新所沢・放課後</title>
 <meta name="claude:search" content="1980年代の新所沢の町を、ランドセルの小学生2人で走り回る3Dの散策ゲーム。昔の団地、駅前、公園、学校をめぐり、5時のチャイムまでに8つの宝ものを集める。スマホ、キーボード、ゲームパッドで遊べる。">
-<!-- 更新：2026/12/27 18:33 -->
+<!-- 更新：2026/12/27 18:35 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -610,8 +610,8 @@ function stPlants(add, cast) {
 const stPole = (x, z, h, r, c) => { const y = stGr(x, z); ST.solid.cyl(x, y - .3, z, r, r * .75, h + .3, c, 8); stAddCol({x, z, r: r + .02, y0: y - 1, y1: y + h, k: 'tree'}); return y; };
 function stLampAt(x, z) { const y = stPole(x, z, 4.4, .07, '#4c5a50'); ST.solid.sph(x, y + 4.6, z, .24, '#f6f1df', 1, 1, 1, .5); ST.solid.cyl(x, y + 4.32, z, .13, .16, .1, '#4c5a50', 8); }
 function stBench(x, z, a) { const f = stF(x, z, a), y = stGr(x, z), B = ST.B; for (const i of [-.17, 0, .17]) B.b(f, 0, i, 1.6, .13, y + .40, y + .45, 16, stC('#8a5b38'), 0); for (const s of [-.6, .6]) B.b(f, s, 0, .12, .42, y - .1, y + .40, 13, stC('#c6c1b4'), 0); stBoxCol(f, 0, 0, 1.6, .5, y - 1, y + .45, 'low'); }
-// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、かごは4本のつり棒で水平のままゆれる。わくは青、床は黄色、椅子のパイプは赤（ひでさん）。寸法と座る板の色は推定
-const HK = {h: 1.92, L: .72, z: .47, t: 1.12, fl: .30, top: .74, bot: 1.25, w: .70, r: .60, col: '#4a74a4', cage: '#b23a30', wood: '#b8935f', floor: '#d9ae35', rod: '#6b6f73'};
+// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、椅子の四すみの赤い柱が床から上のわくまで1本につながり（ひでさんの絵）、上から約80cmの継ぎ目で曲がって、かごは水平のままゆれる（継ぎ目は当時の裁判記録の構造）。わくは青、床は黄色、椅子のパイプは赤（ひでさん）。寸法と座る板の色は推定
+const HK = {h: 1.92, L: .72, z: .47, t: 1.12, fl: .30, top: .72, bot: 1.25, w: .70, r: .72, pr: .022, col: '#4a74a4', cage: '#b23a30', wood: '#b8935f', floor: '#d9ae35'};
 function stHako(x, z, a) {
   const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, C = HK.col, R = .026;
   for (const s of [-1, 1]) { for (const k of [-1, 1]) { S.limb(P(s * HK.bot, .03, k * HK.w), P(s * HK.top, HK.h, k * HK.w), R, C, 0, 10); const q = stL(f, s * (HK.bot - .1), k * HK.w); stAddCol({x: q[0], z: q[1], r: .09, y0: y - 1, y1: y + HK.h}); S.sph(...P(s * HK.top, HK.h, k * HK.w), R * 1.15, C); S.sph(...P(s * HK.bot, .03, k * HK.w), R * 1.15, C); }
@@ -620,10 +620,10 @@ function stHako(x, z, a) {
 }
 function stHakoGeo() {   // [かご, つり棒2本]。かごの原点は地面の高さ、つり棒の原点は上の支点
   const s = new StS(), {L, z, t, fl} = HK, r = .018, C = HK.cage, W = HK.wood, bx = (x, y, k, w, h, d, c) => s.put(new T.BoxGeometry(w, h, d), new T.Matrix4().makeTranslation(x, y, k), c), se = fl + .38, i = .34, l = (a, b) => s.limb(a, b, r, C, 0, 8), j = p => s.sph(...p, r * 1.12, C);
-  for (const k of [-z, z]) { l([-L, fl, k], [L, fl, k]); for (const e of [-1, 1]) { l([e * L, fl, k], [e * L, t, k]); l([e * L, t, k], [e * (i + .07), t - .10, k]); l([e * (i + .07), t - .10, k], [e * i, t - .20, k]); l([e * i, t - .20, k], [e * i, fl, k]); for (const p of [[e * L, fl, k], [e * L, t, k], [e * (i + .07), t - .10, k], [e * i, t - .20, k]]) j(p); s.sph(e * HK.r, t - .04, k * 1.11, .035, HK.rod); s.limb([e * HK.r, t - .04, k], [e * HK.r, t - .04, k * 1.13], .016, HK.rod); } }
+  for (const k of [-z, z]) { l([-L, fl, k], [L, fl, k]); for (const e of [-1, 1]) { s.limb([e * L, fl, k], [e * L, t, k], HK.pr, C, 0, 10); l([e * L, t, k], [e * (i + .07), t - .10, k]); l([e * (i + .07), t - .10, k], [e * i, t - .20, k]); l([e * i, t - .20, k], [e * i, fl, k]); for (const p of [[e * L, fl, k], [e * L, t, k], [e * (i + .07), t - .10, k], [e * i, t - .20, k]]) j(p); } }
   for (const e of [-1, 1]) { for (const h of [fl, t, .90]) l([e * L, h, -z], [e * L, h, z]); for (const x of [i, L - .02]) l([e * x, se - .02, -z], [e * x, se - .02, z]); for (let q = 0; q < 3; q++) bx(e * (i + .06 + q * .125), se + .01, 0, .112, .026, z * 2 + .03, W); }
   bx(0, fl + .012, 0, L * 2, .012, z * 2, HK.floor); for (let q = -5; q <= 5; q++) bx(q * .125, fl + .021, 0, .03, .006, z * 2 - .06, stMul(stC(HK.floor), 1.15));
-  const g = new StS(), n = HK.h - t + .04; for (const k of [-1, 1]) { g.limb([0, 0, k * z * 1.11], [0, -n, k * z * 1.11], .014, HK.rod, 0, 7); g.limb([0, 0, k * z * 1.11], [0, 0, k * HK.w], .016, HK.rod); } return [s.geo(), g.geo(), n];
+  const g = new StS(), n = HK.h - t; for (const k of [-z, z]) { g.limb([0, 0, k], [0, -n, k], HK.pr, C, 0, 10); g.sph(0, -n, k, HK.pr * 1.25, C); g.limb([0, 0, k - .04], [0, 0, k + .04], .036, C, 0, 12); } return [s.geo(), g.geo(), n];
 }
 // o＝{col 柱の色, seat 座面の色, wrap 柵の幅（あれば、前後からコの字で囲む柵）}
 function stSwing(x, z, a, n, o = {}) { const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, L = n * 1.3, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, bl = o.col || '#b8392e'; for (const s of [-1, 1]) for (const k of [-1, 1]) { S.limb(P(s * (L / 2 + .3), -.1, k * 1), P(s * L / 2, 2.5, 0), .045, bl); const q = stL(f, s * (L / 2 + .3), k); stAddCol({x: q[0], z: q[1], r: .1, y0: y - 1, y1: y + 2}); } S.limb(P(-L / 2 - .05, 2.5, 0), P(L / 2 + .05, 2.5, 0), .045, bl); ST.swings = ST.swings || []; for (let i = 0; i < n; i++) { const lx = (i - (n - 1) / 2) * 1.3; ST.swings.push({f, lx, y, seat: o.seat || '#9a6b42'}); }
