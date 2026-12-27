@@ -9,30 +9,36 @@ const muLen = () => MU.v ? MV.LEN : MU.LEN, muTree = () => stL(stF(0, 0, -.64), 
 function muOff() { MU.v = null; kids.forEach(o => { o.visible = true; }); $('vsb').hidden = true; Object.assign(MU, {s: 0, m: 0, ok: -1, wait: 0, only: 0, nr: 0}); ST.U.uMu.value.set(0, 0, 0, 0); ST.muSw = 0; $('mu').hidden = $('mug').hidden = true; $('muv').style.opacity = 0; $('mub').className = ''; document.body.classList.remove('muon'); $('bd').textContent = 'ダッシュ'; if (MU.foot) MU.foot.forEach(f => { f.m.visible = false; }); muHum(0, 0); }
 // ---- 音：左右のある足音、低いうなり、葉の音 ----
 function muSnd(f, l, v, pan, ty) { if (!AU.c || !AU.on) return; const c = AU.c, t = c.currentTime, g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (p.pan) p.pan.value = Math.max(-.9, Math.min(.9, pan || 0)); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + l); let s; if (ty) { s = c.createOscillator(); s.type = ty; s.frequency.setValueAtTime(f, t); s.frequency.linearRampToValueAtTime(f * .8, t + l); s.connect(g); s.start(t); } else { s = c.createBufferSource(); s.buffer = AU.nz; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = .8; s.connect(b); b.connect(g); s.start(t, Math.random() * .4); } s.stop(t + l + .05); g.connect(p); p.connect(AU.g); }
+// 声：data/voice.json（名前→mp3）。声がなければ、これまでどおり文字と音だけ
+const VOX = {b: {}, go: 0};
+function voxLoad() { if (VOX.go || !AU.c) return; VOX.go = 1; for (const n in STVOX) { const s = atob(STVOX[n]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); try { const r = AU.c.decodeAudioData(u.buffer, b => { VOX.b[n] = b; }, () => {}); if (r && r.catch) r.catch(() => {}); } catch (e) {} } }
+function muVox(n, pan, v, rate, wait) {   // 鳴らせたら 1
+  voxLoad(); const c = AU.c, b = VOX.b[n]; if (!c || !AU.on || !b) return 0; const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = (v || 1) * 1.6; if (p.pan) p.pan.value = Math.max(-.9, Math.min(.9, pan || 0)); s.connect(g); g.connect(p); p.connect(AU.g); s.start(c.currentTime + (wait || 0)); return 1;
+}
 function muHum(a, w) {   // a＝うなり、w＝葉の音
   if (!AU.c) return; if (!MU.h) { if (!a && !w) return; const c = AU.c, g = c.createGain(), h = c.createGain(), n = c.createBufferSource(), b = c.createBiquadFilter(); g.gain.value = h.gain.value = 0; for (const f of [41, 43.6, 61.7]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(); } n.buffer = AU.nz; n.loop = true; b.type = 'bandpass'; b.frequency.value = 2100; b.Q.value = .5; n.connect(b); b.connect(h); n.start(); g.connect(AU.g); h.connect(AU.g); MU.h = [g, h, b]; }
   const t = AU.c.currentTime, k = AU.on ? 1 : 0; MU.h[0].gain.setTargetAtTime(a * k, t, .25); MU.h[1].gain.setTargetAtTime(w * k * (.7 + .3 * Math.sin(G.t * 1.7) * Math.sin(G.t * .61)), t, .18);
 }
 const muPan = (x, z) => { const a = Math.atan2(x - P[G.me].x, z - P[G.me].z) - G.yaw; return -Math.sin(a) * .85; };
 // ---- あいさつ・始まり・終わり ----
-function muHello() { if (!G.on || G.end || G.mg || MU.s !== 1) return; MU.s = 0; MU.ok = G.t + 75; MU.nr = 0; muSnd(98, 1.6, .20, 0, 'sine'); say(`「${MU.HI}」`, '葉っぱの音が、すうっと静かになった。', 4); }
+function muHello() { if (!G.on || G.end || G.mg || MU.s !== 1) return; MU.s = 0; MU.ok = G.t + 75; MU.nr = 0; muSnd(98, 1.6, .20, 0, 'sine'); muVox(G.me ? 'hide_hi' : 'taka_hi'); say(`「${MU.HI}」`, '葉っぱの音が、すうっと静かになった。', 4); }
 function muPlace(p) { const [x, z] = muHome(), g = muGoal(); Object.assign(p, {x, z, y: stGr(x, z), vx: 0, vz: 0, vy: 0, air: 0, sk: 0, cl: 0, a: Math.atan2(g[0] - x, g[1] - z)}); G.yaw = p.a; G.cx = 0; G.pitch = .1; G.trail = []; }
 function muSpawn() { const t = MU.only ? stL(stF(0, 0, -.64), -277.5, -200) : MU.T || (MU.T = muTree()); if (MU.v) { const h = muHome(), g = muGoal(), c = tagFree(h[0] + (g[0] - h[0]) * MV.AT, h[1] + (g[1] - h[1]) * MV.AT); t[0] = tagX(c); t[1] = tagZ(c); }   // 対戦のムーは、帰り道のとちゅうから
   Object.assign(MU, {x: t[0], z: t[1], a: 0, md: 'wait', mt: 1.2, tx: t[0], tz: t[1], st: 0, fl: 0, sp: 0, br: 1, gasp: 0, hold: 0, nz: 0}); }
 function muGame(only) {   // only＝タイトルからこの遊びだけ
   const p0 = P[G.me]; if (only) { start(G.me); $('memo').hidden = $('bh').hidden = true; clearTimeout(start.t); $('look').className = ''; muPlace(P[G.me]); const q = P[1 - G.me], [x, z] = stL(stF(0, 0, -.64), -279.6, -185.5); Object.assign(q, {x, z, y: stGr(x, z), a: 0}); }
-  MU.only = only ? 1 : 0; muSpawn(); Object.assign(MU, {s: 2, t: 0, c: 0, wait: 1, qt: 0, hb: 0, tip: 0}); if (!only) { const l = muDist(p0); if (l > 10) { MU.x = p0.x + (MU.T[0] - p0.x) / l * 10; MU.z = p0.z + (MU.T[1] - p0.z) / l * 10; } } G.bw = -1; $('mug').hidden = false; document.body.classList.add('muon'); $('bd').hidden = false; $('bd').textContent = '息を止める'; muSnd(300, .5, .5, 0); for (const f of [55, 58.3]) muSnd(f, 2.6, .5, 0, 'sine'); say('「おい、ムーが追いかけてくるぞ！！」', 'ムーは音を聞いている。そこの公園まで帰れ！', 4);
+  MU.only = only ? 1 : 0; muSpawn(); Object.assign(MU, {s: 2, t: 0, c: 0, wait: 1, qt: 0, hb: 0, tip: 0}); if (!only) { const l = muDist(p0); if (l > 10) { MU.x = p0.x + (MU.T[0] - p0.x) / l * 10; MU.z = p0.z + (MU.T[1] - p0.z) / l * 10; } } G.bw = -1; $('mug').hidden = false; document.body.classList.add('muon'); $('bd').hidden = false; $('bd').textContent = '息を止める'; muSnd(300, .5, .5, 0); for (const f of [55, 58.3]) muSnd(f, 2.6, .5, 0, 'sine'); say('「おい、ムーが追いかけてくるぞ！！」', 'ムーは音を聞いている。そこの公園まで帰れ！', 4); muVox('kuruzo');
 }
 const muBest = v => { let w = {}; try { w = JSON.parse(localStorage.getItem('shin_wins')) || {}; } catch (e) {} if (v && (!w.muu || v < w.muu)) { w.muu = v; try { localStorage.setItem('shin_wins', JSON.stringify(w)); } catch (e) {} } return w.muu; };
 function muFinish(win) {
   if (MU.v) { muVsEnd(win); return; }
-  const t = Math.round(MU.t * 10) / 10, b = muBest(win ? t : 0); MU.s = 4; MU.et = 0; muHum(0, 0); $('mug').hidden = true; $('mu').hidden = true; if (win) { AU.get(); G.cheer = 2; } else AU.chime(); $('arr').style.opacity = 0; $('cap').className = '';
+  const t = Math.round(MU.t * 10) / 10, b = muBest(win ? t : 0); MU.s = 4; MU.et = 0; muHum(0, 0); $('mug').hidden = true; $('mu').hidden = true; if (win) { AU.get(); G.cheer = 2; muVox('uso', 0, 1, 1, 1.6); } else AU.chime(); $('arr').style.opacity = 0; $('cap').className = '';
   $('rh').textContent = win ? '逃げきった！' : '5時のチャイム'; $('rn').textContent = win ? `${t.toFixed(1)}秒` : '時間ぎれ'; $('rt').textContent = (win ? '「……うそだよ」と、たかひろが笑った。' : 'まだ、木のほうから足音がする。') + `\nつかまった回数：${MU.c}` + (b ? `\nいちばん早い記録：${b.toFixed(1)}秒` : ''); $('again').hidden = false; $('mgBack').hidden = false; $('mgBack').textContent = MU.only ? 'タイトルへ' : 'さんぽにもどる'; setTimeout(() => { if (MU.s === 4) $('res').hidden = false; }, 1500);
 }
 function muAgain() { if (MU.v) { if (NET.c) netGo(); else muVs(1); return; } $('res').hidden = $('mgBack').hidden = true; if (MU.only) muGame(1); else { muPlace(P[G.me]); muGame(0); } }
 function muExit() { if (MU.v) { netClose(); location.reload(); return; } const o = MU.only; $('res').hidden = $('mgBack').hidden = true; muOff(); MU.ok = G.t + 60; $('arr').style.opacity = 0; $('bj').textContent = 'ジャンプ'; $('bh').hidden = false; if (o) { G.on = false; $('hud').hidden = true; $('title').hidden = false; document.body.classList.remove('play'); $('memo').hidden = false; P.forEach((p, i) => { Object.assign(p, {x: -478 + (i ? .29 : -.29), z: 158 + (i ? .32 : -.32), a: 2.3}); p.y = stGr(p.x, p.z); }); G.cx = 0; } }
-function muCatch() { MU.s = 3; MU.ct = 0; MU.c++; muHum(0, 0); if (MU.v) netSend({t: 'me', i: MU.v.i, k: 'c', n: MU.c}); $('mub').className = 'on'; $('mub').textContent = ''; $('cap').className = ''; muSnd(500, .25, .5, 0); setTimeout(() => { if (MU.s === 3) { $('mub').textContent = 'ムーだよ…'; muVoice(); } }, 700); }
-function muVoice() { muSnd(104, 1.5, .5, .7, 'sine'); muSnd(212, 1.4, .10, .7, 'triangle'); muSnd(1300, 1.1, .10, .7); }
+function muCatch() { MU.s = 3; MU.ct = 0; MU.c++; muHum(0, 0); if (MU.v) netSend({t: 'me', i: MU.v.i, k: 'c', n: MU.c}); $('mub').className = 'on'; $('mub').textContent = ''; $('cap').className = ''; muSnd(500, .25, .5, 0); if (G.me) muVox('uwa', 0, .8); setTimeout(() => { if (MU.s === 3) { $('mub').textContent = 'ムーだよ…'; muVoice(); } }, 700); }
+function muVoice() { if (muVox('muu', .7, 1.25)) { muVox('muu', -.6, .35, .8, .16); return; } muSnd(104, 1.5, .5, .7, 'sine'); muSnd(212, 1.4, .10, .7, 'triangle'); muSnd(1300, 1.1, .10, .7); }
 // ---- 兄は先に逃げて、公園で待っている ----
 function muMate(q, p, k, dt) {
   if (MU.v) return 1;
@@ -42,7 +48,7 @@ function muMate(q, p, k, dt) {
 // ---- 自分の動き：強く倒す＝走る（大きな音）、少し倒す＝しのび足、息を止める＝その場で止まる ----
 function muMove(p, mx, mz, hold, jump, dt) {
   if (MU.v && MU.v.muu) { muPlay(p, mx, mz, jump, dt); return; }
-  const L = Math.hypot(mx, mz), k = MU.K || (MU.K = Object.create(KID[G.me])); Object.setPrototypeOf(k, KID[G.me]); if (hold && MU.gasp <= 0 && MU.br > 0) { MU.hold = 1; MU.br -= dt / MU.BR; if (MU.br <= 0) { MU.br = 0; MU.gasp = 1.6; MU.hold = 0; MU.loud = .5; AU.hiss(1100, .5, .4, .7); say('ぷはっ！', '息が切れて、大きな音が出た。', 1.6); } } else { MU.hold = 0; MU.gasp = Math.max(0, MU.gasp - dt); if (!hold) MU.br = Math.min(1, MU.br + dt / 4.5); }
+  const L = Math.hypot(mx, mz), k = MU.K || (MU.K = Object.create(KID[G.me])); Object.setPrototypeOf(k, KID[G.me]); if (hold && MU.gasp <= 0 && MU.br > 0) { MU.hold = 1; MU.br -= dt / MU.BR; if (MU.br <= 0) { MU.br = 0; MU.gasp = 1.6; MU.hold = 0; MU.loud = .5; muVox('puha', 0, .9, G.me ? 1 : .86) || AU.hiss(1100, .5, .4, .7); say('ぷはっ！', '息が切れて、大きな音が出た。', 1.6); } } else { MU.hold = 0; MU.gasp = Math.max(0, MU.gasp - dt); if (!hold) MU.br = Math.min(1, MU.br + dt / 4.5); }
   const run = L > .72; k.run = k.dash = run ? MU.RUN : (MU.v ? MV.WALK : MU.WALK) / Math.max(.3, L); if (MU.hold || L < .12) mx = mz = 0; const a0 = p.air; walk(k, p, mx, mz, 0, jump && !MU.hold, dt); MU.loud = Math.max(0, (MU.loud || 0) - dt); MU.nz = MU.loud > 0 ? 26 : a0 && !p.air ? 18 : p.sp > 3.4 ? 34 : p.sp > .5 ? 4.2 : MU.hold ? 0 : MU.NEAR[TAG.lv];   // 音のとどくきょり
 }
 // ---- ムー：聞こえた所へ走ってくる → そのあたりをうろうろ → 少し先へ行って耳をすます ----
@@ -63,7 +69,7 @@ function muStep(x, y, z, a, pan, v) {   // ムーの足音と足あと。はだ�
 function muTick(dt, p) {
   const U = ST.U.uMu.value, solo = G.mode === 'walk'; let mt = 0, hum = 0, wind = 0, shake = 0; if (MU.foot) for (const f of MU.foot) if (f.m.visible) { f.t -= dt; f.m.material.opacity = Math.min(.55, f.t * .12); if (f.t <= 0) f.m.visible = false; } if (!solo) return; if (MU.v && muVsTick(dt, p)) return; const d = muDist(p), t = MU.T;
   if (MU.s < 2) {
-    if (G.t < MU.ok) { MU.s = 0; MU.nr = 0; } else if (d < MU.R) { if (!MU.s) { MU.s = 1; say(MU.wait ? '葉っぱの音がする……' : '「ムーに、あいさつしろよ」', MU.wait ? 'この木の前を通るときは、ムーにあいさつをする。' : 'たかひろが、小さい声で言った。', 4); } if (d < 6.5) MU.nr = 1; } else if (MU.s === 1 && d > MU.R + 1.5) { if (MU.nr) muGame(0); else MU.s = 0; }
+    if (G.t < MU.ok) { MU.s = 0; MU.nr = 0; } else if (d < MU.R) { if (!MU.s) { MU.s = 1; say(MU.wait ? '葉っぱの音がする……' : '「ムーに、あいさつしろよ」', MU.wait ? 'この木の前を通るときは、ムーにあいさつをする。' : 'たかひろが、小さい声で言った。', 4); if (!MU.wait) muVox('aisatsu'); } if (d < 6.5) MU.nr = 1; } else if (MU.s === 1 && d > MU.R + 1.5) { if (MU.nr) muGame(0); else MU.s = 0; }
     if (MU.s === 1) { const n = Math.max(0, 1 - d / 11); mt = .18 + .34 * n; wind = .05 + .16 * n; U.y = t[0]; U.z = t[1]; shake = .5 * n; hum = .05 * n; }
   } else if (MU.s === 2) {
     MU.t += dt; const l = MU.v && !MU.v.ai ? muNet(p, dt) : muMind(p, dt), pan = muPan(MU.x, MU.z), c = Math.max(0, Math.min(1, 1 - (l - 1) / 15)), da = Math.atan2(MU.x - p.x, MU.z - p.z) - G.yaw, on = MU.md !== 'wait'; mt = 1; hum = .10 + .24 * c; wind = .02 + .10 * c; shake = on ? 1 : 0; U.y = MU.x; U.z = MU.z;
@@ -149,4 +155,3 @@ function muRunAi(q, m, dt) {   // コンピューターが帰る人：ムーが�
 function muVsKids() {   // 見える・見えない：帰る人にムーは見えない。ムーには、音がした時だけ見える
   const v = MU.v, me = G.me, hide = i => { ST.U.uCars.value[i].set(0, -999, 0, 0); }; if (MU.s === 4) return; kids[me].visible = !v.muu; if (v.muu) hide(me); const s = MU.s === 5 ? !!v.muu : v.muu && v.hear > 0; kids[1 - me].visible = s; if (!s) hide(1 - me);
 }
-const muVox = () => {};

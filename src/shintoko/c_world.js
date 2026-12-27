@@ -155,7 +155,7 @@ function stPlants(add, cast) {
 const stPole = (x, z, h, r, c) => { const y = stGr(x, z); ST.solid.cyl(x, y - .3, z, r, r * .75, h + .3, c, 8); stAddCol({x, z, r: r + .02, y0: y - 1, y1: y + h, k: 'tree'}); return y; };
 function stLampAt(x, z) { const y = stPole(x, z, 4.4, .07, '#4c5a50'); ST.solid.sph(x, y + 4.6, z, .24, '#f6f1df', 1, 1, 1, .5); ST.solid.cyl(x, y + 4.32, z, .13, .16, .1, '#4c5a50', 8); }
 function stBench(x, z, a) { const f = stF(x, z, a), y = stGr(x, z), B = ST.B; for (const i of [-.17, 0, .17]) B.b(f, 0, i, 1.6, .13, y + .40, y + .45, 16, stC('#8a5b38'), 0); for (const s of [-.6, .6]) B.b(f, s, 0, .12, .42, y - .1, y + .40, 13, stC('#c6c1b4'), 0); stBoxCol(f, 0, 0, 1.6, .5, y - 1, y + .45, 'low'); }
-// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、椅子の四すみの赤い柱が床から上のわくまで1本につながり（ひでさんの絵）、上から約80cmの継ぎ目で曲がって、かごは水平のままゆれる（継ぎ目は当時の裁判記録の構造）。地面の底わくはなし。わくは青、床は黄色、椅子のパイプは赤（ひでさん）。寸法と座る板の色は推定
+// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、椅子の四すみの赤い柱が床から上のわくまで1本につながり（ひでさんの絵）、床は水平のままゆれる。地面の底わくはなし。わくは青、床は黄色、椅子のパイプは赤（ひでさん）。寸法と座る板の色は推定
 const HK = {h: 1.92, L: .72, z: .47, t: 1.12, fl: .30, top: .72, bot: 1.25, w: .70, r: .72, pr: .022, col: '#4a74a4', cage: '#b23a30', wood: '#b8935f', floor: '#d9ae35'};
 function stHako(x, z, a) {
   const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, C = HK.col, R = .026;
