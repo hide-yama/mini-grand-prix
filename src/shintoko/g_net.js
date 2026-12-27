@@ -22,7 +22,7 @@ function netGot(o) {
   if (o.t === 'hi' && N.host && !G.on) { AU.tone(660, 0, .3, .12); AU.tone(990, .12, .4, .12); $('vsGo').hidden = false; $('vsMsg').textContent = '相手が来ました！'; netSend({t: 'kid', k: 1 - N.kid}); }
   else if (o.t === 'kid' && !N.host) { N.kid = o.k; $('vsMsg').textContent = `あなたは「${KID[o.k].n}」。相手がスタートを押すのを待っています。`; }
   else if (o.t === 'full') netErr('この部屋は、もう2人そろっています。');
-  else if (o.t === 'go' && !N.host) { N.kid = o.k; if (o.g === 'gat') { NET.ai = 0; G.me = o.k; mgStart(1); } else if (o.g === 'mato' || o.g === 'bat') { NET.ai = 0; G.me = o.k; blStart(1, 0, o.g); } else if (o.g === 'muu') { NET.ai = 0; G.me = o.k; muVs(); } else netStart(o.st); }
+  else if (o.t === 'go' && !N.host) { N.kid = o.k; if (o.g === 'gat') { NET.ai = 0; G.me = o.k; mgStart(1); } else if (BL.N[o.g]) { NET.ai = 0; G.me = o.k; blStart(1, 0, o.g, o.s); } else if (o.g === 'muu') { NET.ai = 0; G.me = o.k; muVs(); } else netStart(o.st); }
   else if (o.t === 'bl') blGot(o);
   else if (o.t === 'mp' || o.t === 'me') muVsGot(o);
   else if (o.t === 'mg' && G.mg) { MG.at = G.t; if (o.i === MG.i && MG.ord[MG.i] !== G.me) { o.at = G.t; MG.rp = o; } }
@@ -33,7 +33,7 @@ function netGot(o) {
   else if (o.t === 'tag' && N.host) netTag(1 - G.me);
   else if (o.t === 'bye') netLost();
 }
-function netGo() { NET.ai = 0; if (NET.game === 'gat') { netSend({t: 'go', k: 1 - NET.kid, g: 'gat'}); G.me = NET.kid; mgStart(1); return; } if (NET.game === 'mato' || NET.game === 'bat') { netSend({t: 'go', k: 1 - NET.kid, g: NET.game}); G.me = NET.kid; blStart(1, 0, NET.game); return; } if (NET.game === 'muu') { netSend({t: 'go', k: 1 - NET.kid, g: 'muu'}); G.me = NET.kid; muVs(); return; } NET.st = tagNew(Math.random() < .5 ? 0 : 1); netSend({t: 'go', k: 1 - NET.kid, st: NET.st}); netStart(NET.st); }
+function netGo() { NET.ai = 0; if (NET.game === 'gat') { netSend({t: 'go', k: 1 - NET.kid, g: 'gat'}); G.me = NET.kid; mgStart(1); return; } if (BL.N[NET.game]) { const s = Math.floor(Math.random() * 1000); netSend({t: 'go', k: 1 - NET.kid, g: NET.game, s}); G.me = NET.kid; blStart(1, 0, NET.game, s); return; } if (NET.game === 'muu') { netSend({t: 'go', k: 1 - NET.kid, g: 'muu'}); G.me = NET.kid; muVs(); return; } NET.st = tagNew(Math.random() < .5 ? 0 : 1); netSend({t: 'go', k: 1 - NET.kid, st: NET.st}); netStart(NET.st); }
 function netStart(st) { NET.ai = 0; tagStart(st); }
 // ---- 判定（部屋を作った側だけ） ----
 function netTake(sn, k) { const s = NET.st; if (!NET.host || !s || s.oni === k || G.end) return; const i = s.it.findIndex(e => e[3] === sn); if (i < 0) return; const e = s.it.splice(i, 1)[0]; s.sc[k]++; s.it.push(tagSpawn(s)); netEv({k: 'take', i: e[0], w: k}); }
