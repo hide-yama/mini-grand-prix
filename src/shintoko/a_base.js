@@ -48,6 +48,8 @@ ST.mat = (fs, o) => ST.vmat(ST.VS, 'varying vec3 vW, vN; varying vec4 vA;\n' + f
 const stC = h => { const c = new T.Color(h).convertSRGBToLinear(); return [c.r, c.g, c.b]; }, stMul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 
 // ---------------- 地面の高さ（25mおきの標高を、なめらかにつなぐ） ----------------
+// 棟の玄関がわ：自転車を縦に置ける空き（自転車の長さ1.7mの約1.5倍＝2.55m、12/27 ひでさん）→通路1.5m→溝。p＝通路のまん中、e＝溝の外のふちまで（壁から）
+const GK = {f: 2.55, p: 3.3, e: 4.82};
 function stGr(x, z) { const s = stStepAt(x, z); return stGr0(x, z) + (s && s[0] > 0 ? s[1] : 0) + (ST.beds ? stBedAt(x, z) : 0); }   // 段差（縁石）の上もふくめた高さ
 function stGr0(x, z) {
   const G = STD.dem, u = Math.max(1, Math.min(G[0].length - 3.001, (x + 1300) / 25)), v = Math.max(1, Math.min(G.length - 3.001, (z + 500) / 25)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
