@@ -4,7 +4,7 @@
 // 座標は実寸（1＝1m）。x=東、z=南。
 const ST = {sun: new T.Vector3(.50, .66, .56).normalize(), U: null};
 ST.GL = `
-uniform vec3 uSun; uniform float uTime; uniform sampler2D uNz; uniform sampler2D uSh; uniform mat4 uShM; uniform vec4 uCars[4];
+uniform vec3 uSun; uniform float uTime; uniform sampler2D uNz; uniform sampler2D uSh; uniform mat4 uShM; uniform vec4 uCars[4]; uniform vec4 uMu;
 const vec3 SUNC = vec3(3.25, 2.82, 2.22);
 float stUn(vec4 c){ return dot(c, vec4(1., 1./255., 1./65025., 1./16581375.)); }
 float stH(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -29,13 +29,13 @@ vec3 stSky(vec3 d){
   float az = atan(d.z, d.x), rg = .020 + .020 * texture2D(uNz, vec2(az * .42, .2)).r + .006 * texture2D(uNz, vec2(az * 2.1, .7)).g; c = mix(vec3(.40,.55,.66), c, smoothstep(rg, rg + .004, d.y));   // 狭山丘陵
   return c;
 }
-vec3 stFog(vec3 c, vec3 w){ vec3 d = w - cameraPosition; float L = length(d); vec3 v = d / max(L, .01); vec3 hz = vec3(.60,.78,.94) + vec3(1.,.82,.5) * pow(max(dot(v, uSun), 0.), 5.) * .30; return mix(c, hz, clamp(1. - exp(-pow(L * .00085, 1.45)), 0., .90)); }
+vec3 stFog(vec3 c, vec3 w){ vec3 d = w - cameraPosition; float L = length(d); vec3 v = d / max(L, .01); vec3 hz = vec3(.60,.78,.94) + vec3(1.,.82,.5) * pow(max(dot(v, uSun), 0.), 5.) * .30; c = mix(c, hz, clamp(1. - exp(-pow(L * .00085, 1.45)), 0., .90)); return uMu.x > 0. ? mix(c, vec3(.50,.58,.60), uMu.x * uMu.x * (1. - exp(-max(L - 5., 0.) * .040))) : c; }   // uMu.x＝ムーのこわさ：もやがせまる
 // 向こう側の公園の木かげ：葉のすき間の空の光も減らして、うす暗くする（1＝ふつう）
-float stDim(vec3 w){ vec2 q = vec2(w.x * .80210 - w.z * .59720, w.x * .59720 + w.z * .80210) - vec2(-277.9, -191.8), d = abs(q) - vec2(5.7, 18.2); return 1. - .50 * smoothstep(1.6, -2.4, max(d.x, d.y)) * smoothstep(9., 5., w.y - 9.8); }
+float stDim(vec3 w){ vec2 q = vec2(w.x * .80210 - w.z * .59720, w.x * .59720 + w.z * .80210) - vec2(-277.9, -191.8), d = abs(q) - vec2(5.7, 18.2); return 1. - .50 * smoothstep(1.6, -2.4, max(d.x, d.y)) * smoothstep(9., 5., w.y - 9.8) - .22 * smoothstep(5., 1.5, length(q - vec2(3.2, 5.2))) * smoothstep(9., 5., w.y - 9.8); }
 vec3 stLit(vec3 alb, vec3 N, vec3 w, float ao){ float sh = stShadow(w + N * .55, .00045), dm = stDim(w); return alb * (SUNC * max(dot(N, uSun), 0.) * sh * (.4 + .6 * dm) + stAmb(N) * ao * dm); }
 `;
 ST.OUT = `
-gl_FragColor.rgb *= .74;
+gl_FragColor.rgb *= .74; if (uMu.x > 0.) { float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, l * vec3(.74, 1.02, 1.10), .86 * uMu.x) * (1. - .66 * uMu.x); }
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`;

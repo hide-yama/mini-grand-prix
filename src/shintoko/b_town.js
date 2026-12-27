@@ -107,6 +107,7 @@ function stGardens(B, f, w, d, U, uw, R, hc) {
   // となりとの境（両はしの家の外がわも）
   for (let u = 0; u <= U; u++) { const lx = !u ? E[0][0] + .1 : u === U ? E[U - 1][1] - .1 : -w / 2 + u * uw, g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); let e = S + g + .22; if (shut) while (e < S + 20 && stSeg(STD.roads[ST_SANBON][2], ...stL(f, lx, e))[0] > BED.hedge - .07) e += .1; if (g > 2.2) hedge(lx, S + .75, lx, e, 1.12 + R() * .22, hc()); }
   for (let u = 0; u < U; u++) { const g = G[u], [l0, l1] = E[u], lx = (l0 + l1) / 2, sx = Math.max(l0 + .9, Math.min(l1 - .9, -w / 2 + (u + .62) * uw)); if (g < 2.2) continue;
+    { const o = Math.abs(f.x + 272.2) < 2 && Math.abs(f.z - 50.6) < 2 && u === 1, c = stL(f, lx, S + g / 2); if (o) ST.yardOpen = c; else ST.yards.push([f, lx, S + g / 2 - .2, l1 - l0, g - .1]); }   // よその庭には入れない（12/27 ひでさん。1軒だけ開いている）
     // 通路がわ：生けがき（ときどき白いさく）と出入り口
     const gw = 1.5, gx = Math.max(l0 + 1.05, Math.min(l1 - 1.05, sx + (R() - .5) * 2.6)), c = hc(), h = .95 + R() * .25, z = S + g; mute = shut; if (R() < .84) { hedge(l0 + .2, z, gx - gw / 2, z, h, c); hedge(gx + gw / 2, z, l1 - .2, z, h, c); } else { fence(l0 + .25, gx - gw / 2, z); fence(gx + gw / 2, l1 - .25, z); }
     mute = 0; if (!shut) ST.gates.push([...stL(f, gx, z - 1.3), ...stL(f, gx, z + 1.2)]);

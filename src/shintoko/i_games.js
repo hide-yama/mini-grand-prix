@@ -4,10 +4,10 @@
 // 自分の番の動きは自分の端末で計算し、相手の端末へ送る。
 const MG = {LEN: 30, READY: 3.4, HIT: 1.02, W2: 6.05, DAMP: .10, UP: .55, DN: -.33, LAG: [.35, .24, .10], hold: 0, ch: [0, 0]};
 const mgOwn = () => MG.ord[MG.i] === G.me || !MG.net || !NET.c, mgAuto = () => MG.ord[MG.i] !== G.me;
-const mgNear = p => G.mode === 'walk' && !G.mg && !p.air && !p.cl && !p.sk && Math.hypot(ST.hako[0].x - p.x, ST.hako[0].z - p.z) < 2.7;
+const mgNear = p => MU.s < 2 && G.mode === 'walk' && !G.mg && !p.air && !p.cl && !p.sk && Math.hypot(ST.hako[0].x - p.x, ST.hako[0].z - p.z) < 2.7;
 // ---- はじめ・交代・おわり ----
 function mgStart(net, back) {   // net＝2人対戦、back＝さんぽの途中から
-  if (!G.on || !back) start(G.me); if (back) MG.sv = P.map(p => [p.x, p.y, p.z, p.a]); G.mg = 1; G.end = 0; NET.on = false; Object.assign(MG, {net: !!net, back: !!back, i: 0, n: [0, 0], ord: net ? [1, 0] : [1 - G.me, G.me], at: G.t, snd: 0, rp: null, ch: [0, 0]});
+  if (!G.on || !back) start(G.me); if (back) MG.sv = P.map(p => [p.x, p.y, p.z, p.a]); G.mg = 1; muOff(); G.end = 0; NET.on = false; Object.assign(MG, {net: !!net, back: !!back, i: 0, n: [0, 0], ord: net ? [1, 0] : [1 - G.me, G.me], at: G.t, snd: 0, rp: null, ch: [0, 0]});
   G.free = 1; $('vs').hidden = $('res').hidden = $('title').hidden = true; for (const id of ['memo', 'mm', 'stm', 'bh', 'bd']) $(id).hidden = true; $('vsb').hidden = false; $('mg').hidden = false; $('arr').style.opacity = 0; document.body.classList.add('mgon'); $('bj').textContent = 'のばす'; G.bw = -1; clearTimeout(start.t); $('look').className = ''; mgTurn();
 }
 function mgTurn() {
@@ -66,9 +66,16 @@ function mgPose(o, kd) {
   o.scale.setScalar(S); o.rotation.set(0, Math.atan2(w.f.c, w.f.s), 0); u.hip.position.y = u.y0; u.hip.rotation.set(T0, 0, 0); u.tor.rotation.set(0, 0, 0); const p = stL(w.f, px, 0); o.position.set(p[0], w.y + py - u.y0 * S, p[1]); u.head.rotation.set(Math.max(-.5, Math.min(.75, -T0 * .55)), 0, 0); u.bag.position.y = 0; u.bag.rotation.x = 0; u.fuk.rotation.set(-T0, 0, 0);
   for (const [l, s] of [[u.lL, 1], [u.lR, -1]]) { l[0].rotation.set(t1 - T0, 0, s * .05); l[1].rotation.set(t2 - t1, 0, 0); l[2].rotation.set(ft - t2, 0, 0); } for (const m of [u.aL, u.aR]) { m[0].rotation.set(r1 - T0, 0, 0); m[1].rotation.set(r2 - r1, 0, 0); }
 }
-function mgKids() { const k = MG.ord[Math.min(1, MG.i)], w = ST.hako[0]; kids[1 - k].scale.setScalar(1); mgPose(kids[k], k); ST.U.uCars.value[k].set(w.x + w.f.c * (HK.h - HK.fl) * Math.sin(MG.th), w.y, w.z + w.f.s * (HK.h - HK.fl) * Math.sin(MG.th), 0); }
+// もう1人は、こぐ人と向かいあって箱の中の椅子に座る（12/27 ひでさん「もう1人が乗っている状態に」）
+function mgSit(o, ch) {
+  const u = o.userData, k = u.k, n = HK.h - HK.fl, th = MG.th, w = ST.hako[0], rise = n * (1 - Math.cos(th)), ln = Math.max(-.3, Math.min(.3, MG.w * .11)), bk = -.10 - ln * .8, Lt = k.leg * .48, Ls = k.leg * .52 - .05, hy = HK.fl + .41 + k.tor * .16, hx = .56 + n * Math.sin(th), dp = Math.min(1.45, Math.acos(Math.max(-1, Math.min(1, (hy - .02 - HK.fl - .06 - Ls) / Lt))));
+  o.scale.setScalar(1); o.rotation.set(0, Math.atan2(-w.f.c, -w.f.s), 0); const p = stL(w.f, hx, 0); o.position.set(p[0], w.y + rise + hy - u.y0, p[1]); u.hip.position.y = u.y0; u.hip.rotation.set(0, 0, 0); u.tor.rotation.set(bk, 0, 0); u.head.rotation.set(-bk * .6 - (ch ? .25 : .05), 0, 0); u.bag.position.y = 0; u.bag.rotation.x = 0; u.fuk.rotation.set(-bk, 0, 0);
+  for (const [l, s] of [[u.lL, 1], [u.lR, -1]]) { l[0].rotation.set(-dp, 0, s * .10); l[1].rotation.set(dp - Math.max(-.3, ln), 0, 0); l[2].rotation.set(Math.max(-.3, ln), 0, -s * .10); } for (const [m, s] of [[u.aL, 1], [u.aR, -1]]) { m[0].rotation.set(ch ? -2.7 + .15 * Math.sin(G.t * 12 + s) : -.62 - bk, 0, s * (ch ? .3 : .42)); m[1].rotation.set(ch ? -.3 : -.75, 0, 0); }   // 両手は椅子のパイプ。ガッタンの時は両手をあげる
+}
+function mgKids() { const k = MG.ord[Math.min(1, MG.i)], w = ST.hako[0]; mgSit(kids[1 - k], MG.ch[1 - k]); mgPose(kids[k], k); ST.U.uCars.value[k].set(w.x + w.f.c * (HK.h - HK.fl) * Math.sin(MG.th), w.y, w.z + w.f.s * (HK.h - HK.fl) * Math.sin(MG.th), 0); ST.U.uCars.value[1 - k].set(0, -999, 0, 0); }
 function mgCtrl() {
   addEventListener('pointerdown', e => { if (!G.mg) return; const b = e.target.closest && e.target.closest('button'); if (!b || b.id === 'bj') MG.hold = 1; }, true); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { MG.hold = 0; }, true);
-  $('mgSkip').onclick = mgSkip; $('mgQuit').onclick = mgExit; $('mgBack').onclick = mgExit; $('toGat').onclick = () => { $('title').hidden = true; $('gat').hidden = false; }; $('gatBack').onclick = () => { $('gat').hidden = true; $('title').hidden = false; }; document.querySelectorAll('[data-gk]').forEach(b => { b.onclick = () => { $('gat').hidden = true; netClose(); NET.ai = 1; G.me = +b.dataset.gk; mgStart(0, 0); }; });
+  $('mgSkip').onclick = mgSkip; $('mgQuit').onclick = mgExit; $('muQuit').onclick = muExit; $('mgBack').onclick = () => { if (G.mg) mgExit(); else muExit(); }; $('toGat').onclick = () => { $('title').hidden = true; $('gat').hidden = false; }; $('gatBack').onclick = () => { $('gat').hidden = true; $('title').hidden = false; }; document.querySelectorAll('[data-gk]').forEach(b => { b.onclick = () => { $('gat').hidden = true; netClose(); NET.ai = 1; G.me = +b.dataset.gk; if (MG.pick === 'muu') { G.mode = 'walk'; muGame(1); } else mgStart(0, 0); }; });
+  document.querySelectorAll('[data-mg]').forEach(b => { b.onclick = () => { MG.pick = b.dataset.mg; document.querySelectorAll('[data-mg]').forEach(c => c.classList.toggle('sel', c === b)); document.querySelectorAll('[data-md]').forEach(c => { c.hidden = c.dataset.md !== MG.pick; }); }; });
   document.querySelectorAll('[data-vg]').forEach(b => { b.onclick = () => { NET.game = b.dataset.vg; document.querySelectorAll('[data-vg]').forEach(c => c.classList.toggle('sel', c === b)); }; });
 }
