@@ -9,6 +9,30 @@ const stBoxCol = (f, lx, lz, w, d, y0, y1, k) => { const [x, z] = stL(f, lx, lz)
 function stHit(x, z, m) { for (const o of stCols(x, z)) { if (o.k === 'soft') continue; const dx = x - o.x, dz = z - o.z; if (o.r) { if (dx * dx + dz * dz < (o.r + m) ** 2) return o; } else if (Math.abs(dx * o.c + dz * o.s) < o.w / 2 + m && Math.abs(-dx * o.s + dz * o.c) < o.d / 2 + m) return o; } return null; }
 // いちばん近い道のふちまでの距離（kinds に入る種類だけ）
 function stRoadIdx() { const M = ST.rg = new Map(); STD.roads.forEach((r, ri) => { for (let k = 0; k < r[2].length - 1; k++) { const [a, b] = [r[2][k], r[2][k + 1]], o = [a[0], a[1], b[0] - a[0], b[1] - a[1], r[1] / 2, r[0], ri]; for (let i = Math.floor((Math.min(a[0], b[0]) - 16) / 24); i <= Math.floor((Math.max(a[0], b[0]) + 16) / 24); i++) for (let j = Math.floor((Math.min(a[1], b[1]) - 16) / 24); j <= Math.floor((Math.max(a[1], b[1]) + 16) / 24); j++) { const q = i * 4096 + j; let l = M.get(q); if (!l) M.set(q, l = []); l.push(o); } } }); }
+// 団地のたてのコンクリートの道は、三本道・棟の通路・庭の側より一段低い（12/27 ひでさんの思い出。高さ12cmは推定）。
+// 縁石のすぐ外が STEP.h だけ高く、STEP.w かけてもとの地面にもどる。ほかの車道と出あう所と道のはしでは、段差をなくす
+const STEP = {h: .12, w: 4, roads: [400, 401, 402, 403]};
+function stStepIdx() {
+  const M = ST.stepG = new Map(), C = 8; for (const ri of STEP.roads) { const [, w, p] = STD.roads[ri]; for (const q of stCurve(p, 4).slice(1).map((b, i, a) => [i ? a[i - 1] : p[0], b])) { const [a, b] = q, m = w / 2 + STEP.w + .5, o = [a[0], a[1], b[0] - a[0], b[1] - a[1], w / 2, ri]; for (let i = Math.floor((Math.min(a[0], b[0]) - m) / C); i <= Math.floor((Math.max(a[0], b[0]) + m) / C); i++) for (let j = Math.floor((Math.min(a[1], b[1]) - m) / C); j <= Math.floor((Math.max(a[1], b[1]) + m) / C); j++) { const k = i * 4096 + j; let l = M.get(k); if (!l) M.set(k, l = []); l.push(o); } } }
+}
+function stStepAt(x, z) {   // [道のはしまでの距離（道の中はマイナス）, 縁石の外の地面が上がる高さ]
+  const L = ST.stepG && ST.stepG.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8)); if (!L) return null; let d = 99, ri = 0; for (const s of L) { const t = Math.max(0, Math.min(1, ((x - s[0]) * s[2] + (z - s[1]) * s[3]) / (s[2] * s[2] + s[3] * s[3] || 1))), q = Math.hypot(s[0] + s[2] * t - x, s[1] + s[3] * t - z) - s[4]; if (q < d) { d = q; ri = s[5]; } } if (d > STEP.w) return null;
+  const p = STD.roads[ri][2], n = p[p.length - 1]; let f = Math.min(Math.hypot(x - p[0][0], z - p[0][1]), Math.hypot(x - n[0], z - n[1])) - 4; for (const s of ST.rg.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)) || []) if (!'cfs'.includes(s[5])) { const t = Math.max(0, Math.min(1, ((x - s[0]) * s[2] + (z - s[1]) * s[3]) / (s[2] * s[2] + s[3] * s[3] || 1))); f = Math.min(f, Math.hypot(s[0] + s[2] * t - x, s[1] + s[3] * t - z) - s[4] - 1); }
+  return [d, STEP.h * Math.max(0, Math.min(1, f / 3)) * (1 - Math.max(0, d) / STEP.w)];
+}
+function stSteps(B, add) {   // 上がった側の地面と、縁石
+  const P = [], N = [], A = [], I = [], c = stC('#b7b3a7'), R = stR(77);
+  for (const ri of STEP.roads) { const [, w, p] = STD.roads[ri], q = stCurve(p, 1), n = q.length, at = (i, s, d) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [q[i][0] - (b[1] - a[1]) / l * s * (w / 2 + d), q[i][1] + (b[0] - a[0]) / l * s * (w / 2 + d)]; };
+    for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
+      const D = [.02, .5, 1, 2, 3, STEP.w], k = P.length / 3; for (const d of D) { const [x, z] = at(i, s, d), gx = (stGr0(x + 1, z) - stGr0(x - 1, z)) / 2, gz = (stGr0(x, z + 1) - stGr0(x, z - 1)) / 2, l = Math.hypot(gx, 1, gz); P.push(x, stGr(x, z) + .006, z); N.push(-gx / l, 1 / l, -gz / l); A.push(0, 0, 0, 0); }
+      if (!i) continue; for (let j = 0; j < D.length - 1; j++) { const a = k - D.length + j, b = k + j; if (s > 0) I.push(a, a + 1, b, a + 1, b + 1, b); else I.push(a, b, a + 1, a + 1, b, b + 1); }
+      const a = at(i - 1, s, 0), b = at(i, s, 0), a1 = at(i - 1, s, .15), b1 = at(i, s, .15), ha = stStepAt(...at(i - 1, s, .02)), hb = stStepAt(...at(i, s, .02)); if (!ha || !hb || ha[1] < .012 && hb[1] < .012) continue;
+      const ya = stGr0(...a), yb = stGr0(...b), ta = ya + ha[1] + .012, tb = yb + hb[1] + .012, L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (a[0] - a1[0]) / .15, nz = (a[1] - a1[1]) / .15, sd = R(), cc = stMul(c, .9 + .16 * R()), g = i % 2 ? 0 : .012 / L, e = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], b2 = e(b, a, g), b3 = e(b1, a1, g), t2 = tb + (ta - tb) * g;
+      const Q = (V, m, W, H) => { const u = [0, 0, W, 0, W, H, 0, H]; if (s > 0) B.q(V[0], V[1], V[2], V[3], m, u, 13, sd, W, H, 1, cc); else B.q(V[1], V[0], V[3], V[2], m, u, 13, sd, W, H, 1, cc); };
+      Q([[b2[0], yb - .06, b2[1]], [a[0], ya - .06, a[1]], [a[0], ta, a[1]], [b2[0], t2, b2[1]]], [nx, 0, nz], L, .2); Q([[b2[0], t2, b2[1]], [a[0], ta, a[1]], [a1[0], ta, a1[1]], [b3[0], t2, b3[1]]], [0, 1, 0], L, .15);
+    } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aA', new T.Float32BufferAttribute(A, 4)); g.setIndex(I); const m = add(new T.Mesh(g, ST.groundM)); ST.ground.push(m);
+}
 function stRoad(x, z, skip) { let b = 99, o = null; for (const s of ST.rg.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)) || []) { if (s[6] === skip) continue; const t = Math.max(0, Math.min(1, ((x - s[0]) * s[2] + (z - s[1]) * s[3]) / (s[2] * s[2] + s[3] * s[3] || 1))), d = Math.hypot(s[0] + s[2] * t - x, s[1] + s[3] * t - z) - s[4]; if (d < b) { b = d; o = s; } } return [b, o]; }
 const stMain = k => k === 'p' || k === 't' || k === 'k';
 const ST_CREAM = ['#f0e3c4', '#f2e8d0', '#ead9b6', '#efe0c0', '#ebdfc3'];
