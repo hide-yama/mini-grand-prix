@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>新所沢・放課後</title>
 <meta name="claude:search" content="1980年代の新所沢の町を、ランドセルの小学生2人で走り回る3Dの散策ゲーム。昔の団地、駅前、公園、学校をめぐり、5時のチャイムまでに8つの宝ものを集める。スマホ、キーボード、ゲームパッドで遊べる。">
-<!-- 更新：2026/12/27 18:41 -->
+<!-- 更新：2026/12/27 18:49 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -760,13 +760,14 @@ function stPlaces(B, R, add) {
     for (const [i, j, h] of [[-7.4, 4, 7], [kd ? 7.6 : 11, 4.2, 6], [-7, -4.6, 6.5]]) { const o = p(i, j); if (!stHit(...o, .7) && stRoad(...o)[0] > .6) ST.trees.push([...o, h, R() < .5 ? 0 : 1, R()]); } for (let i = 0; i < 9; i++) { const o = p(-6 + i * 1.5, 5.6 + (R() - .5) * .3); if (!stHit(...o, .4) && stRoad(...o)[0] > .7) ST.shrubs.push([...o, .4 + R() * .2, R()]); } }
   // 「そこの公園」（12/27 ひでさんの印）：ブランコの両わきに、棟の屋根（約5.9m）より少し高い木を4本。砂場は奥の右すみ、ベンチはその向かいの左。ほかの木は地図で見せた位置に固定（場所は推定）
   { const f = stF(0, 0, -.64); ST.trees = ST.trees.filter(p => !stIn(stSoko().poly, p[0], p[1])); stSand(...stL(f, -270, -96.2), -.64); stBench(...stL(f, -276.3, -96.4), -.64 + Math.PI / 2);
-    // コンクリートの板が2枚（12/27 ひでさんの線と色と高さ）：手前は約1mの色あせたピンク、砂場がわは約1.5mの色あせたザラザラの青。厚さ15cmは推定
-    for (const [u0, u1, v, h, st, c, sd] of [[-275.9, -270.9, -101.4, 1, 23, '#c6aaa2', .21], [-272.8, -267.2, -99.5, 1.5, 24, '#a9bbc5', .64]]) { const g = stF(...stL(f, (u0 + u1) / 2, v), -.64), w = u1 - u0, y = Math.min(...[-.5, 0, .5].map(k => stGr(...stL(g, k * w, 0)))), y1 = Math.max(...[-.5, 0, .5].map(k => stGr(...stL(g, k * w, 0)))) + h; B.b(g, 0, 0, w, .15, y - .02, y1, st, stC(c), st, sd); stBoxCol(g, 0, 0, w, .15, y - 1, y1); }
+    // コンクリートの板が2枚（12/27 ひでさんの線と色と高さ）：手前は約1mの色あせたピンク、砂場がわは約1.5mの色あせたザラザラの青。厚さ15cmは推定。青い板は団地の壁にくっついていない（すき間 約1mは推定）
+    for (const [u0, u1, v, h, st, c, sd] of [[-275.9, -270.9, -101.4, 1, 23, '#c6aaa2', .21], [-272.8, -268.25, -99.5, 1.5, 24, '#a9bbc5', .64]]) { const g = stF(...stL(f, (u0 + u1) / 2, v), -.64), w = u1 - u0, y = Math.min(...[-.5, 0, .5].map(k => stGr(...stL(g, k * w, 0)))), y1 = Math.max(...[-.5, 0, .5].map(k => stGr(...stL(g, k * w, 0)))) + h; B.b(g, 0, 0, w, .15, y - .02, y1, st, stC(c), st, sd); stBoxCol(g, 0, 0, w, .15, y - 1, y1); }
     // 登れる木（12/27 ひでさん「この木を登ってよくベランダに登ったりしていた」）：ブランコの右の木から、となりの棟の1階の上へ。b＝木の根もと（公園がわ）、d＝ベランダに降りる所、g＝庭のほうの向き
     { const [x, z] = stL(f, -268, -119.6), v = stL(f, 0, 1), d = stL(f, -265.95, -119.6); ST.climb = {x, z, b: stL(f, -268.95, -119.6), d, g: v, y: 0}; }
     stHako(...stL(f, -268.35, -116.3), -.64 + Math.PI / 2);
     ST.trees.push([...stL(f, -276.35, -114), 8.8, 4, .28]);   // 通路の手前の右すみの、少し太めの木（12/27 ひでさんの絵）
-    for (const [u, v, h, s] of [[-276, -123.8, 8.2, .13], [-276, -120.4, 7.6, .58], [-268.1, -123, 8, .36], [-268, -119.6, 7.7, .81], [-276, -126, 7, .27], [-267.6, -125.6, 6.5, .66], [-276.2, -107.5, 6, .44], [-276.1, -103.4, 7, .92], [-269.3, -103.2, 6.6, .05]]) ST.trees.push([...stL(f, u, v), h, 0, s]); }
+    // 最後の2本は、板の奥・ベンチの両わき（12/27 ひでさんの線2本。奥行きと高さは推定）
+    for (const [u, v, h, s] of [[-276, -123.8, 8.2, .13], [-276, -120.4, 7.6, .58], [-268.1, -123, 8, .36], [-268, -119.6, 7.7, .81], [-276, -126, 7, .27], [-267.6, -125.6, 6.5, .66], [-276.2, -107.5, 6, .44], [-276.1, -103.4, 7, .92], [-269.3, -103.2, 6.6, .05], [-276.7, -98.9, 6.8, .52], [-277, -94.7, 6.4, .19]]) ST.trees.push([...stL(f, u, v), h, 0, s]); }
   // 三本道（12/26 ひでさんの思い出）：中央公園の道路から4棟めの先にある、車の入れないコンクリートの道。出入り口ごとに、コンクリートの四角錐の車止めが3つ
   { const cc = stC('#b9b4a7'), HB = .25, HT = .13, HH = .72, stone = (x, z, a) => {   // 上が平らな四角錐：横から見ると台形（12/27 ひでさん）。寸法は推定
       const y = stGr(x, z), f = stF(x, z, a), sd = Math.abs(x * 7.3 + z * 3.1) % 1, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]], P = (i, h, y1) => { const [px, pz] = stL(f, C[i][0] * h, C[i][1] * h); return [px, y1, pz]; }, k = (HB - HT) / HH, hb = HB + k * .12;
