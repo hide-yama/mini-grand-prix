@@ -118,7 +118,7 @@ function skTick(dt) {   // 板の位置。乗っている人について動き�
 // ---------------- 1コマ ----------------
 function walk(k, p, mx, mz, run, jump, dt) {
   if (!p.sk && climb(k, p, mx, mz, jump, dt)) { p.sp = 0; return; } if (skate(k, p, mx, mz, jump, dt)) return;
-  const L = Math.hypot(mx, mz), top = (run ? k.dash : k.run) * L, hg = inHedge(p.x, p.z, p.y) ? .72 : 1; if (L > .05) { const a = Math.atan2(mx, mz); let d = a - p.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const s = Math.max(-k.turn * dt * 1.6, Math.min(k.turn * dt * 1.6, d * Math.min(1, dt * k.turn))); p.a += s; p.tn = Math.max(-1, Math.min(1, d * 1.4)); } else p.tn = 0;
+  const L = Math.hypot(mx, mz), top = (run ? k.dash : k.run) * L * beroSlow(p), hg = inHedge(p.x, p.z, p.y) ? .72 : 1; if (L > .05) { const a = Math.atan2(mx, mz); let d = a - p.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const s = Math.max(-k.turn * dt * 1.6, Math.min(k.turn * dt * 1.6, d * Math.min(1, dt * k.turn))); p.a += s; p.tn = Math.max(-1, Math.min(1, d * 1.4)); } else p.tn = 0;
   const tv = top * hg, ac = p.air ? 9 : L > .05 ? 26 : 30, vx = Math.sin(p.a) * tv, vz = Math.cos(p.a) * tv, dx = vx - p.vx, dz = vz - p.vz, dl = Math.hypot(dx, dz), m = Math.min(1, ac * dt / (dl || 1)); p.vx += dx * m; p.vz += dz * m; const ox = p.x, oz = p.z, n = Math.ceil(Math.hypot(p.vx, p.vz) * dt / .12) || 1; let hit = 0; for (let i = 0; i < n; i++) { p.x += p.vx * dt / n; p.z += p.vz * dt / n; hit |= push(k, p); } if (hit && dt > 0) { p.vx = (p.x - ox) / dt; p.vz = (p.z - oz) / dt; }
   const B = STD.box; p.x = Math.max(B[0] + 14, Math.min(48, p.x)); p.z = Math.max(-498, Math.min(B[3] - 10, p.z)); const [f, o] = floorAt(p.x, p.z, p.y); p.coy = p.air ? (p.coy || 0) - dt : .1; if (jump && (!p.air || p.coy > 0) && p.vy <= .5) { p.vy = k.jump; p.air = 1; p.coy = 0; p.y += .02; IN.jump = 0; if (p === P[G.me]) { AU.hiss(700, .12, .12, .7); AU.bag(); } }
   if (p.air) { p.vy -= 13.5 * dt; p.y += p.vy * dt; if (p.y <= f && p.vy <= 0) { p.y = f; p.land = Math.min(1, -p.vy / 6); if (p === P[G.me]) AU.step(); p.vy = 0; p.air = 0; } } else if (p.y - f > .42) { p.air = 1; p.vy = 0; } else { p.y += (f - p.y) * Math.min(1, dt * 22); if (o && o.sl) { const t = 7 * dt; p.x += o.c * t; p.z += o.s * t; } }
@@ -141,7 +141,7 @@ function frame(t, dt) {
     if (hubFree()) hubTick(dt, p); if (!G.mg) muTick(dt, p); $('clk').hidden = !!hubFree(); $('tagQuit').hidden = !(HUB.on && NET.on);
   } else if (!G.on) { G.yaw = 2.3 + 3.14 + Math.sin(G.t * .12) * .4; p.sp = q.sp = 0; }
   skTick(dt); kids.forEach((o, i) => { const u = P[i]; o.position.set(u.x, u.y, u.z); o.rotation.order = 'YXZ'; o.rotation.y = u.a; const h0 = Math.floor(o.userData.ph / Math.PI); stPose(o, dt, u.sp || 0, u.air, u.vy, u.tn, G.t + i * 2, !G.mg && (G.end || i === me && G.cheer > 0)); stClimb(o, dt, u.cl === 1, u.y); stSkate(o, dt, u, G.t); if (i === me && !u.air && !u.sk && u.sp > 1.5 && Math.floor(o.userData.ph / Math.PI) !== h0) { AU.step(); if (Math.random() < .5) AU.bag(); } ST.U.uCars.value[i].set(u.x, u.air || u.cl ? floorAt(u.x, u.z, u.y)[0] : u.y, u.z, 0); });
-  jogTick(dt); if (MU.v) muVsKids(); if (G.mg === 2) blKids(); else if (G.mg) mgKids(); ST.train(G.t); ST.swingT(G.t); if (!G.free) view(dt, p, k); ren.render(scene, cam);
+  jogTick(dt); beroTick(dt); if (MU.v) muVsKids(); if (G.mg === 2) blKids(); else if (G.mg) mgKids(); ST.train(G.t); ST.swingT(G.t); if (!G.free) view(dt, p, k); ren.render(scene, cam);
 }
 // もう1人は、すぐ横をいっしょに走る（同じ所をたどるので、跳ぶ所では跳ぶ）
 function mate(q, p, k, dt) {

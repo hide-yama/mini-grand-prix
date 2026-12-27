@@ -32,6 +32,7 @@ function netGot(o) {
   else if (o.t === 'st' && !N.host) netApply(o.st);
   else if (o.t === 'take' && N.host) netTake(o.i, 1 - G.me);
   else if (o.t === 'oji' && N.host) { if (HUB.on && !NET.on) ojiGo(o.at); }
+  else if (o.t === 'br' && HUB.on) beroCurse(G.me, o.sec, o.run);
   else if (o.t === 'otc' && N.host) ojiHit(1 - G.me);
   else if (o.t === 'tag' && N.host) netTag(1 - G.me);
   else if (o.t === 'bye') netLost();
@@ -52,7 +53,7 @@ function netApply(s) {
 }
 function netHud() { const s = NET.st; [0, 1].forEach(k => { const e = $('vk' + k); e.querySelector('b').textContent = s.sc[k]; e.classList.toggle('oni', s.oni === k); }); }
 // ---- 毎コマ ----
-function netPose(p) { const r = v => Math.round(v * 100) / 100; netSend({t: 's', x: r(p.x), y: r(p.y), z: r(p.z), a: r(p.a), sp: r(p.sp), air: p.air, cl: p.cl || 0, sk: p.sk || 0, pu: p.pu || 0, bd: boards.filter(b => b.own === G.me && b.on < 0).map(b => [b.i, r(b.x), r(b.z), r(b.a)]), vx: r(p.vx), vz: r(p.vz), vy: r(p.vy), tn: r(p.tn || 0), jg: NET.host && JOG.on ? [r(JOG.p.x), r(JOG.p.y), r(JOG.p.z), r(JOG.p.a), r(JOG.p.sp || 0)] : 0, hs: hubFree() && HUB.fill >= 1 ? HUB.at : -1}); }
+function netPose(p) { const r = v => Math.round(v * 100) / 100; netSend({t: 's', x: r(p.x), y: r(p.y), z: r(p.z), a: r(p.a), sp: r(p.sp), air: p.air, cl: p.cl || 0, sk: p.sk || 0, pu: p.pu || 0, bd: boards.filter(b => b.own === G.me && b.on < 0).map(b => [b.i, r(b.x), r(b.z), r(b.a)]), vx: r(p.vx), vz: r(p.vz), vy: r(p.vy), tn: r(p.tn || 0), jg: NET.host && JOG.on ? [r(JOG.p.x), r(JOG.p.y), r(JOG.p.z), r(JOG.p.a), r(JOG.p.sp || 0)] : 0, be: NET.host && BERO.s ? [r(BERO.p.x), r(BERO.p.y), r(BERO.p.z), r(BERO.p.a), r(BERO.p.sp || 0), BERO.s, BERO.w || 0] : 0, nr: r(p.nr || 0), hs: hubFree() && HUB.fill >= 1 ? HUB.at : -1}); }
 function netPos(dt, p) { if ((NET.sendT -= dt) <= 0) { NET.sendT = .06; netPose(p); } if (NET.c && G.t - NET.at > 7) { netSend({t: 'bye'}); netLost(); } }
 function netMove(q, dt) { const o = NET.rp; if (o) { const e = Math.min(.25, G.t - NET.at), f = 1 - Math.exp(-dt * 13), tx = o.x + o.vx * e, tz = o.z + o.vz * e; if (Math.hypot(tx - q.x, tz - q.z) > 8) { q.x = tx; q.z = tz; q.y = o.y; } q.x += (tx - q.x) * f; q.z += (tz - q.z) * f; q.y += (o.y + (o.air ? o.vy * e : 0) - q.y) * (1 - Math.exp(-dt * 18)); const d = o.a - q.a; q.a += Math.atan2(Math.sin(d), Math.cos(d)) * f; q.sp = o.sp; q.air = o.air; q.cl = o.cl || 0; q.sk = o.sk || 0; q.pu = o.pu || 0; if (o.bd) for (const [n, x, z, a] of o.bd) { const b = boards[n]; if (b && b.on < 0 && b.own !== G.me) { b.own = 1 - G.me; b.v = 0; b.x += (x - b.x) * f; b.z += (z - b.z) * f; b.a = a; b.y = stGr(b.x, b.z); } } q.vy = o.vy; q.tn = o.tn; } }
 function netTick(dt, p, q) {

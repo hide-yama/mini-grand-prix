@@ -1,6 +1,6 @@
 // ================================================================= べろばぁさん（12/27 ひでさん「よく徘徊していた。会うとのろいで動きがおそくなる。運が悪いと、とんでもないスピードで追いかけてくる」）
 // 実在の人には似せず、長い舌の妖怪としてえがく。白髪・曲がった腰（ひでさん）、ゆるい白の肌着ともんぺ。顔・舌・服の細かい形は私の想像
-const BERO = {N: 'べろばぁさん', k: {run: 1.1, dash: 1.1, turn: 3, jump: 0, H: 1.5, leg: .64, tor: .47, hr: .118}};
+const BERO = {s: 0, cd: 25, N: 'べろばぁさん', k: {run: .8, dash: .8, turn: 3, jump: 0, H: 1.5, leg: .64, tor: .47, hr: .118}};
 function stBero() {
   const k = BERO.k, L = k.leg, Lt = L * .50, Ls = L * .50 - .045, T0 = k.tor, r = k.hr, SK = '#d9c3ae', SD = '#a98e7c', W0 = '#efe9da', W1 = '#d8cfba', HR = '#eeeeea', H1 = '#cfcfcb', MP = '#3a4358', M1 = '#8d97ad', TG = '#d2525c', T1 = '#a83642';
   const mat = ST.kmat, M = (x, y, z, rx, ry, rz) => new T.Matrix4().makeRotationFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)).setPosition(x, y, z), V = (x, y, z) => new T.Vector3(x, y, z), part = (p, f, x, y, z) => { const g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); p.add(g); const s = new StS(); if (f) f(s); if (s.p.length) { const m = new T.Mesh(s.geo(), mat); m.frustumCulled = false; g.add(m); } return g; };
@@ -47,4 +47,54 @@ function beroPose(o, dt, sp, t, rn) {
   for (const [l, q] of [[u.lL, 0], [u.lR, Math.PI]]) { const c = Math.sin(p + q); if (rn < .5) { l[0].rotation.x = -.30 - c * .30 * w; l[1].rotation.x = .42 + Math.max(0, Math.sin(p + q + 1.75)) * .35 * w; l[2].rotation.x = -.16; } }
   u.aL[0].rotation.set(m(.42, -2.35 + s * .3), 0, m(-.10, .16)); u.aL[1].rotation.set(m(.10, -.35), 0, m(-1.35, 0)); u.aR[0].rotation.set(m(-1.12 - s * .22 * w, -2.35 - s * .3), 0, -.10); u.aR[1].rotation.set(m(-.22, -.35), 0, 0);
   u.tg.forEach((g, i) => { g.rotation.x = (i ? 0 : m(-.18, .7)) + m(.05, .16) * Math.sin(t * m(2.2, 13) - i * .8); g.rotation.z = m(.10, .16) * Math.sin(t * m(1.7, 9) - i * .7); });
+}
+// ---- 町でのうごき。散歩している時だけ出る（部屋を作った側が動かし、相手には位置と s を送る） ----
+// s＝0 いない、1 ウロウロ、2 見つけて、じっと見る、3 猛スピードで追いかける、4 つかまえて、舌を出す。のろい＝p.nr 秒のあいだ、速さが半分。秒数・速さ・運の割合は私の案
+const BR = {NEAR: 1.9, SEE: 9, LUCK: .3, LOOK: 1.6, RUN: 5.5, V: [11.2, 10.6], NR: 10, NR2: 16, SLOW: .5};
+const beroSlow = p => p.nr > 0 && hubFree() ? BR.SLOW : 1;
+function beroMake() {
+  const B = BERO, o = B.o = stBero(); o.rotation.order = 'YXZ'; o.visible = false; scene.add(o); B.p = {x: 0, y: 0, z: 0, a: 0, vx: 0, vz: 0, vy: 0, air: 0, sp: 0}; B.rn = 0; if (!JOG.E) jogMake();
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 176; const c = cv.getContext('2d'), R = 34; c.fillStyle = '#4a2f5e'; c.strokeStyle = '#1f1229'; c.lineWidth = 9; c.lineJoin = 'round'; c.beginPath(); c.moveTo(10 + R, 10); c.lineTo(502 - R, 10); c.quadraticCurveTo(502, 10, 502, 10 + R); c.lineTo(502, 126 - R); c.quadraticCurveTo(502, 126, 502 - R, 126); c.lineTo(288, 126); c.lineTo(256, 168); c.lineTo(224, 126); c.lineTo(10 + R, 126); c.quadraticCurveTo(10, 126, 10, 126 - R); c.lineTo(10, 10 + R); c.quadraticCurveTo(10, 10, 10 + R, 10); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 60px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif'; c.fillText(B.N, 256, 70, 460);
+  const sp = (cv, k) => { const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return new T.Sprite(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false})); }; B.sp = sp(cv); B.sp.renderOrder = 41; scene.add(B.sp);
+  const c2 = document.createElement('canvas'); c2.width = c2.height = 64; const g = c2.getContext('2d'), G2 = g.createRadialGradient(32, 32, 2, 32, 32, 31); G2.addColorStop(0, 'rgba(150,80,200,.85)'); G2.addColorStop(.5, 'rgba(110,50,160,.45)'); G2.addColorStop(1, 'rgba(90,40,140,0)'); g.fillStyle = G2; g.fillRect(0, 0, 64, 64); B.fog = [0, 1].map(() => [0, 1, 2, 3, 4, 5].map(() => { const q = sp(c2); q.visible = false; scene.add(q); return q; }));
+}
+function beroPlace(p) {   // 見えていない道の上に出て、近くを通る人のほうへ、ゆっくり歩いてくる
+  const B = BERO, C = []; for (const e of JOG.E) for (let i = 3; i < e.p.length - 3; i += 2) { const [x, z] = e.p[i], l = Math.hypot(x - p.x, z - p.z); if (l < 20 || l > 46 || JOG.on && Math.hypot(JOG.p.x - x, JOG.p.z - z) < 8 || !jogHid(x, z, p)) continue; C.push([e, i, Math.cos(Math.atan2(x - p.x, z - p.z) - p.a) - l * .02 + Math.random() * .7]); }
+  if (!C.length) return 0; C.sort((a, b) => b[2] - a[2]); const [e, i] = C[0], D = d => { const q = e.p[Math.max(0, Math.min(e.p.length - 1, i + d * 8))]; return Math.hypot(q[0] - p.x, q[1] - p.z); }, d = D(1) < D(-1) ? 1 : -1, [x, z] = jogPt(e, i, -d); if (stHit(x, z, .4)) return 0;
+  const t = e.p[i + d]; Object.assign(B, {e, i, d, s: 1, t: 0, far: 0, stuck: 0, met: 0, wait: 0}); Object.assign(B.p, {x, z, y: floorAt(x, z, stGr(x, z) + .3)[0], a: Math.atan2(t[0] - e.p[i][0], t[1] - e.p[i][1]), vx: 0, vz: 0, vy: 0, air: 0, sp: 0}); return 1;
+}
+function beroCurse(k, sec, run) {   // のろいをかける（かかるのは k の子）
+  if (k !== G.me) { if (hubNet()) netSend({t: 'br', sec, run}); return; } const p = P[k]; if (p.sk) skOff(p, 0); p.nr = sec; p.nrm = sec; G.shk = run ? .35 : .15; [440, 370, 311, 262, 220, 185].forEach((f, i) => AU.tone(f, i * .09, .5, .14, 'sawtooth')); AU.hiss(500, .6, .3, .6); say(run ? 'べろべろべろーん！' : 'べろばぁさんに会ってしまった', `のろいで、足が重い。${sec}秒のあいだ、ゆっくりしか動けない。`, 4);
+}
+function beroSay(s) {   // 見つかった子だけに知らせる
+  if (s === 2) { say('運が悪い！　見つかった！', 'べろばぁさんが来る。ダッシュで逃げて、角を曲がれ！', 3.5); [196, 208, 233].forEach((f, i) => AU.tone(f, i * .16, .7, .2, 'sawtooth')); } else if (s === 3) { AU.tone(988, 0, .18, .2, 'square'); AU.tone(1047, .1, .3, .2, 'square'); } else if (s === 1) { AU.tone(660, 0, .3, .1); say('ふう、逃げきった', 'べろばぁさんは、つかれて帰っていく。', 3); }
+}
+function beroHost(dt) {
+  const B = BERO, q = B.p, me = P[G.me], L = [0, 1].map(i => i === G.me || hubNet() ? Math.hypot(P[i].x - q.x, P[i].z - q.z) + (Math.abs(P[i].y - q.y) > 1.6 ? 99 : 0) : 999), n = L[0] < L[1] ? 0 : 1, l = L[n], o = P[n]; B.cd -= dt; B.t += dt;
+  if (!B.s) { if (B.cd <= 0) { B.cd = 1; beroPlace(me); } return; } const go = (x, z, v, r) => { B.k.run = v; B.k.turn = r; const x0 = q.x, z0 = q.z, m = Math.hypot(x - q.x, z - q.z) || 1; walk(B.k, q, v ? (x - q.x) / m : 0, v ? (z - q.z) / m : 0, 0, 0, dt); B.stuck = v && Math.hypot(q.x - x0, q.z - z0) < v * dt * .3 ? B.stuck + dt : Math.max(0, B.stuck - dt); }, off = c => { B.s = 0; B.cd = c; q.sp = 0; };
+  if (B.s === 1) {
+    if (!B.e) return off(5); B.far = l > 55 ? B.far + dt : 0; if (B.far > 3 && jogHid(q.x, q.z, me) || B.stuck > 3 || B.met && B.t > 6 && l > 14 && jogHid(q.x, q.z, me)) return off(B.met ? 30 + Math.random() * 20 : 6);
+    if (!B.met && l < BR.SEE && !(o.nr > 0) && !o.cl && tagClear(q.x, q.z, o.x, o.z)) { B.met = 1; if (Math.random() < (B.luck === undefined ? BR.LUCK : B.luck) && TAG.cx === 'danchi') { B.s = 2; B.t = 0; B.w = n; return; } }
+    if (B.met < 2 && l < BR.NEAR) { B.met = 2; B.t = 0; B.wait = 2.5; B.w = n; beroCurse(n, BR.NR, 0); }
+    B.wait -= dt; if (B.wait > 0) { go(q.x, q.z, 0, 3); const a = Math.atan2(o.x - q.x, o.z - q.z) - q.a; if (l < 6) q.a += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 2); return; } if (B.wait < -9 - Math.abs(B.i % 5) * 2) B.wait = 1.8;   // ときどき立ち止まって、あたりを見る
+    let t = jogPt(B.e, B.i, -B.d); for (let k = 0; k < 6 && Math.hypot(t[0] - q.x, t[1] - q.z) < 1.2; k++) { B.i += B.d; if (B.i < 1 || B.i > B.e.p.length - 2) { B.d = -B.d; B.i += B.d * 2; } t = jogPt(B.e, B.i, -B.d); } go(t[0] + Math.sin(G.t * .5) * .5, t[1] + Math.cos(G.t * .4) * .5, .8, 2.5);
+  } else if (B.s === 2) { const w = P[B.w], a = Math.atan2(w.x - q.x, w.z - q.z) - q.a; q.a += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 7); go(q.x, q.z, 0, 0); if (B.t > BR.LOOK) { B.s = 3; B.t = 0; B.ft = 0; B.stuck = 0; } }
+  else if (B.s === 3) {
+    const w = P[B.w], lw = L[B.w]; B.ft -= dt; if (w.cl || Math.abs(w.y - q.y) > 1.6 || B.t > BR.RUN || !tagIn(w.x, w.z) && lw > 14) { B.s = 1; B.t = 0; B.wait = 3; B.met = 2; B.stuck = 0; beroRoad(); return; }
+    if (lw < 1.5) { q.vx = q.vz = 0; if (lw < 1.05) { q.x = w.x + (q.x - w.x) / (lw || 1) * 1.05; q.z = w.z + (q.z - w.z) / (lw || 1) * 1.05; } B.s = 4; B.t = 0; beroCurse(B.w, BR.NR2, 1); return; } if (B.ft <= 0) { B.ft = .25; tagFlood(TAG.D[0], tagFree(w.x, w.z), tagFree(q.x, q.z), 0, 60000); } let x = w.x, z = w.z; if (lw > 7 || !tagClear(q.x, q.z, x, z)) { const c = tagStep(TAG.D[0], tagFree(q.x, q.z), 3); x = tagX(c); z = tagZ(c); } const a = Math.atan2(x - q.x, z - q.z) - q.a, f = Math.cos(a) > .5 ? 1 : .45; go(x, z, BR.V[B.w] * f, 3.4); if (B.stuck > .4) { q.a += dt * 6; }   // 速いけれど、曲がるのは苦手
+  } else if (B.s === 4) { const w = P[B.w], a = Math.atan2(w.x - q.x, w.z - q.z) - q.a; q.a += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 7); go(q.x, q.z, 0, 0); if (B.t > 2.6) { B.s = 1; B.t = 0; B.met = 2; B.wait = .5; beroRoad(); } }
+}
+function beroRoad() { const B = BERO, q = B.p; let bd = 1e9; for (const e of JOG.E) e.p.forEach((p, i) => { const d = Math.hypot(p[0] - q.x, p[1] - q.z); if (d < bd && i > 0 && i < e.p.length - 1) { bd = d; B.e = e; B.i = i; } }); const f = (B.e.p[B.i + 1][0] - q.x) * (q.x - P[B.w || 0].x) + (B.e.p[B.i + 1][1] - q.z) * (q.z - P[B.w || 0].z); B.d = f > 0 ? 1 : -1; }
+function beroTick(dt) {
+  const B = BERO, free = G.on && !G.mg && !G.end && MU.s < 2 && hubFree(), me = P[G.me]; if (!B.o) { if (!free) return; beroMake(); }
+  if (!free) { if (B.s || B.shown) { B.s = 0; B.shown = 0; B.cd = 18; B.o.visible = B.sp.visible = false; ST.U.uCars.value[3].set(0, -999, 0, 0); } P.forEach(p => { p.nr = 0; }); beroFog(dt, 0); return; }
+  const q = B.p, s0 = B.s0 || 0, rb = NET.c && !NET.host && NET.rp ? NET.rp.be : undefined; if (hubNet() && !NET.host) { if (rb) { const e = Math.min(.3, G.t - NET.at), x = rb[0] + Math.sin(rb[3]) * rb[4] * e, z = rb[2] + Math.cos(rb[3]) * rb[4] * e, f = !B.s || Math.hypot(x - q.x, z - q.z) > 6 ? 1 : 1 - Math.exp(-dt * 9), da = rb[3] - q.a; q.x += (x - q.x) * f; q.y += (rb[1] - q.y) * f; q.z += (z - q.z) * f; q.a += Math.atan2(Math.sin(da), Math.cos(da)) * f; q.sp = rb[4]; B.s = rb[5]; B.w = rb[6]; } else B.s = 0; B.e = null; } else if (dt > 0) beroHost(dt);
+  if (B.s !== s0) { if (B.w === G.me && (B.s === 2 || B.s === 3 || B.s === 1 && s0 === 3)) beroSay(B.s); B.s0 = B.s; } me.nr = Math.max(0, (me.nr || 0) - dt); if (hubNet() && NET.rp) P[1 - G.me].nr = NET.rp.nr || 0; else P[1 - G.me].nr = me.nr;
+  const v = B.s > 0, l = Math.hypot(q.x - me.x, q.z - me.z); B.shown = v; B.o.visible = B.sp.visible = v; beroFog(dt, me.nr); if (!v) { ST.U.uCars.value[3].set(0, -999, 0, 0); return; }
+  B.rn += ((B.s > 2 ? 1 : 0) - B.rn) * (1 - Math.exp(-dt * 9)); B.o.position.set(q.x, q.y, q.z); B.o.rotation.y = q.a; beroPose(B.o, dt, q.sp, G.t, B.rn); if (B.s === 4) B.o.userData.tg.forEach((g, i) => { g.rotation.x = (i ? -.10 : -1.0) + .3 * Math.sin(G.t * 16 - i); g.rotation.z = .2 * Math.sin(G.t * 11 - i); }); ST.U.uCars.value[3].set(q.x, q.y, q.z, 0);
+  { const cl = Math.hypot(q.x - cam.position.x, q.z - cam.position.z), k = Math.max(1, cl / 9); B.sp.scale.set(1.4 * k, .481 * k, 1); B.sp.position.set(q.x + Math.sin(q.a) * .2, q.y + 1.62 + .25 * k + Math.sin(G.t * 2) * .02, q.z + Math.cos(q.a) * .2); B.sp.material.opacity = Math.max(0, Math.min(1, (60 - cl) / 12)); }
+  B.snd = (B.snd || 0) - dt; if (B.snd <= 0 && l < 22) { if (B.s === 3) { B.snd = .16; AU.hiss(320, .07, .30, .8); } else if (B.s === 1 && l < 16) { B.snd = 1.7; AU.tone(147, 0, 1.1, .05 + .08 * (1 - l / 16), 'sine'); AU.tone(155.6, .1, 1.1, .05 + .07 * (1 - l / 16), 'sine'); } if (!B.told && l < 16) { B.told = 1; say(B.N, '近よると、のろいをかけられる。はなれて通ろう。', 4.5); } }
+}
+function beroFog(dt, nr) {   // のろいの見た目：むらさきのもやと、画面のふち
+  const B = BERO, e = $('noroi'), on = nr > 0; e.style.opacity = on ? Math.min(1, nr / 1.2) : 0; if (on) { const n = Math.ceil(nr); if (B.nn !== n) { B.nn = n; e.lastElementChild.textContent = `のろい　あと${n}`; } } else B.nn = 0; B.fog.forEach((F, k) => { const p = P[k], v = p.nr > 0; F.forEach((s, i) => { s.visible = v; if (!v) return; const a = G.t * 1.6 + i * 1.047, u = (G.t * .5 + i / 6) % 1; s.position.set(p.x + Math.cos(a) * .42, p.y + .15 + u * 1.1, p.z + Math.sin(a) * .42); s.scale.setScalar(.42 + u * .3); s.material.opacity = Math.sin(u * 3.14) * .8 * Math.min(1, p.nr); }); });
 }
