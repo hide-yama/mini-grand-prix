@@ -36,3 +36,10 @@ function stPose(o, dt, sp, air, vy, turn, t, cheer) {
   u.hip.position.y = u.y0 - .03 * s + Math.abs(Math.sin(p + .5)) * .055 * s * (1 - w) + (cheer ? Math.abs(Math.sin(t * 6)) * .06 : 0) - .008 * id * (1 + Math.sin(t * 2)); u.hip.rotation.y = Math.sin(p) * .14 * s; u.hip.rotation.x = .05 * s; u.tor.rotation.x = .17 * s + .03 * id * Math.sin(t * 2) * .3 - .1 * w; u.tor.rotation.y = -Math.sin(p) * .30 * s; u.tor.rotation.z = -u.tn * .10; u.head.rotation.x = -.18 * s + (w ? -.1 : 0) - (cheer ? .15 : 0); u.head.rotation.y = Math.sin(p) * .16 * s + id * .35 * Math.sin(t * .6) * Math.max(0, Math.sin(t * .23)) + u.tn * .15; o.rotation.z = -u.tn * .07;
   u.bag.position.y = Math.abs(Math.sin(p + 1.0)) * .022 * s; u.bag.rotation.x = -.05 * Math.sin(p * 2 + .6) * s; u.fuk.rotation.x = .5 * Math.sin(p * 1 + .4) * s + .5 * s; u.fuk.rotation.z = .25 * Math.sin(p + 1) * s;
 }
+// 木につかまって登る（stPose のあとに上書き。y＝登った高さで手足を交互に出す）
+function stClimb(o, dt, on, y) {
+  const u = o.userData; u.cb = (u.cb || 0) + ((on ? 1 : 0) - (u.cb || 0)) * (1 - Math.exp(-dt * 14)); const w = u.cb; if (w < .01) return; const p = y * 7.5, m = (r, a, v) => { r[a] += (v - r[a]) * w; };
+  for (const [a, l, q, s] of [[u.aL, u.lL, 0, 1], [u.aR, u.lR, Math.PI, -1]]) { const c = Math.sin(p + q); m(a[0].rotation, 'x', -2.25 - .42 * c); m(a[0].rotation, 'z', -s * .10); m(a[1].rotation, 'x', -.55 + .42 * c); m(l[0].rotation, 'x', -.95 + .40 * c); m(l[0].rotation, 'z', s * .30); m(l[1].rotation, 'x', 1.45 - .40 * c); m(l[2].rotation, 'x', -.25); }
+  if (!on && w < .05) for (const l of [u.lL, u.lR]) l[0].rotation.z = 0;
+  m(u.hip.rotation, 'x', .10); m(u.tor.rotation, 'x', .02); m(u.tor.rotation, 'z', .06 * Math.sin(p)); m(u.head.rotation, 'x', -.38);
+}
