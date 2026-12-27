@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>新所沢・放課後</title>
 <meta name="claude:search" content="1980年代の新所沢の町を、ランドセルの小学生2人で走り回る3Dの散策ゲーム。昔の団地、駅前、公園、学校をめぐり、5時のチャイムまでに8つの宝ものを集める。スマホ、キーボード、ゲームパッドで遊べる。">
-<!-- 更新：2026/12/27 17:43 -->
+<!-- 更新：2026/12/27 17:46 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -300,30 +300,39 @@ function stGardens(B, f, w, d, U, uw, R, hc) {
     } else if (room > 2) {   // 庭木（柿や梅くらいの大きさ）と低い植えこみ
       const p = stL(f, ex - side * (1.05 + R() * .3), z - 1.25 - R() * .6); if (R() < .8) ST.trees.push([...p, 2.6 + R() * 1.5, 1, R()]); for (let j = 0; j < 3; j++) ST.shrubs.push([...stL(f, ex - side * (.4 + R() * .4), S + 1.3 + (j + R() * .6) * room / 3.6), .32 + R() * .26, R()]); }
     if (R() < .55) for (let j = 0, n = 2 + Math.floor(R() * 4); j < n; j++) { const px = l0 + .45 + j * .34 + R() * .06, y = yG(px, S + .75), hh = .16 + R() * .1; if (Math.abs(px - sx) < 1.05) continue; B.b(f, px, S + .78, .22, .22, y - .1, y + hh, 13, stC(pick(['#a5562f', '#b9683d', '#7d8a8c'])), 13, R()); B.b(f, px, S + .78, .26, .26, y + hh, y + hh + .15 + R() * .22, 19, hc(), 19, R()); }   // 植木ばち
-    if (R() < .6 && g > 3) {   // 物干しざおと洗たくもの
+    if (R() < .08 && g > 3) {   // 庭の物干し（たいていは屋上に干す）
       const zz = S + 2.0, yy = yG(lx, zz), m = stC('#b8bcbe'), y1 = yy + 1.75, k = Math.min(1.5, (l1 - l0) / 2 - .75); for (const s of [-1, 1]) B.b(f, lx + s * k, zz, .06, .06, yy - .2, y1 + .1, 0, m, 0); B.b(f, lx, zz, k * 2 + .3, .035, y1, y1 + .035, 0, m, 0); const cols = ['#f4f4f2', '#f4f4f2', '#dfe8f2', '#e9b9b4', '#8fb1d3', '#f0dd9a', '#5a7396']; for (let q = -k + .1; q < k - .3;) { const ww = .4 + R() * .6, hh = .45 + R() * .75; B.b(f, lx + q + ww / 2, zz, ww, .03, y1 - hh, y1, 0, stC(pick(cols)), 0); q += ww + .06; } } }
 }
 // 号棟の番号と軒数が分かっている棟だけ（12/26 聞きとり）。ほかの棟は、分かるまで壁に番号を書かない
 const ST_KNOWN = {'-272.2,50.6': ['36', 8]};
+// 棟の形（12/27 ひでさんの思い出）：2階は1階の半分ほどの奥行きで、玄関がわの面がそろう。庭がわのリビングの上は、一棟つながりの屋上。2階の部屋から出られて、物干しざおがある
+// 奥行きの割合・屋上のふちの高さ・戸の形は推定
+const TOP = {k: .5, y: 2.96, rim: .16};
 function stTerrace(B, e, R, add) {
   let [, x, z, w, d, a] = e; if (Math.cos(a) < 0) a += Math.PI; const f = stF(x, z, a), kn = ST_KNOWN[e[1] + ',' + e[2]], U = kn ? kn[1] : Math.max(2, Math.round(w / 5.4)), uw = w / U, sd = R(), y = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => stGr(...stL(f, i * w / 2, j * d / 2)))), c = stC(ST_CREAM[Math.floor(R() * 5)]), oc = stC(ST_OCH[Math.floor(R() * 4)]), bd = stC(ST_BAND[Math.floor(R() * 3)]), g0 = y - .3, H = 5.75, k = 1.15;
-  const P0 = (lx, lz) => stL(f, lx, lz), al = P0(-w / 2, d / 2), bl = P0(w / 2, d / 2), an = P0(-w / 2, -d / 2), bn = P0(w / 2, -d / 2), o = {F: uw * k, H: H * k};
-  B.w(...al, ...bl, y, y + H, -f.s, f.c, 6, sd, c, o); B.w(...an, ...bn, y, y + H, f.s, -f.c, 7, sd, c, o); B.w(...bl, ...bn, y, y + H, f.c, f.s, 8, sd, c, {H: H * k}); B.w(...al, ...an, y, y + H, -f.c, -f.s, 8, sd + .3, c, {H: H * k});
+  const P0 = (lx, lz) => stL(f, lx, lz), al = P0(-w / 2, d / 2), bl = P0(w / 2, d / 2), an = P0(-w / 2, -d / 2), bn = P0(w / 2, -d / 2), o = {F: uw * k, H: H * k}, zt = -d / 2 + d * TOP.k, dt = d * TOP.k, T1 = y + TOP.y, am = P0(-w / 2, zt), bm = P0(w / 2, zt);   // zt＝2階の庭がわの壁、T1＝屋上の床
+  B.w(...al, ...bl, y, T1, -f.s, f.c, 6, sd, c, {F: uw * k, H: H * k}); B.w(...an, ...bn, y, y + H, f.s, -f.c, 7, sd, c, o);
+  B.w(...am, ...bm, T1, y + H, -f.s, f.c, 6, (sd + .37) % 1, c, {F: uw * k, H: (y + H - T1) * k});   // 2階の庭がわ：小窓と、屋上へ出る掃き出しの戸
+  for (const [p, q, m, s] of [[bl, bn, bm, 1], [al, an, am, -1]]) { B.w(...p, ...q, y, T1, f.c * s, f.s * s, 8, sd + (s < 0 ? .3 : 0), c, {H: H * k}); B.w(...m, ...q, T1, y + H, f.c * s, f.s * s, 8, sd + (s < 0 ? .3 : 0), c, {H: H * k, v0: TOP.y * k}); }
   B.b(f, 0, 0, w + .08, d + .08, g0, y + .22, 13, stMul(bd, .9), 13, sd);
   // 屋根の板（うすく張り出す）と、妻がわの太い帯・すみの柱
-  B.b(f, 0, .12, w + .36, d + 1.15, y + H, y + H + .17, 13, stMul(bd, 1.12), 11, sd, stC('#b4aea0')); B.un(f, 0, .12, w + .36, d + 1.15, y + H, stMul(c, .8));
-  for (const s of [-1, 1]) { for (const [h0, h1] of [[2.52, 3.0], [H - .62, H]]) B.b(f, s * (w / 2 + .03), 0, .1, d + .02, y + h0, y + h1, 13, bd, 13, sd + s * .1); for (const t of [-1, 1]) B.b(f, s * (w / 2 + .01), t * (d / 2 - .13), .1, .28, y, y + H, 13, stMul(bd, 1.1), -1, sd); }
+  { const z0 = -d / 2 - .46, z1 = zt + .7, zc = (z0 + z1) / 2, zd = z1 - z0; B.b(f, 0, zc, w + .36, zd, y + H, y + H + .17, 13, stMul(bd, 1.12), 11, sd, stC('#b4aea0')); B.un(f, 0, zc, w + .36, zd, y + H, stMul(c, .8)); }
+  { const D = d - dt, zc = zt + D / 2; B.q(...[[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([i, j]) => { const q = P0(i * w / 2, zc + j * D / 2); return [q[0], T1, q[1]]; }), [0, 1, 0], [0, 0, 0, D, w, D, w, 0], 11, sd + .2, w, D, 1, stC('#aaa598'));   // 屋上の床
+    B.b(f, 0, d / 2 - .02, w + .1, .2, T1 - .02, T1 + TOP.rim, 13, stC('#b9b2a2'), 13, sd); for (const s of [-1, 1]) B.b(f, s * (w / 2 - .06), zc, .2, D, T1 - .02, T1 + TOP.rim, 13, stC('#b9b2a2'), 13, sd); }   // 低いふち。家と家の仕切りはない
+  for (const s of [-1, 1]) { for (const [h0, h1, za, zb] of [[2.52, 3.0, -d / 2, d / 2], [H - .62, H, -d / 2, zt]]) B.b(f, s * (w / 2 + .03), (za + zb) / 2, .1, zb - za + .02, y + h0, y + h1, 13, bd, 13, sd + s * .1); for (const [z, h] of [[-d / 2 + .13, H], [zt - .13, H], [d / 2 - .13, TOP.y]]) B.b(f, s * (w / 2 + .01), z, .1, .28, y, y + h, 13, stMul(bd, 1.1), -1, sd); }
   // 2階の床の帯とひさし（南・北）
   B.b(f, 0, d / 2 + .05, w, .12, y + 2.55, y + 2.95, 13, oc, 13, sd); B.b(f, 0, d / 2 + .34, w, .68, y + 2.86, y + 2.96, 13, stMul(bd, 1.1), 13, sd); B.un(f, 0, d / 2 + .34, w, .68, y + 2.86, stMul(c, .72)); B.b(f, 0, -d / 2 - .04, w, .1, y + 2.6, y + 2.92, 13, oc, 13, sd);
-  for (let u = 0; u <= U; u++) { const lx = Math.max(-w / 2 + .13, Math.min(w / 2 - .13, -w / 2 + u * uw)); B.b(f, lx, d / 2 + .2, .24, .4, y, y + H, 13, oc, -1, sd + u); B.b(f, lx, -d / 2 - .07, .24, .16, y, y + H, 13, oc, -1, sd + u);   // 張り出した柱
-    if (u < U) { const l0 = -w / 2 + u * uw, cx = l0 + 1.25, wc = l0 + uw / 2, ww = uw - 1.7, wh = stC(R() < .75 ? '#dcd6c6' : '#7b6047');   // 2階の窓の手すり
-        for (const h of [3.92, 4.14, 4.36]) B.b(f, wc, d / 2 + .15, ww + .1, .03, y + h, y + h + .035, 0, wh, 0); for (const s of [-.5, 0, .5]) B.b(f, wc + s * ww, d / 2 + .12, .04, .06, y + 3.82, y + 4.4, 0, wh, -1); B.b(f, wc, d / 2 + .06, ww + .16, .16, y + 3.74, y + 3.82, 13, oc, 13);
+  for (let u = 0; u <= U; u++) { const lx = Math.max(-w / 2 + .13, Math.min(w / 2 - .13, -w / 2 + u * uw)); B.b(f, lx, d / 2 + .16, .24, .32, y, y + 2.86, 13, oc, -1, sd + u); B.b(f, lx, zt + .08, .24, .16, T1, y + H, 13, oc, -1, sd + u); B.b(f, lx, -d / 2 - .07, .24, .16, y, y + H, 13, oc, -1, sd + u);   // 張り出した柱
+    if (u < U) { const l0 = -w / 2 + u * uw, cx = l0 + 1.25, wc = l0 + uw / 2;
+        { const dx = l0 + uw * .62; B.b(f, dx, zt + .2, 1.9, .4, T1, T1 + .2, 13, stC('#a9a294'), 13, sd + u); B.b(f, wc, zt + .3, uw - .5, .6, y + H - .32, y + H - .24, 13, stMul(bd, 1.15), 13, sd); B.un(f, wc, zt + .3, uw - .5, .6, y + H - .32, stMul(c, .75)); }   // 屋上へ出る戸の踏み段とひさし
+        { const zz = zt + (d - dt) * .62, m = stC('#b8bcbe'), y1 = T1 + 1.72, kk = Math.min(1.75, uw / 2 - .55), has = R() < .62; for (const s of [-1, 1]) { B.b(f, wc + s * kk, zz, .06, .06, T1, y1 + .14, 0, m, 0); B.b(f, wc + s * kk, zz, .34, .34, T1, T1 + .12, 13, stC('#a39d90'), 13, sd); } for (const q of [0, .3]) B.b(f, wc, zz + q, kk * 2 + .5, .035, y1 - q * .5, y1 - q * .5 + .035, 0, m, 0); for (const s of [-1, 1]) B.b(f, wc + s * kk, zz + .15, .04, .34, y1 - .19, y1 - .15, 0, m, 0);   // 物干しざお2本と洗たくもの
+          if (has) { const cols = ['#f4f4f2', '#f4f4f2', '#dfe8f2', '#e9b9b4', '#8fb1d3', '#f0dd9a', '#5a7396']; for (let q = -kk + .12; q < kk - .35;) { const W = .4 + R() * .65, h = .45 + R() * .8; B.b(f, wc + q + W / 2, zz, W, .03, y1 - h, y1, 0, stC(cols[Math.floor(R() * 7)]), 0); q += W + .07 + (R() < .2 ? .5 : 0); } } }
         B.b(f, l0 + uw * .62, d / 2 + .42, 1.7, .42, g0, y + .3, 13, stC('#b3ab9a'), 13, sd);   // 庭へおりる踏み台
         B.b(f, cx, -d / 2 - .48, 1.5, .96, y + 2.3, y + 2.4, 13, stMul(bd, 1.15), 13, sd); B.un(f, cx, -d / 2 - .48, 1.5, .96, y + 2.3, stMul(c, .75)); B.b(f, cx, -d / 2 - .45, 1.2, .9, g0, y + .14, 13, stC('#a9a294'), 13, sd);
         B.b(f, l0 + uw - .5, -d / 2 - .2, .07, .07, y, y + H, 0, stC('#a8a08e'), -1); B.b(f, l0 + 2.15, -d / 2 - .12, .3, .16, y + 1.45, y + 1.85, 0, stC('#9ba39c'), 0);   // とい・メーター
         if (R() < .4) B.b(f, l0 + 3.6, -d / 2 - .45, .42, .42, y, y + .62, 0, stC(['#4f6fa5', '#7f9aa8', '#b8b3a4'][Math.floor(R() * 3)]), 0); } }   // ごみ箱
-  if (R() < .85) for (let q = 0; q < 1 + U / 3; q++) { const lx = (R() - .5) * w * .9, lz = d * (R() * .5 - .1), m = stC('#8d8f90'), h = 1.5 + R() * .9; B.b(f, lx, lz, .04, .04, y + H, y + H + h, 0, m, -1); for (let j = 0; j < 5; j++) B.b(f, lx, lz - .5 + j * .25, .9 - j * .1, .02, y + H + h - .2, y + H + h - .18, 0, m, 0); B.b(f, lx, lz, .02, 1.2, y + H + h - .2, y + H + h - .18, 0, m, 0); }   // テレビのアンテナ
-  stBoxCol(f, 0, 0, w, d, y - 2, y + H + .17); stBoxCol(f, 0, d / 2 + .34, w, .68, y + 2.8, y + 2.96);
+  if (R() < .85) for (let q = 0; q < 1 + U / 3; q++) { const lx = (R() - .5) * w * .9, lz = zt - dt * (.3 + R() * .4), m = stC('#8d8f90'), h = 1.5 + R() * .9; B.b(f, lx, lz, .04, .04, y + H, y + H + h, 0, m, -1); for (let j = 0; j < 5; j++) B.b(f, lx, lz - .5 + j * .25, .9 - j * .1, .02, y + H + h - .2, y + H + h - .18, 0, m, 0); B.b(f, lx, lz, .02, 1.2, y + H + h - .2, y + H + h - .18, 0, m, 0); }   // テレビのアンテナ
+  stBoxCol(f, 0, 0, w, d, y - 2, T1); stBoxCol(f, 0, (zt - d / 2) / 2, w, dt, T1 - .5, y + H + .17); stBoxCol(f, 0, d / 2 + .34, w, .68, y + 2.8, y + 2.96);
   // 庭：一軒ずつの区切り（12/26 ひでさんの思い出）。となりの家との間も、通路に面した側も生けがきで囲み、出入り口だけをあける
   const hc = () => stC(['#5f7f35', '#587a38', '#6c8a3c', '#4e7034'][Math.floor(R() * 4)]);
   const free = (lx, lz) => { const [px, pz] = P0(lx, lz); return stRoad(px, pz)[0] > .5 && !stHit(px, pz, .5); };
@@ -332,7 +341,7 @@ function stTerrace(B, e, R, add) {
   for (let u = 0; u < U; u++) { const lx = -w / 2 + (u + .72) * uw, p = P0(lx, -d / 2 - 1.3); if (free(lx, -d / 2 - 1.6) && R() < .72) { const yy = stGr(...p); if (R() < .62) stBike(B, stF(...P0(lx, -d / 2 - .72), a + (R() < .5 ? 0 : Math.PI) + (R() - .5) * .16), yy, R); else B.b(f, lx, -d / 2 - .62, uw * .3, .45, yy - .2, yy + .5 + R() * .25, 19, hc(), 19, R()); } }
   for (const s of [-1, 1]) { const p = P0(s * (w / 2 + 2.2), d * (R() - .3)); if (R() < .62 && stRoad(...p)[0] > .9 && !stHit(...p, 1)) ST.trees.push([p[0], p[1], 5.5 + R() * 4.5, R() < .75 ? 0 : 1, R()]); }
   // 棟の番号（妻かべの上の段）
-  ST.no++; const no = kn && kn[0]; if (no) for (const s of [1, -1]) { const [sx, sz] = P0(s * (w / 2 + .03), -s * (d / 2 - .55 - .22 * no.length)); ST.sign(no, 'rgba(0,0,0,0)', '#5c4e3c', sx, y + 4.45, sz, f.c * s, f.s * s, .42 * no.length, .85); }
+  ST.no++; const no = kn && kn[0]; if (no) for (const s of [1, -1]) { const [sx, sz] = P0(s * (w / 2 + .03), -(d / 2 - .55 - .22 * no.length)); ST.sign(no, 'rgba(0,0,0,0)', '#5c4e3c', sx, y + 4.45, sz, f.c * s, f.s * s, .42 * no.length, .85); }
 }
 function stMid(B, e, R) {   // けやき並木ぞいの4階建て
   let [, x, z, w, d, a, lv] = e; if (Math.cos(a) < 0) a += Math.PI; const f = stF(x, z, a), y = stGr(x, z), H = lv * 2.75 + .5, c = stC(ST_CREAM[Math.floor(R() * 5)]), sd = R(), k = 1.15, o = {F: 2.75 * k, H: H * k}, P0 = (i, j) => stL(f, i * w / 2, j * d / 2);
