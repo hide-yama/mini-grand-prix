@@ -36,6 +36,17 @@ function stPose(o, dt, sp, air, vy, turn, t, cheer) {
   u.hip.position.y = u.y0 - .03 * s + Math.abs(Math.sin(p + .5)) * .055 * s * (1 - w) + (cheer ? Math.abs(Math.sin(t * 6)) * .06 : 0) - .008 * id * (1 + Math.sin(t * 2)); u.hip.rotation.y = Math.sin(p) * .14 * s; u.hip.rotation.x = .05 * s; u.tor.rotation.x = .17 * s + .03 * id * Math.sin(t * 2) * .3 - .1 * w; u.tor.rotation.y = -Math.sin(p) * .30 * s; u.tor.rotation.z = -u.tn * .10; u.head.rotation.x = -.18 * s + (w ? -.1 : 0) - (cheer ? .15 : 0); u.head.rotation.y = Math.sin(p) * .16 * s + id * .35 * Math.sin(t * .6) * Math.max(0, Math.sin(t * .23)) + u.tn * .15; o.rotation.z = -u.tn * .07;
   u.bag.position.y = Math.abs(Math.sin(p + 1.0)) * .022 * s; u.bag.rotation.x = -.05 * Math.sin(p * 2 + .6) * s; u.fuk.rotation.x = .5 * Math.sin(p * 1 + .4) * s + .5 * s; u.fuk.rotation.z = .25 * Math.sin(p + 1) * s;
 }
+// スケボーに乗る（stPose のあとに上書き）：左足が前の横向き。こいでいる間は前を向いて、右足で地面をける
+function stSkate(o, dt, p, t) {
+  const u = o.userData, k = u.k, on = p.sk ? 1 : 0; u.kb = (u.kb || 0) + (on - (u.kb || 0)) * (1 - Math.exp(-dt * 12)); const w = u.kb; if (w < .01) { if (u.kr) { u.kr = 0; for (const l of [u.lL, u.lR]) l[0].rotation.z = l[2].rotation.z = 0; } return; } u.kr = 1;
+  u.kp = ((u.kp || 0) + dt * 1.15) % 1; u.kk = (u.kk || 0) + ((on && p.pu && !p.air ? 1 : 0) - (u.kk || 0)) * (1 - Math.exp(-dt * 7)); const q = u.kk, c = u.kp < .45 ? u.kp / .45 : 1 - (u.kp - .45) / .55, lf = u.kp < .45 ? 0 : Math.sin((u.kp - .45) / .55 * Math.PI), m = (r, a, v) => { r[a] += (v - r[a]) * w; }, mix = (a, b) => a + (b - a) * q, air = p.air ? 1 : 0;
+  o.position.y += SKB.h * w; const ya = mix(-1.22, -.38); o.rotation.y += ya * w; m(o.rotation, 'z', 0); const cr = air * .22 + .10 * Math.min(1, u.sp / 8), sb = .36 + cr;   // cr＝しゃがみ
+  const L = k.leg - .05, drop = L * (1 - Math.cos(mix(sb, .30)) * Math.cos(.24)); u.hip.position.y += (u.y0 - drop - u.hip.position.y) * w;
+  m(u.lL[0].rotation, 'x', -mix(sb + .04, .42)); m(u.lL[1].rotation, 'x', 2 * mix(sb, .34)); m(u.lL[2].rotation, 'x', -mix(sb - .04, .26)); m(u.lL[0].rotation, 'z', mix(.27, .06)); m(u.lL[2].rotation, 'z', -mix(.27, .06));
+  m(u.lR[0].rotation, 'x', mix(-(sb + .04), -.52 + 1.12 * c - .25 * lf)); m(u.lR[1].rotation, 'x', mix(2 * sb, .12 + .95 * lf)); m(u.lR[2].rotation, 'x', mix(-(sb - .04), .10)); m(u.lR[0].rotation, 'z', mix(-.27, -.10)); m(u.lR[2].rotation, 'z', mix(.27, .10));
+  const wb = Math.sin(t * 3.1) * .06; m(u.aL[0].rotation, 'x', mix(-.25, .45 - .8 * c)); m(u.aL[0].rotation, 'z', mix(.95, .35) + wb + air * .5); m(u.aL[1].rotation, 'x', -.35); m(u.aR[0].rotation, 'x', mix(-.20, -.55 + .9 * c)); m(u.aR[0].rotation, 'z', -mix(.85, .32) + wb - air * .5); m(u.aR[1].rotation, 'x', -.45);
+  m(u.hip.rotation, 'x', .10); m(u.hip.rotation, 'y', 0); m(u.tor.rotation, 'x', mix(.20, .30) + cr * .5); m(u.tor.rotation, 'y', .22); m(u.tor.rotation, 'z', -(p.tn || 0) * .16); m(u.head.rotation, 'y', mix(.95, .20)); m(u.head.rotation, 'x', mix(-.05, -.2)); u.bag.position.y *= 1 - w; m(u.fuk.rotation, 'x', .15); m(u.fuk.rotation, 'z', 0);
+}
 // 木につかまって登る（stPose のあとに上書き。y＝登った高さで手足を交互に出す）
 function stClimb(o, dt, on, y) {
   const u = o.userData; u.cb = (u.cb || 0) + ((on ? 1 : 0) - (u.cb || 0)) * (1 - Math.exp(-dt * 14)); const w = u.cb; if (w < .01) return; const p = y * 7.5, m = (r, a, v) => { r[a] += (v - r[a]) * w; };
