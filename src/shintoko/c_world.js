@@ -156,9 +156,9 @@ const stPole = (x, z, h, r, c) => { const y = stGr(x, z); ST.solid.cyl(x, y - .3
 function stLampAt(x, z) { const y = stPole(x, z, 4.4, .07, '#4c5a50'); ST.solid.sph(x, y + 4.6, z, .24, '#f6f1df', 1, 1, 1, .5); ST.solid.cyl(x, y + 4.32, z, .13, .16, .1, '#4c5a50', 8); }
 function stBench(x, z, a) { const f = stF(x, z, a), y = stGr(x, z), B = ST.B; for (const i of [-.17, 0, .17]) B.b(f, 0, i, 1.6, .13, y + .40, y + .45, 16, stC('#8a5b38'), 0); for (const s of [-.6, .6]) B.b(f, s, 0, .12, .42, y - .1, y + .40, 13, stC('#c6c1b4'), 0); stBoxCol(f, 0, 0, 1.6, .5, y - 1, y + .45, 'low'); }
 // 4人乗りの箱ブランコ。形も色も、12/27 にひでさんが送ってくれた写真（「これだ！」「配色もこれを完全再現」）のとおり：青いわくにオレンジの継ぎ手、
-// 黄色いいす2つは、それぞれ自分の側の横棒からつるす。前の柱はまっすぐ、後ろの柱は背もたれへ開く。2つのいすの柱の下を、オレンジの床がつなぐ。寸法は写真からの推定
+// 黄色いいす2つは、それぞれ自分の側の横棒からつるす。前の柱はまっすぐ、後ろの柱は背もたれへ開く。2つのいすの柱の下を、オレンジの床がつなぐ。写真にある金あみは、当時はなかった（ひでさん）ので、ささえの棒と一緒に外した。寸法は写真からの推定
 // L＝まん中から横棒まで n＝柱の長さ pv＝支点の高さ ex,et＝背もたれの上のふち（柱から外へ・支点から下へ） z,z2＝いすの幅の半分（手前がわ・反対がわ。水平まで上がった時に柱どうしが重ならない）
-const HK = {h: 1.92, L: .60, r: .60, z: .43, z2: .475, w: .70, bx: 1.36, bz: .96, pv: 1.88, n: 1.44, fl: .30, ex: .43, et: .86, st: 1.21, R: .034, C: '#2e55bd', J: '#c96b46', Y: '#e4d42c', O: '#c4694a', P: '#8b7468', W: '#7d5a50', G: '#8f8f9c', N: '#c9ccd0'};
+const HK = {h: 1.92, L: .60, r: .60, z: .43, z2: .475, w: .70, bx: 1.36, bz: .96, pv: 1.88, n: 1.44, fl: .30, ex: .43, et: .86, st: 1.21, R: .034, C: '#2e55bd', J: '#c96b46', Y: '#e4d42c', O: '#c4694a', P: '#8b7468', W: '#7d5a50', G: '#8f8f9c'};
 function stHako(x, z, a) {
   const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, {R, C, J, L, h, w} = HK, lb = (a, b, r, c, sg) => S.limb(P(...a), P(...b), r, c, 0, sg || 12, .25), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   for (const s of [-1, 1]) for (const k of [-1, 1]) {
@@ -171,7 +171,7 @@ function stHako(x, z, a) {
   stBoxCol(f, 0, 0, (L + HK.ex) * 2, HK.z2 * 2 + .06, y - 1, y + 1.02); (ST.hako = ST.hako || []).push({f, x, y, z});
 }
 function stHakoGeo() {   // [床, 手前のいす, 反対のいす]。床の原点は2つの支点（柱の下）のまん中、いすの原点は上の支点。x＝ゆれる向き
-  const {L, n, Y, O, G, N, ex, et, st} = HK, M = () => new T.Matrix4(), fs = new StS();
+  const {L, n, Y, O, G, ex, et, st} = HK, M = () => new T.Matrix4(), fs = new StS();
   const chair = e => {   // e＝外の向き（-1 手前、1 反対）
     const s = new StS(), Z = e < 0 ? HK.z : HK.z2, r = .017, p = (x, y, z) => [x * e, -y, z], l = (a, b, q, c) => s.limb(p(...a), p(...b), q || r, c || Y, 0, 9, .25), j = (a, q) => s.sph(...p(...a), q || r * 1.06, Y, 1, 1, 1, .25), bx = (x, y, z, w, h, d, c, t) => s.put(new T.BoxGeometry(w, h, d), M().makeRotationZ((t || 0) * e).setPosition(x * e, -y, z), c, .1);
     for (const k of [-Z, Z]) {
@@ -185,8 +185,6 @@ function stHakoGeo() {   // [床, 手前のいす, 反対のいす]。床の原�
     bx(0, (st + n) / 2, 0, .008, n - st - .02, Z * 2 - .03, stMul(stC(Y), .86)); bx(ex - .035, et + .005, 0, .022, .075, Z * 2 - .05, G);   // 座面の下の板、背もたれの上の灰色の板
     for (let i = 0; i < 4; i++) bx(.05 + i * .098, st - .022, 0, .085, .022, Z * 2 - .02, HK.W);   // 茶色い座面
     { const g = -e, a = [[0, et + .10, g * Z], [0, et + .10, g * Z * .42], [0, et + .13, g * Z * .22], [0, et + .19, g * Z * .12], [0, st, g * Z * .12]]; for (let i = 1; i < a.length; i++) { l(a[i - 1], a[i], .014); j(a[i], .0145); } }   // 前の片がわの手すり
-    for (const k of [-1, 1]) { const a = [.05, .13], b = [ex - .05, et - .06], d = Math.hypot(b[0] - a[0], b[1] - a[1]); s.put(new T.BoxGeometry(.035, d, .006), M().makeRotationZ(Math.atan2(b[0] - a[0], b[1] - a[1]) * e).setPosition((a[0] + b[0]) / 2 * e, -(a[1] + b[1]) / 2, k * (Z - .05)), G, .1); }
-    { const c = t => [.045 + (ex - .06) * t + .085 * Math.sin(Math.PI * Math.min(1, t * 1.04)), .10 + (et - .10) * t], w = (a, b) => s.limb(p(...a), p(...b), .0032, N, 0, 4), zs = 15, ys = 19; for (let i = 0; i <= ys; i++) { const q = c(i / ys); w([...q, -Z + .02], [...q, Z - .02]); } for (let k = 0; k <= zs; k++) { const z = -Z + .02 + (Z * 2 - .04) * k / zs; for (let i = 0; i < 8; i++) w([...c(i / 8), z], [...c((i + 1) / 8), z]); } }   // 金あみ
     return s.geo();
   };
   // 床：まん中が低い船の形。両はしの斜めの板で、いすの柱の下につながる

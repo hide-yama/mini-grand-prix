@@ -140,7 +140,7 @@ function frame(t, dt) {
     if (hubFree()) hubTick(dt, p); if (!G.mg) muTick(dt, p); $('clk').hidden = !!hubFree(); $('tagQuit').hidden = !(HUB.on && NET.on);
   } else if (!G.on) { G.yaw = 2.3 + 3.14 + Math.sin(G.t * .12) * .4; p.sp = q.sp = 0; }
   skTick(dt); kids.forEach((o, i) => { const u = P[i]; o.position.set(u.x, u.y, u.z); o.rotation.order = 'YXZ'; o.rotation.y = u.a; const h0 = Math.floor(o.userData.ph / Math.PI); stPose(o, dt, u.sp || 0, u.air, u.vy, u.tn, G.t + i * 2, !G.mg && (G.end || i === me && G.cheer > 0)); stClimb(o, dt, u.cl === 1, u.y); stSkate(o, dt, u, G.t); if (i === me && !u.air && !u.sk && u.sp > 1.5 && Math.floor(o.userData.ph / Math.PI) !== h0) { AU.step(); if (Math.random() < .5) AU.bag(); } ST.U.uCars.value[i].set(u.x, u.air || u.cl ? floorAt(u.x, u.z, u.y)[0] : u.y, u.z, 0); });
-  if (MU.v) muVsKids(); if (G.mg === 2) blKids(); else if (G.mg) mgKids(); ST.train(G.t); ST.swingT(G.t); if (!G.free) view(dt, p, k); ren.render(scene, cam);
+  jogTick(dt); if (MU.v) muVsKids(); if (G.mg === 2) blKids(); else if (G.mg) mgKids(); ST.train(G.t); ST.swingT(G.t); if (!G.free) view(dt, p, k); ren.render(scene, cam);
 }
 // もう1人は、すぐ横をいっしょに走る（同じ所をたどるので、跳ぶ所では跳ぶ）
 function mate(q, p, k, dt) {

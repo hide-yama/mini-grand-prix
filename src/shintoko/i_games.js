@@ -1,6 +1,6 @@
 // ================= 思い出のミニゲーム =================
 // ガッタン（12/27 ひでさん「よく遊んでた」）：箱ブランコの背もたれの上に立ち、上の横棒を鉄棒のように握る。足を伸ばす・しゃがむで勢いをつけ、
-// 箱がいちばん上まで上がると、手前のいすの柱が、反対側の横棒に下から当たる＝「ガッタン」（HIT は当たる角度）。30秒ずつ交代して、回数の多いほうが勝ち。
+// 箱がいちばん上まで上がると、手前のいすの柱が、反対側の横棒に下から当たる＝「ガッタン」（HIT は当たる角度）。30秒ずつ交代して、点の多いほうが勝ち。
 // 自分の番の動きは自分の端末で計算し、相手の端末へ送る。
 const MG = {LEN: 30, READY: 3.4, HIT: 1.56, W2: 6.05, DAMP: .10, UP: .83, DN: -.50, LAG: [.35, .24, .10], hold: 0};
 const mgOwn = () => MG.ord[MG.i] === G.me || !MG.net || !NET.c, mgAuto = () => MG.ord[MG.i] !== G.me;
@@ -12,14 +12,14 @@ function mgOpen(net, back, g) {   // net＝2人対戦、back＝さんぽの途�
   G.free = 1; $('vs').hidden = $('res').hidden = $('title').hidden = true; for (const id of ['memo', 'mm', 'stm', 'bh', 'bd']) $(id).hidden = true; $('vsb').hidden = false; $('mg').hidden = false; $('arr').style.opacity = 0; document.body.classList.add('mgon'); $('bj').textContent = 'のばす'; G.bw = -1; clearTimeout(start.t); $('look').className = ''; $('bj').hidden = $('mgB').hidden = false;
 }
 function mgTurn() {
-  const k = MG.ord[MG.i]; Object.assign(MG, {c: -MG.READY, th: 0, w: 0, e: 0, lh: 0, ax: .6, hold: 0, rp: null, cd: 9, sg: 0, ai: {t: 0, h: 0, q: []}}); const w = ST.hako[0]; P.forEach((p, i) => { const [x, z] = i === k ? stL(w.f, -HK.r, 0) : stL(w.f, 2.95, -1.3); Object.assign(p, {x, z, y: stGr(x, z), vx: 0, vz: 0, vy: 0, air: 0, cl: 0, sk: 0, sp: 0, tn: 0}); p.a = Math.atan2(w.x - x, w.z - z); });
-  $('mgSkip').hidden = !(mgAuto() && !MG.net); $('mgT').textContent = ''; mgHud(); const me = k === G.me; say(me ? 'あなたの番' : `${KID[k].n}の番`, me ? '箱が向こうへ行くときに押してのばす。もどるときに、はなしてしゃがむ。' : 'まずは、よく見ていよう。', MG.READY);
+  const k = MG.ord[MG.i]; Object.assign(MG, {c: -MG.READY, th: 0, w: 0, e: 0, lh: 0, ax: .6, J: {t: 0, h: 0, at: [-9, -9], in: [null, null], ok: [0, 0], st: 0}, hold: 0, rp: null, cd: 9, sg: 0, ai: {t: 0, h: 0, q: []}}); const w = ST.hako[0]; P.forEach((p, i) => { const [x, z] = i === k ? stL(w.f, -HK.r, 0) : stL(w.f, 2.95, -1.3); Object.assign(p, {x, z, y: stGr(x, z), vx: 0, vz: 0, vy: 0, air: 0, cl: 0, sk: 0, sp: 0, tn: 0}); p.a = Math.atan2(w.x - x, w.z - z); });
+  $('mgSkip').hidden = !(mgAuto() && !MG.net); $('mgT').textContent = ''; mgHud(); const me = k === G.me; say(me ? 'あなたの番' : `${KID[k].n}の番`, me ? '手前のはしで押してのばす。向こうのはしで、はなしてしゃがむ。ぴったりだと点がふえる。' : 'まずは、よく見ていよう。', MG.READY);
 }
 function mgNext(send) { if (send && MG.net) netSend({t: 'mge', i: MG.i, n: MG.n}); if (++MG.i < 2) { AU.tone(660, 0, .3, .12); mgTurn(); } else mgFinish(); }
 const mgKey = () => G.mg === 2 ? BL.kind : 'gat', mgWins = add => { let w = {}; try { w = JSON.parse(localStorage.getItem('shin_wins')) || {}; } catch (e) {} const n = mgKey(), a = w[n] || [0, 0]; if (add !== undefined) { a[add]++; w[n] = a; try { localStorage.setItem('shin_wins', JSON.stringify(w)); } catch (e) {} } return a; };
 function mgFinish() {
   G.end = 1; AU.chime(); $('mg').hidden = true; $('cap').className = ''; $('bj').classList.remove('on'); const [a, b] = [MG.n[G.me], MG.n[1 - G.me]], w = a === b ? -1 : a > b ? G.me : 1 - G.me, t = mgWins(w < 0 ? undefined : w);
-  $('rh').textContent = w < 0 ? '引き分け' : w === G.me ? 'あなたの勝ち！' : `${KID[w].n}の勝ち！`; $('rn').textContent = `${a} 対 ${b}`; $('rt').textContent = `${{gat: 'ガッタンの回数。', mato: '10球ずつの点。', bat: '打った点。8球ずつ。', soc: '10本ずつの点。', pk: 'ゴールの数。5本ずつ。'}[mgKey()]}\nこれまでの勝ち数\nたかひろ ${t[0]}　ひでき ${t[1]}`; const g = MG.net && NET.c && !NET.host; $('again').hidden = g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = MG.back || HUB.on ? 'さんぽにもどる' : 'タイトルへ'; setTimeout(() => { if (G.mg && G.end) $('res').hidden = false; }, 1300);
+  $('rh').textContent = w < 0 ? '引き分け' : w === G.me ? 'あなたの勝ち！' : `${KID[w].n}の勝ち！`; $('rn').textContent = `${a} 対 ${b}`; $('rt').textContent = `${{gat: 'ガッタンの点。', mato: '10球ずつの点。', bat: '打った点。8球ずつ。', soc: '10本ずつの点。', pk: 'ゴールの数。5本ずつ。'}[mgKey()]}\nこれまでの勝ち数\nたかひろ ${t[0]}　ひでき ${t[1]}`; const g = MG.net && NET.c && !NET.host; $('again').hidden = g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = MG.back || HUB.on ? 'さんぽにもどる' : 'タイトルへ'; setTimeout(() => { if (G.mg && G.end) $('res').hidden = false; }, 1300);
 }
 function mgAgain() { if (MG.net && NET.c) netGo(); else if (G.mg === 2) blStart(0, MG.back); else mgStart(0, MG.back); }
 function mgOff() { G.mg = 0; blHide(); document.body.classList.remove('mgon'); for (const id of ['mg', 'res', 'mgBack', 'vsb']) $(id).hidden = true; $('again').hidden = false; ST.hakoTh = null; G.end = 0; G.free = 0; kids.forEach(o => { o.scale.setScalar(1); o.userData.hip.rotation.set(0, 0, 0); o.rotation.x = 0; }); }
@@ -33,10 +33,18 @@ function mgStep(dt, hold) {   // 振り子＋こぐ力。ぶつかったら 1 �
   if (MG.th > MG.HIT && MG.w > 0) { MG.th = MG.HIT; MG.sp = MG.w; MG.w *= -.5; return 1; } return 0;
 }
 function mgAi(dt) { const A = MG.ai, want = MG.w > .02 || MG.w > -.02 && MG.th <= 0 ? 1 : 0; A.t -= dt; A.q.push(want); const n = Math.round((MG.LAG[TAG.lv] + (A.j || 0)) * 120); if (want !== A.lw) { A.lw = want; A.j = (Math.random() - .5) * .16; } while (A.q.length > n + 1) A.q.shift(); return A.q[0]; }
-function mgClang(k, n) { const h = Math.min(1, .55 + (MG.sp || .5) * .35); AU.hiss(1700, .12, .5 * h, .8); AU.hiss(300, .2, .7 * h, .7); for (const [f, l, v] of [[412, .9, .16], [1093, .6, .10], [1862, .35, .06], [96, .25, .4]]) AU.tone(f, 0, l, v * h, f < 100 ? 'sine' : 'triangle'); MG.shk = .4; const e = $('mgT'); e.textContent = `ガッタン！ ${n}回`; e.className = ''; void e.offsetWidth; e.className = 'hit'; mgHud(); }
+function mgClang(k, n) { const h = Math.min(1, .55 + (MG.sp || .5) * .35); AU.hiss(1700, .12, .5 * h, .8); AU.hiss(300, .2, .7 * h, .7); for (const [f, l, v] of [[412, .9, .16], [1093, .6, .10], [1862, .35, .06], [96, .25, .4]]) AU.tone(f, 0, l, v * h, f < 100 ? 'sine' : 'triangle'); const e = $('mgT'); e.textContent = n > 4 ? `大ガッタン！ ＋${n}点` : `ガッタン！ ＋${n}点`; if (n > 4) { AU.tone(784, .05, .3, .10); AU.tone(1175, .15, .4, .10); } e.className = ''; void e.offsetWidth; e.className = 'hit'; mgHud(); }
 function mgHud() { [0, 1].forEach(k => { const e = $('vk' + k); e.querySelector('b').textContent = MG.n[k]; e.classList.remove('oni'); }); }
+// 点：ガッタン1回で1点。その前の「はなす」と「押す」が、ぴったり（ずれ0.1秒以内）なら1点ずつ足す。3点が2回つづくと、5点の大ガッタン。
+// 往復の時間は決まっていて、回数だけだと、だれがやっても同じくらいになるため（12/27 ひでさん）。at＝はしに着いた時刻 [手前, 向こう]、in＝押した時刻 [押す, はなす]
+function mgRun(dt, H, k) {
+  const J = MG.J; J.t += dt; const w0 = MG.w, hit = mgStep(dt, H), w1 = MG.w, end = e => { J.at[e] = J.t; if (J.in[e] !== null && J.t - J.in[e] < .45) mgJudge(e, J.in[e] - J.t, k); }; let p = 0;
+  if (H !== J.h) { J.h = H; const e = H ? 0 : 1; J.in[e] = J.t; if (J.t - J.at[e] < .5) mgJudge(e, J.t - J.at[e], k); }
+  if (hit) { p = 1 + J.ok[0] + J.ok[1]; J.st = p === 3 ? J.st + 1 : 0; if (J.st > 1) p = 5; J.ok = [0, 0]; } if (hit || w0 > 0 && w1 <= 0 && MG.th > .1) end(1); else if (w0 < 0 && w1 >= 0 && MG.th < -.1) end(0); return p;
+}
+function mgJudge(e, d, k) { const J = MG.J, a = Math.abs(d); J.in[e] = null; J.at[e] = -9; J.ok[e] = a <= .10 ? 1 : 0; if (k === G.me && !mgAuto()) mgGrade(d); }
 function mgGrade(h) {   // 押す・はなすタイミングのずれ（秒）。押す＝手前のはし、はなす＝向こうのはし
-  if (Math.hypot(MG.th, MG.w / 2.46) < .06) return; const f = Math.atan2(MG.w / 2.46, MG.th) - (h ? Math.PI : 0), d = Math.atan2(Math.sin(f), Math.cos(f)) / 2.46, g = $('mgG'); g.textContent = Math.abs(d) < .24 ? 'いいタイミング！' : d > 0 ? 'はやい' : 'おそい'; g.className = Math.abs(d) < .24 ? 'ok' : 'ng'; if (Math.abs(d) < .24) AU.tone(1175, 0, .12, .05); MG.gt = .7;
+  const a = Math.abs(h), g = $('mgG'); g.textContent = a <= .10 ? 'ぴったり！' : h < 0 ? a < .2 ? '少し、はやい' : 'はやい' : a < .2 ? '少し、おそい' : 'おそい'; g.className = a <= .10 ? 'ok' : 'ng'; if (a <= .10) AU.tone(1175, 0, .12, .05); MG.gt = .7;
 }
 function mgTick(dt) {
   const k = MG.ord[MG.i] === undefined ? MG.ord[1] : MG.ord[MG.i];
@@ -44,18 +52,18 @@ function mgTick(dt) {
     const own = mgOwn(), auto = mgAuto(); let h = MG.hold || KEY.Space || KEY.ArrowUp || KEY.KeyW ? 1 : 0; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && [0, 1].some(i => g.buttons[i] && g.buttons[i].pressed)) h = 1;
     if (own) {
       MG.c += dt; const cd = Math.ceil(-MG.c); if (cd !== MG.cd && cd < 4 && cd >= 0) { MG.cd = cd; AU.tone(cd ? 523 : 1046, 0, cd ? .15 : .5, .14); $('mgT').className = 'cd'; $('mgT').textContent = cd ? cd : 'はじめ！'; }
-      if (MG.c >= 0) { let H = h; for (MG.ac = (MG.ac || 0) + dt; MG.ac >= 1 / 120; MG.ac -= 1 / 120) { if (auto) H = mgAi(1 / 120); if (mgStep(1 / 120, H)) { MG.n[k]++; mgClang(k, MG.n[k]); } } if (H !== MG.lh) { if (!auto) mgGrade(H); MG.lh = H; } if (MG.c > .8 && $('mgT').className === 'cd') $('mgT').textContent = ''; }
+      if (MG.c >= 0) { let H = h; for (MG.ac = (MG.ac || 0) + dt; MG.ac >= 1 / 120; MG.ac -= 1 / 120) { if (auto) H = mgAi(1 / 120); const p = mgRun(1 / 120, H, k); if (p) { MG.n[k] += p; mgClang(k, p); } } if (MG.c > .8 && $('mgT').className === 'cd') $('mgT').textContent = ''; }
       if (MG.net && (MG.snd -= dt) <= 0) { MG.snd = .06; const r = v => Math.round(v * 1000) / 1000; netSend({t: 'mg', i: MG.i, c: r(MG.c), th: r(MG.th), w: r(MG.w), e: r(MG.e), n: MG.n[k], sp: r(MG.sp || 0)}); }
-    } else { MG.c += dt; const o = MG.rp; if (o) { const e = Math.min(.2, G.t - o.at); MG.c = o.c + e; MG.e += (o.e - MG.e) * Math.min(1, dt * 14); const t = Math.min(MG.HIT, o.th + o.w * e); MG.th += (t - MG.th) * (1 - Math.exp(-dt * 22)); if (o.n > MG.n[k]) { MG.n[k] = o.n; MG.sp = o.sp; mgClang(k, o.n); } } if ((MG.snd -= dt) <= 0) { MG.snd = 1; netSend({t: 'mg', i: -1}); } }
+    } else { MG.c += dt; const o = MG.rp; if (o) { const e = Math.min(.2, G.t - o.at); MG.c = o.c + e; MG.e += (o.e - MG.e) * Math.min(1, dt * 14); const t = Math.min(MG.HIT, o.th + o.w * e); MG.th += (t - MG.th) * (1 - Math.exp(-dt * 22)); if (o.n > MG.n[k]) { const p = o.n - MG.n[k]; MG.n[k] = o.n; MG.sp = o.sp; mgClang(k, p); } } if ((MG.snd -= dt) <= 0) { MG.snd = 1; netSend({t: 'mg', i: -1}); } }
     if (MG.net && NET.c && G.t - MG.at > 7) { netSend({t: 'bye'}); netLost(); }
     const s = Math.sign(MG.w); if (s !== MG.sg && Math.abs(MG.th) > .12) { MG.sg = s; AU.tone(s > 0 ? 610 : 740, 0, .16, .018, 'sawtooth'); }   // きしむ音
     MG.gt = Math.max(0, (MG.gt || 0) - dt); if (!MG.gt) $('mgG').className = ''; const A = Math.hypot(MG.th, MG.w / 2.46); $('mgP').style.width = Math.min(100, A / MG.HIT * 100) + '%'; const L = Math.max(0, Math.ceil(MG.LEN - Math.max(0, MG.c))); $('clk').textContent = `0:${String(L).padStart(2, '0')}`; $('clk').classList.toggle('hot', L <= 5); $('bj').classList.toggle('on', !!(h && !auto)); if (own && MG.c >= MG.LEN) mgNext(1);
   } else { MG.w += (-MG.W2 * Math.sin(MG.th) - .6 * MG.w) * dt; MG.th += MG.w * dt; MG.e *= .95; }
   ST.hakoTh = MG.th; mgCam(dt);
 }
-function mgSkip() { const k = MG.ord[MG.i]; if (G.end || !mgAuto() || MG.net) return; MG.c = Math.max(0, MG.c); while (MG.c < MG.LEN) { MG.c += 1 / 120; if (mgStep(1 / 120, mgAi(1 / 120))) MG.n[k]++; } say(`${KID[k].n}は ${MG.n[k]}回`, '', 2); mgHud(); mgNext(0); }
-function mgCam(dt) {   // 公園のほうから、横むきに見る。縦の画面では少し遠くから
-  const w = ST.hako[0], tv = Math.tan(cam.fov * Math.PI / 360), D = Math.max(4.1, Math.min(6.6, 2.5 / (tv * cam.aspect))), t = .22 + .24 * MG.th, a = stL(w.f, t + .55, D), b = stL(w.f, t, 0); MG.shk = Math.max(0, (MG.shk || 0) - dt); const s = Math.sin(G.t * 75) * .07 * MG.shk; cam.position.set(a[0], Math.max(w.y, stGr(a[0], a[1])) + 1.55 + s, a[1]); cam.lookAt(b[0], w.y + 1.22 + s, b[1]); G.yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+function mgSkip() { const k = MG.ord[MG.i]; if (G.end || !mgAuto() || MG.net) return; MG.c = Math.max(0, MG.c); while (MG.c < MG.LEN) { MG.c += 1 / 120; MG.n[k] += mgRun(1 / 120, mgAi(1 / 120), k); } say(`${KID[k].n}は ${MG.n[k]}点`, '', 2); mgHud(); mgNext(0); }
+function mgCam(dt) {   // 公園のほうから、横むきに見る。ゆれても、ぶつかっても、画面は動かさない（12/27 ひでさん）。縦の画面では少し遠くから
+  const w = ST.hako[0], tv = Math.tan(cam.fov * Math.PI / 360), D = Math.max(4.1, Math.min(6.6, 2.5 / (tv * cam.aspect))), t = .42, a = stL(w.f, t + .55, D), b = stL(w.f, t, 0); cam.position.set(a[0], Math.max(w.y, stGr(a[0], a[1])) + 1.55, a[1]); cam.lookAt(b[0], w.y + 1.22, b[1]); G.yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
 }
 // ---- こぐ姿：手は上の横棒、足は背もたれの上。その間のきょりに合わせて、ひじ・腰・ひざを決める（i＝ゆれる向き、h＝高さ） ----
 function mgPose(o, kd) {
