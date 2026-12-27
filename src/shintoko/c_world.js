@@ -145,8 +145,8 @@ function stPlants(add, cast) {
 const stPole = (x, z, h, r, c) => { const y = stGr(x, z); ST.solid.cyl(x, y - .3, z, r, r * .75, h + .3, c, 8); stAddCol({x, z, r: r + .02, y0: y - 1, y1: y + h, k: 'tree'}); return y; };
 function stLampAt(x, z) { const y = stPole(x, z, 4.4, .07, '#4c5a50'); ST.solid.sph(x, y + 4.6, z, .24, '#f6f1df', 1, 1, 1, .5); ST.solid.cyl(x, y + 4.32, z, .13, .16, .1, '#4c5a50', 8); }
 function stBench(x, z, a) { const f = stF(x, z, a), y = stGr(x, z), B = ST.B; for (const i of [-.17, 0, .17]) B.b(f, 0, i, 1.6, .13, y + .40, y + .45, 16, stC('#8a5b38'), 0); for (const s of [-.6, .6]) B.b(f, s, 0, .12, .42, y - .1, y + .40, 13, stC('#c6c1b4'), 0); stBoxCol(f, 0, 0, 1.6, .5, y - 1, y + .45, 'low'); }
-// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、かごは4本のつり棒で水平のままゆれる。寸法は推定、色は仮
-const HK = {h: 1.92, L: .72, z: .47, t: 1.12, fl: .30, top: .74, bot: 1.25, w: .70, r: .60, col: '#5f7f8c', cage: '#c9793f', wood: '#b8935f', floor: '#83898c', rod: '#6b6f73'};
+// 4人乗りの箱ブランコ（12/27 ひでさんが見本から「わく1・かごA、下はせばまらない」）。a の向きにゆれる。わくは動かず、かごは4本のつり棒で水平のままゆれる。わくは青、床は黄色、椅子のパイプは赤（ひでさん）。寸法と座る板の色は推定
+const HK = {h: 1.92, L: .72, z: .47, t: 1.12, fl: .30, top: .74, bot: 1.25, w: .70, r: .60, col: '#4a74a4', cage: '#b23a30', wood: '#b8935f', floor: '#d9ae35', rod: '#6b6f73'};
 function stHako(x, z, a) {
   const f = stF(x, z, a), y = stGr(x, z), S = ST.solid, P = (i, h, k) => { const p = stL(f, i, k); return [p[0], y + h, p[1]]; }, C = HK.col, R = .026;
   for (const s of [-1, 1]) { for (const k of [-1, 1]) { S.limb(P(s * HK.bot, .03, k * HK.w), P(s * HK.top, HK.h, k * HK.w), R, C, 0, 10); const q = stL(f, s * (HK.bot - .1), k * HK.w); stAddCol({x: q[0], z: q[1], r: .09, y0: y - 1, y1: y + HK.h}); S.sph(...P(s * HK.top, HK.h, k * HK.w), R * 1.15, C); S.sph(...P(s * HK.bot, .03, k * HK.w), R * 1.15, C); }
