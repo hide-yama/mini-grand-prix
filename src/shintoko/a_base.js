@@ -48,7 +48,7 @@ ST.mat = (fs, o) => ST.vmat(ST.VS, 'varying vec3 vW, vN; varying vec4 vA;\n' + f
 const stC = h => { const c = new T.Color(h).convertSRGBToLinear(); return [c.r, c.g, c.b]; }, stMul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 
 // ---------------- 地面の高さ（25mおきの標高を、なめらかにつなぐ） ----------------
-function stGr(x, z) { const s = stStepAt(x, z); return stGr0(x, z) + (s && s[0] > 0 ? s[1] : 0); }   // 段差（縁石）の上もふくめた高さ
+function stGr(x, z) { const s = stStepAt(x, z); return stGr0(x, z) + (s && s[0] > 0 ? s[1] : 0) + (ST.beds ? stBedAt(x, z) : 0); }   // 段差（縁石）の上もふくめた高さ
 function stGr0(x, z) {
   const G = STD.dem, u = Math.max(1, Math.min(G[0].length - 3.001, (x + 1300) / 25)), v = Math.max(1, Math.min(G.length - 3.001, (z + 500) / 25)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
   const cr = (p, q, r, s, t) => q + .5 * t * (r - p + t * (2 * p - 5 * q + 4 * r - s + t * (3 * (q - r) + s - p))); const row = k => cr(G[k][i - 1], G[k][i], G[k][i + 1], G[k][i + 2], a); return cr(row(j - 1), row(j), row(j + 1), row(j + 2), b);

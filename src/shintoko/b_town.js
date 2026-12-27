@@ -66,6 +66,31 @@ function stSanbon() {
   return ST.sb = {L, paths};
 }
 const stHosoD = (x, z) => Math.min(99, ...stSanbon().paths.map(p => stSeg(p.line, x, z)[0]));
+// 三本道の両わき（12/27 ひでさんの思い出）：生けがき→少しの土→縁石→一段下がって三本道。段の高さ・土のはばは推定
+const BED = {h: .12, g: 2.5, hedge: 3.32, soil: .42, cs: .15, st: .5};
+const stSbOk = q => stHosoD(...q) > .95 && [72, ...STEP.roads].every(r => stSeg(STD.roads[r][2], ...q)[0] - STD.roads[r][1] / 2 > .45);
+function stBedsMake() {   // 道にそって .5m ごとに、[縁石の道がわの点, 生けがきのまん中の点, 横の離れ2つ]。生けがきのない所は null
+  const at = STD.roads[ST_SANBON][2], cum = [0]; for (let i = 1; i < at.length; i++) cum.push(cum[i - 1] + Math.hypot(at[i][0] - at[i - 1][0], at[i][1] - at[i - 1][1]));
+  const P = s => { let i = 1; while (i < at.length - 1 && cum[i] < s) i++; const t = (s - cum[i - 1]) / (cum[i] - cum[i - 1]); return [at[i - 1][0] + (at[i][0] - at[i - 1][0]) * t, at[i - 1][1] + (at[i][1] - at[i - 1][1]) * t]; }, N = Math.floor(cum[cum.length - 1] / BED.st), nor = s => { const a = P(Math.max(0, s - .6)), b = P(Math.min(cum[cum.length - 1], s + .6)), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; };
+  const en = stSanbon().L.filter(o => o.side > 0), S = {'1': [], '-1': []};
+  for (let i = 0; i <= N; i++) { const s = i * BED.st, c = P(s), n = nor(s), off = d => [c[0] + n[0] * d, c[1] + n[1] * d]; const a = off(BED.g), b = off(BED.hedge); S[1].push(stSbOk(a) && stSbOk(b) ? [a, b, BED.g, BED.hedge] : null);
+    let best = null; for (const o of en) { const v = -o.b[4] / 2 - 3.64, nv = -n[0] * -o.f.s + -n[1] * o.f.c, v0 = -(c[0] - o.f.x) * o.f.s + (c[1] - o.f.z) * o.f.c, d = (v - v0) / nv, h = off(-d), u = (h[0] - o.f.x) * o.f.c + (h[1] - o.f.z) * o.f.s, e = Math.max(0, Math.abs(u) - o.w); if (d > 1.8 && d < 5 && e < 12 && (!best || e < best[0])) best = [e, d, h]; }
+    if (best) { const d = Math.min(BED.g, best[1] - .3 - BED.soil - BED.cs), p = off(-d); S[-1].push(stSbOk(p) && stSbOk(best[2]) ? [p, best[2], d, best[1]] : null); } else S[-1].push(null); }
+  return {at, cum, S};
+}
+function stBedAt(x, z) { const o = ST.beds; if (x < -400 || x > -268 || z < 10 || z > 110) return 0; const [d, [i, t]] = stSeg(o.at, x, z); if (d < 1.4 || d > 4.4) return 0; const a = o.at[i], b = o.at[i + 1], q = o.S[(b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0 ? 1 : -1][Math.round((o.cum[i] + (o.cum[i + 1] - o.cum[i]) * t) / BED.st)]; return q && d > q[2] && d < q[3] + .1 ? BED.h : 0; }
+function stBeds(B, add) {
+  const P = [], N = [], A = [], I = [], c = stC('#b7b3a7'), R = stR(189), g0 = ([x, z]) => { const s = stStepAt(x, z); return stGr0(x, z) + (s && s[0] > 0 ? s[1] : 0); }, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const quad = (p, q, r, s, m, W, H, cc, sd) => { const n = [(q[1] - p[1]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[1] - p[1]), (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]), (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])], u = [0, 0, W, 0, W, H, 0, H]; if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] > 0) B.q(p, q, r, s, m, u, 13, sd, W, H, 1, cc); else B.q(q, p, s, r, m, u, 13, sd, W, H, 1, cc); };
+  for (const sd of [1, -1]) { const L = ST.beds.S[sd]; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i]; if (!a || !b) continue;
+    const row = q => { const w = q[3] - q[2], e = mix(q[0], q[1], BED.cs / w), y = g0(q[0]), l = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]); return {f: q[0], e, b: q[1], y, t: y + BED.h, n: [(q[0][0] - q[1][0]) / l, 0, (q[0][1] - q[1][1]) / l], w}; }, u = row(a), v = row(b), V = (p, y) => [p[0], y, p[1]], W = Math.hypot(b[0][0] - a[0][0], b[0][1] - a[0][1]), bl = Math.floor(i / 2), cc = stMul(c, .88 + .2 * ((bl * .618) % 1)), z = (bl * .37) % 1, gp = i % 2 ? .014 / W : 0, f1 = mix(u.f, v.f, gp), e1 = mix(u.e, v.e, gp);
+    quad(V(f1, u.y - .08), V(v.f, v.y - .08), V(v.f, v.t), V(f1, u.t), u.n, W, .2, cc, z); quad(V(f1, u.t), V(v.f, v.t), V(v.e, v.t), V(e1, u.t), [0, 1, 0], W, BED.cs, stMul(cc, 1.05), z);
+    const k = P.length / 3; for (const r of [u, v]) for (const j of [0, .5, 1]) { const p = mix(r.e, r.b, j); P.push(p[0], r.t - .025 + (j === .5 ? .02 : 0) + R() * .008, p[1]); N.push(0, 1, 0); A.push(0, 0, 0, 0); }
+    for (let j = 0; j < 2; j++) { const q = k + j, s = k + 3 + j; if (sd > 0) I.push(q, s, q + 1, q + 1, s, s + 1); else I.push(q, q + 1, s, q + 1, s + 1, s); }
+    for (const [end, r, m] of [[!L[i - 2], u, -1], [!L[i + 1], v, 1]]) if (end) { const T = [(v.f[0] - u.f[0]) / W * m, 0, (v.f[1] - u.f[1]) / W * m], x = p => [p[0] + T[0] * BED.cs, p[1] + T[2] * BED.cs]; quad(V(x(r.f), r.y - .08), V(x(r.b), r.y - .08), V(x(r.b), r.t), V(x(r.f), r.t), T, r.w, .2, cc, z); quad(V(r.f, r.t), V(r.b, r.t), V(x(r.b), r.t), V(x(r.f), r.t), [0, 1, 0], r.w, BED.cs, cc, z); quad(V(r.f, r.y - .08), V(x(r.f), r.y - .08), V(x(r.f), r.t), V(r.f, r.t), r.n, BED.cs, .2, cc, z); }
+  } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aA', new T.Float32BufferAttribute(A, 4)); g.setIndex(I); ST.ground.push(add(new T.Mesh(g, ST.groundM)));
+}
 function stGardens(B, f, w, d, U, uw, R, hc) {
   const shut = stSanbon().L.some(o => o.side < 0 && o.f.x === f.x && o.f.z === f.z); let mute = 0;   // 三本道に面した庭には出入り口がない
   const near = []; for (const b of STD.b) if (Math.hypot(b[1] - f.x, b[2] - f.z) < 50 && !(b[1] === f.x && b[2] === f.z)) { let a = b[5]; if (Math.cos(a) < 0) a += Math.PI; near.push([stF(b[1], b[2], a), b[3], b[4], b[0]]); }
@@ -77,7 +102,7 @@ function stGardens(B, f, w, d, U, uw, R, hc) {
   // はしの家の庭は、横の道がななめに食いこむ分だけ幅をせばめる
   for (let u = 0; u < U; u++) { let l = -w / 2 + u * uw, r = l + uw; const m = dep(l + uw / 2) * .8; if (!u) while (l < r - 3.2 && dep(l + .3) < m) l += .25; if (u === U - 1) while (r > l + 3.2 && dep(r - .3) < m) r -= .25; E.push([l, r]); G.push(Math.min(dep(l + .3), dep((l + r) / 2), dep(r - .3))); }
   // となりとの境（両はしの家の外がわも）
-  for (let u = 0; u <= U; u++) { const lx = !u ? E[0][0] + .1 : u === U ? E[U - 1][1] - .1 : -w / 2 + u * uw, g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); let e = S + g + .22; if (shut) while (e < S + 20 && stSeg(STD.roads[ST_SANBON][2], ...stL(f, lx, e))[0] > 2.95) e += .1; if (g > 2.2) hedge(lx, S + .75, lx, e, 1.12 + R() * .22, hc()); }
+  for (let u = 0; u <= U; u++) { const lx = !u ? E[0][0] + .1 : u === U ? E[U - 1][1] - .1 : -w / 2 + u * uw, g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); let e = S + g + .22; if (shut) while (e < S + 20 && stSeg(STD.roads[ST_SANBON][2], ...stL(f, lx, e))[0] > BED.hedge - .07) e += .1; if (g > 2.2) hedge(lx, S + .75, lx, e, 1.12 + R() * .22, hc()); }
   for (let u = 0; u < U; u++) { const g = G[u], [l0, l1] = E[u], lx = (l0 + l1) / 2, sx = Math.max(l0 + .9, Math.min(l1 - .9, -w / 2 + (u + .62) * uw)); if (g < 2.2) continue;
     // 通路がわ：生けがき（ときどき白いさく）と出入り口
     const gw = 1.5, gx = Math.max(l0 + 1.05, Math.min(l1 - 1.05, sx + (R() - .5) * 2.6)), c = hc(), h = .95 + R() * .25, z = S + g; mute = shut; if (R() < .84) { hedge(l0 + .2, z, gx - gw / 2, z, h, c); hedge(gx + gw / 2, z, l1 - .2, z, h, c); } else { fence(l0 + .25, gx - gw / 2, z); fence(gx + gw / 2, l1 - .25, z); }
