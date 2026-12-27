@@ -30,7 +30,9 @@ vec3 stSky(vec3 d){
   return c;
 }
 vec3 stFog(vec3 c, vec3 w){ vec3 d = w - cameraPosition; float L = length(d); vec3 v = d / max(L, .01); vec3 hz = vec3(.60,.78,.94) + vec3(1.,.82,.5) * pow(max(dot(v, uSun), 0.), 5.) * .30; return mix(c, hz, clamp(1. - exp(-pow(L * .00085, 1.45)), 0., .90)); }
-vec3 stLit(vec3 alb, vec3 N, vec3 w, float ao){ float sh = stShadow(w + N * .55, .00045); return alb * (SUNC * max(dot(N, uSun), 0.) * sh + stAmb(N) * ao); }
+// 向こう側の公園の木かげ：葉のすき間の空の光も減らして、うす暗くする（1＝ふつう）
+float stDim(vec3 w){ vec2 q = vec2(w.x * .80210 - w.z * .59720, w.x * .59720 + w.z * .80210) - vec2(-277.9, -191.8), d = abs(q) - vec2(5.7, 18.2); return 1. - .50 * smoothstep(1.6, -2.4, max(d.x, d.y)) * smoothstep(9., 5., w.y - 9.8); }
+vec3 stLit(vec3 alb, vec3 N, vec3 w, float ao){ float sh = stShadow(w + N * .55, .00045), dm = stDim(w); return alb * (SUNC * max(dot(N, uSun), 0.) * sh * (.4 + .6 * dm) + stAmb(N) * ao * dm); }
 `;
 ST.OUT = `
 gl_FragColor.rgb *= .74;
