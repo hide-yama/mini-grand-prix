@@ -135,6 +135,11 @@ void main(){
   else if (st == 20.) { alb = mix(vC, vC * .55, step(.5, fract(p.y * 1.4))); }
   else if (st == 21.) { em = vC * 1.4; }
   else if (st == 22.) { float y = p.y; float k = bx(vec2(1., y), vec2(0., 1.55), vec2(2., 2.7)); float wx = mod(p.x, 5.2); float g = k * bx(vec2(wx, y), vec2(1.7, 0.), vec2(4.9, 9.)); float dr = bx(vec2(wx, y), vec2(.15, .75), vec2(1.5, 3.)); alb = mix(alb, vec3(.62,.63,.64), dr); alb = mix(alb, vec3(.62,.63,.64), step(y, .8)); gl = g + dr * bx(vec2(wx, y), vec2(.35, 1.55), vec2(1.3, 2.6)); inn = vec3(.08,.09,.10); }   // 電車
+  else if (st >= 23. && st < 25.) {   // ペンキを塗ったコンクリートの板。色あせ・はげ・よごれ。24＝吹きつけのザラザラ
+    vec2 hp = abs(N.y) > .5 ? vW.xz : p + sd * 9.; vec3 a = texture2D(uNz, hp * .55).rgb, b = texture2D(uNz, hp * 2.3).rgb, d = texture2D(uNz, hp * 9.).rgb; float edge = min(min(p.x, W - p.x), H - p.y);
+    alb = mix(vC, vec3(dot(vC, vec3(.33))) * 1.12, .30 * smoothstep(.35, .7, a.r)) * (.84 + .26 * a.g + .10 * b.r); float peel = smoothstep(.70, .76, b.g * .55 + a.b * .35 + .16 * smoothstep(.10, .0, edge) + .10 * smoothstep(.35, .0, p.y)); alb = mix(alb, vec3(.40,.38,.34) * (.8 + .4 * d.r), peel * .85);
+    alb = mix(alb, vec3(.20,.18,.14), .50 * smoothstep(.55, .0, p.y + (a.g - .5) * .7)); alb *= 1. - .30 * smoothstep(.50, .75, texture2D(uNz, vec2(hp.x * 1.3, hp.y * .10)).g) * smoothstep(0., .5, p.y) * step(abs(N.y), .5);
+    if (st > 23.5) { vec2 e = vec2(.012, 0.); float s = 5.5, h0 = texture2D(uNz, hp * s).b, hx = texture2D(uNz, (hp + e.xy) * s).b, hy = texture2D(uNz, (hp + e.yx) * s).b, k = max(far, .25); vec3 tx = abs(N.y) > .5 ? vec3(1., 0., 0.) : normalize(vec3(N.z, 0., -N.x)), ty = abs(N.y) > .5 ? vec3(0., 0., 1.) : vec3(0., 1., 0.); N = normalize(N - (tx * (hx - h0) + ty * (hy - h0)) * 3.2 * k); alb *= mix(1., .62 + .76 * d.g, .75 * k); } }
   alb *= .95 + .10 * n1.b;
   if (age > 0. && abs(N.y) < .5) { float top = smoothstep(H - 2.2, H, p.y), dr = smoothstep(.50, .78, streak); alb *= 1. - age * dr * (.06 + .15 * top) * vec3(.8,.95,1.15); alb = mix(alb, alb * vec3(.90,.83,.70), age * .5 * smoothstep(.46, .72, n1.g)); alb = mix(alb, vec3(.24,.23,.18), age * .26 * smoothstep(1.1, 0., p.y + (n2.g - .5) * 1.1)); alb *= 1. - age * .16 * smoothstep(.992, 1., 1. - abs(n1.r - n2.r * .35 - .33) * 1.2) * far; }
   if (abs(N.y) < .5) ao *= .70 + .30 * smoothstep(-.5, 3.2, p.y);
