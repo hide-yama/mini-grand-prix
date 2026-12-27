@@ -38,7 +38,7 @@ function muFinish(win) {
 function muAgain() { if (MU.v) { if (NET.c) netGo(); else muVs(1); return; } $('res').hidden = $('mgBack').hidden = true; if (MU.only) muGame(1); else { muPlace(P[G.me]); muGame(0); } }
 function muExit() { if (HUB.on && (MU.v || MU.only)) { hubBack(); return; } if (MU.v) { netClose(); location.reload(); return; } const o = MU.only; $('res').hidden = $('mgBack').hidden = true; muOff(); MU.ok = G.t + 60; $('arr').style.opacity = 0; $('bj').textContent = 'ジャンプ'; $('bh').hidden = !!HUB.on; if (HUB.on) { hubCard(1); G.bw = -1; } if (o) { G.on = false; $('hud').hidden = true; $('title').hidden = false; document.body.classList.remove('play'); $('memo').hidden = false; P.forEach((p, i) => { Object.assign(p, {x: -478 + (i ? .29 : -.29), z: 158 + (i ? .32 : -.32), a: 2.3}); p.y = stGr(p.x, p.z); }); G.cx = 0; } }
 function muCatch() { MU.s = 3; MU.ct = 0; MU.c++; muHum(0, 0); if (MU.v) netSend({t: 'me', i: MU.v.i, k: 'c', n: MU.c}); $('mub').className = 'on'; $('mub').textContent = ''; $('cap').className = ''; muSnd(500, .25, .5, 0); if (G.me) muVox('uwa', 0, .8); setTimeout(() => { if (MU.s === 3) { $('mub').textContent = 'ムーだよ…'; muVoice(); } }, 700); }
-function muVoice() { if (muVox('muu', .7, 1.25)) { muVox('muu', -.6, .35, .8, .16); return; } muSnd(104, 1.5, .5, .7, 'sine'); muSnd(212, 1.4, .10, .7, 'triangle'); muSnd(1300, 1.1, .10, .7); }
+function muVoice() { if (muVox('muu', .7, 1.25)) { muVox('muu2', -.7, .55, 1, .35); return; } muSnd(104, 1.5, .5, .7, 'sine'); muSnd(212, 1.4, .10, .7, 'triangle'); muSnd(1300, 1.1, .10, .7); }
 // ---- 兄は先に逃げて、公園で待っている ----
 function muMate(q, p, k, dt) {
   if (MU.v) return 1;
