@@ -31,6 +31,8 @@ function netGot(o) {
   else if (o.t === 's') { N.rp = o; N.at = G.t; }
   else if (o.t === 'st' && !N.host) netApply(o.st);
   else if (o.t === 'take' && N.host) netTake(o.i, 1 - G.me);
+  else if (o.t === 'oji' && N.host) { if (HUB.on && !NET.on) ojiGo(o.at); }
+  else if (o.t === 'otc' && N.host) ojiHit(1 - G.me);
   else if (o.t === 'tag' && N.host) netTag(1 - G.me);
   else if (o.t === 'bye') netLost();
 }
@@ -44,12 +46,13 @@ function netEv(ev) { NET.st.ev = ev; NET.st.n++; const s = JSON.parse(JSON.strin
 function netApply(s) {
   NET.st = Object.assign(NET.host ? NET.st : {}, s); const me = G.me; if (!NET.host) G.clock = s.clock; tagShow(NET.st);
   if (s.n !== NET.n && s.ev) { NET.n = s.n; const v = s.ev, nm = KID[1 - me].n; if (v.k === 'take') { if (v.w === me) { AU.get(); G.cheer = .7; say(TAG.T[v.i].n + (v.v > 1 ? 'を見つけた！' : 'をひろった！'), `＋${v.v || 1}点`, 2); } else { AU.tone(330, 0, .4, .12); say(`${nm}が${TAG.T[v.i].n}をひろった`, s.oni < 0 ? `${nm}に ＋${v.v}点` : 'はやくつかまえろ！', 2); } }
+    else if (v.k === 'oji') { AU.hiss(1200, .18, .5, .8); if (v.w === me) { AU.get(); G.cheer = .8; say('つかまえた！ ＋1点', 'お兄さんは、また走りだした。', 2.5); } else { AU.tone(330, 0, .4, .12); say(`${nm}がつかまえた`, `${nm}に ＋1点`, 2.5); } }
     else { AU.hiss(1200, .18, .5, .8); G.shk = .35; if (v.w === me) { P[me].st = 1; AU.get(); G.cheer = .8; say('タッチ！ ＋1点', v.got ? `${nm}から1つうばった。4秒のうちに、にげろ！` : '4秒のうちに、にげろ！', 3); } else { AU.tone(220, 0, .5, .18, 'square'); say('つかまった！', '4秒かぞえたら、つかまえに行け！', 3); } } }
   netHud();
 }
 function netHud() { const s = NET.st; [0, 1].forEach(k => { const e = $('vk' + k); e.querySelector('b').textContent = s.sc[k]; e.classList.toggle('oni', s.oni === k); }); }
 // ---- 毎コマ ----
-function netPose(p) { const r = v => Math.round(v * 100) / 100; netSend({t: 's', x: r(p.x), y: r(p.y), z: r(p.z), a: r(p.a), sp: r(p.sp), air: p.air, cl: p.cl || 0, sk: p.sk || 0, pu: p.pu || 0, bd: boards.filter(b => b.own === G.me && b.on < 0).map(b => [b.i, r(b.x), r(b.z), r(b.a)]), vx: r(p.vx), vz: r(p.vz), vy: r(p.vy), tn: r(p.tn || 0), jg: NET.host && JOG.on ? [r(JOG.p.x), r(JOG.p.y), r(JOG.p.z), r(JOG.p.a)] : 0, hs: hubFree() && HUB.fill >= 1 ? HUB.at : -1}); }
+function netPose(p) { const r = v => Math.round(v * 100) / 100; netSend({t: 's', x: r(p.x), y: r(p.y), z: r(p.z), a: r(p.a), sp: r(p.sp), air: p.air, cl: p.cl || 0, sk: p.sk || 0, pu: p.pu || 0, bd: boards.filter(b => b.own === G.me && b.on < 0).map(b => [b.i, r(b.x), r(b.z), r(b.a)]), vx: r(p.vx), vz: r(p.vz), vy: r(p.vy), tn: r(p.tn || 0), jg: NET.host && JOG.on ? [r(JOG.p.x), r(JOG.p.y), r(JOG.p.z), r(JOG.p.a), r(JOG.p.sp || 0)] : 0, hs: hubFree() && HUB.fill >= 1 ? HUB.at : -1}); }
 function netPos(dt, p) { if ((NET.sendT -= dt) <= 0) { NET.sendT = .06; netPose(p); } if (NET.c && G.t - NET.at > 7) { netSend({t: 'bye'}); netLost(); } }
 function netMove(q, dt) { const o = NET.rp; if (o) { const e = Math.min(.25, G.t - NET.at), f = 1 - Math.exp(-dt * 13), tx = o.x + o.vx * e, tz = o.z + o.vz * e; if (Math.hypot(tx - q.x, tz - q.z) > 8) { q.x = tx; q.z = tz; q.y = o.y; } q.x += (tx - q.x) * f; q.z += (tz - q.z) * f; q.y += (o.y + (o.air ? o.vy * e : 0) - q.y) * (1 - Math.exp(-dt * 18)); const d = o.a - q.a; q.a += Math.atan2(Math.sin(d), Math.cos(d)) * f; q.sp = o.sp; q.air = o.air; q.cl = o.cl || 0; q.sk = o.sk || 0; q.pu = o.pu || 0; if (o.bd) for (const [n, x, z, a] of o.bd) { const b = boards[n]; if (b && b.on < 0 && b.own !== G.me) { b.own = 1 - G.me; b.v = 0; b.x += (x - b.x) * f; b.z += (z - b.z) * f; b.a = a; b.y = stGr(b.x, b.z); } } q.vy = o.vy; q.tn = o.tn; } }
 function netTick(dt, p, q) {
@@ -58,7 +61,7 @@ function netTick(dt, p, q) {
   if (NET.ai) tagAi(q, p, dt); q.hid = 1 - G.me === 1 && !q.air && q.sp < 3.2 && inHedge(q.x, q.z, q.y) ? 1 : 0; const l = Math.hypot(p.x - q.x, p.z - q.z), ne = l < NET.TAG && Math.abs(p.y - q.y) < 1.3 && s.safe <= 0;
   if (s.oni === G.me && ne && G.t - (NET.tt || 0) > .4) { NET.tt = G.t; if (NET.host) netTag(G.me); else netSend({t: 'tag'}); } if (NET.ai && ne && s.oni === 1 - G.me) netTag(1 - G.me);
   for (const e of s.it.slice()) { if (Math.hypot(e[1] - p.x, e[2] - p.z) < 1.3 && Math.abs(p.y - items[e[0]].y) < 2) { if (s.oni === G.me) { if (G.t - (TAG.ot || -9) > 4) { TAG.ot = G.t; say('オニは、宝ものをひろえない', '先に相手をつかまえよう。', 2); } } else if (NET.host) netTake(e[3], G.me); else if (G.t - (NET.ak || -9) > .5) { NET.ak = G.t; netSend({t: 'take', i: e[3]}); } } if (NET.ai && s.oni !== 1 - G.me && Math.hypot(e[1] - q.x, e[2] - q.z) < 1.3) netTake(e[3], 1 - G.me); }
-  if (s.oni < 0) sagHud(dt, p, s); else { const o = s.oni === G.me, ar = $('arr'), a = Math.atan2(q.x - p.x, q.z - p.z) - G.yaw, h = q.hid && l > 5; ar.style.opacity = o || l < 34 || s.safe > 0 ? .95 : 0; ar.classList.toggle('bad', !o); ar.firstElementChild.style.transform = `rotate(${-a * 57.3}deg)`; ar.firstElementChild.style.opacity = h ? 0 : 1; ar.lastElementChild.textContent = s.safe > 0 ? (o ? `${Math.ceil(s.safe)}` : `いまのうちに、にげろ！ ${Math.ceil(s.safe)}`) : h ? 'かくれた……どこだ？' : o ? `${KID[1 - G.me].n}　${Math.round(l)}m` : p.hid ? 'かくれている' : `オニが近い！ ${Math.round(l)}m`; if (!o && s.safe <= 0 && l < 22 && !G.end) { NET.hbt = (NET.hbt || 0) - dt; if (NET.hbt <= 0) { NET.hbt = .35 + l * .03; AU.tone(62, 0, .16, .5, 'sine'); AU.tone(54, .13, .16, .35, 'sine'); } } }
+  if (TAG.g === 'oji') ojiHud(dt, p, q, s); else if (s.oni < 0) sagHud(dt, p, s); else { const o = s.oni === G.me, ar = $('arr'), a = Math.atan2(q.x - p.x, q.z - p.z) - G.yaw, h = q.hid && l > 5; ar.style.opacity = o || l < 34 || s.safe > 0 ? .95 : 0; ar.classList.toggle('bad', !o); ar.firstElementChild.style.transform = `rotate(${-a * 57.3}deg)`; ar.firstElementChild.style.opacity = h ? 0 : 1; ar.lastElementChild.textContent = s.safe > 0 ? (o ? `${Math.ceil(s.safe)}` : `いまのうちに、にげろ！ ${Math.ceil(s.safe)}`) : h ? 'かくれた……どこだ？' : o ? `${KID[1 - G.me].n}　${Math.round(l)}m` : p.hid ? 'かくれている' : `オニが近い！ ${Math.round(l)}m`; if (!o && s.safe <= 0 && l < 22 && !G.end) { NET.hbt = (NET.hbt || 0) - dt; if (NET.hbt <= 0) { NET.hbt = .35 + l * .03; AU.tone(62, 0, .16, .5, 'sine'); AU.tone(54, .13, .16, .35, 'sine'); } } }
   { const b = $('stm').firstElementChild; b.style.width = p.st * 100 + '%'; b.className = p.out ? 'out' : ''; } tagMap(); const L = TAG.LEN - G.clock; if (L < 30 && !TAG.w30) { TAG.w30 = 1; say('あと30秒！', '', 2); } if (L > 100) TAG.w30 = 0; if (NET.host && L <= 0) netEnd();
 }
 function netEnd() { if (G.end) return; NET.st.done = 1; netSend({t: 'st', st: NET.st}); finish(0); }

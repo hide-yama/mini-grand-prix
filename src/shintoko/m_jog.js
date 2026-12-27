@@ -53,8 +53,9 @@ function jogPlace(p) {   // 遠くへ行ってしまったら、見えていな�
 function jogTick(dt) {
   const J = JOG; if (!J.o) jogMake(); const me = P[G.me], show = G.on && !G.mg && MU.s < 2, q = J.p, rj = NET.c && !NET.host && NET.rp && NET.rp.jg; let l = Math.hypot(q.x - me.x, q.z - me.z);
   if (show && NET.c && !NET.host) {   // 2人の時は、部屋を作った側と同じ所を走る
-    if (rj) { J.on = 1; const e = Math.min(.3, G.t - NET.at), x = rj[0] + Math.sin(rj[3]) * J.V * e, z = rj[2] + Math.cos(rj[3]) * J.V * e, f = Math.hypot(x - q.x, z - q.z) > 6 ? 1 : 1 - Math.exp(-dt * 8), da = rj[3] - q.a; q.x += (x - q.x) * f; q.y += (rj[1] - q.y) * f; q.z += (z - q.z) * f; q.a += Math.atan2(Math.sin(da), Math.cos(da)) * f; q.sp = J.V; q.tn = 0; } else J.on = 0;
-  } else if (show) {
+    if (rj) { J.on = 1; const e = Math.min(.3, G.t - NET.at), x = rj[0] + Math.sin(rj[3]) * rj[4] * e, z = rj[2] + Math.cos(rj[3]) * rj[4] * e, f = Math.hypot(x - q.x, z - q.z) > 6 ? 1 : 1 - Math.exp(-dt * 8), da = rj[3] - q.a; q.x += (x - q.x) * f; q.y += (rj[1] - q.y) * f; q.z += (z - q.z) * f; q.a += Math.atan2(Math.sin(da), Math.cos(da)) * f; q.sp = rj[4]; q.tn = 0; } else if (!J.oj) J.on = 0;
+  } else if (show && J.oj) ojiRun(dt);
+  else if (show) {
     if (!J.e) J.on = 0;   // 相手との接続が切れて、自分のほうで走らせ始める時
     J.cd -= dt; J.far = l > 40 ? J.far + dt : 0; if ((!J.on || J.far > 2 && jogHid(q.x, q.z, me) || J.far > 14 && l > 75 || J.stuck > 2) && J.cd <= 0) { J.cd = 1.5; jogPlace(me); }
     if (J.on) { let t = jogPt(J.e, J.i, J.d); for (let n = 0; n < 8 && Math.hypot(t[0] - q.x, t[1] - q.z) < 2.2; n++) { J.i += J.d; if (J.i < 0 || J.i >= J.e.p.length) jogNext(me); t = jogPt(J.e, J.i, J.d); }
@@ -66,4 +67,37 @@ function jogTick(dt) {
     cam.updateMatrixWorld(); const S = J.sp.position, v = S.clone(), D = -v.applyMatrix4(cam.matrixWorldInverse).z; if (D > .5) { const h = D * Math.tan(cam.fov * Math.PI / 360) / (cam.zoom || 1), over = v.y + .26 * k - h * .97; if (over > 0) { const u = Math.min(1, over / .35), side = v.x > 0 ? -1 : 1, e = cam.matrixWorld.elements; for (const [i, c] of [[0, 'x'], [1, 'y'], [2, 'z']]) S[c] += e[i] * side * u * 1.12 * k - e[4 + i] * over; } }
   }
   J.sp.material.opacity = Math.max(0, Math.min(1, (75 - l) / 12)); ST.U.uCars.value[2].set(q.x, q.y, q.z, 0);
+}
+// ---------------- お兄さんをつかまえる遊び（12/27 ひでさん「モトハシのお兄さんを捕まえるゲームも追加しましょう」） ----------------
+// 90秒で、多くタッチしたほうが勝ち。お兄さんは、ふつうに走るより速く、ダッシュより遅い。息切れしない。タッチされると、少しの間だけ速く逃げて、だんだん速くなる
+// まっすぐ追うと、ダッシュの息が先に切れる。地図を見て先回りするか、2人ではさむと近づける。決まりと速さは私の案
+const OJ = {LV: [.96, 1.03, 1.08], V: 7.35, UP: .12, MAX: 8.3, SAFE: 2.6, BURST: 10.4, R: 1.35};
+const ojiNear = p => hubFree() && JOG.on && !hubOpen() && !p.cl && !p.sk && Math.hypot(JOG.p.x - p.x, JOG.p.z - p.z) < 3.6 && Math.abs(JOG.p.y - p.y) < 1.5;
+function ojiAsk(p) {
+  const at = [p.x, p.z, JOG.p.a]; if (!hubNet()) { ojiGo(at); return; } const q = P[1 - G.me]; if (Math.hypot(q.x - p.x, q.z - p.z) > 25) { say('モトハシのお兄さん', `${KID[1 - G.me].n}が近くに来ると、2人で追いかけられる。`, 3.5); return; }
+  if (NET.host) ojiGo(at); else netSend({t: 'oji', at});
+}
+function ojiGo(at) { HUB.last = 4; HUB.fill = 0; hubHide(); hubShut(); tagGame('oji'); const c = tagFree(at[0], at[1]); TAG.at = [tagX(c), tagZ(c), at[2]]; if (hubNet()) { NET.game = 'oji'; netGo(); } else { NET.ai = 1; tagSolo(G.me, 'oji'); } }
+function ojiSet() {   // 始まり：お兄さんは、2人の15mほど先
+  const J = JOG; J.oj = TAG.g === 'oji' ? 1 : 0; if (!J.oj) return; if (!J.o) jogMake(); if (HUB.on) HUB.last = 4; const [A,, w] = TAG.at ? [TAG.at, 0, TAG.at[2]] : TAG.pl, s = tagFree(A[0], A[1]); J.D = J.D || [0, 1, 2].map(() => new Uint16Array(TAG.W * TAG.H)); const D = tagFlood(J.D[0], s, -1, 0, 24); let b = s, bs = -1e9; const n = TAG.W; for (let j = -24; j <= 24; j++) for (let i = -24; i <= 24; i++) { const c = s + i + j * n; if (!(D[c] >= 13 && D[c] <= 20)) continue; const v = (i * Math.sin(w) + j * Math.cos(w)) / (Math.hypot(i, j) || 1) - Math.abs(D[c] - 16) * .05; if (v > bs) { bs = v; b = c; } }
+  Object.assign(J.p, {x: tagX(b), z: tagZ(b), y: stGr(tagX(b), tagZ(b)), a: w, vx: 0, vz: 0, vy: 0, air: 0, sp: 0, cl: 0, sk: 0}); Object.assign(J, {on: 1, stuck: 0, t: 0, goal: null}); G.yaw = Math.atan2(J.p.x - P[G.me].x, J.p.z - P[G.me].z); P.forEach(p => { p.a = G.yaw; });
+}
+function ojiRun(dt) {
+  const J = JOG, q = J.p, s = NET.st; if (!J.on || !NET.on || G.end) { q.sp = 0; q.vx = q.vz = 0; return; } J.t -= dt; const me = tagFree(q.x, q.z), D = J.D;
+  if (J.t <= 0 || J.stuck > .5) {   // 2人のどちらからも遠く、先に着ける所をえらぶ
+    J.t = .35; const a = tagFlood(D[1], me, -1, 0, 190), k = P.map(p => Math.hypot(p.x - q.x, p.z - q.z)), o = tagFlood(D[2], tagFree(P[0].x, P[0].z), -1, 0, 260), C = TAG.spots.map(e => { const c = tagFree(e[0], e[1]); return [e[0], e[1], a[c], Math.min(o[c], 260)]; }); tagFlood(D[2], tagFree(P[1].x, P[1].z), -1, 0, 260);
+    let b = null, bs = -1e9; for (const [x, z, da, d0] of C) { if (da > 189 || da < 5) continue; const d1 = Math.min(D[2][tagFree(x, z)], 260), m = Math.min(d0, d1) - da * 1.05; let v = Math.min(m, 45) - da * .10 - (m < 4 ? 50 : 0) + (J.goal && Math.hypot(J.goal[0] - x, J.goal[1] - z) < 2 ? 9 : 0) - (J.stuck > .5 ? Math.random() * 60 : 0); P.forEach((p, i) => { if (k[i] < 16) { const c = ((x - q.x) * (p.x - q.x) + (z - q.z) * (p.z - q.z)) / ((Math.hypot(x - q.x, z - q.z) || 1) * (k[i] || 1)); if (c > .5) v -= (c - .5) * 60 * (1 - k[i] / 16); } }); if (v > bs) { bs = v; b = [x, z]; } }
+    J.goal = b; const n = k[0] < k[1] ? 0 : 1; if (b) { tagFlood(D[0], tagFree(b[0], b[1]), me, 0, 60000, k[n] > 7 ? P[n] : null); if (D[0][me] === 65535) tagFlood(D[0], tagFree(b[0], b[1]), me, 0, 60000); } if (J.stuck > .5) J.stuck = 0;
+  }
+  let tx = q.x + Math.sin(q.a), tz = q.z + Math.cos(q.a); if (J.goal) { const c = tagStep(D[0], me, 3); tx = tagX(c); tz = tagZ(c); if (c === me) [tx, tz] = J.goal; } for (const p of P) { const l = Math.hypot(p.x - q.x, p.z - q.z); if (l < 3) { tx += (q.x - p.x) * .7; tz += (q.z - p.z) * .7; } }
+  const n = s.sc[0] + s.sc[1], v = s.js > 0 ? OJ.BURST : Math.min(OJ.MAX, OJ.V + n * OJ.UP), dx = tx - q.x, dz = tz - q.z, L = Math.hypot(dx, dz) || 1, x0 = q.x, z0 = q.z; J.k.run = v; J.k.turn = 11; walk(J.k, q, dx / L, dz / L, 0, 0, dt); if (!tagIn(q.x, q.z)) { q.x = x0; q.z = z0; J.stuck += dt * 2; } J.stuck = Math.hypot(q.x - x0, q.z - z0) < v * dt * .3 ? J.stuck + dt : Math.max(0, J.stuck - dt); J.k.run = J.V; J.k.turn = 5;
+}
+function ojiAi(A, q, me, dt, l) {   // 相手の追い方：先に着けるなら逃げる先へ先回り、だめなら追いかける
+  const j = JOG.p, d = Math.hypot(j.x - q.x, j.z - q.z); if (A.t <= 0) { A.t = [.7, .45, .3][TAG.lv]; let g = [j.x, j.z]; const e = JOG.goal, o = P[G.me], dp = Math.hypot(j.x - o.x, j.z - o.z); if (TAG.lv && e && d > 7) { const a = Math.hypot(e[0] - q.x, e[1] - q.z), b = Math.hypot(e[0] - j.x, e[1] - j.z); if (a < b * (d > dp + 2 ? 1.35 : 1.05)) g = e; } A.goal = g; tagFlood(TAG.D[0], tagFree(...g), me, 0, 60000); } A.dash = A.dash ? q.st > .04 && d < 26 : q.st > (d < 9 ? .35 : .8) && d < 18; if (d < 6 && tagClear(q.x, q.z, j.x, j.z)) return [j.x + j.vx * .15, j.z + j.vz * .15]; const c = tagStep(TAG.D[0], me, 3); return c === me ? A.goal : [tagX(c), tagZ(c)];
+}
+function ojiHit(k) { const s = NET.st, a = P[k], j = JOG.p; if (!NET.host || !s || !JOG.oj || s.js > 0 || G.end || Math.hypot(a.x - j.x, a.z - j.z) > OJ.R + (k !== G.me && !NET.ai ? 2.2 : .1)) return; s.sc[k]++; s.js = OJ.SAFE; JOG.t = 0; netEv({k: 'oji', w: k}); }
+function ojiHud(dt, p, q, s) {
+  s.js = Math.max(0, (s.js || 0) - dt); const j = JOG.p, near = o => Math.hypot(o.x - j.x, o.z - j.z) < OJ.R && Math.abs(o.y - j.y) < 1.4, l = Math.hypot(j.x - p.x, j.z - p.z), ar = $('arr'), a = Math.atan2(j.x - p.x, j.z - p.z) - G.yaw;
+  if (s.js <= 0) { if (near(p)) { if (NET.host) ojiHit(G.me); else if (G.t - (NET.tt || -9) > .4) { NET.tt = G.t; netSend({t: 'otc'}); } } if (NET.ai && near(q)) ojiHit(1 - G.me); }
+  ar.style.opacity = .95; ar.classList.remove('bad'); ar.firstElementChild.style.opacity = 1; ar.firstElementChild.style.transform = `rotate(${-a * 57.3}deg)`; ar.lastElementChild.textContent = s.js > 0 ? `まだ、つかまえられない ${Math.ceil(s.js)}` : `お兄さん　${Math.round(l)}m`;
 }
