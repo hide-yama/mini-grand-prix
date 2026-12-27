@@ -1,6 +1,6 @@
 // ================= 2人対戦：宝もの集め＋鬼ごっこ（それぞれの端末。判定はすべて部屋を作った側） =================
 // オニが相手にタッチすると、宝ものを1つうばって、オニを交代する。
-const NET = {on: false, host: false, c: null, peer: null, code: '', kid: 0, st: null, rp: null, ai: 0, sendT: 0, ui: 'menu', BC: /[?&]vsbc/.test(location.search), TAG: 1.25, SAFE: 5};
+const NET = {on: false, host: false, c: null, peer: null, code: '', kid: 0, st: null, rp: null, ai: 0, game: 'hub', sendT: 0, ui: 'menu', BC: /[?&]vsbc/.test(location.search), TAG: 1.25, SAFE: 5};
 const netUi = (h, m) => { $('vsMsg').textContent = m || ''; for (const id of ['vsMenu', 'vsWait']) $(id).hidden = id !== h; };
 function netErr(m) { netClose(); netUi('vsMenu', m); }
 function netClose() { const c = NET.c, p = NET.peer; NET.c = NET.peer = null; NET.on = false; if (c) { try { c.send({t: 'bye'}); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 200); } if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, 400); }
@@ -16,13 +16,14 @@ function netJoin(code) {
   netLoad(() => { const p = NET.peer = new Peer(); p.on('open', () => { const c = p.connect('mgpshin-' + code, {reliable: true}); c.on('open', () => { netBind(c); c.send({t: 'hi'}); }); }); p.on('error', () => { if (!NET.c) netErr('その番号の部屋が見つかりません。'); }); setTimeout(() => { if (!NET.c && NET.peer === p) netErr('つながりませんでした。番号を確かめてください。'); }, 15000); });
 }
 const netSend = o => { try { NET.c && NET.c.send(o); } catch (e) {} };
-function netLost() { if (!NET.c) return; if (MU.v) { muVsLost(); return; } if (G.mg) { NET.c = null; NET.ai = 1; if (!G.end) say('相手との接続が切れました', 'コンピューターが、かわりに続けます。', 4); return; } const was = NET.on; NET.c = null; if (was && !G.end) { NET.host = true; NET.ai = 1; TAG.ai = {t: 0, h: []}; say('相手との接続が切れました', 'コンピューターが、かわりに続けます。', 5); } else if (was) NET.on = false; if (!was && !G.on) netErr('相手との接続が切れました。'); }
+function netLost() { if (!NET.c) return; if (hubFree()) { NET.c = null; NET.ai = 1; HUB.net = 0; $('blk').hidden = true; G.trail = []; say('相手との接続が切れました', 'ここからは、コンピューターがいっしょに歩きます。', 5); return; } if (MU.v) { muVsLost(); return; } if (G.mg) { NET.c = null; NET.ai = 1; if (!G.end) say('相手との接続が切れました', 'コンピューターが、かわりに続けます。', 4); return; } const was = NET.on; NET.c = null; if (was && !G.end) { NET.host = true; NET.ai = 1; TAG.ai = {t: 0, h: []}; say('相手との接続が切れました', 'コンピューターが、かわりに続けます。', 5); } else if (was) NET.on = false; if (!was && !G.on) netErr('相手との接続が切れました。'); }
 function netGot(o) {
   if (!o || !o.t) return; const N = NET;
   if (o.t === 'hi' && N.host && !G.on) { AU.tone(660, 0, .3, .12); AU.tone(990, .12, .4, .12); $('vsGo').hidden = false; $('vsMsg').textContent = '相手が来ました！'; netSend({t: 'kid', k: 1 - N.kid}); }
   else if (o.t === 'kid' && !N.host) { N.kid = o.k; $('vsMsg').textContent = `あなたは「${KID[o.k].n}」。相手がスタートを押すのを待っています。`; }
   else if (o.t === 'full') netErr('この部屋は、もう2人そろっています。');
-  else if (o.t === 'go' && !N.host) { N.kid = o.k; if (o.g === 'gat') { NET.ai = 0; G.me = o.k; mgStart(1); } else if (BL.N[o.g]) { NET.ai = 0; G.me = o.k; blStart(1, 0, o.g, o.s); } else if (o.g === 'muu') { NET.ai = 0; G.me = o.k; muVs(); } else netStart(o.st); }
+  else if (o.t === 'go' && !N.host) { N.kid = o.k; if (HUB.on) hubHide(); if (o.g === 'hub') { NET.ai = 0; G.me = o.k; hubGo(1); } else if (o.g === 'gat') { NET.ai = 0; G.me = o.k; mgStart(1); } else if (BL.N[o.g]) { NET.ai = 0; G.me = o.k; blStart(1, 0, o.g, o.s); } else if (o.g === 'muu') { NET.ai = 0; G.me = o.k; muVs(); } else netStart(o.st); }
+  else if (o.t === 'hub' && HUB.on) { HUB.done[o.s] = 1; HUB.last = o.s; hubGo(1, o.s); }
   else if (o.t === 'bl') blGot(o);
   else if (o.t === 'mp' || o.t === 'me') muVsGot(o);
   else if (o.t === 'mg' && G.mg) { MG.at = G.t; if (o.i === MG.i && MG.ord[MG.i] !== G.me) { o.at = G.t; MG.rp = o; } }
@@ -33,7 +34,7 @@ function netGot(o) {
   else if (o.t === 'tag' && N.host) netTag(1 - G.me);
   else if (o.t === 'bye') netLost();
 }
-function netGo() { NET.ai = 0; if (NET.game === 'gat') { netSend({t: 'go', k: 1 - NET.kid, g: 'gat'}); G.me = NET.kid; mgStart(1); return; } if (BL.N[NET.game]) { const s = Math.floor(Math.random() * 1000); netSend({t: 'go', k: 1 - NET.kid, g: NET.game, s}); G.me = NET.kid; blStart(1, 0, NET.game, s); return; } if (NET.game === 'muu') { netSend({t: 'go', k: 1 - NET.kid, g: 'muu'}); G.me = NET.kid; muVs(); return; } NET.st = tagNew(Math.random() < .5 ? 0 : 1); netSend({t: 'go', k: 1 - NET.kid, st: NET.st}); netStart(NET.st); }
+function netGo() { NET.ai = 0; if (HUB.on) hubHide(); if (NET.game === 'hub') { netSend({t: 'go', k: 1 - NET.kid, g: 'hub'}); G.me = NET.kid; hubGo(1); return; } if (NET.game === 'gat') { netSend({t: 'go', k: 1 - NET.kid, g: 'gat'}); G.me = NET.kid; mgStart(1); return; } if (BL.N[NET.game]) { const s = Math.floor(Math.random() * 1000); netSend({t: 'go', k: 1 - NET.kid, g: NET.game, s}); G.me = NET.kid; blStart(1, 0, NET.game, s); return; } if (NET.game === 'muu') { netSend({t: 'go', k: 1 - NET.kid, g: 'muu'}); G.me = NET.kid; muVs(); return; } NET.st = tagNew(Math.random() < .5 ? 0 : 1); netSend({t: 'go', k: 1 - NET.kid, st: NET.st}); netStart(NET.st); }
 function netStart(st) { NET.ai = 0; tagStart(st); }
 // ---- 判定（部屋を作った側だけ） ----
 function netTake(sn, k) { const s = NET.st; if (!NET.host || !s || s.oni === k || G.end) return; const i = s.it.findIndex(e => e[3] === sn); if (i < 0) return; const e = s.it.splice(i, 1)[0]; s.sc[k]++; s.it.push(tagSpawn(s)); netEv({k: 'take', i: e[0], w: k}); }
@@ -48,9 +49,12 @@ function netApply(s) {
 }
 function netHud() { const s = NET.st; [0, 1].forEach(k => { const e = $('vk' + k); e.querySelector('b').textContent = s.sc[k]; e.classList.toggle('oni', s.oni === k); }); }
 // ---- 毎コマ ----
+function netPose(p) { const r = v => Math.round(v * 100) / 100; netSend({t: 's', x: r(p.x), y: r(p.y), z: r(p.z), a: r(p.a), sp: r(p.sp), air: p.air, cl: p.cl || 0, sk: p.sk || 0, pu: p.pu || 0, bd: boards.filter(b => b.own === G.me && b.on < 0).map(b => [b.i, r(b.x), r(b.z), r(b.a)]), vx: r(p.vx), vz: r(p.vz), vy: r(p.vy), tn: r(p.tn || 0), hs: hubFree() && HUB.fill >= 1 ? HUB.at : -1}); }
+function netPos(dt, p) { if ((NET.sendT -= dt) <= 0) { NET.sendT = .06; netPose(p); } if (NET.c && G.t - NET.at > 7) { netSend({t: 'bye'}); netLost(); } }
+function netMove(q, dt) { const o = NET.rp; if (o) { const e = Math.min(.25, G.t - NET.at), f = 1 - Math.exp(-dt * 13), tx = o.x + o.vx * e, tz = o.z + o.vz * e; if (Math.hypot(tx - q.x, tz - q.z) > 8) { q.x = tx; q.z = tz; q.y = o.y; } q.x += (tx - q.x) * f; q.z += (tz - q.z) * f; q.y += (o.y + (o.air ? o.vy * e : 0) - q.y) * (1 - Math.exp(-dt * 18)); const d = o.a - q.a; q.a += Math.atan2(Math.sin(d), Math.cos(d)) * f; q.sp = o.sp; q.air = o.air; q.cl = o.cl || 0; q.sk = o.sk || 0; q.pu = o.pu || 0; if (o.bd) for (const [n, x, z, a] of o.bd) { const b = boards[n]; if (b && b.on < 0 && b.own !== G.me) { b.own = 1 - G.me; b.v = 0; b.x += (x - b.x) * f; b.z += (z - b.z) * f; b.a = a; b.y = stGr(b.x, b.z); } } q.vy = o.vy; q.tn = o.tn; } }
 function netTick(dt, p, q) {
-  const s = NET.st; NET.sendT -= dt; if (NET.sendT <= 0) { NET.sendT = .06; const r = v => Math.round(v * 100) / 100; netSend({t: 's', x: r(p.x), y: r(p.y), z: r(p.z), a: r(p.a), sp: r(p.sp), air: p.air, cl: p.cl || 0, sk: p.sk || 0, pu: p.pu || 0, bd: boards.filter(b => b.own === G.me && b.on < 0).map(b => [b.i, r(b.x), r(b.z), r(b.a)]), vx: r(p.vx), vz: r(p.vz), vy: r(p.vy), tn: r(p.tn || 0)}); if (NET.host) { NET.hb = (NET.hb || 0) + 1; if (NET.hb % 16 === 0) { s.clock = G.clock; netSend({t: 'st', st: s}); } } }
-  if (NET.c && G.t - Math.max(4, NET.at) > 7) { netSend({t: 'bye'}); netLost(); } s.safe = Math.max(0, s.safe - dt); const o = NET.rp; if (o) { const e = Math.min(.25, G.t - NET.at), f = 1 - Math.exp(-dt * 13), tx = o.x + o.vx * e, tz = o.z + o.vz * e; if (Math.hypot(tx - q.x, tz - q.z) > 8) { q.x = tx; q.z = tz; q.y = o.y; } q.x += (tx - q.x) * f; q.z += (tz - q.z) * f; q.y += (o.y + (o.air ? o.vy * e : 0) - q.y) * (1 - Math.exp(-dt * 18)); const d = o.a - q.a; q.a += Math.atan2(Math.sin(d), Math.cos(d)) * f; q.sp = o.sp; q.air = o.air; q.cl = o.cl || 0; q.sk = o.sk || 0; q.pu = o.pu || 0; if (o.bd) for (const [n, x, z, a] of o.bd) { const b = boards[n]; if (b && b.on < 0 && b.own !== G.me) { b.own = 1 - G.me; b.v = 0; b.x += (x - b.x) * f; b.z += (z - b.z) * f; b.a = a; b.y = stGr(b.x, b.z); } } q.vy = o.vy; q.tn = o.tn; }
+  const s = NET.st; NET.sendT -= dt; if (NET.sendT <= 0) { NET.sendT = .06; netPose(p); if (NET.host) { NET.hb = (NET.hb || 0) + 1; if (NET.hb % 16 === 0) { s.clock = G.clock; netSend({t: 'st', st: s}); } } }
+  if (NET.c && G.t - Math.max(4, NET.at) > 7) { netSend({t: 'bye'}); netLost(); } s.safe = Math.max(0, s.safe - dt); netMove(q, dt);
   if (NET.ai) tagAi(q, p, dt); q.hid = 1 - G.me === 1 && !q.air && q.sp < 3.2 && inHedge(q.x, q.z, q.y) ? 1 : 0; const l = Math.hypot(p.x - q.x, p.z - q.z), ne = l < NET.TAG && Math.abs(p.y - q.y) < 1.3 && s.safe <= 0;
   if (s.oni === G.me && ne && G.t - (NET.tt || 0) > .4) { NET.tt = G.t; if (NET.host) netTag(G.me); else netSend({t: 'tag'}); } if (NET.ai && ne && s.oni === 1 - G.me) netTag(1 - G.me);
   for (const e of s.it.slice()) { if (Math.hypot(e[1] - p.x, e[2] - p.z) < 1.3 && Math.abs(p.y - items[e[0]].y) < 2) { if (s.oni === G.me) { if (G.t - (TAG.ot || -9) > 4) { TAG.ot = G.t; say('オニは、宝ものをひろえない', '先に相手をつかまえよう。', 2); } } else if (NET.host) netTake(e[3], G.me); else if (G.t - (NET.ak || -9) > .5) { NET.ak = G.t; netSend({t: 'take', i: e[3]}); } } if (NET.ai && s.oni === G.me && Math.hypot(e[1] - q.x, e[2] - q.z) < 1.3) netTake(e[3], 1 - G.me); }

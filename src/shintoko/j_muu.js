@@ -33,10 +33,10 @@ const muBest = v => { let w = {}; try { w = JSON.parse(localStorage.getItem('shi
 function muFinish(win) {
   if (MU.v) { muVsEnd(win); return; }
   const t = Math.round(MU.t * 10) / 10, b = muBest(win ? t : 0); MU.s = 4; MU.et = 0; muHum(0, 0); $('mug').hidden = true; $('mu').hidden = true; if (win) { AU.get(); G.cheer = 2; muVox('uso', 0, 1, 1, 1.6); } else AU.chime(); $('arr').style.opacity = 0; $('cap').className = '';
-  $('rh').textContent = win ? '逃げきった！' : '5時のチャイム'; $('rn').textContent = win ? `${t.toFixed(1)}秒` : '時間ぎれ'; $('rt').textContent = (win ? '「……うそだよ」と、たかひろが笑った。' : 'まだ、木のほうから足音がする。') + `\nつかまった回数：${MU.c}` + (b ? `\nいちばん早い記録：${b.toFixed(1)}秒` : ''); $('again').hidden = false; $('mgBack').hidden = false; $('mgBack').textContent = MU.only ? 'タイトルへ' : 'さんぽにもどる'; setTimeout(() => { if (MU.s === 4) $('res').hidden = false; }, 1500);
+  $('rh').textContent = win ? '逃げきった！' : '5時のチャイム'; $('rn').textContent = win ? `${t.toFixed(1)}秒` : '時間ぎれ'; $('rt').textContent = (win ? '「……うそだよ」と、たかひろが笑った。' : 'まだ、木のほうから足音がする。') + `\nつかまった回数：${MU.c}` + (b ? `\nいちばん早い記録：${b.toFixed(1)}秒` : ''); $('again').hidden = false; $('mgBack').hidden = false; $('mgBack').textContent = MU.only && !HUB.on ? 'タイトルへ' : 'さんぽにもどる'; setTimeout(() => { if (MU.s === 4) $('res').hidden = false; }, 1500);
 }
 function muAgain() { if (MU.v) { if (NET.c) netGo(); else muVs(1); return; } $('res').hidden = $('mgBack').hidden = true; if (MU.only) muGame(1); else { muPlace(P[G.me]); muGame(0); } }
-function muExit() { if (MU.v) { netClose(); location.reload(); return; } const o = MU.only; $('res').hidden = $('mgBack').hidden = true; muOff(); MU.ok = G.t + 60; $('arr').style.opacity = 0; $('bj').textContent = 'ジャンプ'; $('bh').hidden = false; if (o) { G.on = false; $('hud').hidden = true; $('title').hidden = false; document.body.classList.remove('play'); $('memo').hidden = false; P.forEach((p, i) => { Object.assign(p, {x: -478 + (i ? .29 : -.29), z: 158 + (i ? .32 : -.32), a: 2.3}); p.y = stGr(p.x, p.z); }); G.cx = 0; } }
+function muExit() { if (HUB.on && (MU.v || MU.only)) { hubBack(); return; } if (MU.v) { netClose(); location.reload(); return; } const o = MU.only; $('res').hidden = $('mgBack').hidden = true; muOff(); MU.ok = G.t + 60; $('arr').style.opacity = 0; $('bj').textContent = 'ジャンプ'; $('bh').hidden = !!HUB.on; if (HUB.on) { hubCard(1); G.bw = -1; } if (o) { G.on = false; $('hud').hidden = true; $('title').hidden = false; document.body.classList.remove('play'); $('memo').hidden = false; P.forEach((p, i) => { Object.assign(p, {x: -478 + (i ? .29 : -.29), z: 158 + (i ? .32 : -.32), a: 2.3}); p.y = stGr(p.x, p.z); }); G.cx = 0; } }
 function muCatch() { MU.s = 3; MU.ct = 0; MU.c++; muHum(0, 0); if (MU.v) netSend({t: 'me', i: MU.v.i, k: 'c', n: MU.c}); $('mub').className = 'on'; $('mub').textContent = ''; $('cap').className = ''; muSnd(500, .25, .5, 0); if (G.me) muVox('uwa', 0, .8); setTimeout(() => { if (MU.s === 3) { $('mub').textContent = 'ムーだよ…'; muVoice(); } }, 700); }
 function muVoice() { if (muVox('muu', .7, 1.25)) { muVox('muu', -.6, .35, .8, .16); return; } muSnd(104, 1.5, .5, .7, 'sine'); muSnd(212, 1.4, .10, .7, 'triangle'); muSnd(1300, 1.1, .10, .7); }
 // ---- 兄は先に逃げて、公園で待っている ----
@@ -69,7 +69,7 @@ function muStep(x, y, z, a, pan, v) {   // ムーの足音と足あと。はだ�
 function muTick(dt, p) {
   const U = ST.U.uMu.value, solo = G.mode === 'walk'; let mt = 0, hum = 0, wind = 0, shake = 0; if (MU.foot) for (const f of MU.foot) if (f.m.visible) { f.t -= dt; f.m.material.opacity = Math.min(.55, f.t * .12); if (f.t <= 0) f.m.visible = false; } if (!solo) return; if (MU.v && muVsTick(dt, p)) return; const d = muDist(p), t = MU.T;
   if (MU.s < 2) {
-    if (G.t < MU.ok) { MU.s = 0; MU.nr = 0; } else if (d < MU.R) { if (!MU.s) { MU.s = 1; say(MU.wait ? '葉っぱの音がする……' : '「ムーに、あいさつしろよ」', MU.wait ? 'この木の前を通るときは、ムーにあいさつをする。' : 'たかひろが、小さい声で言った。', 4); if (!MU.wait) muVox('aisatsu'); } if (d < 6.5) MU.nr = 1; } else if (MU.s === 1 && d > MU.R + 1.5) { if (MU.nr) muGame(0); else MU.s = 0; }
+    if (G.t < MU.ok) { MU.s = 0; MU.nr = 0; } else if (d < MU.R) { if (!MU.s) { MU.s = 1; say(MU.wait ? '葉っぱの音がする……' : '「ムーに、あいさつしろよ」', MU.wait ? 'この木の前を通るときは、ムーにあいさつをする。' : 'たかひろが、小さい声で言った。', 4); if (!MU.wait) muVox('aisatsu'); } if (d < 6.5) MU.nr = 1; } else if (MU.s === 1 && d > MU.R + 1.5) { if (MU.nr && !hubNet()) { if (HUB.on) { HUB.last = 3; HUB.done[3] = 1; hubList(); hubHide(); } muGame(0); } else MU.s = 0; }
     if (MU.s === 1) { const n = Math.max(0, 1 - d / 11); mt = .18 + .34 * n; wind = .05 + .16 * n; U.y = t[0]; U.z = t[1]; shake = .5 * n; hum = .05 * n; }
   } else if (MU.s === 2) {
     MU.t += dt; const l = MU.v && !MU.v.ai ? muNet(p, dt) : muMind(p, dt), pan = muPan(MU.x, MU.z), c = Math.max(0, Math.min(1, 1 - (l - 1) / 15)), da = Math.atan2(MU.x - p.x, MU.z - p.z) - G.yaw, on = MU.md !== 'wait'; mt = 1; hum = .10 + .24 * c; wind = .02 + .10 * c; shake = on ? 1 : 0; U.y = MU.x; U.z = MU.z;
@@ -112,7 +112,7 @@ const muVsWins = k => { let w = {}; try { w = JSON.parse(localStorage.getItem('s
 function muVsResult() {
   const v = MU.v, [a, b] = v.T, w = a !== b ? a < b ? 0 : 1 : v.C[0] !== v.C[1] ? v.C[0] < v.C[1] ? 0 : 1 : -1, n = muVsWins(w), f = t => t >= MV.LEN ? '時間ぎれ' : t.toFixed(1) + '秒'; MU.s = 4; MU.et = 0; kids.forEach(o => { o.visible = true; }); $('cap').className = '';
   $('rh').textContent = w < 0 ? '引き分け' : w === G.me ? 'あなたの勝ち！' : `${KID[w].n}の勝ち！`; $('rn').textContent = w < 0 ? f(a) : f(v.T[w]); $('rt').textContent = `たかひろ ${f(a)}（つかまった回数 ${v.C[0]}）\nひでき ${f(b)}（つかまった回数 ${v.C[1]}）\nこれまでの勝ち数\nたかひろ ${n[0]}　ひでき ${n[1]}`;
-  const g = NET.c && !NET.host; $('again').hidden = !!g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = 'タイトルへ'; $('res').hidden = false;
+  const g = NET.c && !NET.host; $('again').hidden = !!g; if (g) $('rt').textContent += '\nもう一度やるときは、相手が押すのを待ってね。'; $('mgBack').hidden = false; $('mgBack').textContent = HUB.on ? 'さんぽにもどる' : 'タイトルへ'; $('res').hidden = false;
 }
 // ---- 通信 ----
 function muVsGot(o) {
