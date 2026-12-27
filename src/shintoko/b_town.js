@@ -58,24 +58,33 @@ function stYardDepth(f, d, lx, near) {
     for (const [g, w2, d2, k] of near) { const dx = x - g.x, dz = z - g.z, u = Math.abs(dx * g.c + dz * g.s), v = -dx * g.s + dz * g.c; if (u < w2 / 2 + (k === 'T' ? 3 : .6) && v > -d2 / 2 - (k === 'T' ? 3.62 : .6) && v < d2 / 2 + .6) return k === 'T' ? q - .15 : Math.min(r, q - .15); } }
   return r;
 }
+// 三本道の両がわの棟と、棟の切れ目を抜ける細い道（12/27 ひでさんの思い出）。side＝-1 庭が三本道に面する棟、1 玄関が面する棟
+function stSanbon() {
+  if (ST.sb) return ST.sb; const at = STD.roads[ST_SANBON][2], L = [], pas = []; for (const b of STD.b) if (b[0] === 'T') { let a = b[5]; if (Math.cos(a) < 0) a += Math.PI; const f = stF(b[1], b[2], a), w = b[3] / 2, y = -b[4] / 2 - 2.1; for (const k of [-1, 1]) pas.push(stL(f, k * w, y)); const [m, [i, t]] = stSeg(at, b[1], b[2]), c = (at[i + 1][0] - at[i][0]) * (b[2] - at[i][1]) - (at[i + 1][1] - at[i][1]) * (b[1] - at[i][0]); if (m > 20) continue; L.push({b, f, w, s: i + t, side: c > 0 ? 1 : -1}); }
+  const paths = []; for (const side of [-1, 1]) { const q = L.filter(o => o.side === side).sort((a, b) => a.s - b.s); for (let i = 1; i < q.length; i++) { const A = stL(q[i - 1].f, q[i - 1].w, 0), C = stL(q[i].f, -q[i].w, 0), m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2]; if (stRoad(...m)[0] < 1.5 || Math.hypot(A[0] - C[0], A[1] - C[1]) > 12) continue; const e = q[i].f, n = [-e.s * side, e.c * side], P = t => [m[0] + n[0] * t, m[1] + n[1] * t]; let t0 = 0; while (t0 > -30 && stSeg(at, ...P(t0))[0] > 2.2) t0 -= .1;
+      let bs = 1e9, tb = 8, pb = null; for (const p of pas) { const t = (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1], u = Math.abs((p[0] - m[0]) * n[1] - (p[1] - m[1]) * n[0]); if (t > 5 && t < 18 && u + t * .2 < bs && u < 8) { bs = u + t * .2; tb = t; pb = p; } } const line = [P(t0), P(tb)]; if (pb) line.push(pb); paths.push({side, line, m, n, len: tb - t0}); } }
+  return ST.sb = {L, paths};
+}
+const stHosoD = (x, z) => Math.min(99, ...stSanbon().paths.map(p => stSeg(p.line, x, z)[0]));
 function stGardens(B, f, w, d, U, uw, R, hc) {
+  const shut = stSanbon().L.some(o => o.side < 0 && o.f.x === f.x && o.f.z === f.z); let mute = 0;   // 三本道に面した庭には出入り口がない
   const near = []; for (const b of STD.b) if (Math.hypot(b[1] - f.x, b[2] - f.z) < 50 && !(b[1] === f.x && b[2] === f.z)) { let a = b[5]; if (Math.cos(a) < 0) a += Math.PI; near.push([stF(b[1], b[2], a), b[3], b[4], b[0]]); }
   const yG = (lx, lz) => stGr(...stL(f, lx, lz)), pick = a => a[Math.floor(R() * a.length)], S = d / 2, wood = ['#8a6f50', '#7b6248', '#94795a'];
   // 生けがき：地面の坂に合わせて短く切り、高さを少しずつ変える
-  const hedge = (x0, z0, x1, z1, h, c) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .35) return; const n = Math.max(1, Math.round(L / 2.8)), al = Math.abs(x1 - x0) > Math.abs(z1 - z0), t = .5; for (let i = 0; i < n; i++) { const cx = x0 + (x1 - x0) * (i + .5) / n, cz = z0 + (z1 - z0) * (i + .5) / n, l = L / n + .02, y = yG(cx, cz), hh = h + (R() - .5) * .1, sd = R(); B.b(f, cx, cz, al ? l : t, al ? t : l, y - .35, y + hh, 19, c, 19, sd); stBoxCol(f, cx, cz, al ? l : t, al ? t : l, y - 1, y + hh, 'hedge'); } };
-  const fence = (x0, x1, z) => { const L = x1 - x0; if (L < .35) return; const n = Math.max(1, Math.round(L / 1.2)), m = stC('#c9c4b6'), y = yG((x0 + x1) / 2, z); for (let j = 0; j <= n; j++) B.b(f, x0 + j * L / n, z, .07, .07, y - .3, y + .95, 0, m, 0); for (const h of [.35, .85]) B.b(f, (x0 + x1) / 2, z, L, .05, y + h, y + h + .07, 0, m, 0); stBoxCol(f, (x0 + x1) / 2, z, L, .12, y - 1, y + .95, 'hedge'); };
+  const hedge = (x0, z0, x1, z1, h, c) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .35) return; const n = Math.max(1, Math.round(L / 2.8)), al = Math.abs(x1 - x0) > Math.abs(z1 - z0), t = .5; for (let i = 0; i < n; i++) { const cx = x0 + (x1 - x0) * (i + .5) / n, cz = z0 + (z1 - z0) * (i + .5) / n, l = L / n + .02, y = yG(cx, cz), hh = h + (R() - .5) * .1, sd = R(); if (mute) continue; B.b(f, cx, cz, al ? l : t, al ? t : l, y - .35, y + hh, 19, c, 19, sd); stBoxCol(f, cx, cz, al ? l : t, al ? t : l, y - 1, y + hh, 'hedge'); } };
+  const fence = (x0, x1, z) => { const L = x1 - x0; if (L < .35 || mute) return; const n = Math.max(1, Math.round(L / 1.2)), m = stC('#c9c4b6'), y = yG((x0 + x1) / 2, z); for (let j = 0; j <= n; j++) B.b(f, x0 + j * L / n, z, .07, .07, y - .3, y + .95, 0, m, 0); for (const h of [.35, .85]) B.b(f, (x0 + x1) / 2, z, L, .05, y + h, y + h + .07, 0, m, 0); stBoxCol(f, (x0 + x1) / 2, z, L, .12, y - 1, y + .95, 'hedge'); };
   const dep = lx => stYardDepth(f, d, lx, near), G = [], E = [];
   // はしの家の庭は、横の道がななめに食いこむ分だけ幅をせばめる
   for (let u = 0; u < U; u++) { let l = -w / 2 + u * uw, r = l + uw; const m = dep(l + uw / 2) * .8; if (!u) while (l < r - 3.2 && dep(l + .3) < m) l += .25; if (u === U - 1) while (r > l + 3.2 && dep(r - .3) < m) r -= .25; E.push([l, r]); G.push(Math.min(dep(l + .3), dep((l + r) / 2), dep(r - .3))); }
   // となりとの境（両はしの家の外がわも）
-  for (let u = 0; u <= U; u++) { const lx = !u ? E[0][0] + .1 : u === U ? E[U - 1][1] - .1 : -w / 2 + u * uw, g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); if (g > 2.2) hedge(lx, S + .75, lx, S + g + .22, 1.12 + R() * .22, hc()); }
+  for (let u = 0; u <= U; u++) { const lx = !u ? E[0][0] + .1 : u === U ? E[U - 1][1] - .1 : -w / 2 + u * uw, g = Math.min(dep(lx) + .1, Math.max(G[u - 1] || 0, G[u] || 0)); let e = S + g + .22; if (shut) while (e < S + 20 && stSeg(STD.roads[ST_SANBON][2], ...stL(f, lx, e))[0] > 2.95) e += .1; if (g > 2.2) hedge(lx, S + .75, lx, e, 1.12 + R() * .22, hc()); }
   for (let u = 0; u < U; u++) { const g = G[u], [l0, l1] = E[u], lx = (l0 + l1) / 2, sx = Math.max(l0 + .9, Math.min(l1 - .9, -w / 2 + (u + .62) * uw)); if (g < 2.2) continue;
     // 通路がわ：生けがき（ときどき白いさく）と出入り口
-    const gw = 1.5, gx = Math.max(l0 + 1.05, Math.min(l1 - 1.05, sx + (R() - .5) * 2.6)), c = hc(), h = .95 + R() * .25, z = S + g; if (R() < .84) { hedge(l0 + .2, z, gx - gw / 2, z, h, c); hedge(gx + gw / 2, z, l1 - .2, z, h, c); } else { fence(l0 + .25, gx - gw / 2, z); fence(gx + gw / 2, l1 - .25, z); }
-    ST.gates.push([...stL(f, gx, z - 1.3), ...stL(f, gx, z + 1.2)]);
-    for (const s of [-1, 1]) { const y = yG(gx + s * gw / 2, z); B.b(f, gx + s * (gw / 2 - .05), z, .09, .09, y - .3, y + 1.15, 13, stC(pick(wood)), 13); }
+    const gw = 1.5, gx = Math.max(l0 + 1.05, Math.min(l1 - 1.05, sx + (R() - .5) * 2.6)), c = hc(), h = .95 + R() * .25, z = S + g; mute = shut; if (R() < .84) { hedge(l0 + .2, z, gx - gw / 2, z, h, c); hedge(gx + gw / 2, z, l1 - .2, z, h, c); } else { fence(l0 + .25, gx - gw / 2, z); fence(gx + gw / 2, l1 - .25, z); }
+    mute = 0; if (!shut) ST.gates.push([...stL(f, gx, z - 1.3), ...stL(f, gx, z + 1.2)]);
+    for (const s of [-1, 1]) { const y = yG(gx + s * gw / 2, z); if (!shut) B.b(f, gx + s * (gw / 2 - .05), z, .09, .09, y - .3, y + 1.15, 13, stC(pick(wood)), 13); }
     // 踏み台から出入り口までの飛び石
-    { const z0 = S + .95, n = Math.max(2, Math.round((z - z0) / .72)); for (let j = 0; j < n; j++) { const t = (j + .3) / n, px = sx + (gx - sx) * t + (R() - .5) * .16, pz = z0 + (z - z0) * t, y = yG(px, pz); B.b(f, px, pz, .4 + R() * .12, .34 + R() * .1, y - .1, y + .045, [-1, -1, -1, -1], stC(pick(['#a8a294', '#9c978c', '#b0a998'])), 13, R()); } }
+    { const z0 = S + .95, n = Math.max(2, Math.round((z - z0) / .72)); for (let j = 0; j < n; j++) { const t = (j + .3) / n, px = sx + (gx - sx) * t + (R() - .5) * .16, pz = z0 + (z - z0) * t, y = yG(px, pz), a = R(), b = R(); if (shut && t > .55) continue; B.b(f, px, pz, .4 + a * .12, .34 + b * .1, y - .1, y + .045, [-1, -1, -1, -1], stC(pick(['#a8a294', '#9c978c', '#b0a998'])), 13, R()); } }
     // 庭のなか：家ごとにちがう使いかた。side＝飛び石から遠いがわ
     const side = gx + sx > lx * 2 ? -1 : 1, ex = side < 0 ? l0 + .3 : l1 - .3, t = R(), room = g - 1.4;
     if (t < .30 && room > 2) {   // 小さな畑
