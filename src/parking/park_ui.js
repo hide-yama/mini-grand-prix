@@ -371,7 +371,10 @@ addEventListener('keydown', e => {
   e.preventDefault();
 });
 addEventListener('keyup', e => { K[e.code] = 0; if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) moving = 0; });
-addEventListener('resize', () => { if (st) fit(); });
+// 地図の枠の大きさが変わったら（ハンドルの文字で枠が縮む・画面の回転など）、絵の大きさを合わせ直してすぐ描く。しないと車が細長く・ひし形に歪む
+const refit = () => { if (!st || !pose || $('game').hidden) return; fit(); if (!view3d) draw(); };
+addEventListener('resize', refit);
+if (window.ResizeObserver) new ResizeObserver(refit).observe(cv);
 document.addEventListener('contextmenu', e => { if (!$('game').hidden) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!$('game').hidden) e.preventDefault(); });
 // ---------------- game controller (Switch Pro コントローラー / Joy-Con / PS / Xbox) ----------------

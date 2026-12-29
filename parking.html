@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="MINI GP">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<!-- MINI・グランプリ 駐車チャレンジ 更新：2026-12-05 14:00 JST（Ver.28） -->
+<!-- MINI・グランプリ 駐車チャレンジ 更新：2026-12-29 11:45 JST（Ver.29） -->
 <style>
 *{touch-action:manipulation}
 :root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
@@ -99,7 +99,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 <div id="menu">
   <h1>🅿️ 駐車<span>チャレンジ</span></h1>
   <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
-  <p class="stamp">更新：2026年12月5日 14:00（Ver.28）</p>
+  <p class="stamp">更新：2026年12月29日 11:45（Ver.29）</p>
   <p class="wallet" id="wallet"></p>
   <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
   <div id="carsel"></div>
@@ -1023,7 +1023,10 @@ addEventListener('keydown', e => {
   e.preventDefault();
 });
 addEventListener('keyup', e => { K[e.code] = 0; if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) moving = 0; });
-addEventListener('resize', () => { if (st) fit(); });
+// 地図の枠の大きさが変わったら（ハンドルの文字で枠が縮む・画面の回転など）、絵の大きさを合わせ直してすぐ描く。しないと車が細長く・ひし形に歪む
+const refit = () => { if (!st || !pose || $('game').hidden) return; fit(); if (!view3d) draw(); };
+addEventListener('resize', refit);
+if (window.ResizeObserver) new ResizeObserver(refit).observe(cv);
 document.addEventListener('contextmenu', e => { if (!$('game').hidden) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!$('game').hidden) e.preventDefault(); });
 // ---------------- game controller (Switch Pro コントローラー / Joy-Con / PS / Xbox) ----------------
