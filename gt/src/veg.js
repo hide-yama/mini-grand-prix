@@ -59,7 +59,7 @@ const treeMat=(lu,uRn,o)=>(LEAF_F=LEAF_F_())&&mat({name:'tree',side:THREE.Double
    fs:`void main(){float dz=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));if(vFade>0.?dz>vFade:dz<=1.+vFade)discard;
    vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);Surf s;float sh;
    if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*mix(vec3(.55,.45,.38),vec3(.75),vTi)*mix(1.,.6,uWet),n,mix(.9,.6,uWet),vec3(.03),.65,0.,0.);}
-   else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo),n,mix(.85,.40,uWet),vec3(.014),vAo*vAo,.42,0.);}
+   else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo)*(1.-.22*uWet),n,mix(.85,.66,uWet),vec3(.014),vAo*vAo,.42,0.);}
    ${RD.cfg.snow?SNW('vL','vUv'):''}vec3 c=shade(s,vW,v,sh);${RD.cfg.lit?LITF('s.alb'):''}oC=vec4(atmos(c,vW),1.);}`});
 // real leafy trees for the little worlds: L=[x,y,z,scale,turn,kind 0-3,tint]
 export async function leafKit(base){const lu=await leafTex(base);const m=treeMat(lu,{value:1e6},{});const sp=[broad(5,11,4.6,1),broad(12,9.5,3.9,2),bush(2,2,1.25,1.0),bush(9,1,.95,.9)];

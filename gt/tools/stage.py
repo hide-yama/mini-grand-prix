@@ -214,6 +214,8 @@ plate=pad;dens=np.maximum(dens,getattr(CF,'dmin',0));dens*=1-pad
 coastal=1-smooth(3,14,H);dens*=1-coastal
 if hasattr(CF,'green'):dens=np.maximum(dens,CF.green(X2,Z2)*.8)*CF.green(X2,Z2)
 dens*=1-smooth(1.0,1.5,sl)
+LKM=CF.lakem(X2,Z2)&(H<CF.lake+1.6) if hasattr(CF,'lake') else np.zeros(H.shape,bool)
+dens=np.where(LKM,0,dens)
 dens*=smooth(7,16,D2)
 dens*=smooth(0,1,H)
 flow=np.clip((WE-2.2)/3,0,1)
@@ -240,13 +242,13 @@ scat(4.4,forest,55);scat(6.2,forest,420,55);scat(12,forest,1500,420)
 def bush(x,z,i,j):
     r=rr.random(x.size);dd=D2[j,i];e=smooth(6.5,9,dd)*(1-smooth(16,60,dd)*.8)
     n=smooth(-.5,.3,noise(x[None]/18,z[None]/18,301)[0])
-    ok=(r<e*n*((0 if hasattr(CF,'green') else .25)+.75*dens[j,i])*.9)&(H[j,i]>2.5)&(sl[j,i]<1.2)&(f[j,i]==0)&(plate[j,i]<.5)
+    ok=(~LKM[j,i])&(r<e*n*((0 if hasattr(CF,'green') else .25)+.75*dens[j,i])*.9)&(H[j,i]>2.5)&(sl[j,i]<1.2)&(f[j,i]==0)&(plate[j,i]<.5)
     return np.where(ok,4+(rr.random(x.size)<.4),255).astype(float),.6+.7*rr.random(x.size),rr.random(x.size)
 scat(2.6,bush,60)
 def rock(x,z,i,j):
     r=rr.random(x.size);co=(H[j,i]>-2.5)&(H[j,i]<4.)
     p=np.where(co,.5,np.where(sl[j,i]>.7,.12,.008))
-    ok=(r<p)&(D2[j,i]>8.5)&(f[j,i]==0)
+    ok=(~LKM[j,i])&(r<p)&(D2[j,i]>8.5)&(f[j,i]==0)
     return np.where(ok,6,255).astype(float),(.35+1.5*rr.random(x.size)**3)*np.where(co,1.5,1),rr.random(x.size)
 scat(4.5,rock,220)
 for (a,b),sp_,l0,ty_,sc0,sc1 in CF.avenue: # rows of trees right beside the road

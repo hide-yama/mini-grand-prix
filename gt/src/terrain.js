@@ -118,24 +118,24 @@ export function buildTerrain(scene,portals){
 export class TerrShadow{constructor(R){this.R=R;this.t=rt(1024,1024,{type:THREE.HalfFloatType,format:THREE.RGBAFormat});U.uTSh.value=this.t.texture;
   this.p=new Pass(G.terrain+`void main(){vec2 p=vUv*4096.-2048.;vec2 d=uSunDir.xz;float l=length(d);d/=l;float tn=uSunDir.y/l;float m=-1000.;float t=6.;for(int i=0;i<150;i++){float h=hAt(p+d*t);m=max(m,h-t*tn);t*=1.028;t+=2.;}oC=vec4(m);}`,U);}
  update(){this.p.draw(this.R,this.t);}}
-export function buildWater(scene){
+export function buildWater(scene,lv=0,clip=''){
  const g=new THREE.BufferGeometry(),p=[],ix=[];const NR=90,NA=96;for(let r=0;r<=NR;r++)for(let a=0;a<=NA;a++){const R=r?4*Math.pow(1.092,r):0;p.push(Math.cos(a/NA*6.28318)*R,0,Math.sin(a/NA*6.28318)*R);}
  for(let r=0;r<NR;r++)for(let a=0;a<NA;a++){const i=r*(NA+1)+a;ix.push(i,i+1,i+NA+1,i+1,i+NA+2,i+NA+1);}
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setIndex(ix);
- const m=mat({name:'water',side:THREE.DoubleSide,vs:G.terrain+`out vec3 vW;void main(){vec2 p=position.xz+floor(uCam.xz/8.)*8.;float dep=-hAt(p);float a=smoothstep(0.,14.,dep)*${RD.cfg.snow?'0.':'.55'};float y=(sin(dot(p,vec2(.05,.11))+uTime*.9)+.6*sin(dot(p,vec2(-.13,.17))+uTime*1.35)+.35*sin(dot(p,vec2(.31,.09))-uTime*1.9))*a*exp(-length(position.xz)*.002);vW=vec3(p.x,y-.1,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+ const m=mat({name:'water',side:THREE.DoubleSide,vs:G.terrain+`out vec3 vW;void main(){vec2 p=position.xz+floor(uCam.xz/8.)*8.;float dep=${lv.toFixed(2)}-hAt(p);float a=smoothstep(0.,14.,dep)*${RD.cfg.snow?'0.':lv?'.05':'.55'};float y=(sin(dot(p,vec2(.05,.11))+uTime*.9)+.6*sin(dot(p,vec2(-.13,.17))+uTime*1.35)+.35*sin(dot(p,vec2(.31,.09))-uTime*1.9))*a*exp(-length(position.xz)*.002);vW=vec3(p.x,y-.1+${lv.toFixed(2)},p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
  fpre:G.terrain+`in vec3 vW;`,fs:`
  vec2 wn(vec2 p,float t){vec2 a=texture(uNoise,p+t*vec2(.013,.021)).gb,b=texture(uNoise,p*1.9-t*vec2(.019,-.011)+.37).gb;return a+b-vec2(1.);}
  void main(){vec2 p=vW.xz;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;
   float bed=(abs(p.x)<2046.&&abs(p.y)<2046.)?hAt(p):-60.;float dep=max(vW.y-bed,0.);
-  float fd=exp(-d*.0022);vec2 g=(wn(p*.012,uTime*.35)*1.0+wn(p*.045,uTime*.7)*.85+wn(p*.21,uTime*1.1)*.55*exp(-d*.012))*mix(.12,.42,fd)*(1.+uRain*.4);
+  float fd=exp(-d*.0022);vec2 g=(wn(p*.012,uTime*.35)*1.0+wn(p*.045,uTime*.7)*.85+wn(p*.21,uTime*1.1)*.55*exp(-d*.012))*mix(.12,.42,fd)*(${lv?'.34':'1.'}+uRain*.4);
   // swell lines that bend to the beach
-  float ph=dep*1.9-uTime*.85+texture(uNoise,p*.004).g*7.;float sw=smoothstep(4.5,.4,dep);g+=vec2(0.,cos(ph)*.32*sw);
+  float ph=dep*1.9-uTime*.85+texture(uNoise,p*.004).g*7.;float sw=smoothstep(4.5,.4,dep)*${lv?'.25':'1.'};g+=vec2(0.,cos(ph)*.32*sw);
   vec3 n=normalize(vec3(g.x,1.,g.y));vec3 r=reflect(-v,n);r.y=abs(r.y)+.01;
   float nv=max(dot(n,v),0.);float F=.02+.98*pow(1.-nv,5.);F=mix(F,.35,smoothstep(600.,3500.,d)*.5);
   float rough=mix(.10,.24,smoothstep(30.,1800.,d));
   vec3 sky=envS(r,rough);
-  vec4 q=ssr(vW,normalize(vec3(r.x,max(r.y,.02),r.z)),160.,ign(gl_FragCoord.xy+uFrame*5.3));sky=mix(sky,q.rgb,q.a);
-  float sh=sunShadow(vW,vec3(0.,1.,0.));
+  vec4 q=ssr(vW,normalize(vec3(r.x,max(r.y,.02),r.z)),160.,ign(gl_FragCoord.xy+uFrame*5.3));${lv?'q.a*=exp(-d*.018);':''}sky=mix(sky,q.rgb,q.a);
+  ${lv?'float hz=.115+.10*texture(uNoise,vec2(atan(r.z,r.x)*.35,.3)).r+.05*texture(uNoise,vec2(atan(r.z,r.x)*1.9,.7)).g;float hk=smoothstep(hz+.03,hz-.02,r.y)*(1.-q.a);sky=mix(sky,vec3(.030,.060,.052)*(envD(vec3(0.,1.,0.))*.9+uSunCol*.14)+sky*vec3(.10,.16,.19),hk*.92);':''}float sh=sunShadow(vW,vec3(0.,1.,0.));
   vec3 h=normalize(v+uSunDir);float a=rough*rough;float sp=D_ggx(max(dot(n,h),0.),a)*V_sm(max(dot(n,uSunDir),0.),nv,a)*max(dot(n,uSunDir),0.)*Fs(vec3(.02),max(dot(v,h),0.)).x;
   vec3 absb=exp(-dep*vec3(.42,.095,.062)*1.25/max(nv,.35));
   vec3 amb=envD(vec3(0.,1.,0.));vec3 sunl=uSunCol*max(uSunDir.y,.0)*sh;
@@ -144,9 +144,9 @@ export function buildWater(scene){
   float tn=max(dot(v,-uSunDir)*.5+.5,0.);c+=vec3(.0,.055,.05)*sunl*.12*pow(1.-nv,2.)*tn;
   c=c*(1.-F)+sky*F+uSunCol*sh*min(sp,140.);
   // foam
-  float fn=texture(uNoise,p*.09+uTime*.012).b*.6+texture(uNoise,p*.31-uTime*.02).a*.4;float line=smoothstep(.55,1.,sin(ph))*sw;
-  float fo=smoothstep(.72-.42*line,.86-.22*line,fn+line*.12)*max(line,smoothstep(.55,.0,dep)*.9);float far=smoothstep(.735,.80,texture(uNoise,p*vec2(.02,.05)+uTime*.01).b*.55+fn*.45)*.35*exp(-d*.001);
+  float fn=texture(uNoise,p*.09+uTime*.012).b*.6+texture(uNoise,p*.31-uTime*.02).a*.4;float line=smoothstep(.55,1.,sin(ph))*sw*${lv?'0.':'1.'};
+  float fo=smoothstep(.72-.42*line,.86-.22*line,fn+line*.12)*max(line,smoothstep(.55,.0,dep)*.9);float far=smoothstep(.735,.80,texture(uNoise,p*vec2(.02,.05)+uTime*.01).b*.55+fn*.45)*.35*exp(-d*.001)*${lv?'.0':'1.'};
   c=mix(c,vec3(.82)*(amb*.8+sunl/PI),saturate(fo+far)*.85);
-  ${RD.cfg.snow&&!RD.cfg.river?ICEW:''}${RD.cfg.river||''}oC=vec4(atmos(c,vW),1.);}`});
+  ${RD.cfg.snow&&!RD.cfg.river?ICEW:''}${RD.cfg.river||''}oC=vec4(atmos(c,vW),1.);${clip}}`});
  const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=30;me.layers.enable(LAY.CUBE);scene.add(me);return me;
 }
