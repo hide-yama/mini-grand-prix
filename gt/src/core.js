@@ -87,8 +87,8 @@ vec3 Fs(vec3 f0,float vh){float f=pow(1.-vh,5.);return f0+(1.-f0)*f;}
 vec3 brdf(vec3 n,vec3 v,vec3 l,vec3 alb,vec3 f0,float rough){float nl=max(dot(n,l),0.);vec3 h=normalize(v+l);float nv=max(dot(n,v),.001);float a=max(rough*rough,.002);
  vec3 F=Fs(f0,max(dot(v,h),0.));return (alb*(1.-F)/PI+min(D_ggx(max(dot(n,h),0.),a),900.)*V_sm(nl,nv,a)*F)*nl;}
 vec2 envAB(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;return vec2(-1.04,1.04)*a+q.zw;}
-vec3 envD(vec3 n){return (textureLod(uEnv,n,uEnvMax-1.6).rgb*.6+textureLod(uEnv,normalize(n+vec3(0.,.35,0.)),uEnvMax-.8).rgb*.4)*uAmb*uAmbT;}
-vec3 envS(vec3 r,float rough){vec3 c=textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb*mix(vec3(1.),uAmbT,.6);if(uGrove.w>0.){float st=texture(uNoise,vec2(atan(r.z,r.x+1e-5)*.55,.3)).b;c=mix(c,uGrove.rgb*mix(1.,.8+.4*st,1.-rough),smoothstep(.95,.25,r.y)*uGrove.w);}return c;}
+vec3 envD(vec3 n){if(uGrove.w>1.5)return uGrove.rgb*mix(.62,1.25,n.y*.5+.5);return (textureLod(uEnv,n,uEnvMax-1.6).rgb*.6+textureLod(uEnv,normalize(n+vec3(0.,.35,0.)),uEnvMax-.8).rgb*.4)*uAmb*uAmbT;}
+vec3 envS(vec3 r,float rough){if(uGrove.w>1.5){vec3 c=uGrove.rgb*mix(.42,1.05,smoothstep(-.6,.7,r.y));if(r.y>.12){vec2 p=r.xz/r.y*1.15;vec2 q=abs(fract(p+.5)-.5);float b=.04+rough*.5;float l=smoothstep(.30+b,.30-b,q.x)*smoothstep(.13+b,.13-b,q.y)*smoothstep(3.2,1.2,length(p));c+=uGrove.rgb*vec3(1.05,1.,.92)*l*mix(6.5,1.2,min(rough*1.7,1.));}return c;}vec3 c=textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb*mix(vec3(1.),uAmbT,.6);if(uGrove.w>0.){float st=texture(uNoise,vec2(atan(r.z,r.x+1e-5)*.55,.3)).b;c=mix(c,uGrove.rgb*mix(1.,.8+.4*st,1.-rough),smoothstep(.95,.25,r.y)*uGrove.w);}return c;}
 vec3 headL(vec3 wp,vec3 n,vec3 v,vec3 alb,vec3 f0,float rough){vec3 o=vec3(0.);
  #ifndef NOHL
  for(int i=0;i<4;i++){if(i>=uHLn)break;vec3 L=uHL[i].xyz-wp;float d=length(L);L/=d;vec3 dir=uHLd[i].xyz;float c=dot(-L,dir);
