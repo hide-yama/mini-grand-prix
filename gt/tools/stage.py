@@ -108,6 +108,7 @@ def circ(a,sg): return gaussian_filter1d(a,sg,mode='wrap')
 R[:,0]=circ(R[:,0],3);R[:,1]=circ(R[:,1],3)
 # gentle local undulation for life
 R[:,2]+=.5*np.sin(sa/L*2*np.pi*17)*smooth(0,1,np.abs(np.sin(sa/L*np.pi*3)))
+if hasattr(CF,'yf'): R[:,2]=CF.yf(sa,R[:,2],smooth)
 T=np.roll(R,-1,0)-np.roll(R,1,0);T/=np.linalg.norm(T[:,:2],axis=1)[:,None]
 hd=np.unwrap(np.arctan2(T[:,1],T[:,0]));k=(np.roll(hd,-1)-np.roll(hd,1));k=(k+np.pi)%(2*np.pi)-np.pi;k/=2*L/M
 print('len',L,'M',M,'minR',1/np.abs(k).max(),'grade',np.abs(T[:,2]).max())

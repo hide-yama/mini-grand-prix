@@ -28,7 +28,7 @@ void main(){if(uGhost>0.&&ign(gl_FragCoord.xy+5.588*mod(uFrame,16.))>uGhost)disc
  float nv=max(dot(n,v),.001);float sh=sunShadow(vW,n)*(1.-uInd);if(ty>9.5&&ty<10.5)sh*=.35;
  // ambient with the ground & surroundings
  vec3 R=reflect(-v,n);float so=saturate(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao);
- vec3 amb=envD(n)*(1.-uInd*.96)+uInd*vec3(1.,.86,.66)*(.35+.5*max(n.y,0.));float up=.5-.5*n.y;amb=mix(amb,(uSunCol*max(uSunDir.y,0.)*.09*sh+amb*.3)*vec3(1.,.98,.95),up*.8);
+ if(uHallN>0)gH=hallAt(vW);vec3 amb=envD(n)*(1.-uInd*.96)+uInd*vec3(1.,.86,.66)*(.35+.5*max(n.y,0.));float up=.5-.5*n.y;amb=mix(amb,(uSunCol*max(uSunDir.y,0.)*.09*sh+amb*.3)*vec3(1.,.98,.95),up*.8);
  vec3 c=vec3(0.);
  if(ty>.5&&ty<1.5){ // solid/metallic paint under clear coat
   vec3 bn=n;float fl=0.;if(d<9.){vec3 q=floor(vL*900.);float h=fract(sin(dot(q,vec3(12.99,78.23,37.71)))*43758.5);fl=step(.93,h)*exp(-d*.4);}
