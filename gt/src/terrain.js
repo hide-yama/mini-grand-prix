@@ -30,6 +30,19 @@ struct Gs{vec3 a;vec2 n;float h;};
 Gs gs(vec2 uv,float l,vec2 dx,vec2 dy){Gs s;s.a=textureGrad(uGA,vec3(uv,l),dx,dy).rgb;vec3 q=textureGrad(uGN,vec3(uv,l),dx,dy).rgb;s.n=q.xy*2.-1.;s.h=q.z;return s;}
 `;
 const AUTC=`mix(vec3(.034,.050,.020),mix(vec3(.20,.045,.018),mix(vec3(.26,.10,.02),vec3(.24,.17,.035),smoothstep(.45,.7,n3)),smoothstep(.35,.65,texture(uNoise,p*.045).r)),smoothstep(.36,.56,cn*.6+n2*.4))`;
+// streets and blocks, lamps and moving traffic
+const CITYG=`vec3 em=vec3(0.);{float land=smoothstep(3.2,3.6,h)*(1.-smoothstep(.12,.3,slope))*(1.-step(690.,p.y)*step(-190.,p.x)*step(p.x,350.))*step(-1296.,p.y);vec2 c1=(fract(p/72.+.5)-.5)*72.;vec2 a=abs(c1);float sx=1.-smoothstep(7.9,8.1,a.x),sz=1.-smoothstep(7.9,8.1,a.y);float st=max(sx,sz),x=sx*sz;vec2 wl=max(a.xy,vec2(0.));float lv=exp(-d*.004);
+ vec3 as=vec3(.055,.056,.060)*(.8+.5*n2),wk=vec3(.24,.235,.225)*(.85+.3*n3),bl=vec3(.17,.17,.165)*(.7+.6*n1);bl=mix(bl,al*vec3(.45,.55,.40),step(.86,h12(floor(p/72.)+3.)));
+ float cur=min(a.x,a.y);vec3 gc=mix(mix(bl,wk,1.-smoothstep(10.9,11.1,cur)),as,st);
+ vec2 along=sx>sz?vec2(p.y,c1.x):vec2(p.x,c1.y);float la=abs(along.y);float dsh=step(fract(along.x/10.),.5);float ln=(1.-x)*st*(smoothstep(.10,.06,abs(la-3.6))*dsh+smoothstep(.12,.07,la));float zb=(1.-x)*st*step(fract(p.x*.55*step(sz,sx)+p.y*.55*step(sx,sz)),.5)*step(9.,max(a.x,a.y))*step(max(a.x,a.y),12.5)*step(la,7.);gc=mix(gc,vec3(.55),max(ln*(1.-smoothstep(60.,240.,d)),zb*.8*lv)*.75);
+ al=mix(al,gc,land);N=normalize(mix(N,n,land));rough=mix(rough,.75,land);
+ // lamp pools
+ float lp=0.;{vec2 q=vec2((fract(along.x/24.)-.5)*24.,la-7.);lp=exp(-dot(q,q)*.013)*step(cur,14.);}em+=al*vec3(1.,.72,.42)*(lp*1.1+.10)*land;
+ // cars: white lamps towards us, red away
+ float dr=along.y>0.?1.:-1.;float lane=floor(la/3.7);float id=floor(sx>sz?p.x/72.+.5:p.y/72.+.5)*7.+lane*3.+dr*11.+(sx>sz?0.:50.);float u=along.x*dr-uTime*(11.+3.*h12(vec2(id,2.)));float cl=floor(u/26.);float cf=(fract(u/26.)-.5)*26.+(h12(vec2(cl,id))-.5)*14.;float has=step(.42,h12(vec2(cl*1.3,id+5.)))*step(lane,1.5);float ly=la-(lane+.5)*3.7;float sz2=max(1.,d*.004);
+ vec2 f1=vec2(cf-2.1,abs(ly)-.65)/sz2,f2=vec2(cf+2.1,abs(ly)-.65)/sz2;float body=step(abs(cf),2.2)*step(abs(ly),.88)*has*st;al=mix(al,vec3(.10)+.35*h12(vec2(cl,9.+id)),body*land);
+ vec3 car=vec3(1.,.93,.80)*(exp(-dot(f1,f1)*9.)*2.6+.35*exp(-pow((cf-9.)*.16,2.)-ly*ly*.4)*step(2.,cf))+vec3(1.,.05,.02)*exp(-dot(f2,f2)*9.)*2.2;em+=car*has*st*land*(1.-x*.0);
+ }`;
 // deep snow: rock only shows where it is too steep to lie
 const SNOWT=`float snw=1.-smoothstep(.34,.60,slope+(n2-.5)*.22+(n3-.5)*.10);{float w1=texture(uNoise,p*vec2(.05,.016)+n1*.3).r,w2=texture(uNoise,p*.27).g;vec3 sc=vec3(.80,.85,.92)*(.92+.10*w1);al=mix(mix(vec3(dot(al,vec3(.33))),al,.35)*vec3(.72,.76,.84),sc,snw);vec3 nn=normalize(vec3(nx.x,sqrt(max(1.-dot(nx,nx),.01)),nx.y)+vec3(w1-.5,0.,w2-.5)*vec3(.34,0.,.24)*exp(-d*.006));N=normalize(mix(N,nn,snw));rough=mix(rough,.78,snw);}`;
 // leaf litter under the maples
@@ -85,14 +98,14 @@ export function buildTerrain(scene,portals){
    if(w.y>.2){c=gs(p*S,ly,dx*S,dy*S);rc+=c.a*w.y;rn+=vec3(c.n.x,0.,-c.n.y)*w.y;rh+=c.h*w.y;}
    rc*=mix(vec3(.60,.63,.60),vec3(.74,.73,.68),n2);rc=mix(rc,al*.8,smoothstep(.50,.72,texture(uNoise,vec2(p.x+p.y,vW.y)*.018).g)*.7*(1.-stp*.93));rc*=.75+.5*texture(uNoise,vec2(vW.y*.05+n2*.3,n1)).b;
    float ws=smoothstep(-.15,.15,wR-.5+(rh-hh)*.4+(wR-.5)*.8);al=mix(al,rc,ws);N=normalize(mix(N,normalize(n+rn*1.1*exp(-d*.003)),ws));rough=mix(rough,.8,ws);}
-  ${RD.cfg.snow?SNOWT:''}
+  ${RD.cfg.snow?SNOWT:''}${RD.cfg.city?CITYG:''}
   // far forests: canopy colour where single trees are no longer drawn
   float can=smoothstep(.15,.5,m.a)*smoothstep(260.,900.,d)*(1.-wR*.7);float cn=texture(uNoise,p*.016).b;
   al=mix(al,${RD.cfg.aut?AUTC:RD.cfg.snow?'mix(vec3(.10,.14,.15),vec3(.62,.68,.76),smoothstep(.35,.62,cn*.7+n2*.3))':'mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)'}*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));
   al*=mix(1.,.62,uWet*(1.-can*.5));rough=mix(rough,.45,uWet*.6);
   float ao=mix(.55,1.,m2.g)*mix(1.,.62,smoothstep(.3,.9,m.a)*(1.-can)*exp(-d*.004));
   Surf s=Surf(al,N,rough,vec3(.03),ao,0.,0.);float sh;vec3 v=normalize(uCam-vW);vec3 c=shade(s,vW,v,sh);
-  ${RD.cfg.snow?'if(d<60.&&snw>.5){vec2 g=floor(p*38.);float r1=h12(g),r2=h12(g+31.);c+=uSunCol*sh*step(.988,r1)*pow(max(0.,1.-abs(dot(v,normalize(vec3(r1-.5,r2,h12(g+7.)-.5)))-.8)*9.),2.)*2.*smoothstep(60.,8.,d);}':''}oC=vec4(atmos(c,vW),1.);}`,dfs:'void main(){oC=vec4(1.);}',dside:THREE.DoubleSide});
+  ${RD.cfg.snow?'if(d<60.&&snw>.5){vec2 g=floor(p*38.);float r1=h12(g),r2=h12(g+31.);c+=uSunCol*sh*step(.988,r1)*pow(max(0.,1.-abs(dot(v,normalize(vec3(r1-.5,r2,h12(g+7.)-.5)))-.8)*9.),2.)*2.*smoothstep(60.,8.,d);}':''}${RD.cfg.city?'c+=em*uNight;':''}oC=vec4(atmos(c,vW),1.);}`,dfs:'void main(){oC=vec4(1.);}',dside:THREE.DoubleSide});
  const grp=new THREE.Group();const levels=[];
  for(let k=0;k<6;k++){const mm=cl(m,{...m.uniforms,uClip:{value:new THREE.Vector3}});const dm=cl(m.userData.depth,mm.uniforms);const me=new THREE.Mesh(k?g1:g0,mm);me.frustumCulled=false;me.userData.depth=dm;me.userData.cast=k<3;mm.userData={};me.layers.enable(LAY.CUBE);me.renderOrder=20+k;grp.add(me);levels.push(me);}
  scene.add(grp);

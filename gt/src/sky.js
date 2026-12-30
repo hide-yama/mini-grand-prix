@@ -71,7 +71,7 @@ vec3 skyFull(vec3 d,bool disc){
  if(uNight>.01&&d.y>0.){vec2 g=skyUV(d)*vec2(900.,420.);vec2 i=floor(g);float r=h12(i);vec2 f=fract(g)-.5-(h22(i+7.)-.5)*.7;float s=step(.985,r)*exp(-dot(f,f)*mix(60.,18.,fract(r*71.)))*(.3+2.5*pow(fract(r*917.),6.));
   float mw=textureLod(uNoise,d.xz/(d.y+.6)*.28,0.).r*exp(-pow(dot(d,normalize(vec3(.6,.35,-.7))),2.)*9.);c+=(s*vec3(.9,.95,1.1)*.12+mw*vec3(.010,.011,.016)*.8)*uNight*smoothstep(0.,.25,d.y);
   float m=dot(d,uMoonDir);c+=uNight*vec3(.75,.85,1.)*(smoothstep(.99988,.99992,m)*2.2+.02*pow(max(m,0.),300.)+.008*pow(max(m,0.),20.));}
- ${AUR()}float cs=dot(d,uSunDir);
+ ${AUR()}${RD.cfg.city?'c+=uNight*(vec3(.030,.019,.013)*exp(-max(d.y,0.)*7.)+vec3(.003,.003,.005)*exp(-max(d.y,0.)*2.));':''}float cs=dot(d,uSunDir);
  if(disc&&uDisc>0.){c+=uSunT*uDisc*smoothstep(.999955,.999972,cs)*600.;}
  // Mt. Fuji on the northern/western horizon
  float az=atan(d.z,d.x);float da=az-uFuji;da=mod(da+PI,2.*PI)-PI;float el=d.y;float w=abs(da);
@@ -82,7 +82,7 @@ vec3 skyFull(vec3 d,bool disc){
   vec3 b=mix(vec3(.030,.045,.075),vec3(.80,.86,.95),snow);vec3 lit=b*(uSunCol*.22*shd*(.65+.7*(str-.2))+hz*.5);float haze=mix(.93,.62,smoothstep(0.,.07,el));c=mix(lit,hz,haze*.86);}
  if(el<rg&&uFuji>-90.){vec3 b=vec3(.05,.07,.06)*(uSunCol*.10+hz*.5);c=mix(b,hz,.80);}
  vec2 uv=vec2(az/(2.*PI)+.5,sqrt(max(asin(clamp(d.y,0.,1.)),0.)/(PI*.5)));vec4 cl=textureLod(uClA,uv,0.);
- float k=smoothstep(.0,.02,d.y);c=c*(1.-cl.a*k)+cl.rgb*k;
+ float k=smoothstep(.0,.02,d.y);c=c*(1.-cl.a*k)+cl.rgb*k${RD.cfg.city?'+uNight*cl.a*k*vec3(.014,.010,.009)*exp(-max(d.y,0.)*2.)':''};
  return c;}
 `;
 export class Sky{

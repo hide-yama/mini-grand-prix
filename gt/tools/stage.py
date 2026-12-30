@@ -116,6 +116,10 @@ flags=np.zeros(M,np.uint8)
 rg=lambda a:tuple(seg(q) for q in a)
 br=rg(CF.bridge) if CF.bridge else None;tn=rg(CF.tunnel) if CF.tunnel else None;gp=[rg(g) for g in CF.gaps]
 if br:flags[br[0]:br[1]]=1
+for g in getattr(CF,'via',[]):
+    a,b=rg(g)
+    if a<b:flags[a:b]=1
+    else:flags[a:]=1;flags[:b]=1
 if tn:flags[tn[0]:tn[1]]=2
 for a,b in gp:flags[a:b]=4
 print('bridge',br,'tunnel',tn,'gaps',gp,[(R[a,2],R[b,2]) for a,b in gp])
@@ -143,14 +147,17 @@ land=inl>-5
 bl=np.exp(-(np.clip(D-10,0,None)/120)**1.4)
 isn=fl[I]
 bl=np.where((isn==1)|((isn==2)&(CF.hill[2]>80 if CF.hill else False)),bl*np.clip(D/200,0,1),bl)
-h=h*(1-bl)+(tgt+ (h-tgt)*.18 + 6*fbm(X,Z,1/90,4,77))*bl
-h=np.where(inl<0,np.minimum(h,inl*.1+1),h)
+FLT=getattr(CF,'flat',0)
+if FLT:bl=np.where((isn==0),np.exp(-(np.clip(D-6,0,None)/16)**2),0.)
+h=h*(1-bl)+(tgt+ (h-tgt)*.18 + (0 if FLT else 6)*fbm(X,Z,1/90,4,77))*bl
+if not FLT:h=np.where(inl<0,np.minimum(h,inl*.1+1),h)
 h=rivers(h,X,Z,C)
 if tn:
     tm=R[(tn[0]+tn[1])//2];a,b,c_=CF.hill;h+=c_*np.exp(-(((X-tm[0])/a)**2+((Z-tm[1])/b)**2)**1.3)
 wet=np.zeros_like(h)
-erode(h/C*1.0,1,1,wet)
-hh=(h/C).copy();erode(hh,700000,3,wet);thermal(hh,14,.72);h=hh*C
+hh=(h/C).copy()
+if not FLT:erode(hh,700000,3,wet);thermal(hh,14,.72)
+h=hh*C
 np.savez(f'../work/{NM}/base.npz',h=h,wet=wet,D=D,I=I)
 # --- upsample to 2 m, carve the road ----------------------------------------
 N2=2048;C2=W/N2
@@ -158,8 +165,8 @@ g2=(np.arange(N2)+.5)*C2-W/2;X2,Z2=np.meshgrid(g2,g2)
 co=np.stack([(Z2+W/2)/C-.5,(X2+W/2)/C-.5])
 H=map_coordinates(h,co,order=3,mode='nearest');WE=map_coordinates(np.log1p(wet),co,order=1,mode='nearest')
 gy,gx=np.gradient(H,C2);sl=np.hypot(gx,gy)
-H+=smooth(.35,1.0,sl)*(ridge(X2,Z2,1/38,4,60)-.4)*7+ .8*fbm(X2,Z2,1/22,4,61)*smooth(0,6,H)
-H=rivers(H,X2,Z2,C2,1.)
+if not FLT:H+=smooth(.35,1.0,sl)*(ridge(X2,Z2,1/38,4,60)-.4)*7+ .8*fbm(X2,Z2,1/22,4,61)*smooth(0,6,H)
+if CF.rivers:H=rivers(H,X2,Z2,C2,1.)
 D2,I2=rdist(X2,Z2)
 # signed lateral
 dx=X2-R[I2,0];dz=Z2-R[I2,1];lat=-dx*T[I2,1]+dz*T[I2,0]
