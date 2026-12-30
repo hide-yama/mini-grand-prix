@@ -107,7 +107,7 @@ export function build(scene,api){const k=new Kit,r=rng(515),M=RD.M,ds=RD.ds,P=RD
   // ribs and trusses
   for(let x=-HL+1;x<=HL;x+=10)for(let q=0;q<N;q++){const a=ar(q,-.3),b=ar(q+1,-.3),c=ar(q,-1.5),d=ar(q+1,-1.5);k.cyl([x,a[1],a[0]],[x,b[1],b[0]],.13,.13,OR,P0,6,0);k.cyl([x,c[1],c[0]],[x,d[1],d[0]],.10,.10,OR,P0,6,0);k.cyl([x,a[1],a[0]],[x,d[1],d[0]],.06,.06,OR,P0,5,0);}
   for(let z=-28;z<=28;z+=14)for(let x=-HL+6;x<HL;x+=10){const y=HS+HR*Math.sqrt(1-(z/HW)**2)-2.4;k.box(x,y,z,1.5,.10,.35,LIT,[0,.3,0,5]);k.cyl([x,y,z],[x,y+1.6,z],.02,.02,DK,P0,4);}
-  for(let x=-HL+8;x<HL;x+=18)for(const z of[-24,0,24])pool(wp(x,.05,z),19,LIT,.55);
+  for(let x=-HL+8;x<HL;x+=18)for(const z of[-24,0,24])pool(wp(x,.05,z),19,LIT,.14);
   // gable walls over the open doors, sliding leaves at the sides
   for(const e of[-1,1]){const x=e*HL;for(let q=0;q<N;q++){const a=ar(q),b=ar(q+1);const y=17;if(Math.max(a[1],b[1])<=y)continue;k.quad([x,Math.max(a[1],y),a[0]],[x,Math.max(b[1],y),b[0]],[x,y,b[0]],[x,y,a[0]],SK,[.2,.5,8,0],[e,0,0]);}for(const s of[-1,1]){for(let j=0;j<3;j++)k.box(x-e*(.5+j*.45),8.5,s*(HW-5-j*.8),.18,8.5,5,[[.10,.22,.38],[.62,.64,.66],[.10,.22,.38]][j],[.2,.5,8,0]);}k.box(x,17,0,.5,.6,HW-2,WH,P0);k.card(x+e*.62,20.4,0,15,2.35,[0,1024,1024,160],3,e*Math.PI/2);for(let z=-32;z<=32;z+=4)glow(wp(x+e*.8,17.8,z),LIT,1.0);}
   // a jet in for its big check: panels off, docks around it
