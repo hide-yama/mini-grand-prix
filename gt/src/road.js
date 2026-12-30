@@ -47,8 +47,8 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
  fpre:GND+`in vec3 vW,vN,vC,vL;in vec4 vM;`, // mt: metal, rough, texture-kind(0 none 1 concrete 2 rust/galv 3 rock), emissive/indoor(neg)
  fs:`void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;vec3 al=vC;float r=vM.y;float k=vM.z;vec3 dn=vec3(0.);
   float g1=texture(uNoise,vW.xz*.13+vW.y*.21).g,g2=texture(uNoise,vec2(vW.x+vW.z,vW.y)*.45).b;
-  if(k>.5&&k<1.5||k>2.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:c.a*2.;vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*.6;
-   float st=smoothstep(.45,.85,texture(uNoise,vec2((vW.x+vW.z)*.35,vW.y*.02)).b)*(1.-w.y);al*=1.-.38*st;al=mix(al,al*vec3(.62,.72,.45),smoothstep(.5,.8,g1)*.55);}
+  if(k>.5&&k<1.5||k>2.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:c.a*2.;vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*(k>2.5?.6:.22);
+   float st=smoothstep(.45,.85,texture(uNoise,vec2((vW.x+vW.z)*.35,vW.y*.02)).b)*(1.-w.y);al*=1.-.38*st;al=mix(al,al*vec3(.62,.72,.45),smoothstep(.5,.8,g1)*(k>2.5?.55:.22));}
   else if(k>1.5){al*=.86+.28*g1;r+=(g2-.5)*.25;float ru=smoothstep(.66,.80,g1*.5+g2*.5);al=mix(al,vec3(.16,.075,.035),ru*.75);r=mix(r,.9,ru);}
   float ind=vM.w<0.?-vM.w:0.;al*=mix(1.,.7,uWet*(1.-vM.x)*(1.-ind));r=mix(r,r*.55,uWet*(1.-ind));
   Surf s=Surf(al*(1.-vM.x),normalize(n+dn),clamp(r,.08,1.),mix(vec3(.04),al,vM.x),1.,0.,ind);float sh;vec3 c=shade(s,vW,v,sh);
@@ -66,7 +66,7 @@ export function buildRoad(scene){
  // ---- surface ------------------------------------------------------------
  const prof=[-13.5,-10.2,-8,-6.6,-5.5,-5.42,-4.95,-4.9,-4.8,-2.4,0,2.4,4.8,4.9,4.95,5.42,5.5,6.6,8,10.2,13.5];
  const b=new B({position:3,normal:3,rd:4,ex:3});const CH=60;const geos=[];
- const skid=new Float32Array(M);{const v=new Float32Array(M);for(let i=0;i<M;i++)v[i]=Math.min(46,Math.sqrt(9.2/Math.max(Math.abs(RD.rk[i]),1e-4)));for(let q=0;q<2;q++)for(let i=M-1;i>=0;i--){const n=w(i+1);v[i]=Math.min(v[i],Math.sqrt(v[n]*v[n]+2*7.5*RD.ds));}RD.vmaxB=v;for(let i=0;i<M;i++)skid[i]=clamp((v[i]-v[w(i+3)])*.9,0,1);RD.sm(skid,6,2);}
+ const skid=new Float32Array(M);{const v=new Float32Array(M);for(let i=0;i<M;i++)v[i]=Math.min(62,Math.sqrt(9.2/Math.max(Math.abs(RD.rk[i]),1e-4)));for(let q=0;q<2;q++)for(let i=M-1;i>=0;i--){const n=w(i+1);v[i]=Math.min(v[i],Math.sqrt(v[n]*v[n]+2*7.5*RD.ds));}RD.vmaxB=v;for(let i=0;i<M;i++)skid[i]=clamp((v[i]-v[w(i+3)])*.9,0,1);RD.sm(skid,6,2);}
  for(let i=0;i<=M;i++){const wi=w(i),s=i*RD.ds;const ins=fl[wi];for(let j=0;j<prof.length;j++){let lt=prof[j];const a=Math.abs(lt);let up=0;let p;
    if(a>4.85&&a<5.45)up=a<4.92?0:-.05+(a>5.4?.11:0);else if(a>=5.45&&a<7)up=a<5.6?.06:-.02;
    if(ins===1&&a>5.6){lt=Math.sign(lt)*5.6;up=.05;}if(ins===2&&a>5.6){lt=Math.sign(lt)*5.6;up=.25;}

@@ -64,7 +64,7 @@ export class Veg{
    fs:`void main(){float dz=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));if(vFade>0.?dz>vFade:dz<=1.+vFade)discard;
    vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);Surf s;float sh;
    if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*mix(vec3(.55,.45,.38),vec3(.75),vTi)*mix(1.,.6,uWet),n,mix(.9,.6,uWet),vec3(.03),.65,0.,0.);}
-   else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo),n,mix(.52,.32,uWet),vec3(.035),vAo*vAo,.75,0.);}
+   else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo),n,mix(.72,.40,uWet),vec3(.022),vAo*vAo,.42,0.);}
    vec3 c=shade(s,vW,v,sh);oC=vec4(atmos(c,vW),1.);}`});
   this.uRn={value:Q.mobile?48:86};const tm=treeM({});
   const inst=(g,max)=>{const q=new THREE.InstancedBufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4),b=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(THREE.DynamicDrawUsage);b.setUsage(THREE.DynamicDrawUsage);q.setAttribute('iA',a);q.setAttribute('iB',b);q.instanceCount=0;const m=new THREE.Mesh(q,tm);m.frustumCulled=false;m.userData.cast=false;m.renderOrder=5;return m;};

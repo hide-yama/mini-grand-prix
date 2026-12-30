@@ -12,7 +12,7 @@ def C(fn,iso=0.):
     P,F,_=cut(P,F,fn,iso=iso,f=f)
 n0=len(P);P,F,_=cut(P,F,lambda P:-P[:,2]);P[n0:,2]=0;F=F[P[F].mean(1)[:,2]>0]
 reg=[('Paint_ChiliRed',None,0,0),
- ('Gap',lambda P:np.minimum.reduce([r_gap(0)(P),r_gap(1)(P),r_gap(2)(P),r_gap(3)(P),r_hatch(P),r_bump(P),r_hood(P)]),-.003,0),
+ ('Gap',lambda P:np.minimum.reduce([r_gap(0)(P),r_gap(1)(P),r_gap(2)(P),r_gap(3)(P),r_hatch(P),r_bump(P),r_hood(P)]),0,0),
  ('Plastic_Clad',r_sill,.004,.004),('Plastic_Clad',r_arch,.008,.005),('Plastic_Clad',r_lip,.005,.005),('Plastic_Clad',r_low,.004,.004),
  ('Paint_Rec',rr(REC),-.010,.012),('Gloss_Black2',rr(GAR),.014,.012),
  ('Gloss_Black',r_house,0,0),('Chrome',r_belt,.003,.003),('Cowl',r_cowl,-.004,.004),
@@ -225,7 +225,7 @@ for s in(1,-1):
     u,v=np.meshgrid(np.linspace(0,1,12),np.linspace(0,1,5),indexing='ij');q=p(u.ravel(),v.ravel());qa=q*[1,1,s];n=normals(f,qa)*[1,1,s];DEC.append(('picc',q+n*.0012,n,np.stack([u.ravel(),v.ravel()],1),gridF(12,5)))
     # thin white coach line
     for x0,x1 in((.805,.028),(-.225,-.785),(-1.035,-1.625)):
-        xx=np.linspace(x0,x1,30);pts=np.vstack([onside(xx,stY(xx)+d) for d in(-.0032,.0032)]);n=normals(f,pts);Fg=gridF(2,30);O=body;O.add((pts+n*.0010)*[1,1,s],Fg,'Stripe_White',n*[1,1,s])
+        xx=np.linspace(x0,x1,30);pts=np.vstack([onside(xx,stY(xx)+d) for d in(-.0032,.0032)]);n=normals(f,pts);Fg=gridF(2,30);O=body;O.add((pts+n*.0010)*[1,1,s],Fg[:,::-1] if s>0 else Fg,'Stripe_White',n*[1,1,s])
     a,b=(.985,.835) if s<0 else (.835,.985)
     u,v=np.meshgrid(np.linspace(0,1,8),np.linspace(0,1,4),indexing='ij');x=a+(b-a)*u.ravel();q=onside(x,.752+.056*v.ravel());n=normals(f,q);DEC.append(('jack',(q+n*.0036)*[1,1,s],n*[1,1,s],np.stack([u.ravel(),v.ravel()],1),gridF(8,4)))
 def rear(z0,z1,y0,y1,off=0):return lambda u,v:onb(np.stack([z0+(z1-z0)*u,y0+(y1-y0)*v],1),-1)

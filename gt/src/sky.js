@@ -87,14 +87,14 @@ vec3 skyFull(vec3 d,bool disc){
 export class Sky{
  constructor(R){this.R=R;const f=THREE.RepeatWrapping;
   this.lut=rt(256,192,{wrapS:f});U.uSkyLut.value=this.lut.texture;
-  this.pLut=new Pass(ATM+`void main(){float az=(vUv.x-.5)*2.*PI;float v=vUv.y*2.-1.;float el=sign(v)*v*v*PI*.5;vec3 d=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el));
-   oC=vec4(scat(vec3(0.,RG+.05,0.),d,uSunDir)+vec3(.0030,.0048,.0095)*uNight*(1.+.6*exp(-abs(el)*4.)),1.);}`,{...U,uMie:{value:1.4},uAng:{value:0}});
+  this.pLut=new Pass(ATM+`uniform float uOver;void main(){float az=(vUv.x-.5)*2.*PI;float v=vUv.y*2.-1.;float el=sign(v)*v*v*PI*.5;vec3 d=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el));
+   vec3 sc=scat(vec3(0.,RG+.05,0.),d,uSunDir);float sl=dot(sc,vec3(.3,.55,.15));sc=mix(sc,sl*vec3(.95,1.,1.05)*mix(1.,.55+.35*max(d.y,0.),uOver),uOver);oC=vec4(sc+vec3(.0030,.0048,.0095)*uNight*(1.+.6*exp(-abs(el)*4.)),1.);}`,{...U,uMie:{value:1.4},uAng:{value:0},uOver:{value:0}});
   this.pTr=new Pass(ATM+`void main(){oC=vec4(trans(vec3(0.,RG+.05,0.),uSunDir)*E0(),1.);}`,{...U,uMie:this.pLut.u.uMie,uAng:{value:0}});
   this.tr=new THREE.WebGLRenderTarget(1,1,{type:THREE.FloatType,depthBuffer:false});
   this.n3=new THREE.WebGL3DRenderTarget(96,96,96,{type:THREE.UnsignedByteType,depthBuffer:false});
   const t=this.n3.texture;t.wrapS=t.wrapT=t.wrapR=f;t.minFilter=t.magFilter=THREE.LinearFilter;
   const p=new Pass(`uniform float uZ;
-   vec3 hh(vec3 p,float n){p=mod(p,n);p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yxz+19.19);return fract((p.xxy+p.yxx)*p.zyx);}
+   vec3 hh(vec3 p,float n){uvec3 v=uvec3(mod(p,n)+.5)+uvec3(uint(n)*7u,uint(n)*13u,uint(n)*29u);v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v>>8u)/16777216.;}
    float wo(vec3 p,float n){p*=n;vec3 i=floor(p),f=fract(p);float m=1.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z);vec3 r=g+hh(i+g,n)-f;m=min(m,dot(r,r));}return 1.-sqrt(m);}
    float vh(vec3 p,float n){vec3 i=floor(p*n),f=fract(p*n);f=f*f*(3.-2.*f);float r=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1);vec3 w=mix(1.-f,f,o);r+=hh(i+o,n).x*w.x*w.y*w.z;}return r;}
    void main(){vec3 p=vec3(vUv,uZ);float w=wo(p,4.)*.625+wo(p,8.)*.25+wo(p,16.)*.125;float per=vh(p,4.)*.5+vh(p,8.)*.3+vh(p,16.)*.2;
@@ -116,7 +116,7 @@ export class Sky{
  set(o){ // {el,az,cov,mie,...}
   const R=this.R,e=o.el*Math.PI/180,a=o.az*Math.PI/180;this.o=o;
   const sun=new THREE.Vector3(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));
-  U.uSunDir.value.copy(sun);U.uNight.value=o.night||0;this.pLut.u.uMie.value=o.mie??1.4;
+  U.uSunDir.value.copy(sun);U.uNight.value=o.night||0;this.pLut.u.uOver.value=o.over||0;this.pLut.u.uMie.value=o.mie??1.4;
   this.pLut.draw(R,this.lut);this.pTr.draw(R,this.tr);const b=new Float32Array(4);R.readRenderTargetPixels(this.tr,0,0,1,1,b);
   const T=new THREE.Vector3(b[0],b[1],b[2]);this.su.uSunT.value.copy(T);
   this.su.uDisc.value=o.night?0:(o.sunK??1);

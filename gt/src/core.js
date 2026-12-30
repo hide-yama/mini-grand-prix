@@ -82,7 +82,7 @@ vec3 headL(vec3 wp,vec3 n,vec3 v,vec3 alb,vec3 f0,float rough){vec3 o=vec3(0.);
  for(int i=0;i<4;i++){if(i>=uHLn)break;vec3 L=uHL[i].xyz-wp;float d=length(L);L/=d;vec3 dir=uHLd[i].xyz;float c=dot(-L,dir);
   if(c<.55)continue;vec3 rt=normalize(cross(dir,vec3(0.,1.,0.)));vec3 up=cross(rt,dir);float x=dot(-L,rt)/c,y=dot(-L,up)/c;
   float beam=exp(-x*x*5.)*smoothstep(.03+max(x,0.)*.10,-.015,y)*(1.+5.*exp(-(x*x*14.+pow(y+.035,2.)*420.)))*exp(min(y+.05,0.)*3.2);
-  o+=brdf(n,v,L,alb,f0,max(rough,.12))*beam*uHL[i].w/(1.+d*d*.045)*vec3(1.,.96,.9);}
+  o+=brdf(n,v,L,alb,f0,max(rough,.12))*beam*uHL[i].w*1.1/(5.+d*d*.045)*vec3(1.,.96,.9);}
  #endif
  return o;}
 struct Surf{vec3 alb;vec3 n;float rough;vec3 f0;float ao;float trans;float ind;};

@@ -58,7 +58,7 @@ export function buildTerrain(scene,portals){
   float n1=texture(uNoise,p*.0031).r,n2=texture(uNoise,p*.021).g,n3=texture(uNoise,p*.11).b;
   float slope=1.-n.y+(n3-.5)*.10+(n2-.5)*.10;
   if(d<220.){vec3 gn=normalize(cross(dFdx(vW),dFdy(vW)));gn*=sign(gn.y+1e-5);float gs_=1.-gn.y;slope=max(slope,gs_*smoothstep(220.,140.,d));if(gs_>.42){n=normalize(mix(n,gn,.8));}}
-  float wR=smoothstep(.25,.40,slope);
+  float wR=smoothstep(.17,.32,slope);
   float wS=smoothstep(4.2,2.0,h+(n2-.5)*2.5)*(1.-wR*.6);
   float wF=smoothstep(.25,.65,m.a+(n3-.5)*.4);
   float wG=smoothstep(8.4,6.6,rd+(n3-.5)*1.5)*step(1.,h);
