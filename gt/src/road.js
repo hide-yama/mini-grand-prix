@@ -82,7 +82,7 @@ export function buildRoad(scene){
  fpre:GND+TUN+`in vec3 vW,vN;in vec4 vR;in vec3 vE;
  float rip(vec2 p,float t){vec2 i=floor(p),f=fract(p);float o=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=vec2(x,y);vec2 r=h22(i+g);float a=fract(t+r.x*7.3+r.y);float d=length(f-g-r)-a*.9;o+=sin(d*28.)*smoothstep(.22,0.,abs(d))*(1.-a)*(1.-a);}return o;}`,
  fs:`void main(){
-  vec3 n=normalize(vN);float s=vR.x,l=vR.y,al_=abs(l);if(al_>6.4&&vE.z<.5&&abs(normalize(cross(dFdx(vW),dFdy(vW))).y)<.78)discard;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;float aa=fwidth(l)*.8+.004;float ad=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));
+  vec3 n=normalize(vN);float s=vR.x,l=vR.y,al_=abs(l);float stp_=al_>6.4&&vE.z<.5?abs(normalize(cross(dFdx(vW),dFdy(vW))).y):1.;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;float aa=fwidth(l)*.8+.004;float ad=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));
   vec2 p=vec2(s,l);vec2 q=vW.xz;
   float m1=texture(uNoise,p*vec2(.004,.05)).r,m2=texture(uNoise,p*vec2(.045,.11)+.2).g,m3=texture(uNoise,q*.23).b,m4=texture(uNoise,q*.9).a;
   Gs a=gs(p*.62,5.,dFdx(p)*.62,dFdy(p)*.62);Gs a2=gs(p.yx*.197+.5,5.,dFdx(p.yx)*.197,dFdy(p.yx)*.197);
@@ -128,7 +128,7 @@ export function buildRoad(scene){
   float gl=max(wet*.9,0.);if(gl>.02&&d<140.){vec3 r=reflect(-v,normalize(mix(N,n,.55)));r.xz+=(h22(gl_FragCoord.xy+uFrame)-.5)*rough*.35;r=normalize(r);r.y=max(r.y,.01);vec4 k=ssr(vW+n*.03,r,90.,ign(gl_FragCoord.xy+uFrame*5.3));
     float nv=max(dot(n,v),.001);float F=(.02+.98*pow(1.-nv,5.))*mix(.75,1.,ph)*smoothstep(.45,.08,rough);vec3 en=envS(reflect(-v,n),rough);c+=(k.rgb-en)*k.a*F;}
   // retro-reflective paint in the headlights is part of headL already; far fade
-  oC=vec4(atmos(c,vW),1.);}`,dfs:''});
+  oC=vec4(atmos(c,vW),1.);if(stp_<.78)discard;}`,dfs:''});
  const pos=full.attributes;for(let c=0;c<M/CH;c++){const g=new THREE.BufferGeometry();for(const q in pos)g.setAttribute(q,pos[q]);const st=c*CH*(W-1)*6;g.setIndex(new THREE.BufferAttribute(full.index.array.slice(st,st+CH*(W-1)*6),1));
   const mid=w(c*CH+CH/2);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(x[mid],y[mid],z[mid]),CH*RD.ds*.5+16);const me=new THREE.Mesh(g,rm);me.layers.enable(LAY.CUBE);me.renderOrder=10;me.userData.cast=false;grp.add(me);}
  // ---- structures ------------------------------------------------------------

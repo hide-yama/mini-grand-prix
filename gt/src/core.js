@@ -32,6 +32,11 @@ vec3 sst_(float a,float b,vec3 x){vec3 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.
 vec4 sst_(float a,float b,vec4 x){vec4 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 vec2 sst_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
 // Metal evaluates smoothstep(hi,lo,x) incorrectly in places, so use our own
+float pow_(float a,float b){return pow(abs(a),b);}
+vec2 pow_(vec2 a,vec2 b){return pow(abs(a),b);}
+vec3 pow_(vec3 a,vec3 b){return pow(abs(a),b);}
+vec4 pow_(vec4 a,vec4 b){return pow(abs(a),b);}
+#define pow pow_
 #define smoothstep sst_
 uniform float uTime,uFrame,uWet,uRain,uNight;uniform vec3 uCam,uSunDir,uSunCol,uWind;uniform sampler2D uNoise;uniform mat4 uVP;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
