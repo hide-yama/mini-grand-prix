@@ -51119,7 +51119,7 @@ function build3(scene2, api) {
     while (Math.hypot(RD.x[hi] - bx, RD.z[hi] - bz) < 129.5) hi++;
     const HX = RD.x[hi].toFixed(1), HY = (RD.y[hi] + 5.2).toFixed(1);
     const dw = new CylinderGeometry(129.5, 129.5, 190, 160, 1, true);
-    const dm = OBJ({ fs: `float a=atan(vL.z,vL.x)*129.5;vec2 q=vec2(a,vL.y);q.x+=mod(floor(q.y/9.),2.)*5.65;vec2 cc=vec2(fract(q.x/11.3)-.5,fract(q.y/9.)-.5)*vec2(11.3,9.);float h=length(cc);float wv=sin(vL.y*.09)*.5+.5;me=1.;al=vec3(.62,.64,.67);r=.22+.12*texture(uNoise,vec2(a*.004,vL.y*.3)).b;n=normalize(n+vec3(0.,cos(vL.y*.09)*.12,0.));vec3 rd=vec3(vL.x,0.,vL.z)/129.5;n=normalize(n+(normalize(cross(rd,vec3(0.,1.,0.)))*cc.x+vec3(0.,1.,0.)*cc.y)*.25*smoothstep(3.4,2.5,h)*smoothstep(2.0,2.6,h));if(h<2.25){me=0.;al=vec3(.006);r=.6;}if(vW.z>-130.&&length(vec2(vW.x-${HX},vW.y-${HY}))<11.6)discard;` });
+    const dm = OBJ({ fs: `float a=atan(vL.z,vL.x)*129.5;vec2 q=vec2(a,vL.y);q.x+=mod(floor(q.y/9.),2.)*5.65;vec2 cc=vec2(fract(q.x/11.3)-.5,fract(q.y/9.)-.5)*vec2(11.3,9.);float h=length(cc);float wv=sin(vL.y*.09)*.5+.5;me=1.;al=vec3(.62,.64,.67);r=.22+.12*texture(uNoise,vec2(a*.004,vL.y*.3)).b;n=normalize(n+vec3(0.,cos(vL.y*.09)*.12,0.));vec3 rd=vec3(vL.x,0.,vL.z)/129.5;n=normalize(n+(normalize(cross(rd,vec3(0.,1.,0.)))*cc.x+vec3(0.,1.,0.)*cc.y)*.25*smoothstep(3.4,2.5,h)*smoothstep(2.0,2.6,h));if(h<2.25){me=0.;al=vec3(.006);r=.6;}if(vW.z>-130.&&length(vec2(vW.x-(${HX}),vW.y-(${HY})))<11.6)discard;` });
     const d1 = part(dw, [0.6, 0.6, 0.6], [1, 0.2, 0, 0], [0, 0, 0]);
     const dme = add(d1, dm, { cast: 0 });
     dme.position.set(bx, TOP - 104, bz);
