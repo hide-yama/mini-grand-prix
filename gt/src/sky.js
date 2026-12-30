@@ -136,10 +136,10 @@ export class Sky{
   const k=s(-2.5,-.4,o.el)*(o.sunK??1);if(dn){U.uSunDir.value.copy(this.su.uMoonDir.value);U.uSunCol.value.set(.055,.068,.095).multiplyScalar((o.cov>1?3:9)*s(-2.7,-6.5,o.el));}else{U.uSunDir.value.set(Math.cos(a)*Math.cos(e),Math.max(Math.sin(e),.012),Math.sin(a)*Math.cos(e)).normalize();U.uSunCol.value.set(...T).multiplyScalar(k);}
   this.su.uSunT.value.set(...T);this.su.uDisc.value=dn?0:(o.sunK??1);U.uNight.value=o.n;U.uHaze.value.set(...hor);
   const c=this.pCl.u;c.uCov.value=o.cov??.5;c.uCDen.value=1;c.uHigh.value=o.high??.8;c.uSunC.value.set(...T).multiplyScalar(Math.max(.02,s(-6,.5,o.el))*Math.max(o.sunK??1,.18));c.uAmbC.value.set((zen[0]+hor[0])*.5,(zen[1]+hor[1])*.5,(zen[2]+hor[2])*.5).multiplyScalar(.9);}
- // one slice of the work per frame: light table, eight strips of cloud, surroundings
+ // one slice of the work per frame: light table, forty strips of cloud, surroundings
  flow(p,all,ts){const F=this.F,R=this.R,o=F.f(p);if(all){this.lutAt(o);this.sunAt(o,p);this.pCl.draw(R,this.cl[0]);this.su.uClA.value=this.cl[0].texture;F.a=0;F.k=-1;this.bakeEnv();ts.update();return o;}
-  F.k=(F.k+1)%12;const k=F.k;if(k===0)this.lutAt(o);this.sunAt(o,p);if(k>0&&k<9){const t=this.cl[1-F.a],h=t.height;t.scissorTest=true;const y0=Math.round((k-1)*h/8),y1=Math.round(k*h/8);t.scissor.set(0,y0,t.width,y1-y0);this.pCl.draw(R,t);t.scissorTest=false;}
-  if(k===9){F.a=1-F.a;this.su.uClA.value=this.cl[F.a].texture;}if(k===10)this.bakeEnv();if(k===11&&o.el>-1)ts.update();return o;}
+  F.k=(F.k+1)%44;const k=F.k;if(k===0)this.lutAt(o);this.sunAt(o,p);if(k>0&&k<41){const t=this.cl[1-F.a],h=t.height;t.scissorTest=true;const y0=Math.round((k-1)*h/40),y1=Math.round(k*h/40);t.scissor.set(0,y0,t.width,y1-y0);this.pCl.draw(R,t);t.scissorTest=false;}
+  if(k===41){F.a=1-F.a;this.su.uClA.value=this.cl[F.a].texture;}if(k===42)this.bakeEnv();if(k===43&&o.el>-1)ts.update();return o;}
  sample(u,v){const b=new Uint16Array(4);this.R.readRenderTargetPixels(this.lut,u*255|0,v*191|0,1,1,b);return[0,1,2].map(i=>THREE.DataUtils.fromHalfFloat(b[i]));}
  bakeEnv(){const d=this.su.uDisc.value;this.su.uDisc.value=0;this.cc.update(this.R,this.envS);this.su.uDisc.value=d;}
 }
