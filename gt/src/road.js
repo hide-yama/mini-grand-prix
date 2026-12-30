@@ -47,7 +47,7 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
  fpre:GND+`in vec3 vW,vN,vC,vL;in vec4 vM;`, // mt: metal, rough, texture-kind(0 none 1 concrete 2 rust/galv 3 rock), emissive/indoor(neg)
  fs:`void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;vec3 al=vC;float r=vM.y;float k=vM.z;vec3 dn=vec3(0.);
   float g1=texture(uNoise,vW.xz*.13+vW.y*.21).g,g2=texture(uNoise,vec2(vW.x+vW.z,vW.y)*.45).b;
-  if(k>.5&&k<1.5||k>2.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:c.a*2.;vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*(k>2.5?.6:.22);
+  if(k>.5&&k<1.5||k>2.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:mix(vec3(1.),c.a*2.,.45);vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*(k>2.5?.6:.22);
    float st=smoothstep(.45,.85,texture(uNoise,vec2((vW.x+vW.z)*.35,vW.y*.02)).b)*(1.-w.y);al*=1.-.38*st;al=mix(al,al*vec3(.62,.72,.45),smoothstep(.5,.8,g1)*(k>2.5?.55:.22));}
   else if(k>1.5){al*=.86+.28*g1;r+=(g2-.5)*.25;float ru=smoothstep(.66,.80,g1*.5+g2*.5);al=mix(al,vec3(.16,.075,.035),ru*.75);r=mix(r,.9,ru);}
   float ind=vM.w<0.?-vM.w:0.;al*=mix(1.,.7,uWet*(1.-vM.x)*(1.-ind));r=mix(r,r*.55,uWet*(1.-ind));
@@ -57,7 +57,7 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
   #endif
   if(vM.w>0.)c+=vC*vM.w;oC=vec4(atmos(c,vW),1.);}`.replace('void main(){',o.pre?o.pre+'void main(){':'void main(){'),defines:o.defines,dfs:'void main(){oC=vec4(1.);}',...o.o});
 export const TUN=`uniform vec4 uTL[24];
-vec3 tunLamp(vec3 p,vec3 n,vec3 v,vec3 al,float r){vec3 o=vec3(0.);for(int i=0;i<24;i++){vec3 L=uTL[i].xyz-p;float d2=dot(L,L);if(d2>900.)continue;float d=sqrt(d2);L/=d;float nl=max(dot(n,L),0.);float cl=max(L.y,0.);vec3 h=normalize(L+v);float a=max(r*r,.03);o+=(al/PI*nl+min(D_ggx(max(dot(n,h),0.),a),40.)*.04*nl)*cl*vec3(1.,.74,.42)*95./(d2+6.);}return o+al*vec3(1.,.74,.42)*.10;}`;
+vec3 tunLamp(vec3 p,vec3 n,vec3 v,vec3 al,float r){vec3 o=vec3(0.);for(int i=0;i<24;i++){vec3 L=uTL[i].xyz-p;float d2=dot(L,L);if(d2>900.)continue;float d=sqrt(d2);L/=d;float nl=max(dot(n,L),0.);float cl=max(L.y,0.);vec3 h=normalize(L+v);float a=max(r*r,.03);o+=(al/PI*nl+min(D_ggx(max(dot(n,h),0.),a),40.)*.04*nl)*cl*vec3(1.,.86,.66)*105./(d2+6.);}return o+al*vec3(1.,.88,.72)*.24;}`;
 export function buildRoad(scene){
  const {M,x,z,y,tx,tz,k,bk,fl,w,rl,L}=RD;const grp=new THREE.Group();scene.add(grp);const R=rng(11);
  // side classification
@@ -174,7 +174,7 @@ export function buildRoad(scene){
    for(const q in bk_){const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(new Uint32Array(bk_[q]),1));const bb=new THREE.Box3;const v=new THREE.Vector3;for(const i of bk_[q])bb.expandByPoint(v.fromArray(ps,i*3));h.boundingSphere=bb.getBoundingSphere(new THREE.Sphere);const e=new THREE.Mesh(h,m);e.userData.cast=true;e.userData.far=600;e.layers.enable(LAY.CUBE);grp.add(e);}};
  // tunnel lining
  {const[a,b_]=RD.tunnel;const tb=new B({position:3,normal:3,col:3,mt:4});const ring=[];ring.push([-5.6,.25],[-5.6,2.2]);for(let q=0;q<=14;q++){const t=Math.PI*(1-q/14);ring.push([Math.cos(t)*5.6,2.2+Math.sin(t)*4.3]);}ring.push([5.6,.25]);
-  const seg=[];for(let i=a;i<=b_;i++){const wi=w(i);const r=[];ring.forEach(([l,u],j)=>{const pr=ring[Math.max(j-1,0)],nx=ring[Math.min(j+1,ring.length-1)];let nl=nx[1]-pr[1],nu=-(nx[0]-pr[0]);const q=Math.hypot(nl,nu);nl/=q;nu/=q;const e=Math.min(i-a,b_-i);const ind=sst(-1,7,e);const tile=u<2.6;const c=tile?[.56,.55,.50]:[.34,.335,.32];r.push(tb.v({position:P(i,l,u),normal:[-tz[wi]*nl,nu,tx[wi]*nl],col:c,mt:[0,tile?.35:.8,1,-Math.max(ind,.12)]}));});seg.push(r);}
+  const seg=[];for(let i=a;i<=b_;i++){const wi=w(i);const r=[];ring.forEach(([l,u],j)=>{const pr=ring[Math.max(j-1,0)],nx=ring[Math.min(j+1,ring.length-1)];let nl=nx[1]-pr[1],nu=-(nx[0]-pr[0]);const q=Math.hypot(nl,nu);nl/=q;nu/=q;const e=Math.min(i-a,b_-i);const ind=sst(-1,7,e);const tile=u<2.6;const c=tile?[.80,.79,.75]:[.56,.55,.53];r.push(tb.v({position:P(i,l,u),normal:[-tz[wi]*nl,nu,tx[wi]*nl],col:c,mt:[0,tile?.35:.8,1,-Math.max(ind,.12)]}));});seg.push(r);}
   for(let i=0;i<seg.length-1;i++)for(let j=0;j<ring.length-1;j++)tb.ix.push(seg[i][j],seg[i+1][j],seg[i+1][j+1],seg[i][j],seg[i+1][j+1],seg[i][j+1]);
   const tm=STR({pre:TUN,defines:{TUNL:1},o:{uniforms:undefined}});tm.uniforms.uTL=lamps;const me=new THREE.Mesh(tb.geo(),tm);me.layers.enable(LAY.CUBE);me.userData.cast=true;me.material.userData.depth.uniforms=tm.uniforms;grp.add(me);RD.tunLamps=[];
   for(let i=a+2;i<b_-1;i+=5)for(const sd of[-1,1]){const c=P(i,3.9*sd,5.15);RD.tunLamps.push(c);box(c,...ax(i),.55,.06,.14,[1,.72,.40],[0,.5,0,26]);box([c[0],c[1]+.1,c[2]],...ax(i),.62,.05,.2,[.4,.4,.4],[.5,.5,0,-.9]);}

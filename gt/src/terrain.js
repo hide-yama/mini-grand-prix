@@ -58,7 +58,8 @@ export function buildTerrain(scene,portals){
   float n1=texture(uNoise,p*.0031).r,n2=texture(uNoise,p*.021).g,n3=texture(uNoise,p*.11).b;
   float slope=1.-n.y+(n3-.5)*.10+(n2-.5)*.10;
   if(d<220.){vec3 gn=normalize(cross(dFdx(vW),dFdy(vW)));gn*=sign(gn.y+1e-5);float gs_=1.-gn.y;slope=max(slope,gs_*smoothstep(220.,140.,d));if(gs_>.42){n=normalize(mix(n,gn,.8));}}
-  float wR=smoothstep(.17,.32,slope);
+  float wR=smoothstep(.17,.32,slope),stp=0.;
+  if(d<420.&&n.y<.96){vec2 g=vec2(hAt(p+vec2(5.,0.))-hAt(p-vec2(5.,0.)),hAt(p+vec2(0.,5.))-hAt(p-vec2(0.,5.)))*.1;float sl=length(g);stp=smoothstep(.55,.85,sl+(n2-.5)*.15)*smoothstep(420.,300.,d);wR=mix(min(wR,.35+stp),1.,stp);n=normalize(mix(n,normalize(vec3(-g.x,1.,-g.y)),stp*.85));}
   float wS=smoothstep(4.2,2.0,h+(n2-.5)*2.5)*(1.-wR*.6);
   float wF=smoothstep(.25,.65,m.a+(n3-.5)*.4);
   float wG=smoothstep(8.4,6.6,rd+(n3-.5)*1.5)*step(1.,h);
@@ -75,7 +76,7 @@ export function buildTerrain(scene,portals){
    vec2 q=vW.zy;Gs c=gs(q*S,ly,dFdx(q)*S,dFdy(q)*S);rc+=c.a*w.x;rn+=vec3(0.,c.n.y,c.n.x)*w.x;rh+=c.h*w.x;
    q=vW.xy;c=gs(q*S,ly,dFdx(q)*S,dFdy(q)*S);rc+=c.a*w.z;rn+=vec3(c.n.x,c.n.y,0.)*w.z;rh+=c.h*w.z;
    if(w.y>.2){c=gs(p*S,ly,dx*S,dy*S);rc+=c.a*w.y;rn+=vec3(c.n.x,0.,-c.n.y)*w.y;rh+=c.h*w.y;}
-   rc*=mix(vec3(.60,.63,.60),vec3(.74,.73,.68),n2);rc=mix(rc,al*.8,smoothstep(.50,.72,texture(uNoise,vec2(p.x+p.y,vW.y)*.018).g)*.7);rc*=.75+.5*texture(uNoise,vec2(vW.y*.05+n2*.3,n1)).b;
+   rc*=mix(vec3(.60,.63,.60),vec3(.74,.73,.68),n2);rc=mix(rc,al*.8,smoothstep(.50,.72,texture(uNoise,vec2(p.x+p.y,vW.y)*.018).g)*.7*(1.-stp*.75));rc*=.75+.5*texture(uNoise,vec2(vW.y*.05+n2*.3,n1)).b;
    float ws=smoothstep(-.15,.15,wR-.5+(rh-hh)*.4+(wR-.5)*.8);al=mix(al,rc,ws);N=normalize(mix(N,normalize(n+rn*1.1*exp(-d*.003)),ws));rough=mix(rough,.8,ws);}
   // far forests: canopy colour where single trees are no longer drawn
   float can=smoothstep(.15,.5,m.a)*smoothstep(260.,900.,d)*(1.-wR*.7);float cn=texture(uNoise,p*.016).b;

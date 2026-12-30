@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {U,G,Q,mat,gz,img,rng,clamp,lerp,sst} from './core.js';
-import {hAt,GND,T,maskAt,cl} from './terrain.js';import {rt} from './sky.js';import {STR} from './road.js';
+import {hAt,GND,T,maskAt,cl} from './terrain.js';import {rt} from './sky.js';import {STR,RD} from './road.js';
 const V3=THREE.Vector3;
 class Geo{constructor(){this.p=[];this.n=[];this.u=[];this.a=[];this.ix=[];}
  tube(pts,r,seg,v0){const o=this.p.length/3;let L=0;for(let i=0;i<pts.length;i++){const a=pts[Math.max(i-1,0)],b=pts[Math.min(i+1,pts.length-1)];const d=b.clone().sub(a).normalize();const s=new V3(1,0,0);if(Math.abs(d.x)>.9)s.set(0,0,1);const x=s.cross(d).normalize(),y=d.clone().cross(x);if(i)L+=pts[i].distanceTo(pts[i-1]);
@@ -57,7 +57,7 @@ export class Veg{
   const sp=this.sp=[{g:conifer(3,19,3.0,.17),l:conifer(3,19,3.0,.17,.45),h:20.5,w:8.4},{g:conifer(8,15,3.3,.08),l:conifer(8,15,3.3,.08,.45),h:16.5,w:9},{g:broad(5,11,4.6,1),l:broad(5,11,4.6,1,.34),h:14,w:12.5},{g:broad(12,9.5,3.9,2),l:broad(12,9.5,3.9,2,.34),h:12.4,w:11},{g:broad(21,9,3.4,3,1,.34),l:broad(21,9,3.4,3,.34,.34),h:11.8,w:10},{g:bush(2,2,1.25,1.0),h:1.6,w:2.8},{g:bush(9,1,.95,.9),h:1.3,w:2.6}];
   // instances
   const n=ib.length/8,I=this.I={x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),s:new Float32Array(n),r:new Float32Array(n),t:new Uint8Array(n),c:new Float32Array(n)};this.n=n;const cells=new Map();this.rocks=new Map();
-  for(let i=0;i<n;i++){const o=i*8;const X=(ib[o]|ib[o+1]<<8)/15.99-2048,Z=(ib[o+2]|ib[o+3]<<8)/15.99-2048;let ty=ib[o+4];const m=ty===0?((ib[o+6]&3)===0?1:0):ty<4?ty+1:ty===4?5:ty===5?6:7;I.x[i]=X;I.z[i]=Z;I.y[i]=hAt(X,Z)-.12;I.s[i]=ib[o+5]/80;I.r[i]=ib[o+6]/255*6.2832;I.t[i]=m;I.c[i]=ib[o+7]/255;const k=((X+2048)>>7)+((Z+2048)>>7)*32;const M=m===7?this.rocks:cells;let a=M.get(k);if(!a)M.set(k,a=[]);a.push(i);}
+  const clr=RD.clear||[];for(let i=0;i<n;i++){const o=i*8;const X=(ib[o]|ib[o+1]<<8)/15.99-2048,Z=(ib[o+2]|ib[o+3]<<8)/15.99-2048;if(clr.some(c=>(X-c[0])**2+(Z-c[1])**2<c[2]*c[2]))continue;let ty=ib[o+4];const m=ty===0?((ib[o+6]&3)===0?1:0):ty<4?ty+1:ty===4?5:ty===5?6:7;I.x[i]=X;I.z[i]=Z;I.y[i]=hAt(X,Z)-.12;I.s[i]=ib[o+5]/80;I.r[i]=ib[o+6]/255*6.2832;I.t[i]=m;I.c[i]=ib[o+7]/255;const k=((X+2048)>>7)+((Z+2048)>>7)*32;const M=m===7?this.rocks:cells;let a=M.get(k);if(!a)M.set(k,a=[]);a.push(i);}
   this.cells=cells;
   // near mesh material
   const treeM=o=>mat({name:'tree',side:THREE.DoubleSide,uniforms:{...lu,uRn:this.uRn,uMV:{value:0}},defines:o.d,vs:TREE_V.replace('in vec2 uv2_;','')+`uniform float uRn;void main(){float c=cos(iB.x),s=sin(iB.x);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);vec3 b=iA.xyz;vec3 p=R*(position*iA.w);p+=windOff(p,b,la.x<0.?0.:la.z,p.y*.12);vW=p+b;vN=R*normal;vUv=uv;vL=la.x;vAo=la.y;vTi=iB.z;vFade=iB.w;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,fpre:LEAF_F,
