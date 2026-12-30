@@ -30,8 +30,11 @@ struct Gs{vec3 a;vec2 n;float h;};
 Gs gs(vec2 uv,float l,vec2 dx,vec2 dy){Gs s;s.a=textureGrad(uGA,vec3(uv,l),dx,dy).rgb;vec3 q=textureGrad(uGN,vec3(uv,l),dx,dy).rgb;s.n=q.xy*2.-1.;s.h=q.z;return s;}
 `;
 const AUTC=`mix(vec3(.034,.050,.020),mix(vec3(.20,.045,.018),mix(vec3(.26,.10,.02),vec3(.24,.17,.035),smoothstep(.45,.7,n3)),smoothstep(.35,.65,texture(uNoise,p*.045).r)),smoothstep(.36,.56,cn*.6+n2*.4))`;
+// the town: the same grid, but side streets only meet the course head on
+const TOWNL=`float land=smoothstep(3.2,3.6,h)*(1.-smoothstep(.16,.34,slope))*(1.-smoothstep(1290.,1310.,length(p)))*smoothstep(80.,84.,distance(p,vec2(790.,-230.)))*smoothstep(47.,50.,distance(p,vec2(600.,-215.)))*(1.-step(abs(p.y+230.),46.)*step(p.x,40.)*step(-1000.,p.x));vec2 c1=(fract((p-vec2(0.,52.))/72.+.5)-.5)*72.;float rl=step(abs(p.y-405.),9.)+step(abs(p.y+372.),5.)*step(p.x,-80.)*step(-660.,p.x);`;
+const TOWNS=`if(rd<34.){vec2 e=vec2(8.,0.);float r1=texture(uM,muv+e.xy/4096.).b-texture(uM,muv-e.xy/4096.).b,r2=texture(uM,muv+e.yx/4096.).b-texture(uM,muv-e.yx/4096.).b;vec2 gd=normalize(vec2(r1,r2)+1e-5);float o=smoothstep(26.,30.,rd);sx*=max(o,smoothstep(.70,.78,abs(gd.y)));sz*=max(o,smoothstep(.70,.78,abs(gd.x)));}sx*=1.-rl;sz*=1.-rl;`;
 // streets and blocks, lamps and moving traffic
-const CITYG=`vec3 em=vec3(0.);{float land=smoothstep(3.2,3.6,h)*(1.-smoothstep(.12,.3,slope))*(1.-step(690.,p.y)*step(-190.,p.x)*step(p.x,350.))*step(-1296.,p.y);vec2 c1=(fract(p/72.+.5)-.5)*72.;vec2 a=abs(c1);float sx=1.-smoothstep(7.9,8.1,a.x),sz=1.-smoothstep(7.9,8.1,a.y);float st=max(sx,sz),x=sx*sz;vec2 wl=max(a.xy,vec2(0.));float lv=exp(-d*.004);
+const CITYG=()=>`vec3 em=vec3(0.);{${RD.cfg.town?TOWNL:'float land=smoothstep(3.2,3.6,h)*(1.-smoothstep(.12,.3,slope))*(1.-step(690.,p.y)*step(-190.,p.x)*step(p.x,350.))*step(-1296.,p.y);vec2 c1=(fract(p/72.+.5)-.5)*72.;'}vec2 a=abs(c1);float sx=1.-smoothstep(7.9,8.1,a.x),sz=1.-smoothstep(7.9,8.1,a.y);${RD.cfg.town?TOWNS:''}float st=max(sx,sz),x=sx*sz;vec2 wl=max(a.xy,vec2(0.));float lv=exp(-d*.004);
  vec3 as=vec3(.055,.056,.060)*(.8+.5*n2),wk=vec3(.24,.235,.225)*(.85+.3*n3),bl=vec3(.17,.17,.165)*(.7+.6*n1);bl=mix(bl,al*vec3(.45,.55,.40),step(.86,h12(floor(p/72.)+3.)));
  float cur=min(a.x,a.y);vec3 gc=mix(mix(bl,wk,1.-smoothstep(10.9,11.1,cur)),as,st);
  vec2 along=sx>sz?vec2(p.y,c1.x):vec2(p.x,c1.y);float la=abs(along.y);float dsh=step(fract(along.x/10.),.5);float ln=(1.-x)*st*(smoothstep(.10,.06,abs(la-3.6))*dsh+smoothstep(.12,.07,la));float zb=(1.-x)*st*step(fract(p.x*.55*step(sz,sx)+p.y*.55*step(sx,sz)),.5)*step(9.,max(a.x,a.y))*step(max(a.x,a.y),12.5)*step(la,7.);gc=mix(gc,vec3(.55),max(ln*(1.-smoothstep(60.,240.,d)),zb*.8*lv)*.75);
@@ -39,7 +42,7 @@ const CITYG=`vec3 em=vec3(0.);{float land=smoothstep(3.2,3.6,h)*(1.-smoothstep(.
  // lamp pools
  float lp=0.;{vec2 q=vec2((fract(along.x/24.)-.5)*24.,la-7.);lp=exp(-dot(q,q)*.013)*step(cur,14.);}em+=al*vec3(1.,.72,.42)*(lp*1.1+.10)*land;
  // cars: white lamps towards us, red away
- float dr=along.y>0.?1.:-1.;float lane=floor(la/3.7);float id=floor(sx>sz?p.x/72.+.5:p.y/72.+.5)*7.+lane*3.+dr*11.+(sx>sz?0.:50.);float u=along.x*dr-uTime*(11.+3.*h12(vec2(id,2.)));float cl=floor(u/26.);float cf=(fract(u/26.)-.5)*26.+(h12(vec2(cl,id))-.5)*14.;float has=step(.42,h12(vec2(cl*1.3,id+5.)))*step(lane,1.5);float ly=la-(lane+.5)*3.7;float sz2=max(1.,d*.004);
+ float dr=along.y>0.?1.:-1.;float lane=floor(la/3.7);float id=floor(sx>sz?p.x/72.+.5:p.y/72.+.5)*7.+lane*3.+dr*11.+(sx>sz?0.:50.);float u=along.x*dr-uTime*(11.+3.*h12(vec2(id,2.)));float cl=floor(u/26.);float cf=(fract(u/26.)-.5)*26.+(h12(vec2(cl,id))-.5)*14.;float has=step(.42,h12(vec2(cl*1.3,id+5.)))${RD.cfg.town?'*step(34.,rd)':''}*step(lane,1.5);float ly=la-(lane+.5)*3.7;float sz2=max(1.,d*.004);
  vec2 f1=vec2(cf-2.1,abs(ly)-.65)/sz2,f2=vec2(cf+2.1,abs(ly)-.65)/sz2;float body=step(abs(cf),2.2)*step(abs(ly),.88)*has*st;al=mix(al,vec3(.10)+.35*h12(vec2(cl,9.+id)),body*land);
  vec3 car=vec3(1.,.93,.80)*(exp(-dot(f1,f1)*9.)*2.6+.35*exp(-pow((cf-9.)*.16,2.)-ly*ly*.4)*step(2.,cf))+vec3(1.,.05,.02)*exp(-dot(f2,f2)*9.)*2.2;em+=car*has*st*land*(1.-x*.0);
  }`;
@@ -98,7 +101,7 @@ export function buildTerrain(scene,portals){
    if(w.y>.2){c=gs(p*S,ly,dx*S,dy*S);rc+=c.a*w.y;rn+=vec3(c.n.x,0.,-c.n.y)*w.y;rh+=c.h*w.y;}
    rc*=mix(vec3(.60,.63,.60),vec3(.74,.73,.68),n2);rc=mix(rc,al*.8,smoothstep(.50,.72,texture(uNoise,vec2(p.x+p.y,vW.y)*.018).g)*.7*(1.-stp*.93));rc*=.75+.5*texture(uNoise,vec2(vW.y*.05+n2*.3,n1)).b;
    float ws=smoothstep(-.15,.15,wR-.5+(rh-hh)*.4+(wR-.5)*.8);al=mix(al,rc,ws);N=normalize(mix(N,normalize(n+rn*1.1*exp(-d*.003)),ws));rough=mix(rough,.8,ws);}
-  ${RD.cfg.snow?SNOWT:''}${RD.cfg.city?CITYG:''}
+  ${RD.cfg.snow?SNOWT:''}${RD.cfg.city?CITYG():''}
   // far forests: canopy colour where single trees are no longer drawn
   float can=smoothstep(.15,.5,m.a)*smoothstep(260.,900.,d)*(1.-wR*.7);float cn=texture(uNoise,p*.016).b;
   al=mix(al,${RD.cfg.aut?AUTC:RD.cfg.snow?'mix(vec3(.10,.14,.15),vec3(.62,.68,.76),smoothstep(.35,.62,cn*.7+n2*.3))':'mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)'}*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));

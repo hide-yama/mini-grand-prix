@@ -50,9 +50,9 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
  fpre:GND+`in vec3 vW,vN,vC,vL;in vec4 vM;`, // mt: metal, rough, texture-kind(0 none 1 concrete 2 rust/galv 3 rock), emissive/indoor(neg)
  fs:`void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;vec3 al=vC;float r=vM.y;float k=vM.z;vec3 dn=vec3(0.);
   float g1=texture(uNoise,vW.xz*.13+vW.y*.21).g,g2=texture(uNoise,vec2(vW.x+vW.z,vW.y)*.45).b;
-  if(k>.5&&k<1.5||k>2.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:mix(vec3(1.),c.a*2.,.45);vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*(k>2.5?.6:.22);
+  if(k>.5&&k<1.5||k>2.5&&k<3.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:mix(vec3(1.),c.a*2.,.45);vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*(k>2.5?.6:.22);
    float st=smoothstep(.45,.85,texture(uNoise,vec2((vW.x+vW.z)*.35,vW.y*.02)).b)*(1.-w.y);al*=1.-.38*st;al=mix(al,al*vec3(.62,.72,.45),smoothstep(.5,.8,g1)*(k>2.5?.55:.22));}
-  else if(k>1.5){al*=.86+.28*g1;r+=(g2-.5)*.25;float ru=smoothstep(.66,.80,g1*.5+g2*.5);al=mix(al,vec3(.16,.075,.035),ru*.75);r=mix(r,.9,ru);}
+  ${RD.cfg.town?TOWNK:''}else if(k>1.5){al*=.86+.28*g1;r+=(g2-.5)*.25;float ru=smoothstep(.66,.80,g1*.5+g2*.5);al=mix(al,vec3(.16,.075,.035),ru*.75);r=mix(r,.9,ru);}
   float ind=vM.w<0.?-vM.w:0.;al*=mix(1.,.7,uWet*(1.-vM.x)*(1.-ind));r=mix(r,r*.55,uWet*(1.-ind));
   ${RD.cfg.ice?ICET:''}${RD.cfg.snow?SNOWS:''}Surf s=Surf(al*(1.-vM.x),normalize(n+dn),clamp(r,.08,1.),mix(vec3(.04),al,vM.x),1.,0.,ind);float sh;vec3 c=shade(s,vW,v,sh);
   #ifdef TUNL
@@ -74,6 +74,12 @@ const ICET=`
   #endif
 `;
 // street lamps every 36 m, left and right in turn
+// kinds of surface in a town: 4 roof tiles, 5 block wall, 6 brick, 7 paving
+const TOWNK=`else if(k>3.5){vec2 hd=normalize(n.xz+1e-4),tg=vec2(-hd.y,hd.x);
+ if(k<4.5){float u=dot(vW.xz,tg)/.28,w=dot(vW.xz,hd)/.27;float det=1.-smoothstep(.25,.75,max(fwidth(u),fwidth(w)));float c1=cos(u*6.2832);al*=mix(.92,.80+.28*c1,det);al*=1.-.45*det*smoothstep(.80,.98,fract(w));al*=.80+.4*h12(floor(vec2(u+.5,w))+3.)*det+.2*(1.-det)*1.;dn=vec3(tg.x,0.,tg.y)*sin(u*6.2832)*.6*det;al*=.8+.4*g1;r+=(g2-.5)*.2;}
+ else if(k>7.5){float y=vW.y/.42,px=fwidth(y),det=1.-smoothstep(.2,.7,px),f=fract(y);float gr=smoothstep(.0,.06+px,f)*smoothstep(1.,.98-px,f);al*=mix(1.,.62+.38*gr,det);float x=dot(vW.xz,tg);al*=.86+.22*texture(uNoise,vec2(x*.05,vW.y*.04)).r+.10*(g2-.5);al*=1.-.22*smoothstep(.5,.85,texture(uNoise,vec2(x*.5,vW.y*.03)).b);}
+ else{vec2 q=k>6.5?vW.xz:vec2(dot(vW.xz,tg),vW.y);vec2 z=k<5.5?vec2(.40,.20):k<6.5?vec2(.22,.075):vec2(.30,.30);vec2 g=q/z;float rw=floor(g.y);g.x+=k<6.5?.5*mod(rw,2.):0.;vec2 f=fract(g),px=fwidth(g);float det=1.-smoothstep(.3,.9,max(px.x,px.y));vec2 e=min(f,1.-f)*z;float jt=smoothstep(.004+px.x*z.x*.6,.010+px.x*z.x*.8,e.x)*smoothstep(.004+px.y*z.y*.6,.010+px.y*z.y*.8,e.y);float h=h12(floor(g)+7.);al*=mix(.95,(.55+.45*jt)*(.84+.32*h),det);if(k<5.5){float dirt=smoothstep(.45,.8,texture(uNoise,vec2(q.x*.22,q.y*.05)).b);al*=1.-.30*dirt;}if(k>6.5){al*=.85+.3*g1;}r+=(h-.5)*.12;}}
+ `;
 const LAMPF=`if(uNight>.01&&vE.x<.5&&d<420.){vec3 e=vec3(0.);float k0=floor(s/36.);for(int j=-1;j<2;j++){float k=k0+float(j);float sd=mod(k,2.)>.5?1.:-1.;vec3 L=vec3((k+.5)*36.-s,8.8,sd*3.95-l);float d2=dot(L,L);vec3 Ln=L/sqrt(d2);float cl=pow(Ln.y,2.6);e+=al/PI*Ln.y*cl*118./d2;vec3 vl=vec3(dot(v,T),v.y,dot(v,Bt));vec3 h=normalize(Ln+vl);float a=max(rough*rough,.012);e+=min(D_ggx(max(h.y,0.),a),60.)*.05*Ln.y*cl*62./d2*(.04+.96*pow(1.-max(dot(vl,h),0.),5.))*6.;}c+=e*vec3(1.,.76,.47)*uNight*3.6;}`;
 const SNOWR=()=>`float icy=smoothstep(${RD.cfg.iceR[0].toFixed(1)}-25.,${RD.cfg.iceR[0].toFixed(1)}+10.,s)*smoothstep(${RD.cfg.iceR[1].toFixed(1)}+25.,${RD.cfg.iceR[1].toFixed(1)}-10.,s)*(1.-vE.x);{float n4=texture(uNoise,q*.031).b,n5=texture(uNoise,p*vec2(.008,.35)).g;float cv=.40+.75*smoothstep(3.3,4.9,al_)+(m2-.5)*.9+(n4-.5)*.8+.35*exp(-l*l*2.5)-.62*wp-.45*rlw-.30*(n5-.3);float sn=smoothstep(.34,.60,cv)*(1.-vE.x);float th=smoothstep(.05,.4,cv)*(1.-vE.x);
    vec3 sc=vec3(.76,.81,.88)*(.80+.2*m3+.08*(m4-.5));al=mix(al*mix(1.,.55,th*(1.-sn)),sc,sn);rough=mix(mix(rough,.34,th),.82,sn);dn=mix(dn,vec2(m4-.5,m3-.5)*.5*det,sn);
