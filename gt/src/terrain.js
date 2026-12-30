@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {U,G,Q,mat,gz,img,pixels,LAY} from './core.js';
-import {Pass,rt} from './sky.js';
+import {Pass,rt} from './sky.js';import {RD} from './road.js';
 export const cl=(m,u)=>{const o=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:m.defines,vertexShader:m.vertexShader,fragmentShader:m.fragmentShader});for(const k of['side','transparent','depthWrite','colorWrite','blending'])o[k]=m[k];return o;};
 export const T={h:null,m:null};
 export const hTex=(i,j)=>T.h[(j<0?0:j>2047?2047:j)*2048+(i<0?0:i>2047?2047:i)];
@@ -29,6 +29,9 @@ uniform sampler2DArray uGA,uGN;
 struct Gs{vec3 a;vec2 n;float h;};
 Gs gs(vec2 uv,float l,vec2 dx,vec2 dy){Gs s;s.a=textureGrad(uGA,vec3(uv,l),dx,dy).rgb;vec3 q=textureGrad(uGN,vec3(uv,l),dx,dy).rgb;s.n=q.xy*2.-1.;s.h=q.z;return s;}
 `;
+const AUTC=`mix(vec3(.034,.050,.020),mix(vec3(.20,.045,.018),mix(vec3(.26,.10,.02),vec3(.24,.17,.035),smoothstep(.45,.7,n3)),smoothstep(.35,.65,texture(uNoise,p*.045).r)),smoothstep(.36,.56,cn*.6+n2*.4))`;
+// leaf litter under the maples
+const AUTF=`{float a=texture(uNoise,p*.37).g,b2=texture(uNoise,p*1.3).b;vec3 l=mix(vec3(.30,.045,.018),mix(vec3(.38,.13,.02),vec3(.36,.25,.05),smoothstep(.5,.75,b2)),smoothstep(.35,.62,a));fc=mix(fc,l*(.45+.9*c.h),.72);}`;
 export function buildTerrain(scene,portals){
  const n=128;const geo=(inner)=>{const g=new THREE.BufferGeometry(),p=[],ix=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)p.push(i-n/2,0,j-n/2);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(inner&&i>=n/4+1&&i<n*3/4-1&&j>=n/4+1&&j<n*3/4-1)continue;const a=j*(n+1)+i;if((i+j)&1)ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2);else ix.push(a,a+n+1,a+n+2,a,a+n+2,a+1);}
@@ -66,8 +69,8 @@ export function buildTerrain(scene,portals){
   vec2 dx=dFdx(p),dy=dFdy(p);
   Gs b=gs(p*.27,0.,dx*.27,dy*.27);vec3 al=b.a;vec2 dn=b.n;float hh=b.h;
   if(d<160.){Gs c=gs(p.yx*.071+.3,0.,dx.yx*.071,dy.yx*.071);al=mix(al,c.a,.45);}
-  vec3 lush=vec3(.62,.88,.42),dry=vec3(1.25,1.05,.58);al*=mix(lush,dry,smoothstep(.32,.68,n1*.6+n2*.4))*.95;
-  if(wF>.01){Gs c=gs(p*.33,1.,dx*.33,dy*.33);float w=smoothstep(-.12,.12,wF-.5+(c.h-hh)*.35+(wF-.5));vec3 fc=c.a*vec3(.55,.50,.42);fc=mix(fc,al*.55,.35*n2+.15);al=mix(al,fc,w);dn=mix(dn,c.n,w);hh=mix(hh,c.h,w);}
+  vec3 lush=${RD.cfg.aut?'vec3(.80,.80,.38)':'vec3(.62,.88,.42)'},dry=vec3(1.25,1.05,.58);al*=mix(lush,dry,smoothstep(.32,.68,n1*.6+n2*.4))*.95;
+  if(wF>.01){Gs c=gs(p*.33,1.,dx*.33,dy*.33);float w=smoothstep(-.12,.12,wF-.5+(c.h-hh)*.35+(wF-.5));vec3 fc=c.a*vec3(.55,.50,.42);${RD.cfg.aut?AUTF:''}fc=mix(fc,al*.55,.35*n2+.15);al=mix(al,fc,w);dn=mix(dn,c.n,w);hh=mix(hh,c.h,w);}
   if(wS>.01){Gs c=gs(p*.42,4.,dx*.42,dy*.42);vec3 sc=mix(c.a*vec3(.70,.74,.80),vec3(.42,.40,.37)*(.6+.8*c.h),.45);sc*=mix(1.,.45,smoothstep(1.2,.1,h));al=mix(al,sc,wS);dn=mix(dn,c.n*.5,wS);}
   if(wG>.01){Gs c=gs(p*.9,2.,dx*.9,dy*.9);vec3 gc=(vec3(.33,.31,.28)*(.45+.9*c.h));al=mix(al,gc,wG*.85);dn=mix(dn,c.n*1.2,wG);}
   float rough=.93;vec3 N=normalize(n+vec3(dn.x,0.,-dn.y)*.55*exp(-d*.006));
@@ -80,7 +83,7 @@ export function buildTerrain(scene,portals){
    float ws=smoothstep(-.15,.15,wR-.5+(rh-hh)*.4+(wR-.5)*.8);al=mix(al,rc,ws);N=normalize(mix(N,normalize(n+rn*1.1*exp(-d*.003)),ws));rough=mix(rough,.8,ws);}
   // far forests: canopy colour where single trees are no longer drawn
   float can=smoothstep(.15,.5,m.a)*smoothstep(260.,900.,d)*(1.-wR*.7);float cn=texture(uNoise,p*.016).b;
-  al=mix(al,mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));
+  al=mix(al,${RD.cfg.aut?AUTC:'mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)'}*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));
   al*=mix(1.,.62,uWet*(1.-can*.5));rough=mix(rough,.45,uWet*.6);
   float ao=mix(.55,1.,m2.g)*mix(1.,.62,smoothstep(.3,.9,m.a)*(1.-can)*exp(-d*.004));
   Surf s=Surf(al,N,rough,vec3(.03),ao,0.,0.);float sh;vec3 v=normalize(uCam-vW);vec3 c=shade(s,vW,v,sh);

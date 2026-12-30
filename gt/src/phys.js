@@ -26,7 +26,7 @@ export function cornerHelp(c,dt){const I=c.in,q=c.qc,v=c.vl;c.aid=c.aid||0;let a
  c.aid+=(a-c.aid)*Math.min(1,dt*12);}
 const q0={};
 // lateral limits of the drivable area
-let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:8.8;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
+let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:8.8;if(RD.cfg.tight)a[i]=Math.min(a[i],RD.cfg.tight(i)||99);if(f===4)a[i]=5.2;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
 export const limAt=(i,s)=>limits()[s>0?0:1][RD.w(i)];
 const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
  return Math.sin(1.52*Math.atan(1.74*s-.05*(1.74*s-Math.atan(1.74*s))))/.9985;};

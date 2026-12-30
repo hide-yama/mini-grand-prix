@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import {U,G,Q,mat,LAY,rng,clamp,lerp,sst} from './core.js';
 import {hAt,GND,T as TT} from './terrain.js';
-export const RD={};const HW=4.8;
+export const RD={cfg:{}};const HW=4.8;
 export async function loadRoad(base){setRoad(await(await fetch(base+'road.json')).json());}
-export function setRoad(j,o={}){Object.assign(RD,{isPipe:()=>false,latA:9.2},o);const M=j.M,p=j.p;Object.assign(RD,{M,L:j.L,ds:j.L/M,HW,fl:j.flags,bridge:j.bridge,tunnel:j.tunnel});
+export function setRoad(j,o={}){Object.assign(RD,{isPipe:()=>false,latA:9.2},o);const M=j.M,p=j.p;Object.assign(RD,{M,L:j.L,ds:j.L/M,HW,fl:j.flags,bridge:j.bridge,tunnel:j.tunnel,gapi:j.gaps||[]});
  const F=()=>new Float32Array(M);const x=F(),z=F(),y=F(),tx=F(),tz=F(),k=F(),bk=F(),gr=F();
  for(let i=0;i<M;i++){x[i]=p[i*3];z[i]=p[i*3+1];y[i]=p[i*3+2];}
  const w=i=>(i%M+M)%M;RD.w=w;
@@ -60,23 +60,28 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
   if(vM.w>0.)c+=vC*vM.w;oC=vec4(atmos(c,vW),1.);}`.replace('void main(){',o.pre?o.pre+'void main(){':'void main(){'),defines:o.defines,dfs:'void main(){oC=vec4(1.);}',...o.o});
 export const TUN=`uniform vec4 uTL[24];
 vec3 tunLamp(vec3 p,vec3 n,vec3 v,vec3 al,float r){vec3 o=vec3(0.);for(int i=0;i<24;i++){vec3 L=uTL[i].xyz-p;float d2=dot(L,L);if(d2>900.)continue;float d=sqrt(d2);L/=d;float nl=max(dot(n,L),0.);float cl=max(L.y,0.);vec3 h=normalize(L+v);float a=max(r*r,.03);o+=(al/PI*nl+min(D_ggx(max(dot(n,h),0.),a),40.)*.04*nl)*cl*vec3(1.,.86,.66)*105./(d2+6.);}return o+al*vec3(1.,.88,.72)*.24;}`;
+// fallen maple leaves: a thin carpet that gathers in the gutters and lies loose on the lane
+const LEAVES=`{float lk=.10+.9*smoothstep(2.2,5.2,al_)+.35*exp(-pow((al_-.2)*2.2,2.));lk*=.45+.9*smoothstep(.38,.62,texture(uNoise,q*.012).g);lk*=1.-.7*rlw;
+   if(d<70.)for(int z=0;z<3;z++){vec2 g=q*(z==0?5.2:z==1?7.1:9.3)+float(z)*3.7;vec2 id=floor(g);vec2 r=h22(id+float(z)*17.);if(r.x>lk*.62)continue;vec2 o=fract(g)-.5-(h22(id+5.)-.5)*.45;float t=r.y*6.283;o=mat2(cos(t),-sin(t),sin(t),cos(t))*o;float an=atan(o.y,o.x),rr=length(o);float sh_=.30*(.52+.48*pow(abs(cos(an*2.5)),.75))*(.75+.25*cos(an*.5));float m=smoothstep(sh_,sh_-.05-ad*4.,rr)*exp(-d*.018);
+    vec3 lc=mix(vec3(.42,.035,.012),mix(vec3(.55,.17,.02),vec3(.50,.33,.04),step(.5,fract(r.x*91.))),step(.45,fract(r.y*37.)));lc*=.55+.5*fract(r.x*53.);al=mix(al,lc,m);rough=mix(rough,.62,m);}
+   al=mix(al,vec3(.21,.055,.02),lk*.30*smoothstep(25.,75.,d));}`;
 export function buildRoad(scene){
  const {M,x,z,y,tx,tz,k,bk,fl,w,rl,L}=RD;const grp=new THREE.Group();scene.add(grp);const R=rng(11);
  // side classification
- const side=[1,-1].map(sd=>{const dr=new Float32Array(M),cu=new Float32Array(M);for(let i=0;i<M;i++){const h1=hAt(...[0,2].map(q=>P(i,sd*(HW+11),0)[q])),h2=hAt(...[0,2].map(q=>P(i,sd*(HW+16),0)[q]));const d=Math.min(h1,h2)-y[i];dr[i]=d<-1.5||Math.abs(k[i])>.007&&Math.sign(k[i])!==sd?1:0;cu[i]=Math.max(h1,h2)-y[i];if(fl[i]===2){dr[i]=0;cu[i]=0;}if(fl[i]===1){dr[i]=0;cu[i]=0;}}
+ const side=[1,-1].map(sd=>{const dr=new Float32Array(M),cu=new Float32Array(M);for(let i=0;i<M;i++){const h1=hAt(...[0,2].map(q=>P(i,sd*(HW+11),0)[q])),h2=hAt(...[0,2].map(q=>P(i,sd*(HW+16),0)[q]));const d=Math.min(h1,h2)-y[i];dr[i]=d<-1.5||Math.abs(k[i])>.007&&Math.sign(k[i])!==sd?1:0;cu[i]=Math.max(h1,h2)-y[i];if(fl[i]===2){dr[i]=0;cu[i]=0;}if(fl[i]===1||fl[i]===4){dr[i]=0;cu[i]=0;}}
   RD.sm(dr,12,2);RD.sm(cu,8,2);for(let i=0;i<M;i++)dr[i]=dr[i]>.42?1:0;return{sd,dr,cu};});RD.side=side;
  // ---- surface ------------------------------------------------------------
  const prof=[-13.5,-10.2,-8,-6.6,-5.5,-5.42,-4.95,-4.9,-4.8,-2.4,0,2.4,4.8,4.9,4.95,5.42,5.5,6.6,8,10.2,13.5];
  const b=new B({position:3,normal:3,rd:4,ex:3});const CH=60;const geos=[];
  const skid=new Float32Array(M);{const v=new Float32Array(M);for(let i=0;i<M;i++)v[i]=Math.min(62,Math.sqrt(9.2/Math.max(Math.abs(RD.rk[i]),1e-4)));for(let q=0;q<2;q++)for(let i=M-1;i>=0;i--){const n=w(i+1);v[i]=Math.min(v[i],Math.sqrt(v[n]*v[n]+2*7.5*RD.ds));}RD.vmaxB=v;for(let i=0;i<M;i++)skid[i]=clamp((v[i]-v[w(i+3)])*.9,0,1);RD.sm(skid,6,2);}
- for(let i=0;i<=M;i++){const wi=w(i),s=i*RD.ds;const ins=fl[wi];for(let j=0;j<prof.length;j++){let lt=prof[j];const a=Math.abs(lt);let up=0;let p;
+ for(let i=0;i<=M;i++){const wi=w(i),s=i*RD.ds;const f0=fl[wi],ins=f0===4||f0===0&&(fl[w(i-1)]===4||fl[w(i+1)]===4)?1:f0;for(let j=0;j<prof.length;j++){let lt=prof[j];const a=Math.abs(lt);let up=0;let p;
    if(a>4.85&&a<5.45)up=a<4.92?0:-.05+(a>5.4?.11:0);else if(a>=5.45&&a<7)up=a<5.6?.06:-.02;
    if(ins===1&&a>5.6){lt=Math.sign(lt)*5.6;up=.05;}if(ins===2&&a>5.6){lt=Math.sign(lt)*5.6;up=.25;}
    p=P(i,lt,up);
    if(!ins&&a>7){const g=hAt(p[0],p[2]);p[1]=a<9?Math.min(p[1]-.12,Math.max(g-.02,p[1]-.5)):g-(a>12?.5:.16);if(a<9&&g>p[1])p[1]=Math.min(g-.05,p[1]);}
    b.v({position:p,normal:[tz[wi]*bk[wi]*0,1,0],rd:[s,lt,k[wi],rl[wi]],ex:[ins===2?1:0,skid[wi],ins===1?1:0]});}}
  const W=prof.length;
- for(let i=0;i<M;i++)for(let j=0;j<W-1;j++){const a=i*W+j;b.ix.push(a,a+1,a+W,a+1,a+W+1,a+W);}
+ for(let i=0;i<M;i++)for(let j=0;j<W-1;j++){const a=i*W+j;if(fl[i]===4){b.ix.push(a,a,a,a,a,a);continue;}b.ix.push(a,a+1,a+W,a+1,a+W+1,a+W);}
  const full=b.geo();full.computeVertexNormals();
  {const n=full.attributes.normal;for(let i=0;i<n.count;i++)if(n.getY(i)<0)n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i));for(let j=0;j<W;j++)n.setXYZ(M*W+j,n.getX(j),n.getY(j),n.getZ(j));}
  const lamps={value:[...Array(24)].map(()=>new THREE.Vector4(0,-1e4,0,0))};RD.lamps=lamps;
@@ -110,7 +115,7 @@ export function buildRoad(scene){
   float wear=smoothstep(.30,.62,a.h*.55+m3*.5+.22*m4+.12-.25*wp-.35*rlw*.5);
   float pw=max(el,cl)*wear;vec3 pc=mix(vec3(.62,.62,.60),vec3(.68,.40,.05),smoothstep(.5,.1,abs(l))*solid);
   float fin=step(abs(s-19.6),.8)*step(al_,4.4);vec3 fc=mix(vec3(.65),vec3(.02),ck);pw=max(pw,max(fin*.92,grid*wear));if(fin>.5)pc=fc;
-  al=mix(al,pc*(.78+.22*a.h),pw);rough=mix(rough,.55,pw);
+  al=mix(al,pc*(.78+.22*a.h),pw);rough=mix(rough,.55,pw);${RD.cfg.aut?LEAVES:''}
   vec3 T=normalize(vec3(dFdx(s)*dFdx(vW)+dFdy(s)*dFdy(vW)));vec3 Bt=cross(n,T);float det=exp(-d*.045);
   vec2 dn=(a.n*.85+a2.n*.3)*det*(1.-pw*.55);
   // shoulder: gutter then gravel
@@ -157,13 +162,13 @@ export function buildRoad(scene){
    for(let i=0;i<seg.length-1;i++)for(let j=0;j<6;j+=2)sb.ix.push(seg[i][j],seg[i][j+1],seg[i+1][j+1],seg[i][j],seg[i+1][j+1],seg[i+1][j]);RD.walls=RD.walls||[];RD.walls.push([a,b_,sd]);}
  }
  // bridge: vermilion deck arch
- {const[a,b_]=RD.bridge;const red=[.52,.045,.022];const cn=[.62,.61,.58];
+ if(RD.bridge){const[a,b_]=RD.bridge;const red=[.52,.045,.022];const cn=[.62,.61,.58];
   for(const sd of[1,-1]){sweep(a-2,b_+2,[[5.45*sd,-.1],[5.45*sd,.32],[5.95*sd,.32],[5.95*sd,-1.0],[5.0*sd,-1.05]],cn,[0,.85,1,0]);
    for(const u of[.62,.88,1.12])sweep(a-2,b_+2,[[5.66*sd,u-.035],[5.70*sd,u],[5.66*sd,u+.035],[5.62*sd,u]],[.72,.72,.70],[.0,.4,2,0],true);
    for(let i=a-2;i<=b_+2;i++)box(P(i,5.68*sd,.72),...ax(i),.045,.44,.05,[.72,.72,.70],[0,.45,2,0]);
    sweep(a-1,b_+1,[[4.1*sd,-1.0],[4.1*sd,-2.5],[4.35*sd,-2.5],[4.35*sd,-1.0]],red,[0,.42,2,0]);}
   sweep(a-2,b_+2,[[-5.9,-1.0],[5.9,-1.0]],[.4,.4,.4],[0,.9,1,0]);
-  const n=b_-a;const drop=i=>{const t=(i-a)/n*2-1;return -4.2-46*t*t;};
+  const n=b_-a;const drop=i=>{const t=(i-a)/n*2-1;return -4.2-(RD.cfg.arch||46)*t*t;};
   for(const sd of[1,-1]){const o=sd*4.0;for(let i=a+4;i<b_-4;i++){const u0=drop(i),u1=drop(i+1);const A=P(i,o,u0),C=P(i+1,o,u1);const dv=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],l=Math.hypot(...dv);const X=dv.map(v=>v/l);const Z=ax(i)[2];const Y=[X[1]*Z[2]-X[2]*Z[1],X[2]*Z[0]-X[0]*Z[2],X[0]*Z[1]-X[1]*Z[0]].map(v=>-v);
      box([0,1,2].map(q=>(A[q]+C[q])/2),X,Y,Z,l/2+.05,.95,.42,red,[0,.42,2,0]);
      if((i-a)%6===0&&-u0>6){const h=(-u0-2.5)/2;box(P(i,o,-2.5-h),...ax(i),.28,h,.28,red,[0,.42,2,0]);if(sd>0){box(P(i,0,-4),...ax(i),.16,.16,4,red,[0,.42,2,0]);box(P(i,0,u0),...ax(i),.22,.3,4,red,[0,.42,2,0]);}}}}
@@ -175,7 +180,7 @@ export function buildRoad(scene){
    const ps=g.attributes.position.array,ix=g.index.array,bk_={};for(let i=0;i<ix.length;i+=3){const a=ix[i]*3;const q=((ps[a]+2048)>>7)+','+((ps[a+2]+2048)>>7);(bk_[q]=bk_[q]||[]).push(ix[i],ix[i+1],ix[i+2]);}
    for(const q in bk_){const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(new Uint32Array(bk_[q]),1));const bb=new THREE.Box3;const v=new THREE.Vector3;for(const i of bk_[q])bb.expandByPoint(v.fromArray(ps,i*3));h.boundingSphere=bb.getBoundingSphere(new THREE.Sphere);const e=new THREE.Mesh(h,m);e.userData.cast=true;e.userData.far=600;e.layers.enable(LAY.CUBE);grp.add(e);}};
  // tunnel lining
- {const[a,b_]=RD.tunnel;const tb=new B({position:3,normal:3,col:3,mt:4});const ring=[];ring.push([-5.6,.25],[-5.6,2.2]);for(let q=0;q<=14;q++){const t=Math.PI*(1-q/14);ring.push([Math.cos(t)*5.6,2.2+Math.sin(t)*4.3]);}ring.push([5.6,.25]);
+ if(RD.tunnel){const[a,b_]=RD.tunnel;const tb=new B({position:3,normal:3,col:3,mt:4});const ring=[];ring.push([-5.6,.25],[-5.6,2.2]);for(let q=0;q<=14;q++){const t=Math.PI*(1-q/14);ring.push([Math.cos(t)*5.6,2.2+Math.sin(t)*4.3]);}ring.push([5.6,.25]);
   const seg=[];for(let i=a;i<=b_;i++){const wi=w(i);const r=[];ring.forEach(([l,u],j)=>{const pr=ring[Math.max(j-1,0)],nx=ring[Math.min(j+1,ring.length-1)];let nl=nx[1]-pr[1],nu=-(nx[0]-pr[0]);const q=Math.hypot(nl,nu);nl/=q;nu/=q;const e=Math.min(i-a,b_-i);const ind=sst(-1,7,e);const tile=u<2.6;const c=tile?[.80,.79,.75]:[.56,.55,.53];r.push(tb.v({position:P(i,l,u),normal:[-tz[wi]*nl,nu,tx[wi]*nl],col:c,mt:[0,tile?.35:.8,1,-Math.max(ind,.12)]}));});seg.push(r);}
   for(let i=0;i<seg.length-1;i++)for(let j=0;j<ring.length-1;j++)tb.ix.push(seg[i][j],seg[i+1][j],seg[i+1][j+1],seg[i][j],seg[i+1][j+1],seg[i][j+1]);
   const tm=STR({pre:TUN,defines:{TUNL:1},o:{uniforms:undefined}});tm.uniforms.uTL=lamps;const me=new THREE.Mesh(tb.geo(),tm);me.layers.enable(LAY.CUBE);me.userData.cast=true;me.material.userData.depth.uniforms=tm.uniforms;grp.add(me);RD.tunLamps=[];
@@ -188,5 +193,5 @@ export function buildRoad(scene){
  return grp;
 }
 const U_ref=.35;
-export const portals=()=>RD.tunnel.map(i=>{const p=RD.P(i,0,0);return new THREE.Vector4(p[0],p[1],p[2],34);});
+export const portals=()=>!RD.tunnel?[new THREE.Vector4(0,-9999,0,0),new THREE.Vector4(0,-9999,0,0)]:RD.tunnel.map(i=>{const p=RD.P(i,0,0);return new THREE.Vector4(p[0],p[1],p[2],34);});
 export function updateLamps(cx,cz){const l=RD.tunLamps;if(!l)return;const s=l.map(p=>[(p[0]-cx)**2+(p[2]-cz)**2,p]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<24;i++){const p=s[i]&&s[i][1];if(p)RD.lamps.value[i].set(p[0],p[1],p[2],1);}}
