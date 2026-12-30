@@ -52,7 +52,7 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
   float g1=texture(uNoise,vW.xz*.13+vW.y*.21).g,g2=texture(uNoise,vec2(vW.x+vW.z,vW.y)*.45).b;
   if(k>.5&&k<1.5||k>2.5&&k<3.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;float L=k>2.5?3.:6.;float S=k>2.5?.22:.35;vec2 q=w.x>w.z?vW.zy:vW.xy;if(w.y>.6)q=vW.xz;Gs c=gs(q*S,L,dFdx(q)*S,dFdy(q)*S);al*=k>2.5?c.a*1.5:mix(vec3(1.),c.a*2.,.45);vec3 t=w.x>w.z?vec3(0.,c.n.y,c.n.x):vec3(c.n.x,c.n.y,0.);dn=t*(k>2.5?.6:.22);
    float st=smoothstep(.45,.85,texture(uNoise,vec2((vW.x+vW.z)*.35,vW.y*.02)).b)*(1.-w.y);al*=1.-.38*st;al=mix(al,al*vec3(.62,.72,.45),smoothstep(.5,.8,g1)*(k>2.5?.55:.22));}
-  ${RD.cfg.town?TOWNK:''}else if(k>1.5){al*=.86+.28*g1;r+=(g2-.5)*.25;float ru=smoothstep(.66,.80,g1*.5+g2*.5);al=mix(al,vec3(.16,.075,.035),ru*.75);r=mix(r,.9,ru);}
+  ${RD.cfg.town||RD.cfg.brick?TOWNK:''}else if(k>1.5){al*=.86+.28*g1;r+=(g2-.5)*.25;float ru=smoothstep(.66,.80,g1*.5+g2*.5);al=mix(al,vec3(.16,.075,.035),ru*.75);r=mix(r,.9,ru);}
   float ind=vM.w<0.?-vM.w:0.;al*=mix(1.,.7,uWet*(1.-vM.x)*(1.-ind));r=mix(r,r*.55,uWet*(1.-ind));
   ${RD.cfg.ice?ICET:''}${RD.cfg.snow?SNOWS:''}Surf s=Surf(al*(1.-vM.x),normalize(n+dn),clamp(r,.08,1.),mix(vec3(.04),al,vM.x),1.,0.,ind);float sh;vec3 c=shade(s,vW,v,sh);
   #ifdef TUNL
@@ -141,7 +141,7 @@ export function buildRoad(scene){
   float gut=smoothstep(4.80,4.83,al_);float grv=smoothstep(5.47,5.53,al_)*(1.-vE.x)*(1.-vE.z);
   if(gut>.0){Gs c=gs(p*.45,6.,dFdx(p)*.45,dFdy(p)*.45);float jt=smoothstep(.012+ad,.0,abs(mod(s,2.)-1.));vec3 g=c.a*.72*(1.-.6*jt)*mix(1.,.45,smoothstep(4.86,5.2,al_)*smoothstep(5.42,5.2,al_)*(.5+m2*.6));g=mix(g,g*vec3(.55,.62,.38),smoothstep(.5,.75,m3)*.6);al=mix(al,g,gut);dn=mix(dn,c.n*.5*det,gut);rough=mix(rough,.85,gut);}
   if(grv>.0){Gs c=gs(q*.9,2.,dFdx(q)*.9,dFdy(q)*.9);Gs e=gs(q*.27,0.,dFdx(q)*.27,dFdy(q)*.27);float w=smoothstep(5.5,6.6,al_+(m3-.5)*1.6);vec3 g=mix(vec3(.30,.285,.26)*(.4+c.h*1.),e.a*vec3(.62,.80,.42),w);al=mix(al,g,grv);dn=mix(dn,mix(c.n,e.n,w)*det,grv);rough=mix(rough,.95,grv);}
-  ${RD.cfg.snow?SNOWR():''}
+  ${RD.cfg.snow?SNOWR():''}${RD.cfg.deco||''}
   // water film & puddles
   float wet=uWet*(1.-vE.x);float ph=0.;if(wet>.0){float low=texture(uNoise,p*vec2(.013,.10)+.4).g*.6+m2*.4;ph=smoothstep(.60-.12*wet,.74-.12*wet,low+.09*wp+.12*smoothstep(4.0,4.8,al_)-.10*step(5.5,al_))*wet;
    float film=wet*(.55+.45*smoothstep(.75,.35,a.h));al*=mix(1.,.42,wet*(1.-pw*.6));rough=mix(rough,.20,film*.85);rough=mix(rough,.035,ph);dn*=1.-ph*.97;dn*=1.-.45*wet;
@@ -151,7 +151,7 @@ export function buildRoad(scene){
   float ind=vE.x*smoothstep(0.,1.,1.);vec3 f0=vec3(mix(.035,.022,ph));
   Surf S=Surf(al,N,clamp(rough,.03,1.),f0,cav,0.,ind);float sh;vec3 c=shade(S,vW,v,sh);
   if(ind>.0)c+=tunLamp(vW,N,v,al,rough)*ind;
-  ${RD.cfg.city?LAMPF:''}
+  ${RD.cfg.city?LAMPF:''}${RD.cfg.deco?'c+=dem;':''}
   // reflections of what is on screen
   float gl=max(wet*.9,${RD.cfg.snow?'icy*.95':'0.'});if(gl>.02&&d<140.){vec3 r=reflect(-v,normalize(mix(N,n,.55)));r.xz+=(h22(gl_FragCoord.xy+uFrame)-.5)*rough*.35;r=normalize(r);r.y=max(r.y,.01);vec4 k=ssr(vW+n*.03,r,90.,ign(gl_FragCoord.xy+uFrame*5.3));
     float nv=max(dot(n,v),.001);float F=(.02+.98*pow(1.-nv,5.))*mix(.75,1.,ph)*smoothstep(.45,.08,rough);vec3 en=envS(reflect(-v,n),rough);c+=(k.rgb-en)*k.a*F;}
