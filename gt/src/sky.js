@@ -128,6 +128,18 @@ export class Sky{
   c.uAmbC.value.set((zen[0]+hor[0])*.5,(zen[1]+hor[1])*.5,(zen[2]+hor[2])*.5).multiplyScalar(o.cloudAmb??.9);
   this.pCl.draw(R,this.cl[0]);
   U.uHaze.value.set(hor[0],hor[1],hor[2]);this.bakeEnv();}
+ // ---- a sky that keeps moving: everything read back from the GPU is prepared once, then each step only draws
+ prep(f,n=44){this.F={f,n,k:-1,o:null,E:[]};const R=this.R;for(let i=0;i<=n;i++){const o=f(i/n);this.lutAt(o);this.pTr.draw(R,this.tr);const b=new Float32Array(4);R.readRenderTargetPixels(this.tr,0,0,1,1,b);this.F.E.push([[b[0],b[1],b[2]],this.sample(.5,.93),this.sample(.1,.62)]);}}
+ lutAt(o){const e=o.el*Math.PI/180,a=o.az*Math.PI/180;const v=U.uSunDir.value.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));U.uNight.value=o.n;this.pLut.u.uOver.value=o.over||0;this.pLut.u.uMie.value=o.mie??1.4;this.pLut.draw(this.R,this.lut);return v;}
+ // sun, moon and colours for this moment
+ sunAt(o,p){const F=this.F,x=Math.min(.9999,Math.max(0,p))*F.n,i=x|0,t=x-i,m=j=>F.E[i][j].map((v,k)=>v+(F.E[i+1][j][k]-v)*t),s=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};const T=m(0),zen=m(1),hor=m(2),e=o.el*Math.PI/180,a=o.az*Math.PI/180,dn=o.el<-2.6;
+  const k=s(-2.5,-.4,o.el)*(o.sunK??1);if(dn){U.uSunDir.value.copy(this.su.uMoonDir.value);U.uSunCol.value.set(.055,.068,.095).multiplyScalar((o.cov>1?3:9)*s(-2.7,-6.5,o.el));}else{U.uSunDir.value.set(Math.cos(a)*Math.cos(e),Math.max(Math.sin(e),.012),Math.sin(a)*Math.cos(e)).normalize();U.uSunCol.value.set(...T).multiplyScalar(k);}
+  this.su.uSunT.value.set(...T);this.su.uDisc.value=dn?0:(o.sunK??1);U.uNight.value=o.n;U.uHaze.value.set(...hor);
+  const c=this.pCl.u;c.uCov.value=o.cov??.5;c.uCDen.value=1;c.uHigh.value=o.high??.8;c.uSunC.value.set(...T).multiplyScalar(Math.max(.02,s(-6,.5,o.el))*Math.max(o.sunK??1,.18));c.uAmbC.value.set((zen[0]+hor[0])*.5,(zen[1]+hor[1])*.5,(zen[2]+hor[2])*.5).multiplyScalar(.9);}
+ // one slice of the work per frame: light table, eight strips of cloud, surroundings
+ flow(p,all,ts){const F=this.F,R=this.R,o=F.f(p);if(all){this.lutAt(o);this.sunAt(o,p);this.pCl.draw(R,this.cl[0]);this.su.uClA.value=this.cl[0].texture;F.a=0;F.k=-1;this.bakeEnv();ts.update();return o;}
+  F.k=(F.k+1)%12;const k=F.k;if(k===0)this.lutAt(o);this.sunAt(o,p);if(k>0&&k<9){const t=this.cl[1-F.a],h=t.height;t.scissorTest=true;const y0=Math.round((k-1)*h/8),y1=Math.round(k*h/8);t.scissor.set(0,y0,t.width,y1-y0);this.pCl.draw(R,t);t.scissorTest=false;}
+  if(k===9){F.a=1-F.a;this.su.uClA.value=this.cl[F.a].texture;}if(k===10)this.bakeEnv();if(k===11&&o.el>-1)ts.update();return o;}
  sample(u,v){const b=new Uint16Array(4);this.R.readRenderTargetPixels(this.lut,u*255|0,v*191|0,1,1,b);return[0,1,2].map(i=>THREE.DataUtils.fromHalfFloat(b[i]));}
  bakeEnv(){const d=this.su.uDisc.value;this.su.uDisc.value=0;this.cc.update(this.R,this.envS);this.su.uDisc.value=d;}
 }

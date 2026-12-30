@@ -58,7 +58,7 @@ export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 co
   #ifdef TUNL
   c+=tunLamp(vW,n,v,al,r)*ind;
   #endif
-  if(vM.w>0.)c+=vC*vM.w${RD.cfg.city?'*(vM.w<.5?uNight*(.7+.3*sin(vW.y*.12)):mix(.35,1.,uNight))':''};oC=vec4(atmos(c,vW),1.);}`.replace('void main(){',o.pre?o.pre+'void main(){':'void main(){'),defines:o.defines,dfs:'void main(){oC=vec4(1.);}',...o.o});
+  if(vM.w>0.)c+=vC*vM.w${RD.cfg.city||RD.cfg.glow?'*(vM.w<.5?uNight*(.7+.3*sin(vW.y*.12)):mix(.35,1.,uNight))':''};oC=vec4(atmos(c,vW),1.);}`.replace('void main(){',o.pre?o.pre+'void main(){':'void main(){'),defines:o.defines,dfs:'void main(){oC=vec4(1.);}',...o.o});
 export const TUN_=()=>`uniform vec4 uTL[24];
 vec3 tunLamp(vec3 p,vec3 n,vec3 v,vec3 al,float r){vec3 o=vec3(0.);for(int i=0;i<24;i++){vec3 L=uTL[i].xyz-p;float d2=dot(L,L);if(d2>900.)continue;float d=sqrt(d2);L/=d;float nl=max(dot(n,L),0.);float cl=max(L.y,0.);vec3 h=normalize(L+v);float a=max(r*r,.03);o+=(al/PI*nl+min(D_ggx(max(dot(n,h),0.),a),40.)*.04*nl)*cl*${RD.cfg.ice?'vec3(.42,.78,1.)*120.':'vec3(1.,.86,.66)*105.'}/(d2+6.);}return o+al*${RD.cfg.ice?'vec3(.25,.62,1.)*.75':'vec3(1.,.88,.72)*.24'};}`;
 // fallen maple leaves: a thin carpet that gathers in the gutters and lies loose on the lane
@@ -88,7 +88,7 @@ export function buildRoad(scene){
  const {M,x,z,y,tx,tz,k,bk,fl,w,rl,L}=RD;const grp=new THREE.Group();scene.add(grp);const R=rng(11);
  // side classification
  const side=[1,-1].map(sd=>{const dr=new Float32Array(M),cu=new Float32Array(M);for(let i=0;i<M;i++){const h1=hAt(...[0,2].map(q=>P(i,sd*(HW+11),0)[q])),h2=hAt(...[0,2].map(q=>P(i,sd*(HW+16),0)[q]));const d=Math.min(h1,h2)-y[i];dr[i]=d<-1.5||Math.abs(k[i])>.007&&Math.sign(k[i])!==sd?1:0;cu[i]=Math.max(h1,h2)-y[i];if(fl[i]===2){dr[i]=0;cu[i]=0;}if(fl[i]===1||fl[i]===4){dr[i]=0;cu[i]=0;}}
-  RD.sm(dr,12,2);RD.sm(cu,8,2);for(let i=0;i<M;i++)dr[i]=dr[i]>.42?1:0;return{sd,dr,cu};});RD.side=side;
+  RD.sm(dr,12,2);RD.sm(cu,8,2);for(let i=0;i<M;i++)dr[i]=dr[i]>.42&&RD.fl[i]!==4?1:0;return{sd,dr,cu};});RD.side=side;
  // ---- surface ------------------------------------------------------------
  const prof=[-13.5,-10.2,-8,-6.6,-5.5,-5.42,-4.95,-4.9,-4.8,-2.4,0,2.4,4.8,4.9,4.95,5.42,5.5,6.6,8,10.2,13.5];
  const b=new B({position:3,normal:3,rd:4,ex:3});const CH=60;const geos=[];
