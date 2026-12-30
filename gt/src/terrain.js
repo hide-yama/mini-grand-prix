@@ -101,7 +101,7 @@ export function buildTerrain(scene,portals){
    if(w.y>.2){c=gs(p*S,ly,dx*S,dy*S);rc+=c.a*w.y;rn+=vec3(c.n.x,0.,-c.n.y)*w.y;rh+=c.h*w.y;}
    rc*=mix(vec3(.60,.63,.60),vec3(.74,.73,.68),n2);rc=mix(rc,al*.8,smoothstep(.50,.72,texture(uNoise,vec2(p.x+p.y,vW.y)*.018).g)*.7*(1.-stp*.93));rc*=.75+.5*texture(uNoise,vec2(vW.y*.05+n2*.3,n1)).b;
    float ws=smoothstep(-.15,.15,wR-.5+(rh-hh)*.4+(wR-.5)*.8);al=mix(al,rc,ws);N=normalize(mix(N,normalize(n+rn*1.1*exp(-d*.003)),ws));rough=mix(rough,.8,ws);}
-  ${RD.cfg.snow?SNOWT:''}${RD.cfg.city?CITYG():''}
+  ${RD.cfg.snow?SNOWT:''}${RD.cfg.terrF||''}${RD.cfg.city?CITYG():''}
   // far forests: canopy colour where single trees are no longer drawn
   float can=smoothstep(.15,.5,m.a)*smoothstep(260.,900.,d)*(1.-wR*.7);float cn=texture(uNoise,p*.016).b;
   al=mix(al,${RD.cfg.aut?AUTC:RD.cfg.snow?'mix(vec3(.10,.14,.15),vec3(.62,.68,.76),smoothstep(.35,.62,cn*.7+n2*.3))':'mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)'}*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));
@@ -147,6 +147,6 @@ export function buildWater(scene){
   float fn=texture(uNoise,p*.09+uTime*.012).b*.6+texture(uNoise,p*.31-uTime*.02).a*.4;float line=smoothstep(.55,1.,sin(ph))*sw;
   float fo=smoothstep(.72-.42*line,.86-.22*line,fn+line*.12)*max(line,smoothstep(.55,.0,dep)*.9);float far=smoothstep(.735,.80,texture(uNoise,p*vec2(.02,.05)+uTime*.01).b*.55+fn*.45)*.35*exp(-d*.001);
   c=mix(c,vec3(.82)*(amb*.8+sunl/PI),saturate(fo+far)*.85);
-  ${RD.cfg.snow?ICEW:''}oC=vec4(atmos(c,vW),1.);}`});
+  ${RD.cfg.snow&&!RD.cfg.river?ICEW:''}${RD.cfg.river||''}oC=vec4(atmos(c,vW),1.);}`});
  const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=30;me.layers.enable(LAY.CUBE);scene.add(me);return me;
 }

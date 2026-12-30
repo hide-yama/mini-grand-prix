@@ -62,7 +62,7 @@ void main(){
   float ci=smoothstep(.42,.95,n)*smoothstep(.35,.7,m)*uHigh*exp(-tc*.009);float c=dot(d,uSunDir);vec3 C=uSunC*(pM(c,.6)*.5+.05)+uAmbC*.55;L+=T*C*ci;A=1.-(1.-A)*(1.-ci);}
  oC=vec4(L,A);}
 `;
-const AUR=()=>RD.cfg.snow?`if(uNight>.5&&d.y>.03){vec3 A=vec3(0.);float t=uTime*.012;for(int i=0;i<14;i++){float f=float(i)/13.;float h=.55+.55*f;vec2 q=d.xz/(d.y+.10)*h;float w=textureLod(uNoise,q*.022+vec2(t,.3*t),0.).r;float n=textureLod(uNoise,vec2(q.x*.030+w*.22-t*.5,q.y*.012+w*.16)+.2,0.).g;float b=smoothstep(.075,.0,abs(n-.52))*(.45+.9*textureLod(uNoise,vec2(q.x*.25+q.y*.1+t*3.,w),0.).b);A+=b*exp(-f*2.3)*mix(vec3(.10,1.,.42),vec3(.55,.18,.95),smoothstep(.25,.95,f));}c+=A*.022*smoothstep(.03,.22,d.y)*(1.-.4*smoothstep(.75,1.,d.y));}\n`:'';
+const AUR=()=>RD.cfg.snow&&!RD.cfg.noaur?`if(uNight>.5&&d.y>.03){vec3 A=vec3(0.);float t=uTime*.012;for(int i=0;i<14;i++){float f=float(i)/13.;float h=.55+.55*f;vec2 q=d.xz/(d.y+.10)*h;float w=textureLod(uNoise,q*.022+vec2(t,.3*t),0.).r;float n=textureLod(uNoise,vec2(q.x*.030+w*.22-t*.5,q.y*.012+w*.16)+.2,0.).g;float b=smoothstep(.075,.0,abs(n-.52))*(.45+.9*textureLod(uNoise,vec2(q.x*.25+q.y*.1+t*3.,w),0.).b);A+=b*exp(-f*2.3)*mix(vec3(.10,1.,.42),vec3(.55,.18,.95),smoothstep(.25,.95,f));}c+=A*.022*smoothstep(.03,.22,d.y)*(1.-.4*smoothstep(.75,1.,d.y));}\n`:'';
 const SKYFS=()=>`
 uniform sampler2D uClA,uStars;uniform float uDisc;uniform vec3 uSunT,uMoonDir;uniform float uFuji;
 float n1(float x){return textureLod(uNoise,vec2(x,.37),0.).r;}

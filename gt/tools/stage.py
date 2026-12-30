@@ -193,6 +193,7 @@ pad=np.zeros_like(H)
 for x_,z_,rr_,hh_,sf in CF.pads:
     if hh_ is None:hh_=R[seg((x_,z_)),2]-.35
     q_=1-smooth(rr_,rr_+sf,np.hypot(X2-x_,Z2-z_)+2*fbm(X2,Z2,1/14,2,31));q_*=np.where((f==0)|(D2>14),1,0);H=H*(1-q_)+hh_*q_;pad=np.maximum(pad,1-smooth(rr_-1,rr_+3,np.hypot(X2-x_,Z2-z_)))
+if hasattr(CF,'keep'): H=np.where((D2>8.6)|(f==1)|(f==4),np.minimum(H,CF.keep(X2,Z2)),H)
 # sea bed
 np.savez(f'../work/{NM}/world.npz',H=H.astype(np.float32),WE=WE.astype(np.float32),D=D2.astype(np.float32),lat=lat.astype(np.float32),I=I2,R=R,T=T,k=k,flags=flags,L=L,sl=sl)
 print('H',H.min(),H.max())
