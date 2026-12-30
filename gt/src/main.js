@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {LS,U,Q,setTier,clamp,lerp,sst} from './core.js';
 import {Sky} from './sky.js';import {loadTerrain,loadArrays,buildTerrain,TerrShadow,buildWater,hAt} from './terrain.js';import {loadRoad,buildRoad,portals,RD,updateLamps,query} from './road.js';import {buildProps} from './props.js';import {Veg,leafKit} from './veg.js';import {Renderer} from './render.js';import {loadCar,CarModel,CarCube,Dials} from './car.js';
 import {Car,Driver,collide,CARS,limits,cornerHelp,driftLevel} from './phys.js';import {Items,IT,icon} from './items.js';import {COURSES,flatTerrain,prof} from './world.js';import * as SOMEN from './somen.js';
-import * as SUSHI from './sushi.js';const WORLDS={somen:SOMEN,sushi:SUSHI,washer:WASHER,domino:DOMINO};import * as DOMINO from './domino.js';import * as WASHER from './washer.js';let W3=null,WM=null;import {Sound} from './audio.js';import {Fx} from './fx.js';
+import * as SUSHI from './sushi.js';const WORLDS={somen:SOMEN,sushi:SUSHI,washer:WASHER,domino:DOMINO,pinball:PINBALL};import * as PINBALL from './pinball.js';import * as DOMINO from './domino.js';import * as WASHER from './washer.js';let W3=null,WM=null;import {Sound} from './audio.js';import {Fx} from './fx.js';
 const $=i=>document.getElementById(i),V3=THREE.Vector3;const qs=new URLSearchParams(location.search);
 const S=Object.assign({time:'day',wx:'clear',tune:1,lv:1,laps:1,tier:null,assist:1,feel:0,help:1,items:1,course:'coast'},JSON.parse(LS.gt_set||'{}'));const save=()=>LS.gt_set=JSON.stringify(S);
 if(qs.has('c'))S.course=qs.get('c');if(!COURSES.some(c=>c.id===S.course))S.course='coast';WM=WORLDS[S.course]||null;const CO=COURSES.find(c=>c.id===S.course);const tier=qs.has('t')?+qs.get('t'):(S.tier??(Q.mobile?1:2));setTier(tier);
@@ -28,7 +28,7 @@ function size(){const w=innerWidth,h=innerHeight;const base=Math.min(devicePixel
 addEventListener('resize',()=>RR&&size());
 function weather(){if(WM){if(!WM.SKYO[S.time])S.time='day';if(!WM.SKYO[S.time][S.wx])S.wx='clear';}const o={...(WM?WM.SKYO:SKY)[S.time][S.wx]};wet=S.wx==='rain'?1:0;U.uWet.value=wet;U.uRain.value=wet;U.uCloudShAmt.value=S.wx==='clear'?.55:0;U.uFogD.value.set(S.wx==='rain'?.00016:S.wx==='cloud'?.00007:S.time==='morning'?.00007:.000045,S.wx==='rain'?.0012:S.time==='morning'?.0011:0,S.wx==='rain'?60:26,0);
  if(WM)U.uFogD.value.set(.00003,.00031,1e6,0);sky.set(o);if(WM)WM.light&&WM.light(U);ts.update();RR.o.warm=WM?.12:0;RR.o.con=WM?1.1:1;RR.o.sat=WM?1.14:1.06;U.uAmb.value=S.time==='night'?3.2:1;RR.o.ev=S.time==='night'?-.2:S.wx==='rain'?-.18:0;if(WM)RR.o.ev+=WM.EV||0;RR.o.exmax=S.time==='night'?8:2.4;RR.o.flare=S.wx==='clear'?1:0;fx.rain.visible=!!wet;RR.cut=true;cut=2;for(const c of cars)c.wet=wet;}
-const lights=()=>S.time==='night'||S.wx==='rain'||S.time==='dusk'||(pl.qc&&pl.qc.fl===2);
+const lights=()=>WM&&WM.LIT||S.time==='night'||S.wx==='rain'||S.time==='dusk'||(pl.qc&&pl.qc.fl===2);
 function settle(c){for(let i=0;i<90;i++){c.hold=1;c.in={st:0,th:0,br:1,hb:0,rev:0};c.step(1/60);}c.hold=0;c.v=[0,0,0];}
 // ---------------------------------------------------------------- pose a model from the physics state
 const _e=new THREE.Euler(0,0,0,'YZX'),_m=new THREE.Matrix4;
