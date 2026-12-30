@@ -214,7 +214,7 @@ export function build(scene,api){const k=new Kit,c2=new Kit,r=rng(2027),M=RD.M,d
    float d=distance(p,uCam);float s=(.55+d*.0022);vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);vU=position.xy;vC=col*a*3.2*smoothstep(.2,.6,uNight+.15);gl_Position=a<.004||uNight<.2?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p+(rt*position.x+up*position.y)*s*1.9,1.);}`,fpre:'in vec2 vU;in vec3 vC;',fs:'void main(){float r=length(vU);oC=vec4(vC*(exp(-r*r*9.)+.10*exp(-r*r*2.5))*smoothstep(1.,.7,r),0.);}'}));e.frustumCulled=false;e.userData.cast=false;e.renderOrder=82;scene.add(e);}
  // ---------------------------------------------------------------- every frame
  const setI=(m,i,p,yaw,gx=0,gz=0)=>{const a=m.geometry.attributes.iPos,b=m.geometry.attributes.iRot;a.setXYZW(i,p[0],p[1],p[2],yaw);b.setXYZW(i,gx,gz,-1,1);a.needsUpdate=b.needsUpdate=true;};
- const X1=RD.x[I.r1],X2=RD.x[I.r2],xR=RD.x[I.x],yR=P(I.x,0,0)[1];const tr={on:false,x:0,v:20,wait:0},lt={x:-90,v:0,st:'come',t:0};let bar=0,bell=0;
+ const X1=RD.x[I.r1],X2=RD.x[I.r2],xR=RD.x[I.x],yR=P(I.x,0,0)[1];const tr={on:false,x:0,v:20,wait:0},lt={x:xR-60,v:0,st:'come',t:0};let bar=0,bell=0;
  const draw=dt=>{const t=U.uTime.value,pl=api.pl;
   for(const o of LO){if(dt)o.u=(o.u+o.v*dt/ds)%o.len;const f=I.g[1]+36+o.u,i=Math.floor(f),e=f-i,wi=w(i);const A=P(i,o.lat,0),B=P(i+1,o.lat,0),p=[0,1,2].map(j=>lerp(A[j],B[j],e));const s=o.u<14?o.u/14:o.u>o.len-14?(o.len-o.u)/14:1;p[1]+=.02-(1-s)*30;o.qc.s=(wi+e)*ds;o.qc.lat=o.lat;o.i=wi;o.p=p;setI(LT[o.q&1],o.q>>1,p,Math.atan2(RD.tz[wi],RD.tx[wi]),RD.gr[wi]*RD.tx[wi],RD.gr[wi]*RD.tz[wi]);}
   // the train that is always overhead when we pass below
@@ -223,8 +223,8 @@ export function build(scene,api){const k=new Kit,c2=new Kit,r=rng(2027),M=RD.M,d
   // the light railway waits at the crossing until nobody is near, then goes
   const stop=xR-13;if(dt){let near_=99,pe=99;for(const c of api.act()){let d=(I.x-c.qc.i);if(d<-M/2)d+=M;if(d>M/2)d-=M;d*=ds;if(d>-9){const e=d/Math.max(c.sp,9);near_=Math.min(near_,e);if(c===pl)pe=e;}}
    if(lt.st==='come'){const d=stop-lt.x;lt.v+=(clamp(d*.55,0,15)-lt.v)*Math.min(1,dt*2);lt.x+=lt.v*dt;if(d<.4){lt.st='wait';lt.v=0;}}
-   else if(lt.st==='wait'){if(near_>7.4&&(pe<11.5||lt.t>40))lt.st='go';lt.t+=dt;}
-   else{lt.v=Math.min(17,lt.v+7*dt);lt.x+=lt.v*dt;if(lt.x>xR+262){lt.x=xR-300;lt.v=0;lt.st='come';lt.t=0;}}
+   else if(lt.st==='wait'){if(near_>3.3&&(pe<4.1||lt.t>40&&near_>8))lt.st='go';lt.t+=dt;}
+   else{{const need=clamp((xR+8+28.4-lt.x)/Math.max(near_-.7,.3),0,46);lt.v=Math.min(lt.x<xR+37?Math.max(20,need):17,lt.v+(need>lt.v?16:9)*dt);}lt.x+=lt.v*dt;if(lt.x>xR+262){lt.x=xR-300;lt.v=0;lt.st='come';lt.t=0;}}
    const want=lt.st==='go'&&lt.x-30<xR+7?1:0;bar+=(want-bar)*Math.min(1,dt*4.5);uX.value=want||pe<7?1:0;if(uX.value&&pe<9&&t>bell){bell=t+.46;api.snd.beep&&api.snd.beep((bell*2.17%2)>1?700:740,.3,.05);}}
   for(let q=0;q<2;q++)setI(TR,q,[lt.x-7-q*14.2,yR-.03,-372],0);for(const b of BAR)b.rotation.x=(1-bar)*1.4;
   // boats
@@ -232,4 +232,4 @@ export function build(scene,api){const k=new Kit,c2=new Kit,r=rng(2027),M=RD.M,d
   if(!dt)return;
   if(!tr.on&&pi>196&&pi<I.r1-20&&pl.sp>6&&t>tr.wait){tr.on=true;tr.x=X1+34-(I.r1-pi)*ds*.55;tr.v=pl.sp*.55;tr.wait=t+30;pl.note='電車が頭の上を走る！';}
   for(const c of api.act())bump(c,LO);};
- return{draw,I,obs:LO};}
+ return{draw,I,obs:LO,lt};}
