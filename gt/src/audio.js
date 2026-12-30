@@ -1,5 +1,5 @@
 // Everything you hear from the cars is synthesised sample by sample in one AudioWorklet.
-import {clamp} from './core.js';
+import {LS,clamp} from './core.js';
 const WK=`
 const N=4;
 class E extends AudioWorkletProcessor{constructor(){super();this.s=[];for(let i=0;i<N;i++)this.s.push({ph:0,rpm:900,th:0,g:0,pan:0,cyl:3,bo:0,lp:0,l2:0,d1:new Float32Array(4096),d2:new Float32Array(4096),n:0,am:new Float32Array(8).fill(1),last:-1,pop:0,hp:0,t:{rpm:900,th:0,g:0,pan:0,cyl:3,bo:0,cut:0}});
@@ -32,18 +32,18 @@ class E extends AudioWorkletProcessor{constructor(){super();this.s=[];for(let i=
    const m=roar+s1+gr+spl+wn+rn+ht+bv+sc;l+=m+rn*.3*a;r+=m-rn*.3*a;L[i]=Math.tanh(l*.95);R[i]=Math.tanh(r*.95);}
   return true;}}
 registerProcessor('eng',E);`;
-export class Sound{constructor(){this.on=localStorage.gt_snd!=='0';this.mv=+(localStorage.gt_mus??.5);this.bufs={};}
+export class Sound{constructor(){this.on=LS.gt_snd!=='0';this.mv=+(LS.gt_mus??.5);this.bufs={};}
  async start(){if(this.x){this.x.resume();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=this.x=new A({latencyHint:'interactive'});x.resume();this.master=x.createGain();this.master.gain.value=this.on?1:0;const lim=x.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=6;this.master.connect(lim);lim.connect(x.destination);
   this.car=x.createGain();this.car.gain.value=0;this.car.connect(this.master);this.mus=x.createGain();this.mus.gain.value=0;this.mus.connect(this.master);
   const len=x.sampleRate*1.7|0,ir=x.createBuffer(2,len,x.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4)*(i<400?i/400:1);}this.rev=x.createConvolver();this.rev.buffer=ir;this.rg=x.createGain();this.rg.gain.value=0;this.car.connect(this.rg);this.rg.connect(this.rev);this.rev.connect(this.master);
   try{const u=URL.createObjectURL(new Blob([WK],{type:'text/javascript'}));await x.audioWorklet.addModule(u);this.n=new AudioWorkletNode(x,'eng',{numberOfInputs:0,outputChannelCount:[2]});this.n.connect(this.car);}
   catch(e){console.warn('worklet unavailable, using fallback',e.message);try{let P;new Function('AudioWorkletProcessor','registerProcessor','sampleRate',WK)(class{constructor(){this.port={};}},(n,c)=>{P=c;},x.sampleRate);const p=new P(),s=x.createScriptProcessor(1024,0,2);s.onaudioprocess=e=>p.process(null,[[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]]);s.connect(this.car);this.sp=s;this.n={port:{postMessage:d=>p.port.onmessage({data:d})}};}catch(e2){console.warn(e2.message);}}}
- set(v){this.on=v;localStorage.gt_snd=v?'1':'0';if(this.master)this.master.gain.setTargetAtTime(v?1:0,this.x.currentTime,.05);}
+ set(v){this.on=v;LS.gt_snd=v?'1':'0';if(this.master)this.master.gain.setTargetAtTime(v?1:0,this.x.currentTime,.05);}
  send(m){this.n&&this.n.port.postMessage(m);}
  level(car,rev){if(!this.x)return;const t=this.x.currentTime;this.car.gain.setTargetAtTime(car,t,.12);this.rg.gain.setTargetAtTime(rev,t,.15);}
  async music(name,g=1){if(!this.x||this.cur===name){if(this.cur===name&&this.x)this.mus.gain.setTargetAtTime(this.mv*g,this.x.currentTime,.4);return;}this.cur=name;const x=this.x;this.mus.gain.setTargetAtTime(0,x.currentTime,.25);const old=this.src;setTimeout(()=>{try{old&&old.stop();}catch(e){}},900);if(!name)return;
   try{if(!this.bufs[name]){const r=await fetch('music/'+name+'.mp3');if(!r.ok)return;this.bufs={[name]:await x.decodeAudioData(await r.arrayBuffer())};}if(this.cur!==name)return;const s=x.createBufferSource();s.buffer=this.bufs[name];s.loop=!/^(win|lose|opening)/.test(name);s.connect(this.mus);s.start(x.currentTime+.3);this.src=s;this.mg=g;this.mus.gain.setTargetAtTime(this.mv*g,x.currentTime+.3,.4);}catch(e){}}
- vol(v){this.mv=v;localStorage.gt_mus=v;if(this.x)this.mus.gain.setTargetAtTime(v*(this.mg||1),this.x.currentTime,.1);}
+ vol(v){this.mv=v;LS.gt_mus=v;if(this.x)this.mus.gain.setTargetAtTime(v*(this.mg||1),this.x.currentTime,.1);}
  whoosh(k=1){if(!this.x)return;const x=this.x,t=x.currentTime,d=.7+k*.5;if(!this.nb){const b=this.nb=x.createBuffer(1,x.sampleRate*2,x.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}const s=x.createBufferSource();s.buffer=this.nb;const f=x.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(2600+1200*k,t+.22);f.frequency.exponentialRampToValueAtTime(500,t+d);const g=x.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.30*k+.05,t+.10);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(this.master);s.start(t);s.stop(t+d);}
  beep(f,d=.12,g=.16){if(!this.x)return;const o=this.x.createOscillator(),a=this.x.createGain();o.type='triangle';o.frequency.value=f;a.gain.setValueAtTime(g,this.x.currentTime);a.gain.exponentialRampToValueAtTime(.001,this.x.currentTime+d);o.connect(a);a.connect(this.master);o.start();o.stop(this.x.currentTime+d);}
 }

@@ -88,7 +88,7 @@ vec3 brdf(vec3 n,vec3 v,vec3 l,vec3 alb,vec3 f0,float rough){float nl=max(dot(n,
  vec3 F=Fs(f0,max(dot(v,h),0.));return (alb*(1.-F)/PI+min(D_ggx(max(dot(n,h),0.),a),900.)*V_sm(nl,nv,a)*F)*nl;}
 vec2 envAB(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;return vec2(-1.04,1.04)*a+q.zw;}
 vec3 envD(vec3 n){return (textureLod(uEnv,n,uEnvMax-1.6).rgb*.6+textureLod(uEnv,normalize(n+vec3(0.,.35,0.)),uEnvMax-.8).rgb*.4)*uAmb*uAmbT;}
-vec3 envS(vec3 r,float rough){vec3 c=textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb*mix(vec3(1.),uAmbT,.6);if(uGrove.w>0.){float st=texture(uNoise,vec2(atan(r.z,r.x+1e-5)*1.9,.3)).b;c=mix(c,uGrove.rgb*mix(1.,.6+.8*st,1.-rough),smoothstep(.95,.25,r.y)*uGrove.w);}return c;}
+vec3 envS(vec3 r,float rough){vec3 c=textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb*mix(vec3(1.),uAmbT,.6);if(uGrove.w>0.){float st=texture(uNoise,vec2(atan(r.z,r.x+1e-5)*.55,.3)).b;c=mix(c,uGrove.rgb*mix(1.,.8+.4*st,1.-rough),smoothstep(.95,.25,r.y)*uGrove.w);}return c;}
 vec3 headL(vec3 wp,vec3 n,vec3 v,vec3 alb,vec3 f0,float rough){vec3 o=vec3(0.);
  #ifndef NOHL
  for(int i=0;i<4;i++){if(i>=uHLn)break;vec3 L=uHL[i].xyz-wp;float d=length(L);L/=d;vec3 dir=uHLd[i].xyz;float c=dot(-L,dir);
@@ -148,3 +148,5 @@ export function pixels(im,s){const c=document.createElement('canvas');c.width=c.
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 export const LAY={CUBE:1};
+
+export const LS=(()=>{try{localStorage.gt_ok='1';return localStorage;}catch(e){let o={};try{o=JSON.parse(self.name||'{}');}catch(e){}return new Proxy(o,{set(t,k,v){t[k]=String(v);try{self.name=JSON.stringify(t);}catch(e){}return true;}});}})();
