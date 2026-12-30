@@ -15,6 +15,15 @@ export const CARS={ // m kg, hp, torque, mu grip, drive f/r/a, wheel base etc co
  beetle:{name:'VW ビートル',m:820,ps:70,nm:105,red:5500,cyl:4,mu:1.02,dr:'r',cda:.80,h:.52},
  harrier:{name:'トヨタ ハリアー',m:1620,ps:218,nm:221,red:6300,cyl:4,mu:1.06,dr:'f',cda:.80,h:.62,paint:[.008,.009,.012]},
 };
+export const driftLevel=t=>t>2.7?3:t>1.55?2:t>.75?1:0;
+// highest speed that still makes the coming bends (used by the corner help and the AI)
+export function cornerCap(c,k=1){const q=c.qc,v=Math.max(c.vl,0);const g=Math.sqrt(c.c.mu*c.g2/.94*(1-.22*(c.wet||0)))*k;let tv=99;for(let j=0;j<=Math.min(80,10+v*1.2);j+=2){const vv=RD.vmaxB[RD.w(q.i+j)]*g;tv=Math.min(tv,Math.sqrt(vv*vv+2*7.5*j*RD.ds));}return tv;}
+// corner help: eases off before a bend that is too fast and leans on the wheel when the car is about to run out of road
+export function cornerHelp(c,dt){const I=c.in,q=c.qc,v=c.vl;c.aid=c.aid||0;let a=0;if(v>8&&!c.hold&&c.air<3){
+  if(!c.dr){const cap=cornerCap(c,.93);const e=v-cap;if(e>0){I.th=Math.min(I.th,clamp(1-e*.6,0,1));if(e>1.2)I.br=Math.max(I.br,clamp((e-1.2)*.22,0,.85));}}
+  else if(c.dE<=0){const e=v-cornerCap(c,.98);if(e>0)I.br=Math.max(I.br,clamp(e*.14,0,.8));}
+  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const e=Math.abs(pl)-3.3;if(e>0)a=-Math.sign(pl)*clamp(e*.42,0,c.dr?.55:.9);}}
+ c.aid+=(a-c.aid)*Math.min(1,dt*12);}
 const q0={};
 // lateral limits of the drivable area
 let LIM=null;export function limits(){if(LIM)return LIM;const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:8.8;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
@@ -24,17 +33,23 @@ const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
 export class Car{
  constructor(id,o={}){const c=this.c={...CARS[id],...o};this.id=id;this.wb=o.wb||2.567;this.tr=o.tr||1.50;this.wr=o.wr||.302;this.a=this.wb*(c.dr==='f'?.42:c.dr==='r'?.49:.46);this.b=this.wb-this.a;
   this.p=[0,0,0];this.v=[0,0,0];this.yaw=0;this.r=0;this.pit=0;this.rol=0;this.pr=0;this.rr=0;this.w=[0,0,0,0];this.spin=[0,0,0,0];this.sus=[0,0,0,0];this.Nz=[0,0,0,0];this.slip=[0,0,0,0];this.sa=[0,0,0,0];this.gear=1;this.rpm=900;this.boost=0;this.shiftT=0;this.steer=0;this.in={st:0,th:0,br:0,hb:0,rev:0};this.assist={abs:1,tcs:1,esc:1,auto:1};this.q=[{},{},{},{},{}].map(()=>({i:-1}));this.lim=0;this.off=[0,0,0,0];this.air=0;this.hit=0;this.slope=0;
-  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.dt4=0;this.h0=this.wr;this.draft=0;}
- place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
+  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.dt4=0;this.h0=this.wr;this.draft=0;}
+ place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.dr=this.dE=this.dB=this.dT=0;this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
  torque(rpm){const c=this.c,x=rpm/c.red;let t;if(c.turbo){const b=this.boost;t=c.nm*(sst(.08,.2,x)*.55+b*.45)*(1-.35*sst(.66,1,x));}else t=c.nm*(.72+.28*sst(.15,.62,x)-.18*sst(.8,1.02,x))*sst(.02,.1,x);
   const pmax=c.ps*735.5*1.0;t=Math.min(t*(this.pw>1?1+(this.pw-1)*.9:1),pmax*this.pw/Math.max(rpm*.10472,60));return t*(1-sst(1.0,1.02,x));}
  ratio(g){const c=this.c,r=c.gears||[3.6,2.15,1.45,1.08,.86,.70];return g<0?-3.6*(c.fd||4.1):g===0?0:r[g-1]*(c.fd||(4.1*(c.red/6800)));}
- step(dt){const n=Math.max(1,Math.round(dt*HZ)),h=dt/n;this.hit*=Math.exp(-dt*6);for(let i=0;i<n;i++)this.sub(h);
+ step(dt){this.drift(dt);const n=Math.max(1,Math.round(dt*HZ)),h=dt/n;this.hit*=Math.exp(-dt*6);for(let i=0;i<n;i++)this.sub(h);
   const q=query(this.p[0],this.p[2],this.q[4].i,this.q[4]);this.qc=q;const ds=q.s-this.sPrev;if(ds<-RD.L/2)this.lap++;else if(ds>RD.L/2)this.lap--;this.sPrev=q.s;this.dist=this.lap*RD.L+q.s;
-  this.bumps(dt);for(let i=0;i<4;i++)this.spin[i]=(this.spin[i]+this.w[i]*dt)%6.283185307;}
+  this.touch=0;this.bumps(dt);for(let i=0;i<4;i++)this.spin[i]=(this.spin[i]+this.w[i]*dt)%6.283185307;}
+ get g2(){return this.grip*(this.arc?1.26:1);}
+ // drifting: hold the button in a bend, the tail steps out, the charge builds, let go for a kick
+ drift(dt){const I=this.in,s=this.sp||0;if(this.dB>0)this.dB=Math.max(0,this.dB-dt);if(!this.arc)return;const ok=I.hb&&s>10.5&&this.air<3&&!this.hold&&this.gear>=0;
+  if(!this.dr){if(ok&&Math.abs(I.st)>.22&&this.vl>8){this.dr=Math.sign(I.st);this.dT=0;this.om=this.r;this.be=Math.atan2(-this.vs,this.vl);this.dE=0;}}
+  else if(this.dE<=0){const u=I.st*this.dr;this.dT+=dt*(.75+.45*Math.max(0,u));if(!ok||this.hit>.5){const l=this.hit>.5?0:driftLevel(this.dT);if(l){this.dB=Math.max(this.dB,[0,.8,1.35,2.1][l]);this.kick=l;}this.dE=.32;}}
+  else{this.dE-=dt;if(this.dE<=0){this.dE=0;this.dr=0;this.r=this.om;}}}
  sub(h){const c=this.c,I=this.in,cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);const vl=this.v[0]*cy+this.v[2]*sy,vs=-this.v[0]*sy+this.v[2]*cy;this.vl=vl;this.vs=vs;const sp=Math.hypot(vl,vs);this.sp=sp;const m=c.m;
   // steering: the wheel follows the driver but never asks more than the front tyres can give (+ counter steer room)
-  const beta=sp>3?Math.atan2(vs,Math.abs(vl)):0;const amax=.090;let lim=Math.min(.60,Math.atan(this.wb*c.mu*G*1.0/Math.max(vl*vl,8))+amax*1.05);let tgt=I.st*lim;if(sp>6)tgt+=clamp(beta*.85,-.5,.5)*this.assist.esc*(vl>0?1:0);tgt=clamp(tgt,-.62,.62);const rate=(Math.abs(tgt)<Math.abs(this.steer)?4.6:3.0)*(1.15-.5*sst(10,50,sp));this.steer+=clamp(tgt-this.steer,-rate*h,rate*h);
+  const beta=sp>3?Math.atan2(vs,Math.abs(vl)):0;const amax=.090;let lim=Math.min(.60,Math.atan(this.wb*c.mu*(this.arc?1.26:1)*G*1.0/Math.max(vl*vl,8))+amax*1.05);let tgt=clamp(I.st*(1-Math.min(.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1)*lim;if(sp>6)tgt+=clamp(beta*.85,-.5,.5)*this.assist.esc*(vl>0?1:0);tgt=clamp(tgt,-.62,.62);const rate=(this.arc?1.7:1)*(Math.abs(tgt)<Math.abs(this.steer)?4.6:3.0)*(1.15-.5*sst(10,50,sp));this.steer+=clamp(tgt-this.steer,-rate*h,rate*h);
   // engine & gears
   const drv=c.dr==='f'?[0,1]:c.dr==='r'?[2,3]:[0,1,2,3];let wd=0;for(const i of drv)wd+=this.w[i];wd/=drv.length;const R=this.ratio(this.gear);let er=Math.abs(wd*R)*9.549;const clutch=this.gear&&er<1500?1:0;const th=this.shiftT>0?0:I.th;const idle=880;let tr=clutch?lerp(er,1500+2400*th,.8):er;tr=Math.max(tr,idle);if(this.gear===0||this.hold)tr=idle+(c.red*.72-idle)*I.th;this.rpm+=(tr-this.rpm)*Math.min(1,h*(this.shiftT>0?14:clutch||this.hold?9:40));
   if(c.turbo)this.boost+=((th>.2?th*sst(1100,2100,this.rpm):0)-this.boost)*h*(th>.2?3.2:7);
@@ -51,7 +66,7 @@ export class Car{
    this.Nz[i]=N;Fy+=N;Mp+=N*X[i];Mr+=N*Z[i];}
   const arb=this.k*.55;const dF=(this.sus[1]-this.sus[0])*arb,dR=(this.sus[3]-this.sus[2])*arb*(c.dr==='f'?1.35:.7);this.Nz[0]=Math.max(0,this.Nz[0]-dF);this.Nz[1]=Math.max(0,this.Nz[1]+dF);this.Nz[2]=Math.max(0,this.Nz[2]-dR);this.Nz[3]=Math.max(0,this.Nz[3]+dR);Mr+=(dF+dR)*this.tr;
   this.air=air;const N0=m*G/4;const qc=this.q[4];const wet=this.wet||0;
-  for(let i=0;i<4;i++){const N=this.Nz[i],f=i<2;const st=f?this.steer:0;const cs=Math.cos(st),ss=Math.sin(st);const lx=vl-this.r*Z[i],lz=vs+this.r*X[i];const wl=lx*cs+lz*ss,wt=-lx*ss+lz*cs;const off=this.off[i];const mu=c.mu*this.grip*(off?.62:1-.24*wet)*(1-.10*(N/N0-1))*(i>1?1.03:1);
+  for(let i=0;i<4;i++){const N=this.Nz[i],f=i<2;const st=f?this.steer:0;const cs=Math.cos(st),ss=Math.sin(st);const lx=vl-this.r*Z[i],lz=vs+this.r*X[i];const wl=lx*cs+lz*ss,wt=-lx*ss+lz*cs;const off=this.off[i];const mu=c.mu*this.g2*(off?.62:1-.24*wet)*(1-.10*(N/N0-1))*(i>1?1.03:1);
    let T=0;if(drv.includes(i))T=te/drv.length+(c.dr==='a'?0:(this.w[drv[0]+drv[1]-i]-this.w[i])*28);
    const vm=Math.max(Math.abs(wl),2.5);const kp=.105,ap=off?.20:.118;const aw=Math.abs(this.w[i])<.0?0:0;
    let br=I.br*(f?.66:.34)*m*G*1.25*this.wr/2*1.0;if(I.hb&&!f)br=Math.max(br,m*G*.55*this.wr/2*2);if(this.hold)br=4000;
@@ -72,20 +87,26 @@ export class Car{
   const drag=.5*1.2*c.cda*sp*(1-.38*this.draft)+ (this.off.reduce((a,b)=>a+b,0)*m*.06);const dv=sp>.05?1:0;
   let Fxw=fx*cy-fz*sy+ax-this.v[0]*drag*dv,Fzw=fx*sy+fz*cy+az-this.v[2]*drag*dv;
   // stability aid: damps big slides, never fights a deliberate hand-brake turn
-  if(this.assist.esc&&sp>7&&!I.hb){const want=clamp(vl*Math.tan(clamp(I.st*lim,-.6,.6))/(this.wb*(1+vl*vl/900)),-c.mu*G/sp*1.15,c.mu*G/sp*1.15);const ex=this.r-want;Mz-=this.J*clamp(ex,-1,1)*2.2*this.assist.esc;if(Math.abs(beta)>.16)Mz+=this.J*(beta-Math.sign(beta)*.16)*9*this.assist.esc;}
+  if(this.assist.esc&&sp>7&&!I.hb){const gk=this.arc?1.26:1,want=clamp(vl*Math.tan(clamp(I.st*lim,-.6,.6))/(this.wb*(1+vl*vl/900)),-gk*c.mu*G/sp*1.15,gk*c.mu*G/sp*1.15);const ex=this.r-want;Mz-=this.J*clamp(ex,-1,1)*2.2*this.assist.esc;if(Math.abs(beta)>.16)Mz+=this.J*(beta-Math.sign(beta)*.16)*9*this.assist.esc;}
+  if(this.dB>0&&!this.hold){const f=m*(this.dF||7.5)*(1-sst(58,74,sp));Fxw+=cy*f;Fzw+=sy*f;}
+  if(this.slow>0){Fxw-=this.v[0]*m*this.slow;Fzw-=this.v[2]*m*this.slow;}
+  if(this.dr){const d=this.dr,out=this.dE>0,u=clamp((I.st+this.aid)*d,-1,1),al=c.mu*this.grip*1.26*G*(1-.18*wet);const k=out?u*.95:u<0?.72+.42*u:.72+.56*u;const wt=d*Math.min(al*k/Math.max(sp,6),sp/8.5);this.om+=(wt-this.om)*Math.min(1,h*(out?11:7.5));
+   const bt=out?0:d*(.40+.17*Math.max(0,u)+.06*Math.min(0,u)+.05*Math.sin(this.dT*7));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(out?10:6));const fwd=[cy*vl-sy*vs,sy*vl+cy*vs];
+   const pwr=I.th*Math.min(5.5,c.ps*this.pw*735*.8/Math.max(sp,9)/m);const a=pwr-(.5*1.2*c.cda*sp*sp)/m-(out?.3:.9+2.6*Math.max(0,u)*sst(12,34,sp))-I.br*8+(this.dB>0?this.dF||7.5:0)-G*qc.gr*(vl>0?1:-1)*(Math.cos(this.yaw)*qc.tx+Math.sin(this.yaw)*qc.tz)-this.slow*sp;const s2=Math.max(1,sp+a*h);const ps=Math.atan2(this.v[2],this.v[0])+this.om*h;this.v[0]=Math.cos(ps)*s2;this.v[2]=Math.sin(ps)*s2;this.r=this.om+(this.be-b0)/h;this.yaw=ps+this.be-this.r*h;Fxw=Fzw=Mz=0;fz=m*this.om*sp*.8;fx=m*a*.7;
+   for(let i=2;i<4;i++){this.slip[i]=out?1.1:1.75;this.w[i]=sp/this.wr*(out?1:1.18);}this.slip[0]=this.slip[1]=.8;}
   this.axl=(fx)/m;this.ayl=fz/m;
-  this.v[0]+=Fxw/m*h;this.v[2]+=Fzw/m*h;this.r+=Mz/this.J*h;this.r*=1-h*.35;this.yaw+=this.r*h;
+  this.v[0]+=Fxw/m*h;this.v[2]+=Fzw/m*h;this.r+=Mz/this.J*h;if(!this.dr)this.r*=1-h*.35;this.yaw+=this.r*h;
   this.v[1]+=(Fy/m-G)*h;this.p[0]+=this.v[0]*h;this.p[1]+=this.v[1]*h;this.p[2]+=this.v[2]*h;
   const Ip=m*1.25,Ir=m*.42;Mp+=fx*c.h*1.0*1;Mr-=fz*c.h*-1*-1*-1;this.pr+=Mp/Ip*h;this.rr+=(Mr)/Ir*h;this.pr*=1-h*2.2;this.rr*=1-h*3.0;this.pit+=this.pr*h;this.rol+=this.rr*h;
   if(sp<.25&&I.th<.02&&!I.rev){this.v[0]*=.98;this.v[2]*=.98;this.r*=.9;}
   this.pit=clamp(this.pit,-.6,.6);this.rol=clamp(this.rol,-.6,.6);}
- bumps(){ // rails and walls
+ bumps(dt=.016){ // rails and walls
   const q=this.qc,cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);const L=this.wb/2+.68,W=.84;let done=0;
   for(const [a,b] of [[L,-W],[L,W],[-L,-W],[-L,W]]){const px=this.p[0]+a*cy-b*sy,pz=this.p[2]+a*sy+b*cy;const lat=-(px-(RD.x[q.i0]+RD.tx[q.i0]*q.f*RD.ds))*q.tz+(pz-(RD.z[q.i0]+RD.tz[q.i0]*q.f*RD.ds))*q.tx+((px-this.p[0])*q.tx+(pz-this.p[2])*q.tz)**2*RD.k[q.i]*-.5;const sg=Math.sign(lat);const i=q.i+Math.round(((px-this.p[0])*q.tx+(pz-this.p[2])*q.tz)/RD.ds);const lim=limAt(i,sg);const pen=Math.abs(lat)-lim;if(pen<=0)continue;
-   const nx=q.tz*sg,nz=-q.tx*sg; // inward
+   this.touch=1;const nx=q.tz*sg,nz=-q.tx*sg; // inward
    if(!done||pen>done){const dp=pen-done;this.p[0]+=nx*dp;this.p[2]+=nz*dp;done=pen;}
-   const rx=a*cy-b*sy,rz=a*sy+b*cy;const vx=this.v[0]-this.r*rz,vz=this.v[2]+this.r*rx;const vn=vx*nx+vz*nz;if(vn>=0)continue;const m=this.c.m;const rn=rx*nz-rz*nx;const j=-vn*1.18/(1/m+rn*rn/this.J);
-   const tx=-nz,tz=nx,vt=vx*tx+vz*tz;const rt=rx*tz-rz*tx;const jt=clamp(-vt/(1/m+rt*rt/this.J),-j*.16,j*.16);this.v[0]+=(nx*j+tx*jt)/m;this.v[2]+=(nz*j+tz*jt)/m;this.r+=(rn*j*.55+rt*jt)/this.J;this.hit=Math.max(this.hit,Math.min(1,-vn/7));this.hitP=[px,this.p[1]+.45,pz,nx,nz,Math.abs(vt)];}
+   const rx=a*cy-b*sy,rz=a*sy+b*cy;const vx=this.v[0]-this.r*rz,vz=this.v[2]+this.r*rx;const vn=vx*nx+vz*nz;if(vn>=0)continue;const m=this.c.m;const rn=rx*nz-rz*nx;const j=-vn*(this.arc?1.32:1.18)/(1/m+rn*rn/this.J);
+   const tx=-nz,tz=nx,vt=vx*tx+vz*tz;const rt=rx*tz-rz*tx;const jt=clamp(-vt/(1/m+rt*rt/this.J),-j*(this.arc?.035:.16),j*(this.arc?.035:.16));this.v[0]+=(nx*j+tx*jt)/m;this.v[2]+=(nz*j+tz*jt)/m;this.r+=(rn*j*(this.arc?.2:.55)+rt*jt)/this.J;if(this.arc){let e=Math.atan2(q.tz,q.tx)-sg*.05-this.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));if(Math.abs(e)<1.2){this.yaw+=e*Math.min(.5,dt*14);this.r*=.6;}}this.hit=Math.max(this.hit,Math.min(1,-vn/7));this.hitP=[px,this.p[1]+.45,pz,nx,nz,Math.abs(vt)];}
  }
 }
 export function collide(A,B){ // two cars, three discs each
