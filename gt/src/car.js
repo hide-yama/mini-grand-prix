@@ -1,0 +1,97 @@
+import * as THREE from 'three';
+import {U,G,Q,mat,gz,LAY} from './core.js';
+// ---------------------------------------------------------------- materials
+// type: 0 plain 1 paint 2 glass 3 clear lens 4 tail lamp 5 head LED 6 tyre 7 metal 8 blinker 9 reverse/white 10 interior 11 screen
+const KIND=[[/^Paint_White|Stripe/,[0,.28,0,1]],[/^Paint|Body/,[1,.34,0,1]],[/Gloss|Piano/,[0,.10,0,.6]],[/^Glass|Window/,[2,.03,0,0]],[/^Lens|HeadGlass/,[3,.02,0,0]],[/Tail_Line|Tail_Lit|Brake/,[4,.10,0,1]],[/^Tail|Lamp_Red|Red_Lens/,[4,.08,0,1]],[/LED|Head_?light|DRL/i,[5,.2,0,0]],[/Tire|Tyre/,[6,.82,0,0]],[/Rim|Wheel_S|Alloy/,[7,.26,.9,.3]],[/Chrome|Silver|Mirror/,[7,.07,1,0]],[/Amber|Blink|Orange/,[8,.1,0,1]],[/Plate/,[0,.45,0,0]],[/WheelWell/,[0,.95,0,0]]];
+// explicit table for the hand-built MINI: colour, type, rough, metal, coat
+const M9={Paint_ChiliRed:[.31,.007,.007,1,.36,0,1],Paint_Shade:[.31,.007,.007,1,.36,0,1],Gap:[.006,.006,.006,0,.9,0,0],Plastic_Clad:[.020,.021,.023,0,.62,0,0],Gloss_Black:[.006,.006,.008,0,.12,0,.8],Chrome:[.82,.83,.84,7,.07,1,0],Cowl:[.012,.012,.013,0,.7,0,0],Paint_White:[.74,.74,.71,0,.35,0,1],LED_Ring:[.85,.87,.9,5,.25,0,0],Lamp_Bowl:[.35,.36,.40,7,.18,.8,0],Lamp_Lens:[.55,.58,.65,7,.05,.6,1],LED_Main:[.9,.9,.95,5,.1,0,0],LED_Fog:[.7,.7,.75,13,.1,.3,0],Mesh_Black:[.008,.008,.009,0,.6,0,0],Tail_Smoke:[.10,.003,.004,14,.12,0,.6],Tail_Line:[.62,.02,.015,4,.2,0,.5],Tail_Red:[.45,.012,.01,14,.15,0,.8],WheelWell:[.008,.008,.008,0,.95,0,0],Mirror:[.75,.77,.8,7,.02,1,0],Plastic_Black:[.014,.014,.015,0,.5,0,0],Int_Seat:[.022,.021,.021,10,.55,0,0],Int_Dash:[.016,.016,.017,10,.62,0,0],Int_Wheel:[.018,.017,.017,10,.45,0,0],LED_Amb:[.1,.45,.9,11,.3,0,0],Stripe_White:[.80,.80,.78,0,.3,0,1],Tire:[.016,.016,.017,6,.86,0,0],Rim_Silver:[.60,.61,.63,7,.30,.92,.35],Rim_Dark:[.05,.05,.055,7,.45,.6,0],Disc:[.38,.37,.36,7,.32,1,0],Glass:[.02,.025,.025,20,.02,0,0],Glass_F:[.0,.0,.0,21,.02,0,0],Glass_R:[.02,.025,.025,20,.02,0,0],Lens:[.0,.0,.0,22,.02,0,0],Lens_Red:[.30,.006,.006,23,.02,0,0]};
+export const carUni={uCarEnv:{value:null},uCarC:{value:new THREE.Vector3}};
+export const CAR_FS=`
+in vec3 vW,vN,vL;flat in vec4 vC,vP;in float vAo;uniform samplerCube uCarEnv;uniform vec3 uCarC;uniform vec4 uLamp;uniform float uId,uEnvK,uDirt,uGy;
+vec3 cenv(vec3 wp,vec3 r,float rough){vec3 q=r;if(r.y<-.01){float t=(wp.y-uGy)/-r.y;q=normalize(wp+r*t-uCarC);if(t>6.)q=mix(q,r,min((t-6.)/20.,1.));}
+ vec3 e=textureLod(uCarEnv,q,7.*sqrt(rough)*.9).rgb;return mix(textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb,e,uEnvK);}
+`;
+const FS=CAR_FS+`
+void main(){vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float ty=vC.w,rough=vP.x,metal=vP.y,coat=vP.z;vec3 base=vC.rgb;float ao=vAo;vec3 em=vec3(0.);
+ float d=distance(uCam,vW);if(!gl_FrontFacing&&(ty<1.5)&&vL.y>.3&&uId>.5){base=vec3(.045,.043,.040);coat=0.;rough=.9;ty=0.;ao*=.55;metal=0.;}
+ float dirt=uDirt*smoothstep(.75,.15,vL.y)*(.5+.5*texture(uNoise,vL.xy*.9).b);
+ if(ty>5.5&&ty<6.5){float r=length(vL.xy);float a=atan(vL.y,vL.x);base=vec3(.018);float side=smoothstep(.3,.9,abs(vN.y)*0.+abs(normalize(vL.xy).x*0.+1.));rough=.88;}
+ if(ty>4.5&&ty<5.5){em=vec3(1.,.97,.90)*uLamp.x;base=vec3(.75);}
+ if(ty>7.5&&ty<8.5){em=vec3(1.,.38,.02)*uLamp.w;}
+ if(ty>8.5&&ty<9.5){em=vec3(1.)*uLamp.z;}
+ if(ty>10.5&&ty<11.5)em=base*.5;if(ty>12.5&&ty<13.5)em=vec3(1.,.93,.8)*uLamp.x*.6;if(ty>13.5&&ty<14.5)em=base*uLamp.y*.25;
+ base=mix(base,vec3(.16,.14,.115)*.8,dirt*.6);coat*=1.-dirt*.9;rough=mix(rough,.8,dirt*step(ty,8.));if(ty>9.5&&ty<10.5)ao*=.8;
+ vec3 f0=mix(vec3(.04),base,metal);vec3 alb=base*(1.-metal);
+ if(ty>1.5&&ty<2.5){alb*=.5;f0=vec3(.05);ao=max(ao,.6);}
+ if(ty>2.5&&ty<3.5){alb=vec3(.10);f0=vec3(.06);}
+ if(ty>3.5&&ty<4.5){em=base*vec3(1.6,.5,.4)*uLamp.y;f0=vec3(.05);}
+ float nv=max(dot(n,v),.001);float sh=sunShadow(vW,n);
+ // ambient with the ground & surroundings
+ vec3 R=reflect(-v,n);float so=saturate(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao);
+ vec3 amb=envD(n);float up=.5-.5*n.y;amb=mix(amb,(uSunCol*max(uSunDir.y,0.)*.09*sh+amb*.3)*vec3(1.,.98,.95),up*.8);
+ vec3 c=vec3(0.);
+ if(ty>.5&&ty<1.5){ // solid/metallic paint under clear coat
+  vec3 bn=n;float fl=0.;if(d<9.){vec3 q=floor(vL*900.);float h=fract(sin(dot(q,vec3(12.99,78.23,37.71)))*43758.5);fl=step(.93,h)*exp(-d*.4);}
+  float face=pow(nv,.6);vec3 a2=alb*mix(.62,1.1,face);vec3 fb=mix(vec3(.03),base*.35,.5);
+  c=(brdf(bn,v,uSunDir,a2,fb,.42)*(1.+fl*3.))*uSunCol*sh+amb*a2*ao+cenv(vW,R,.42)*fb*.55*so;
+ }else c=brdf(n,v,uSunDir,alb,f0,rough)*uSunCol*sh+amb*alb*ao+cenv(vW,R,rough)*(f0*envAB(rough,nv).x+envAB(rough,nv).y)*so;
+ if(coat>.0){float F=(.04+.96*pow(1.-nv,5.))*coat;c*=1.-F;c+=cenv(vW,R,.0)*F*saturate(so*1.15);vec3 h=normalize(v+uSunDir);float a=.0012;c+=uSunCol*sh*coat*min(D_ggx(max(dot(n,h),0.),.022),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*Fs(vec3(.04),max(dot(v,h),0.))*max(dot(n,uSunDir),0.);}
+ c+=headL(vW,n,v,alb,f0,max(rough,.2))*step(1.5,uId);
+ c+=em;oC=vec4(atmos(c,vW),1.-uId/16.);}`;
+const GFS=CAR_FS+`
+void main(){vec3 v=normalize(uCam-vW),n=normalize(vN);bool bk=dot(n,v)<0.;if(bk)n=-n;float nv=max(dot(n,v),.02);float F=.04+.96*pow(1.-nv,5.);F=min(F*1.7,1.);float ty=vC.w;vec3 R=reflect(-v,n);float sh=sunShadow(vW,n);
+ vec3 c=cenv(vW,R,0.)*F*(bk?.15:1.)*max(vAo,.55);if(!bk){vec3 h=normalize(v+uSunDir);c+=uSunCol*sh*min(D_ggx(max(dot(n,h),0.),.02),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*F*max(dot(n,uSunDir),0.);}
+ float a=ty<20.5?.42:ty<21.5?.10:ty<22.5?.03:.30;if(ty>22.5){vec3 q=vec3(.35,.01,.01);c+=q*.12*(envD(n)+uSunCol*max(dot(n,uSunDir),0.)*sh*.2)+vec3(.9,.03,.02)*uLamp.y*.06;}
+ a=mix(a,1.,F*(bk?.2:.9));
+ #ifdef COCK
+ if(bk){a=ty<20.5?.12:.04;c*=.35;}
+ #endif
+ c+=vec3(.25,.28,.26)*.0;oC=vec4(atmos(c,vW)*1.,a);}`;
+const DFS=CAR_FS+`in vec2 vUv;uniform sampler2D uAtl;void main(){vec4 t=texture(uAtl,vUv);if(t.a<.02)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);if(dot(n,v)<-.2)discard;float m=vP.y,nv=max(dot(n,v),.02);vec3 b=t.rgb/max(t.a,.01);b=pow(b,vec3(2.2));vec3 f0=mix(vec3(.04),b,m);float sh=sunShadow(vW,n);float r=mix(.4,.15,m);
+ vec3 c=brdf(n,v,uSunDir,b*(1.-m),f0,r)*uSunCol*sh+envD(n)*b*(1.-m)*vAo+cenv(vW,reflect(-v,n),r)*(f0*envAB(r,nv).x+envAB(r,nv).y);c+=headL(vW,n,v,b*(1.-m),f0,.4)*step(1.5,uId);oC=vec4(atmos(c,vW),t.a);}`;
+const VS=`
+#ifdef DECAL
+in vec2 uv2;out vec2 vUv;uniform vec4 uRc;
+#endif
+in vec3 pq;in vec2 ma;in vec3 nq;uniform float uS;uniform vec4 uMc[40],uMp[40];uniform vec3 uPaint,uRoof;uniform vec2 uPR;out vec3 vW,vN,vL;flat out vec4 vC,vP;out float vAo;
+void main(){int m=int(ma.x+.5);vL=pq*uS;
+#ifdef DECAL
+vUv=uRc.xy+uv2*uRc.zw;
+#endif
+vC=uMc[m];vP=uMp[m];if(vC.w==1.){vC.rgb=uPaint;}vAo=ma.y/255.;vec4 w=modelMatrix*vec4(vL,1.);vW=w.xyz;vN=mat3(modelMatrix)*nq;gl_Position=projectionMatrix*viewMatrix*w;}`;
+let atl=null;const RC={picc:[0,0,512,150],picR:0,cooper:[0,150,512,126],jack:[0,276,256,96],plate:[0,372,512,256],logo:[256,276,384,96*1.0]};
+export function atlas(){if(atl)return atl;const c=document.createElement('canvas');c.width=1024;c.height=640;const x=c.getContext('2d');const W='#f4f3ee';
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=W;x.font='italic 700 118px "Snell Roundhand","Zapfino","Brush Script MT","Segoe Script","URW Chancery L",cursive';x.save();x.translate(256,74);const w=x.measureText('Piccadilly').width;x.scale(Math.min(1.5,480/w),1);x.fillText('Piccadilly',0,0);x.restore();
+ x.save();x.translate(256,213);x.font='italic 900 104px "Arial Black","Helvetica Neue",Arial,sans-serif';const w2=x.measureText('COOPER').width;x.scale(490/w2,1);x.fillStyle='#e9ecee';x.strokeStyle='#555';x.lineWidth=5;x.strokeText('COOPER',0,0);x.fillText('COOPER',0,0);x.restore();
+ // side scuttle : union flag in red/white on black
+ x.save();x.beginPath();x.rect(0,276,256,96);x.clip();x.fillStyle='#14161c';x.fillRect(0,276,256,96);x.translate(128,324);const L=(a,b,c,d,w,s)=>{x.strokeStyle=s;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();};L(-140,-56,140,56,18,'#cfd3d8');L(-140,56,140,-56,18,'#cfd3d8');L(-140,-56,140,56,6,'#a3131a');L(-140,56,140,-56,6,'#a3131a');L(-140,0,140,0,30,'#cfd3d8');L(0,-60,0,60,34,'#cfd3d8');L(-140,0,140,0,18,'#a3131a');L(0,-60,0,60,20,'#a3131a');x.restore();
+ // number plate
+ x.fillStyle='#f3f3ee';x.beginPath();x.roundRect(2,374,508,252,18);x.fill();x.strokeStyle='#8a8f8a';x.lineWidth=3;x.stroke();x.fillStyle='#0e5a34';x.font='700 62px "Hiragino Sans","Noto Sans CJK JP",sans-serif';x.fillText('MINI GP',256,420);x.font='800 150px "Helvetica Neue",Arial,sans-serif';x.fillText('F 55',256,532);
+ // winged badge
+ x.save();x.translate(448,324);x.fillStyle='#e6e9ec';for(const s of[1,-1]){x.save();x.scale(s,1);for(let i=0;i<4;i++){const y=-26+i*15,l=182-i*24;x.beginPath();x.moveTo(40,y);x.lineTo(l,y);x.quadraticCurveTo(l-14,y+9,l-26,y+9);x.lineTo(40,y+9);x.fill();}x.restore();}
+ x.beginPath();x.arc(0,0,46,0,7);x.fill();x.fillStyle='#101114';x.beginPath();x.arc(0,0,39,0,7);x.fill();x.fillStyle='#e6e9ec';x.font='900 30px "Arial Black","Helvetica Neue",Arial,sans-serif';x.fillRect(-46,-17,92,34);x.fillStyle='#101114';x.fillRect(-43,-14,86,28);x.fillStyle='#e6e9ec';x.fillText('MINI',0,2);x.restore();
+ atl=new THREE.CanvasTexture(c);atl.premultiplyAlpha=true;atl.anisotropy=8;atl.generateMipmaps=true;atl.minFilter=THREE.LinearMipmapLinearFilter;return atl;}
+const cache={};
+export async function loadCar(base,name){if(cache[name])return cache[name];const b=await gz(base+'cars/'+name+'.bin.gz');const buf=b.buffer.slice(b.byteOffset,b.byteOffset+b.length);const L=new DataView(buf).getUint32(0,true);const h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,L)));let o=4+L;
+ const parts=[];for(const p of h.parts){const ib=new THREE.InterleavedBuffer(new Int16Array(buf.slice(o,o+p.v*12)),6);const raw=new Uint8Array(ib.array.buffer);const u=new THREE.InterleavedBuffer(raw,12),s=new THREE.InterleavedBuffer(new Int8Array(raw.buffer),12);
+  const g=new THREE.BufferGeometry();g.setAttribute('pq',new THREE.InterleavedBufferAttribute(ib,3,0));g.setAttribute('ma',new THREE.InterleavedBufferAttribute(u,2,6));g.setAttribute('nq',new THREE.InterleavedBufferAttribute(s,3,8));o+=p.v*12;
+  const ix=new Uint32Array(buf.slice(o,o+p.i*4));o+=p.i*4;if(p.uv){g.setAttribute('uv2',new THREE.BufferAttribute(new Float32Array(buf.slice(o,o+p.v*8)),2));o+=p.v*8;}g.setIndex(new THREE.BufferAttribute(p.v<65536?new Uint16Array(ix):ix,1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,/^(CarB|Gla|Dec)/.test(p.n)?.7:0,0),/^(CarB|Gla|Dec)/.test(p.n)?2.7:.45);parts.push({...p,g_:g});}
+ const mc=[],mp=[];for(let i=0;i<40;i++){const m=h.mats[i];if(!m){mc.push(new THREE.Vector4());mp.push(new THREE.Vector4());continue;}if(name==='mini'&&M9[m.n]){const q=M9[m.n];mc.push(new THREE.Vector4(q[0],q[1],q[2],q[3]));mp.push(new THREE.Vector4(q[4],q[5],q[6],0));continue;}const k=(KIND.find(k=>k[0].test(m.n))||[0,[0,m.r,m.m,0]])[1];mc.push(new THREE.Vector4(m.c[0],m.c[1],m.c[2],k[0]));mp.push(new THREE.Vector4(k[1],k[2],k[3],0));}
+ return cache[name]={h,parts,mc,mp};}
+let base=null;
+export class CarModel{constructor(def,id,paint){this.id=id;this.def=def;const g=this.grp=new THREE.Group();this.wheels={};
+ if(!base)base=mat({name:'car',vs:VS,fs:FS,dfs:''});const lamp=this.lamp={value:new THREE.Vector4(0,0,0,0)},gy=this.gy={value:0};
+ this.paint={value:new THREE.Color(...(paint||def.mc.find(c=>c.w===1)?.toArray().slice(0,3)||[.5,.02,.02]))};this.dirt={value:0};this.envK={value:1};
+ const mk=p=>{const u={...base.uniforms,...carUni,uS:{value:p.s},uMc:{value:def.mc},uMp:{value:def.mp},uPaint:this.paint,uRoof:{value:new THREE.Color},uPR:{value:new THREE.Vector2},uLamp:lamp,uId:{value:id},uEnvK:this.envK,uDirt:this.dirt,uGy:gy};
+  if(p.n==='Glass'||p.uv){const dc=!!p.uv;if(dc){const r=RC[p.g==='piccR'?'picc':p.g];u.uRc={value:new THREE.Vector4(r[0]/1024,1-(r[1]+r[3])/640,r[2]/1024,r[3]/640)};u.uAtl={value:atlas()};u.uMp={value:[new THREE.Vector4(.3,p.g==='logo'||p.g==='cooper'?.85:0,0,0),...def.mp.slice(1)]};}
+   const src=mat({vs:VS,fs:dc?DFS:GFS,transparent:true,premul:true,uniforms:u,defines:dc?{DECAL:1}:{},side:THREE.DoubleSide,depthWrite:false,...(dc?{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}:{})});src.uniforms=u;const me=new THREE.Mesh(p.g_,src);me.userData.cast=false;me.renderOrder=dc?60:62;return me;}
+  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:base.defines,vertexShader:base.vertexShader,fragmentShader:base.fragmentShader,side:THREE.DoubleSide});
+  const dm=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:base.userData.depth.defines,vertexShader:base.userData.depth.vertexShader,fragmentShader:base.userData.depth.fragmentShader,side:THREE.DoubleSide,colorWrite:false});
+  const me=new THREE.Mesh(p.g_,m);me.userData.depth=dm;me.userData.casc=[1,1,0];me.renderOrder=0;return me;};
+ for(const p of def.parts){const me=mk(p);if(p.n==='CarBody')g.add(this.body=me);else if(p.n==='Glass'){g.add(this.glass=me);}else if(p.uv)g.add(me);else if(p.n==='Steer'){const q=new THREE.Group();q.position.set(...p.t);q.rotation.z=.384;q.add(me);g.add(q);this.steer=me;}else if(p.n.startsWith('Brake')){me.position.set(...p.t);g.add(me);(this.brakes??={})[p.n.slice(-2)]=me;}else{const piv=new THREE.Group();piv.position.set(...p.t);piv.add(me);g.add(piv);this.wheels[p.n.slice(-2)]={piv,me,r:p.t[1]-def.h.ground,t:p.t};}}}
+}
+// live reflections: one cube face per frame around the player car
+export class CarCube{constructor(R){this.R=R;const s=Q.cube;this.t=new THREE.WebGLCubeRenderTarget(s,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});this.cc=new THREE.CubeCamera(.6,6000,this.t);this.cc.children.forEach(c=>c.layers.set(LAY.CUBE));this.f=0;carUni.uCarEnv.value=this.t.texture;}
+ update(scene,p,all){const c=this.cc,R=this.R;carUni.uCarC.value.copy(p);c.position.copy(p);if(c.coordinateSystem!==R.coordinateSystem){c.coordinateSystem=R.coordinateSystem;c.updateCoordinateSystem();}c.updateMatrixWorld(true);
+  const ssr=U.uSSR.value,cam=U.uCam.value.clone();U.uCam.value.copy(p);U.uSSR.value=0;const n=all?6:1;for(let i=0;i<n;i++){const k=this.f++%6;this.t.texture.generateMipmaps=all?i===5:true;R.setRenderTarget(this.t,k);R.clear(true,true,false);R.render(scene,c.children[k]);}
+  U.uCam.value.copy(cam);U.uSSR.value=ssr;}}
