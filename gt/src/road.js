@@ -88,7 +88,7 @@ export function buildRoad(scene){
  const {M,x,z,y,tx,tz,k,bk,fl,w,rl,L}=RD;const grp=new THREE.Group();scene.add(grp);const R=rng(11);
  // side classification
  const side=[1,-1].map(sd=>{const dr=new Float32Array(M),cu=new Float32Array(M);for(let i=0;i<M;i++){const h1=hAt(...[0,2].map(q=>P(i,sd*(HW+11),0)[q])),h2=hAt(...[0,2].map(q=>P(i,sd*(HW+16),0)[q]));const d=Math.min(h1,h2)-y[i];dr[i]=d<-1.5||Math.abs(k[i])>.007&&Math.sign(k[i])!==sd?1:0;cu[i]=Math.max(h1,h2)-y[i];if(fl[i]===2){dr[i]=0;cu[i]=0;}if(fl[i]===1||fl[i]===4){dr[i]=0;cu[i]=0;}}
-  RD.sm(dr,12,2);RD.sm(cu,8,2);for(let i=0;i<M;i++)dr[i]=dr[i]>.42&&RD.fl[i]!==4?1:0;return{sd,dr,cu};});RD.side=side;
+  RD.sm(dr,12,2);RD.sm(cu,8,2);for(let i=0;i<M;i++)dr[i]=dr[i]>.42&&RD.fl[i]!==4&&!(RD.cfg.norail&&RD.cfg.norail(i))?1:0;return{sd,dr,cu};});RD.side=side;
  // ---- surface ------------------------------------------------------------
  const prof=[-13.5,-10.2,-8,-6.6,-5.5,-5.42,-4.95,-4.9,-4.8,-2.4,0,2.4,4.8,4.9,4.95,5.42,5.5,6.6,8,10.2,13.5];
  const b=new B({position:3,normal:3,rd:4,ex:3});const CH=60;const geos=[];
@@ -106,7 +106,7 @@ export function buildRoad(scene){
  const lamps={value:[...Array(24)].map(()=>new THREE.Vector4(0,-1e4,0,0))};RD.lamps=lamps;
  const rm=mat({name:'road',side:THREE.DoubleSide,defines:{ROADM:1},uniforms:{uGA:U.uGA,uGN:U.uGN,uTL:lamps,uSkidT:{value:null}},vs:`in vec4 rd;in vec3 ex;out vec3 vW,vN;out vec4 vR;out vec3 vE;void main(){vW=position;vN=normal;vR=rd;vE=ex;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
  fpre:GND+TUN_()+`in vec3 vW,vN;in vec4 vR;in vec3 vE;
- float rip(vec2 p,float t){vec2 i=floor(p),f=fract(p);float o=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=vec2(x,y);vec2 r=h22(i+g);float a=fract(t+r.x*7.3+r.y);float d=length(f-g-r)-a*.9;o+=sin(d*28.)*smoothstep(.22,0.,abs(d))*(1.-a)*(1.-a);}return o;}`,
+ float rip(vec2 p,float t){vec2 i=floor(p),f=fract(p);float o=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=vec2(x,y);vec2 r=h22(i+g);float a=fract(t+r.x*7.3+r.y);float d=length(f-g-r)-a*.9;o+=sin(d*28.)*smoothstep(.22,0.,abs(d))*(1.-a)*(1.-a);}return o;}`+(RD.cfg.decoF||''),
  fs:`void main(){
   vec3 n=normalize(vN);float s=vR.x,l=vR.y,al_=abs(l);float stp_=al_>6.4&&vE.z<.5?abs(normalize(cross(dFdx(vW),dFdy(vW))).y):1.;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;float aa=fwidth(l)*.8+.004;float ad=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));
   vec2 p=vec2(s,l);vec2 q=vW.xz;
