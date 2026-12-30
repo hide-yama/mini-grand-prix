@@ -13,7 +13,7 @@ const P0=[0,.5,0,0],P1=[0,.85,1,0],P2=[.0,.6,2,0],CO=[.46,.455,.44],CD=[.36,.355
 export function build(scene,api){const k=new Kit,r=rng(515),M=RD.M,ds=RD.ds,P=RD.P,w=RD.w,GW=[],STM=[],JT=[],PO=[];const glow=(p,c=WARM,s=1,ph=0)=>GW.push([p[0],p[1],p[2],c[0],c[1],c[2],s,ph]);const wp=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).applyMatrix4(k.M);return[v.x,v.y,v.z];};
  const add=(g,m,ro=16,cast=false)=>{const e=new THREE.Mesh(g,m);e.frustumCulled=false;e.userData.cast=cast;e.renderOrder=ro;scene.add(e);return e;};
  const T=atlas(1024,x=>{const R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h);};const S=(t,a,b,s,f,mw=900,wg=900)=>{x.fillStyle=f;x.font=`${wg} ${s}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,a,b,mw);};
-  R(0,0,1024,128,'#123a6b');S('MINI ダム　満水位 80.0m',512,68,64,'#fff',960);R(0,128,512,112,'#f6c40e');S('放流中　水しぶき注意',256,186,46,'#111',480);R(512,128,512,112,'#1f7a4a');S('らせん高架　5回まわる',768,186,46,'#fff',490);
+  R(0,0,1024,128,'#123a6b');S('MINI ダム　満水位 80.0m',512,68,64,'#fff',960);R(0,128,512,112,'#f6c40e');S('放流中　水しぶき注意',256,186,46,'#111',480);R(512,128,512,112,'#1f7a4a');S('らせん高架　2回転半',768,186,46,'#fff',490);
   R(0,240,512,112,'#1b2150');S('星見の丘 天文台',256,298,54,'#ffe9a8',480);R(512,240,512,112,'#c3151c');S('水門ジャンプ！',768,298,60,'#fff',480);R(0,352,512,112,'#f4f4f0');S('MINI 水力発電所',256,410,54,'#123a6b',480);R(512,352,512,112,'#0d6d8c');S('湖の駅　ボートのりば',768,410,46,'#fff',480);
   // windows 0,464 512x128: power house; 512,464: control room
   R(0,464,512,128,'#5b6166');for(let a=0;a<8;a++)for(let b=0;b<3;b++)R(6+a*64,470+b*41,52,35,(a*3+b)%4===0?'#ffe2a4':'#36566a');R(512,464,512,128,'#d8d8d4');for(let a=0;a<8;a++){R(518+a*64,476,56,92,'#24414f');R(518+a*64,476,56,30,'#5b8aa0');}
