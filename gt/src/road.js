@@ -82,7 +82,7 @@ export function buildRoad(scene){
  fpre:GND+TUN+`in vec3 vW,vN;in vec4 vR;in vec3 vE;
  float rip(vec2 p,float t){vec2 i=floor(p),f=fract(p);float o=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=vec2(x,y);vec2 r=h22(i+g);float a=fract(t+r.x*7.3+r.y);float d=length(f-g-r)-a*.9;o+=sin(d*28.)*smoothstep(.22,0.,abs(d))*(1.-a)*(1.-a);}return o;}`,
  fs:`void main(){
-  vec3 n=normalize(vN);float s=vR.x,l=vR.y,al_=abs(l);float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;float aa=fwidth(l)*.8+.004;float ad=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));
+  vec3 n=normalize(vN);float s=vR.x,l=vR.y,al_=abs(l);if(al_>6.4&&vE.z<.5&&abs(normalize(cross(dFdx(vW),dFdy(vW))).y)<.78)discard;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;float aa=fwidth(l)*.8+.004;float ad=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));
   vec2 p=vec2(s,l);vec2 q=vW.xz;
   float m1=texture(uNoise,p*vec2(.004,.05)).r,m2=texture(uNoise,p*vec2(.045,.11)+.2).g,m3=texture(uNoise,q*.23).b,m4=texture(uNoise,q*.9).a;
   Gs a=gs(p*.62,5.,dFdx(p)*.62,dFdy(p)*.62);Gs a2=gs(p.yx*.197+.5,5.,dFdx(p.yx)*.197,dFdy(p.yx)*.197);

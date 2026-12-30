@@ -119,7 +119,7 @@ export class Veg{
    const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setAttribute('gb',new THREE.BufferAttribute(new Float32Array(e),4));g.setIndex(ix);return g;};
   const m=(sp,rad,near,wide)=>mat({name:'grass',side:THREE.DoubleSide,uniforms:{uTile:{value:new THREE.Vector2},uGr:{value:new THREE.Vector4(sp,rad,near,wide)}},vs:G.terrain+`in vec4 gb;in vec2 iG;uniform vec2 uTile;uniform vec4 uGr;out vec3 vW,vN;out vec3 vC;out float vT;
    void main(){vec2 id=uTile+iG;vec2 r=h22(id*1.37+.5),r2=h22(id*2.11+9.);vec2 p=(id+r)*uGr.x;float D=distance(p,uCam.xz);vec2 mu=(p+2048.)/4096.;vec4 k=textureLod(uM,mu,0.);float rd=k.b*63.75;float h=hAt(p);
-    float n1=textureLod(uNoise,p*.0031,0.).r,n2=textureLod(uNoise,p*.021,0.).g,n3=textureLod(uNoise,p*.11,0.).b;vec2 nx=k.xy*2.-1.;float ny=sqrt(max(1.-dot(nx,nx),.01));
+    float n1=textureLod(uNoise,p*.0031,0.).r,n2=textureLod(uNoise,p*.021,0.).g,n3=textureLod(uNoise,p*.11,0.).b;vec2 nx=k.xy*2.-1.;float ny=sqrt(max(1.-dot(nx,nx),.01));vec2 sg=vec2(hAt(p+vec2(4.,0.)),hAt(p+vec2(0.,4.)))-vec2(h);ny*=1.-.5*smoothstep(1.5,2.4,length(sg));
     float alt=smoothstep(105.,150.,h)*(1.-smoothstep(.15,.5,k.a));float den=smoothstep(6.0,7.6,rd+(n3-.5)*1.4)*smoothstep(.68,.80,ny)*smoothstep(2.6,4.4,h)*mix(1.,.30,smoothstep(.3,.8,k.a))*mix(.5,1.,smoothstep(.30,.55,n2+.2*alt));
     float fade=1.-smoothstep(uGr.y*.70,uGr.y,D+r2.x*uGr.y*.15);float fin=smoothstep(uGr.z*.85,uGr.z,D+r2.y*2.);float on=step(r2.x*.999,den)*step(.02,fade)*step(.02,fin);
     float hg=mix(.26,.62,n2*n2+.25*r2.y)*mix(1.,.62,smoothstep(12.,7.,rd))*(1.+alt*(.55+.9*step(.62,r2.y)))*mix(.55,1.,fade)*fin;
