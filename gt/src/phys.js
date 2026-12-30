@@ -20,25 +20,25 @@ export const driftLevel=t=>t>2.7?3:t>1.55?2:t>.75?1:0;
 export function cornerCap(c,k=1){const q=c.qc,v=Math.max(c.vl,0);const g=Math.sqrt(c.c.mu*c.g2/.94*(1-.22*(c.wet||0)))*k;let tv=99;for(let j=0;j<=Math.min(80,10+v*1.2);j+=2){const vv=RD.vmaxB[RD.w(q.i+j)]*g;tv=Math.min(tv,Math.sqrt(vv*vv+2*7.5*j*RD.ds));}return tv;}
 // corner help: eases off before a bend that is too fast and leans on the wheel when the car is about to run out of road
 export function cornerHelp(c,dt){const I=c.in,q=c.qc,v=c.vl;c.aid=c.aid||0;let a=0;if(v>8&&!c.hold&&c.air<3){
-  if(!c.dr){const cap=cornerCap(c,.93);const e=v-cap;if(e>0){I.th=Math.min(I.th,clamp(1-e*.6,0,1));if(e>1.2)I.br=Math.max(I.br,clamp((e-1.2)*.22,0,.85));}}
+  if(!c.dr){const pi=RD.isPipe&&RD.isPipe(q.i),cap=cornerCap(c,pi?1.12:.93);const e=v-cap;if(e>0){I.th=Math.min(I.th,clamp(1-e*.6,0,1));if(e>1.2)I.br=Math.max(I.br,clamp((e-1.2)*.22,0,.85));}}
   else if(c.dE<=0){const e=v-cornerCap(c,.98);if(e>0)I.br=Math.max(I.br,clamp(e*.14,0,.8));}
-  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const e=Math.abs(pl)-3.3;if(e>0)a=-Math.sign(pl)*clamp(e*.42,0,c.dr?.55:.9);}}
+  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const pw=RD.isPipe&&RD.isPipe(q.i),e=Math.abs(pl)-(pw?5:3.3);if(e>0&&!(pw&&I.st*pl>.25*Math.abs(pl)))a=-Math.sign(pl)*clamp(e*.42,0,c.dr?.55:.9);}}
  c.aid+=(a-c.aid)*Math.min(1,dt*12);}
 const q0={};
 // lateral limits of the drivable area
-let LIM=null;export function limits(){if(LIM)return LIM;const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:8.8;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
+let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:8.8;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
 export const limAt=(i,s)=>limits()[s>0?0:1][RD.w(i)];
 const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
  return Math.sin(1.52*Math.atan(1.74*s-.05*(1.74*s-Math.atan(1.74*s))))/.9985;};
 export class Car{
  constructor(id,o={}){const c=this.c={...CARS[id],...o};this.id=id;this.wb=o.wb||2.567;this.tr=o.tr||1.50;this.wr=o.wr||.302;this.a=this.wb*(c.dr==='f'?.42:c.dr==='r'?.49:.46);this.b=this.wb-this.a;
   this.p=[0,0,0];this.v=[0,0,0];this.yaw=0;this.r=0;this.pit=0;this.rol=0;this.pr=0;this.rr=0;this.w=[0,0,0,0];this.spin=[0,0,0,0];this.sus=[0,0,0,0];this.Nz=[0,0,0,0];this.slip=[0,0,0,0];this.sa=[0,0,0,0];this.gear=1;this.rpm=900;this.boost=0;this.shiftT=0;this.steer=0;this.in={st:0,th:0,br:0,hb:0,rev:0};this.assist={abs:1,tcs:1,esc:1,auto:1};this.q=[{},{},{},{},{}].map(()=>({i:-1}));this.lim=0;this.off=[0,0,0,0];this.air=0;this.hit=0;this.slope=0;
-  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.dt4=0;this.h0=this.wr;this.draft=0;}
- place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.dr=this.dE=this.dB=this.dT=0;this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
+  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.fly=null;this.lockl=0;this.gh=[0,0,0,0];this.dt4=0;this.h0=this.wr;this.draft=0;}
+ place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.fly=null;this.vp=this.vy=0;this.dr=this.dE=this.dB=this.dT=0;this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
  torque(rpm){const c=this.c,x=rpm/c.red;let t;if(c.turbo){const b=this.boost;t=c.nm*(sst(.08,.2,x)*.55+b*.45)*(1-.35*sst(.66,1,x));}else t=c.nm*(.72+.28*sst(.15,.62,x)-.18*sst(.8,1.02,x))*sst(.02,.1,x);
   const pmax=c.ps*735.5*1.0;t=Math.min(t*(this.pw>1?1+(this.pw-1)*.9:1),pmax*this.pw/Math.max(rpm*.10472,60));return t*(1-sst(1.0,1.02,x));}
  ratio(g){const c=this.c,r=c.gears||[3.6,2.15,1.45,1.08,.86,.70];return g<0?-3.6*(c.fd||4.1):g===0?0:r[g-1]*(c.fd||(4.1*(c.red/6800)));}
- step(dt){this.drift(dt);const n=Math.max(1,Math.round(dt*HZ)),h=dt/n;this.hit*=Math.exp(-dt*6);for(let i=0;i<n;i++)this.sub(h);
+ step(dt){if(RD.Fly){if(this.fly){const s0=this.sPrev;RD.Fly.step(this,dt);const ds=this.qc.s-s0;if(ds<-RD.L/2)this.lap++;this.dist=this.lap*RD.L+this.qc.s;return;}if(this.qc)RD.Fly.watch(this,dt);if(this.fly)return;}this.drift(dt);const n=Math.max(1,Math.round(dt*HZ)),h=dt/n;this.hit*=Math.exp(-dt*6);for(let i=0;i<n;i++)this.sub(h);
   const q=query(this.p[0],this.p[2],this.q[4].i,this.q[4]);this.qc=q;const ds=q.s-this.sPrev;if(ds<-RD.L/2)this.lap++;else if(ds>RD.L/2)this.lap--;this.sPrev=q.s;this.dist=this.lap*RD.L+q.s;
   this.touch=0;this.bumps(dt);for(let i=0;i<4;i++)this.spin[i]=(this.spin[i]+this.w[i]*dt)%6.283185307;}
  get g2(){return this.grip*(this.arc?1.26:1);}
@@ -83,7 +83,7 @@ export class Car{
    this.slip[i]=s*Math.min(1,sp/4+Math.abs(this.w[i]*this.wr)/6);this.sa[i]=wt;
    const Bx=Fx*cs-Fl*ss,Bz=Fx*ss+Fl*cs;fx+=Bx;fz+=Bz;Mz+=X[i]*Bz-Z[i]*Bx;}
   // gravity on slopes (road normal), aero
-  const onr=air<3?1:0;const gx=-G*qc.gr*m*onr*(Math.abs(qc.lat)<7?1:.5);let ax=(qc.tx*gx),az=(qc.tz*gx);const gb=G*(qc.bk||0)*m*onr;ax+=-qc.tz*gb;az+=qc.tx*gb;
+  const onr=air<3?1:0;const gx=-G*qc.gr*m*onr*(Math.abs(qc.lat)<7?1:.5);let ax=(qc.tx*gx),az=(qc.tz*gx);const gb=G*((qc.bk||0)-(RD.slope?RD.slope(qc):0))*m*onr;ax+=-qc.tz*gb;az+=qc.tx*gb;
   const drag=.5*1.2*c.cda*sp*(1-.38*this.draft)+ (this.off.reduce((a,b)=>a+b,0)*m*.06);const dv=sp>.05?1:0;
   let Fxw=fx*cy-fz*sy+ax-this.v[0]*drag*dv,Fzw=fx*sy+fz*cy+az-this.v[2]*drag*dv;
   // stability aid: damps big slides, never fights a deliberate hand-brake turn
@@ -110,6 +110,7 @@ export class Car{
  }
 }
 export function collide(A,B){ // two cars, three discs each
+ if(A.fly||B.fly)return 0;
  const dx=B.p[0]-A.p[0],dz=B.p[2]-A.p[2];if(dx*dx+dz*dz>30||Math.abs(A.p[1]-B.p[1])>2)return 0;let mx=0;const R=.88;const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);
  for(const a of[-1.12,0,1.12])for(const b of[-1.12,0,1.12]){const rax=a*ca,raz=a*sa,rbx=b*cb,rbz=b*sb;let x=B.p[0]+rbx-A.p[0]-rax,z=B.p[2]+rbz-A.p[2]-raz;const d=Math.hypot(x,z);if(d>=2*R||d<1e-3)continue;x/=d;z/=d;const pen=2*R-d;const ma=A.c.m,mb=B.c.m,t=mb/(ma+mb);A.p[0]-=x*pen*t*.5;A.p[2]-=z*pen*t*.5;B.p[0]+=x*pen*(1-t)*.5;B.p[2]+=z*pen*(1-t)*.5;
   const vx=B.v[0]-B.r*rbz-(A.v[0]-A.r*raz),vz=B.v[2]+B.r*rbx-(A.v[2]+A.r*rax);const vn=vx*x+vz*z;if(vn>=0)continue;const ra=rax*z-raz*x,rb=rbx*z-rbz*x;const j=-vn*1.15/(1/ma+1/mb+ra*ra/A.J+rb*rb/B.J);A.v[0]-=x*j/ma;A.v[2]-=z*j/ma;B.v[0]+=x*j/mb;B.v[2]+=z*j/mb;A.r-=ra*j/A.J*.5;B.r+=rb*j/B.J*.5;mx=Math.max(mx,Math.min(1,-vn/6));}

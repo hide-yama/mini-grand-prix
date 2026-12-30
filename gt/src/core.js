@@ -13,7 +13,7 @@ const V3=THREE.Vector3,V4=THREE.Vector4,M4=THREE.Matrix4;
 export const U={
   uTime:{value:0},uSunDir:{value:new V3(.4,.5,.3).normalize()},uSunCol:{value:new V3(10,9,8)},uCam:{value:new V3()},
   uRes:{value:new THREE.Vector2(1,1)},uFrame:{value:0},
-  uEnv:{value:null},uEnvMax:{value:7},uSkyLut:{value:null},uAmb:{value:1},
+  uEnv:{value:null},uEnvMax:{value:7},uSkyLut:{value:null},uAmb:{value:1},uGrove:{value:new THREE.Vector4(0,0,0,0)},uAmbT:{value:new V3(1,1,1)},
   uSM0:{value:null},uSM1:{value:null},uSM2:{value:null},uSMat:{value:[new M4,new M4,new M4]},uSMi:{value:new V4(1/2048,.02,.06,.25)},uCasc:{value:new V3(22,85,340)},
   uTSh:{value:null},uNoise:{value:null},
   uWet:{value:0},uRain:{value:0},uFogD:{value:new V4(.000045,.0,40,0)},uHaze:{value:new V3(.6,.7,.8)},
@@ -38,7 +38,7 @@ vec3 pow_(vec3 a,vec3 b){return pow(abs(a),b);}
 vec4 pow_(vec4 a,vec4 b){return pow(abs(a),b);}
 #define pow pow_
 #define smoothstep sst_
-uniform float uTime,uFrame,uWet,uRain,uNight;uniform vec3 uCam,uSunDir,uSunCol,uWind;uniform sampler2D uNoise;uniform mat4 uVP;
+uniform vec4 uGrove;uniform float uTime,uFrame,uWet,uRain,uNight;uniform vec3 uCam,uSunDir,uSunCol,uWind;uniform sampler2D uNoise;uniform mat4 uVP;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -60,12 +60,12 @@ vec4 fogOf(vec3 wp){vec3 v=wp-uCam;float d=length(v);vec3 r=v/d;
  vec3 q=normalize(vec3(r.x,max(r.y,.0)*.6+.035,r.z));
  vec3 c=skyLut(q);float sd=max(dot(r,uSunDir),0.);
  float mist=max(od,0.)/(b+max(od,0.)+1e-5);
- c=mix(c,c*.6+uHaze*.55,mist);
+ c=mix(c,c*.6+uHaze*.55,mist);if(uGrove.w>0.)c=uHaze*(1.+1.6*pow(sd,6.));
  return vec4(c,1.-T);}
 vec3 atmos(vec3 c,vec3 wp){vec4 f=fogOf(wp);vec3 t=pow(vec3(1.-f.a),vec3(.72,.92,1.45));return c*t+f.rgb*(1.-t)*vec3(.92,.98,1.06);}
 `,
 light:`
-uniform samplerCube uEnv;uniform float uEnvMax,uAmb;
+uniform samplerCube uEnv;uniform float uEnvMax,uAmb;uniform vec3 uAmbT;
 uniform sampler2DShadow uSM0,uSM1,uSM2;uniform mat4 uSMat[3];uniform vec4 uSMi;uniform vec3 uCasc;uniform sampler2D uTSh;
 uniform vec4 uHL[4],uHLd[4];uniform int uHLn;
 float pcf(sampler2DShadow m,vec3 s,float r,vec2 rot,float bias){s.z-=bias;float a=0.;
@@ -87,8 +87,8 @@ vec3 Fs(vec3 f0,float vh){float f=pow(1.-vh,5.);return f0+(1.-f0)*f;}
 vec3 brdf(vec3 n,vec3 v,vec3 l,vec3 alb,vec3 f0,float rough){float nl=max(dot(n,l),0.);vec3 h=normalize(v+l);float nv=max(dot(n,v),.001);float a=max(rough*rough,.002);
  vec3 F=Fs(f0,max(dot(v,h),0.));return (alb*(1.-F)/PI+min(D_ggx(max(dot(n,h),0.),a),900.)*V_sm(nl,nv,a)*F)*nl;}
 vec2 envAB(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;return vec2(-1.04,1.04)*a+q.zw;}
-vec3 envD(vec3 n){return (textureLod(uEnv,n,uEnvMax-1.6).rgb*.6+textureLod(uEnv,normalize(n+vec3(0.,.35,0.)),uEnvMax-.8).rgb*.4)*uAmb;}
-vec3 envS(vec3 r,float rough){return textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb;}
+vec3 envD(vec3 n){return (textureLod(uEnv,n,uEnvMax-1.6).rgb*.6+textureLod(uEnv,normalize(n+vec3(0.,.35,0.)),uEnvMax-.8).rgb*.4)*uAmb*uAmbT;}
+vec3 envS(vec3 r,float rough){vec3 c=textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb*mix(vec3(1.),uAmbT,.6);if(uGrove.w>0.){float st=texture(uNoise,vec2(atan(r.z,r.x+1e-5)*1.9,.3)).b;c=mix(c,uGrove.rgb*mix(1.,.6+.8*st,1.-rough),smoothstep(.95,.25,r.y)*uGrove.w);}return c;}
 vec3 headL(vec3 wp,vec3 n,vec3 v,vec3 alb,vec3 f0,float rough){vec3 o=vec3(0.);
  #ifndef NOHL
  for(int i=0;i<4;i++){if(i>=uHLn)break;vec3 L=uHL[i].xyz-wp;float d=length(L);L/=d;vec3 dir=uHLd[i].xyz;float c=dot(-L,dir);

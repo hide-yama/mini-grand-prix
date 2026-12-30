@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import {U,G,Q,mat,LAY,rng,clamp,lerp,sst} from './core.js';
 import {hAt,GND,T as TT} from './terrain.js';
 export const RD={};const HW=4.8;
-export async function loadRoad(base){
- const j=await(await fetch(base+'road.json')).json();const M=j.M,p=j.p;Object.assign(RD,{M,L:j.L,ds:j.L/M,HW,fl:j.flags,bridge:j.bridge,tunnel:j.tunnel});
+export async function loadRoad(base){setRoad(await(await fetch(base+'road.json')).json());}
+export function setRoad(j,o={}){Object.assign(RD,{isPipe:()=>false,latA:9.2},o);const M=j.M,p=j.p;Object.assign(RD,{M,L:j.L,ds:j.L/M,HW,fl:j.flags,bridge:j.bridge,tunnel:j.tunnel});
  const F=()=>new Float32Array(M);const x=F(),z=F(),y=F(),tx=F(),tz=F(),k=F(),bk=F(),gr=F();
  for(let i=0;i<M;i++){x[i]=p[i*3];z[i]=p[i*3+1];y[i]=p[i*3+2];}
  const w=i=>(i%M+M)%M;RD.w=w;
@@ -16,7 +16,8 @@ export async function loadRoad(base){
  // racing line by relaxation
  const rl=F();const lim=HW-1.35;for(let q=0;q<1500;q++){for(let i=0;i<M;i+=1){const s=6;const a=w(i-s),b=w(i+s);const ax=x[a]-tz[a]*rl[a],az=z[a]+tx[a]*rl[a],bx=x[b]-tz[b]*rl[b],bz=z[b]+tx[b]*rl[b];const mx=(ax+bx)/2-x[i],mz=(az+bz)/2-z[i];const t=-mx*tz[i]+mz*tx[i];rl[i]+=(clamp(t,-lim,lim)-rl[i])*.6;}}
  sm(rl,4);RD.rl=rl;const rk=F();for(let i=0;i<M;i++){const a=w(i-4),b=w(i+4);const P=q=>[x[q]-tz[q]*rl[q],z[q]+tx[q]*rl[q]];const A=P(a),B=P(i),C=P(b);const h1=Math.atan2(B[1]-A[1],B[0]-A[0]);let d=Math.atan2(C[1]-B[1],C[0]-B[0])-h1;d=Math.atan2(Math.sin(d),Math.cos(d));rk[i]=d/(4*RD.ds);}RD.rk=sm(rk,3);
-}
+ {const v=new Float32Array(M);for(let i=0;i<M;i++)v[i]=Math.min(62,Math.sqrt(RD.latA/Math.max(Math.abs(RD.rk[i]),1e-4)));for(let q=0;q<2;q++)for(let i=M-1;i>=0;i--){const n=w(i+1);v[i]=Math.min(v[i],Math.sqrt(v[n]*v[n]+2*7.5*RD.ds));}RD.vmaxB=v;}
+ RD.P=P;}
 // query: nearest centre-line sample with sub-sample precision
 export function query(px,pz,hint,o){const {M,x,z,tx,tz,y,bk,gr,w,ds}=RD;let b=-1,bd=1e18;
  if(hint==null||hint<0){for(let i=0;i<M;i+=4){const d=(x[i]-px)**2+(z[i]-pz)**2;if(d<bd){bd=d;b=i;}}hint=b;}
@@ -27,6 +28,7 @@ export function query(px,pz,hint,o){const {M,x,z,tx,tz,y,bk,gr,w,ds}=RD;let b=-1
  const f2=f*f,f3=f2*f,p=w(i-1),q=w(i+2);o.yc=.5*((2*y[i])+(-y[p]+y[n])*f+(2*y[p]-5*y[i]+4*y[n]-y[q])*f2+(-y[p]+3*y[i]-3*y[n]+y[q])*f3);
  o.gr=lerp(gr[i],gr[n],f);o.fl=RD.fl[b];return o;}
 export function groundAt(px,pz,q){ // height & normal under a wheel
+ if(RD.gnd)return RD.gnd(px,pz,q);
  const a=Math.abs(q.lat);const yr=q.yc-clamp(q.lat,-HW-1,HW+1)*q.bk*-1*-1;
  let h=yr;if(a>HW+.5&&q.fl!==1){const t=sst(HW+.5,HW+3.8,a);const g=hAt(px,pz);h=lerp(yr-.08,g,t);}
  return h;}
