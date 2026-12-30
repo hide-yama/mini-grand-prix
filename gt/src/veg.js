@@ -45,14 +45,24 @@ vec3 ltint(vec3 c,float l,float t){
  else c*=mix(vec3(1.0,.42,.22),vec3(1.05,.92,.55),t);
  return c;}
 `;
-export class Veg{
- async load(base,R){this.R=R;
-  const ib=await gz(base+'inst.bin.gz');const im=await img(base+'tex/leaf.webp');const S=Q.tex>=1024?768:512;const cv=document.createElement('canvas');cv.width=S*2;cv.height=S*4;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,S*2,S*4);const D=new Uint8Array(S*S*4*4);
+const leafTex=async base=>{const im=await img(base+'tex/leaf.webp');const S=Q.tex>=1024?768:512;const cv=document.createElement('canvas');cv.width=S*2;cv.height=S*4;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,S*2,S*4);const D=new Uint8Array(S*S*4*4);
   for(let l=0;l<4;l++){const d=x.getImageData(0,l*S,S*2,S).data;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const a=((S-1-j)*S*2+i)*4,b=((S-1-j)*S*2+i+S)*4,o=(l*S*S+j*S+i)*4;D[o]=d[a];D[o+1]=d[a+1];D[o+2]=d[a+2];D[o+3]=d[b];}}
   const lt=new THREE.DataArrayTexture(D,S,S,4);lt.format=THREE.RGBAFormat;lt.colorSpace=THREE.SRGBColorSpace;lt.minFilter=THREE.LinearMipmapLinearFilter;lt.magFilter=THREE.LinearFilter;lt.generateMipmaps=true;lt.anisotropy=4;lt.needsUpdate=true;
   const t2=async(n,s)=>{const i=await img(base+'tex/'+n);const t=new THREE.DataTexture(new Uint8Array(pix(i,512)),512,512,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;if(s)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;};
   const pix=(i,s)=>{const c=document.createElement('canvas');c.width=c.height=s;const q=c.getContext('2d');q.drawImage(i,0,0,s,s);return q.getImageData(0,0,s,s).data;};
-  const lu=this.lu={uLeaf:{value:lt},uBark:{value:await t2('bark0a.webp',1)},uBarkN:{value:await t2('bark0n.webp')}};
+  return {uLeaf:{value:lt},uBark:{value:await t2('bark0a.webp',1)},uBarkN:{value:await t2('bark0n.webp')}};};
+const treeMat=(lu,uRn,o)=>mat({name:'tree',side:THREE.DoubleSide,uniforms:{...lu,uRn,uMV:{value:0}},defines:o.d,vs:TREE_V.replace('in vec2 uv2_;','')+`uniform float uRn;void main(){float c=cos(iB.x),s=sin(iB.x);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);vec3 b=iA.xyz;vec3 p=R*(position*iA.w);p+=windOff(p,b,la.x<0.?0.:la.z,p.y*.12);vW=p+b;vN=R*normal;vUv=uv;vL=la.x;vAo=la.y;vTi=iB.z;vFade=iB.w;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,fpre:LEAF_F,
+   fs:`void main(){float dz=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));if(vFade>0.?dz>vFade:dz<=1.+vFade)discard;
+   vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);Surf s;float sh;
+   if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*mix(vec3(.55,.45,.38),vec3(.75),vTi)*mix(1.,.6,uWet),n,mix(.9,.6,uWet),vec3(.03),.65,0.,0.);}
+   else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo),n,mix(.72,.40,uWet),vec3(.022),vAo*vAo,.42,0.);}
+   vec3 c=shade(s,vW,v,sh);oC=vec4(atmos(c,vW),1.);}`});
+// real leafy trees for the little worlds: L=[x,y,z,scale,turn,kind 0-3,tint]
+export async function leafKit(base){const lu=await leafTex(base);const m=treeMat(lu,{value:1e6},{});const sp=[broad(5,11,4.6,1),broad(12,9.5,3.9,2),bush(2,2,1.25,1.0),bush(9,1,.95,.9)];
+ return L=>{const g=new THREE.Group();sp.forEach((s,k)=>{const l=L.filter(o=>o[5]===k);if(!l.length)return;const q=new THREE.InstancedBufferGeometry();for(const n in s.attributes)q.setAttribute(n,s.attributes[n]);q.setIndex(s.index);const a=new Float32Array(l.length*4),b=new Float32Array(l.length*4);l.forEach((o,i)=>{a.set(o.slice(0,4),i*4);b.set([o[4],k,o[6],1.01],i*4);});q.setAttribute('iA',new THREE.InstancedBufferAttribute(a,4));q.setAttribute('iB',new THREE.InstancedBufferAttribute(b,4));q.instanceCount=l.length;const e=new THREE.Mesh(q,m);e.frustumCulled=false;e.userData.cast=false;e.renderOrder=15;g.add(e);});return g;};}
+export class Veg{
+ async load(base,R){this.R=R;
+  const ib=await gz(base+'inst.bin.gz');this.lu=(await leafTex(base));const lu=this.lu;
   // species
   const sp=this.sp=[{g:conifer(3,19,3.0,.17),l:conifer(3,19,3.0,.17,.45),h:20.5,w:8.4},{g:conifer(8,15,3.3,.08),l:conifer(8,15,3.3,.08,.45),h:16.5,w:9},{g:broad(5,11,4.6,1),l:broad(5,11,4.6,1,.34),h:14,w:12.5},{g:broad(12,9.5,3.9,2),l:broad(12,9.5,3.9,2,.34),h:12.4,w:11},{g:broad(21,9,3.4,3,1,.34),l:broad(21,9,3.4,3,.34,.34),h:11.8,w:10},{g:bush(2,2,1.25,1.0),h:1.6,w:2.8},{g:bush(9,1,.95,.9),h:1.3,w:2.6}];
   // instances
@@ -60,12 +70,7 @@ export class Veg{
   const clr=RD.clear||[];for(let i=0;i<n;i++){const o=i*8;const X=(ib[o]|ib[o+1]<<8)/15.99-2048,Z=(ib[o+2]|ib[o+3]<<8)/15.99-2048;if(clr.some(c=>(X-c[0])**2+(Z-c[1])**2<c[2]*c[2]))continue;let ty=ib[o+4];const m=ty===0?((ib[o+6]&3)===0?1:0):ty<4?ty+1:ty===4?5:ty===5?6:7;I.x[i]=X;I.z[i]=Z;I.y[i]=hAt(X,Z)-.12;I.s[i]=ib[o+5]/80;I.r[i]=ib[o+6]/255*6.2832;I.t[i]=m;I.c[i]=ib[o+7]/255;const k=((X+2048)>>7)+((Z+2048)>>7)*32;const M=m===7?this.rocks:cells;let a=M.get(k);if(!a)M.set(k,a=[]);a.push(i);}
   this.cells=cells;
   // near mesh material
-  const treeM=o=>mat({name:'tree',side:THREE.DoubleSide,uniforms:{...lu,uRn:this.uRn,uMV:{value:0}},defines:o.d,vs:TREE_V.replace('in vec2 uv2_;','')+`uniform float uRn;void main(){float c=cos(iB.x),s=sin(iB.x);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);vec3 b=iA.xyz;vec3 p=R*(position*iA.w);p+=windOff(p,b,la.x<0.?0.:la.z,p.y*.12);vW=p+b;vN=R*normal;vUv=uv;vL=la.x;vAo=la.y;vTi=iB.z;vFade=iB.w;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,fpre:LEAF_F,
-   fs:`void main(){float dz=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));if(vFade>0.?dz>vFade:dz<=1.+vFade)discard;
-   vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);Surf s;float sh;
-   if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*mix(vec3(.55,.45,.38),vec3(.75),vTi)*mix(1.,.6,uWet),n,mix(.9,.6,uWet),vec3(.03),.65,0.,0.);}
-   else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo),n,mix(.72,.40,uWet),vec3(.022),vAo*vAo,.42,0.);}
-   vec3 c=shade(s,vW,v,sh);oC=vec4(atmos(c,vW),1.);}`});
+  const treeM=o=>treeMat(lu,this.uRn,o);
   this.uRn={value:Q.mobile?48:86};const tm=treeM({});
   const inst=(g,max)=>{const q=new THREE.InstancedBufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4),b=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(THREE.DynamicDrawUsage);b.setUsage(THREE.DynamicDrawUsage);q.setAttribute('iA',a);q.setAttribute('iB',b);q.instanceCount=0;const m=new THREE.Mesh(q,tm);m.frustumCulled=false;m.userData.cast=false;m.renderOrder=5;return m;};
   this.near=sp.map((s,i)=>[inst(s.g,i<5?260:900),s.l?inst(s.l,900):null]);this.grp=new THREE.Group();for(const a of this.near)for(const m of a)if(m)this.grp.add(m);
