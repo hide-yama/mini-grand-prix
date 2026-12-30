@@ -13,7 +13,7 @@ const V3=THREE.Vector3,V4=THREE.Vector4,M4=THREE.Matrix4;
 export const U={
   uTime:{value:0},uSunDir:{value:new V3(.4,.5,.3).normalize()},uSunCol:{value:new V3(10,9,8)},uCam:{value:new V3()},
   uRes:{value:new THREE.Vector2(1,1)},uFrame:{value:0},
-  uEnv:{value:null},uEnvMax:{value:7},uSkyLut:{value:null},uAmb:{value:1},uGrove:{value:new THREE.Vector4(0,0,0,0)},uAmbT:{value:new V3(1,1,1)},
+  uEnv:{value:null},uEnvMax:{value:7},uSkyLut:{value:null},uAmb:{value:1},uGrove:{value:new THREE.Vector4(0,0,0,0)},uWin:{value:new THREE.Vector4(0,0,0,0)},uWinZ:{value:new THREE.Vector4(0,1,1,0)},uAmbT:{value:new V3(1,1,1)},
   uSM0:{value:null},uSM1:{value:null},uSM2:{value:null},uSMat:{value:[new M4,new M4,new M4]},uSMi:{value:new V4(1/2048,.02,.06,.25)},uCasc:{value:new V3(22,85,340)},
   uTSh:{value:null},uNoise:{value:null},
   uWet:{value:0},uRain:{value:0},uFogD:{value:new V4(.000045,.0,40,0)},uHaze:{value:new V3(.6,.7,.8)},
@@ -38,7 +38,7 @@ vec3 pow_(vec3 a,vec3 b){return pow(abs(a),b);}
 vec4 pow_(vec4 a,vec4 b){return pow(abs(a),b);}
 #define pow pow_
 #define smoothstep sst_
-uniform vec4 uGrove;uniform float uTime,uFrame,uWet,uRain,uNight;uniform vec3 uCam,uSunDir,uSunCol,uWind;uniform sampler2D uNoise;uniform mat4 uVP;
+uniform vec4 uGrove,uWin,uWinZ;uniform float uTime,uFrame,uWet,uRain,uNight;uniform vec3 uCam,uSunDir,uSunCol,uWind;uniform sampler2D uNoise;uniform mat4 uVP;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -73,14 +73,16 @@ float pcf(sampler2DShadow m,vec3 s,float r,vec2 rot,float bias){s.z-=bias;float 
  return a/float(PCFN);}
 float terrSh(vec3 wp){vec2 uv=(wp.xz+2048.)/4096.;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;float h=textureLod(uTSh,uv,0.).r;return smoothstep(-6.,2.,wp.y+3.-h);}
 float cloudSh(vec3 wp){vec2 p=wp.xz-uSunDir.xz/max(uSunDir.y,.15)*(wp.y);float n=textureLod(uNoise,p*.00021+uTime*.0009,0.).r*.65+textureLod(uNoise,p*.00083+uTime*.0013,0.).g*.35;return mix(1.,.30,smoothstep(.53,.68,n)*uTShc);}
-float sunShadow(vec3 wp,vec3 n){
+// sun through a window: rectangle uWin (x0,x1,y0,y1) in the wall z=uWinZ.x, uWinZ.y panes across, .z panes up
+float winSun(vec3 p){if(uWinZ.w<.5||p.z<uWinZ.x-1.)return 1.;float t=(uWinZ.x-p.z)/min(uSunDir.z,-.05);vec2 q=p.xy+uSunDir.xy*t;float w=1.2+t*.011;vec2 a=smoothstep(uWin.xz-w,uWin.xz+w,q)*smoothstep(uWin.yw+w,uWin.yw-w,q);vec2 g=(q-uWin.xz)/(uWin.yw-uWin.xz)*uWinZ.yz;vec2 c=(uWin.yw-uWin.xz)/uWinZ.yz;vec2 e=abs(fract(g+.5)-.5)*c;vec2 b=smoothstep(vec2(6.)-w,vec2(6.)+w,e);b=max(b,vec2(1.-smoothstep(16.,5.,w)));return a.x*a.y*b.x*b.y;}
+float sunShadow(vec3 wp,vec3 n){float win=winSun(wp);if(win<=0.)return 0.;
  float d=distance(wp,uCam);float ndl=max(dot(n,uSunDir),0.);vec3 off=n*(1.-ndl*.6);
  float an=(ign(gl_FragCoord.xy+5.588*mod(uFrame,8.)))*6.283;vec2 rot=vec2(cos(an),sin(an));float s=1.;
  float f=ign(gl_FragCoord.yx+3.1*mod(uFrame,8.))*.12+.88;
  if(d<uCasc.x*f){vec3 q=(uSMat[0]*vec4(wp+off*uSMi.y,1.)).xyz;s=pcf(uSM0,q,SOFT*2.2,rot,.00025);}
  else if(d<uCasc.y*f){vec3 q=(uSMat[1]*vec4(wp+off*uSMi.z,1.)).xyz;s=pcf(uSM1,q,SOFT*1.5,rot,.0004);}
  else if(d<uCasc.z){vec3 q=(uSMat[2]*vec4(wp+off*uSMi.w,1.)).xyz;s=mix(pcf(uSM2,q,1.3,rot,.0006),1.,smoothstep(uCasc.z*.8,uCasc.z,d));}
- return s*terrSh(wp)*cloudSh(wp);}
+ return win*s*terrSh(wp)*cloudSh(wp);}
 float D_ggx(float nh,float a){float a2=a*a;float d=(nh*nh*(a2-1.)+1.);return a2/(PI*d*d);}
 float V_sm(float nl,float nv,float a){float k=a*.5+.0001;return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k));}
 vec3 Fs(vec3 f0,float vh){float f=pow(1.-vh,5.);return f0+(1.-f0)*f;}
