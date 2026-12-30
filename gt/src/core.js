@@ -26,6 +26,13 @@ export const G={common:`
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;precision highp samplerCube;precision highp sampler2DArray;
 #define PI 3.14159265
 #define saturate(x) clamp(x,0.,1.)
+float sst_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+vec2 sst_(float a,float b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+vec3 sst_(float a,float b,vec3 x){vec3 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+vec4 sst_(float a,float b,vec4 x){vec4 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+vec2 sst_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+// Metal evaluates smoothstep(hi,lo,x) incorrectly in places, so use our own
+#define smoothstep sst_
 uniform float uTime,uFrame,uWet,uRain,uNight;uniform vec3 uCam,uSunDir,uSunCol,uWind;uniform sampler2D uNoise;uniform mat4 uVP;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
