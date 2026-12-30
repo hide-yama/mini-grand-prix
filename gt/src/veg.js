@@ -30,6 +30,7 @@ function broad(seed,H,W,ly,dens=1,trunk=.3){const g=new Geo(),r=rng(seed);const 
 function bush(seed,ly,h,w){const g=new Geo(),r=rng(seed);for(let i=0;i<26;i++){const a=r()*6.28,R=Math.sqrt(r())*w*.75,c=v3(Math.cos(a)*R,-.08,Math.sin(a)*R);const d=v3(Math.cos(a)*(.25+R),1.05,Math.sin(a)*(.25+R)).normalize();const s=h*(1.05-.45*R/w)*(.75+.5*r());const N=q=>v3(q.x/w,q.y/h+.35,q.z/w).normalize();g.card(c,d,v3(Math.cos(r()*6),.2,Math.sin(r()*6)).normalize(),s*.95,s,ly,N,q=>clamp(.22+.95*q.y/h,0,1),.3);}
  return g.geo();}
 const AUT=`if(l>.5){float g=dot(c,vec3(.3,.5,.2));float q=fract(t*7.13+l*.31);vec3 a=q<.42?mix(vec3(2.6,.22,.07),vec3(2.9,.52,.09),t):q<.72?mix(vec3(2.7,.80,.10),vec3(2.5,1.25,.14),t):q<.90?vec3(2.3,1.65,.24):vec3(.95,1.25,.40);c=g*a*(l<2.5?.95:.78);}`;
+const SNW=(l,u)=>`{float L_=${l};float h_=h12(floor(${u}*vec2(23.,31.)));float k=L_<-.5?smoothstep(.3,.9,s.n.y)*.5+.08:L_<.5?smoothstep(.30,.95,s.n.y+(h_-.5)*.5)*.92:.93;s.alb=mix(s.alb,vec3(.78,.84,.93)*(.80+.2*h_),k);s.trans*=1.-.7*k;}`;
 const LITF=a=>{const f=v=>v.toFixed(1);return `if(uNight>.5){vec2 A=vec2(${f(RD.cfg.lit[0])},${f(RD.cfg.lit[1])}),B=vec2(${f(RD.cfg.lit[2])},${f(RD.cfg.lit[3])});vec2 q=vW.xz-A,e=B-A;float t=clamp(dot(q,e)/dot(e,e),0.,1.);float D=length(q-e*t);c+=${a}*vec3(1.,.72,.46)*.95*smoothstep(26.,9.,D)*(.35+.65*abs(sin((q.x*e.x+q.y*e.y)/length(e)*.35)));}`;};
 let LEAF_F='';
 const TREE_V=`
@@ -59,7 +60,7 @@ const treeMat=(lu,uRn,o)=>(LEAF_F=LEAF_F_())&&mat({name:'tree',side:THREE.Double
    vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);Surf s;float sh;
    if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*mix(vec3(.55,.45,.38),vec3(.75),vTi)*mix(1.,.6,uWet),n,mix(.9,.6,uWet),vec3(.03),.65,0.,0.);}
    else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo),n,mix(.85,.40,uWet),vec3(.014),vAo*vAo,.42,0.);}
-   vec3 c=shade(s,vW,v,sh);${RD.cfg.lit?LITF('s.alb'):''}oC=vec4(atmos(c,vW),1.);}`});
+   ${RD.cfg.snow?SNW('vL','vUv'):''}vec3 c=shade(s,vW,v,sh);${RD.cfg.lit?LITF('s.alb'):''}oC=vec4(atmos(c,vW),1.);}`});
 // real leafy trees for the little worlds: L=[x,y,z,scale,turn,kind 0-3,tint]
 export async function leafKit(base){const lu=await leafTex(base);const m=treeMat(lu,{value:1e6},{});const sp=[broad(5,11,4.6,1),broad(12,9.5,3.9,2),bush(2,2,1.25,1.0),bush(9,1,.95,.9)];
  return L=>{const g=new THREE.Group();sp.forEach((s,k)=>{const l=L.filter(o=>o[5]===k);if(!l.length)return;const q=new THREE.InstancedBufferGeometry();for(const n in s.attributes)q.setAttribute(n,s.attributes[n]);q.setIndex(s.index);const a=new Float32Array(l.length*4),b=new Float32Array(l.length*4);l.forEach((o,i)=>{a.set(o.slice(0,4),i*4);b.set([o[4],k,o[6],1.01],i*4);});q.setAttribute('iA',new THREE.InstancedBufferAttribute(a,4));q.setAttribute('iB',new THREE.InstancedBufferAttribute(b,4));q.instanceCount=l.length;const e=new THREE.Mesh(q,m);e.frustumCulled=false;e.userData.cast=false;e.renderOrder=15;g.add(e);});return g;};}
@@ -77,7 +78,7 @@ export class Veg{
   this.uRn={value:Q.mobile?48:86};const tm=treeM({});
   const inst=(g,max)=>{const q=new THREE.InstancedBufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(g.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4),b=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(THREE.DynamicDrawUsage);b.setUsage(THREE.DynamicDrawUsage);q.setAttribute('iA',a);q.setAttribute('iB',b);q.instanceCount=0;const m=new THREE.Mesh(q,tm);m.frustumCulled=false;m.userData.cast=false;m.renderOrder=5;return m;};
   this.near=sp.map((s,i)=>[inst(s.g,i<5?260:900),s.l?inst(s.l,900):null]);this.grp=new THREE.Group();for(const a of this.near)for(const m of a)if(m)this.grp.add(m);
-  this.bake(R,treeM);this.impostors();this.rock();this.grass();return this.grp;}
+  this.bake(R,treeM);this.impostors();this.rock();this.gt=[];if(!RD.cfg.snow)this.grass();return this.grp;}
  bake(R,treeM){ // impostor atlas: 8 views per species, albedo+alpha and normal+ao
   const CW=Q.tex>=1024?192:128,CH=CW===192?256:160,sp=this.sp,NV=8;const T_=new THREE.WebGLRenderTarget(CW*NV,CH*sp.length,{count:2,type:THREE.UnsignedByteType,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,depthBuffer:true});this.atlas=T_;
   const bm=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,side:THREE.DoubleSide,uniforms:{...U,...this.lu},vertexShader:G.common+`in vec3 la;out vec3 vN;out vec2 vUv;flat out float vL;out float vAo;out vec3 vP;void main(){vUv=uv;vL=la.x;vAo=la.y;vN=normal;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -113,7 +114,7 @@ export class Veg{
    fs:`void main(){float dz=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));float rn=vTy>4.5?uRn*.45:uRn;float fd=smoothstep(rn*.86,rn,vD);if(dz<=1.-fd)discard;if(vTy>4.5&&dz<smoothstep(rn*3.6,rn*4.4,vD))discard;
    vec2 q=dz<vMix?vUv2:vUv;vec4 a=texture(uI0,q);vec2 t=vUv*vec2(textureSize(uI0,0));float lod=max(0.,.5*log2(dot(dFdx(t),dFdx(t))+dot(dFdy(t),dFdy(t))));if(a.a*(1.+min(lod,3.)*.10)<mix(.45,.26+.50*fract(dz*7.31+h12(gl_FragCoord.xy)),smoothstep(.6,2.2,lod)))discard;a.rgb/=max(a.a,.02);
    vec4 b=texture(uI1,q);b/=max(a.a,.02);vec3 n=normalize(b.xyz*2.-1.);n=normalize(vR*n.x+vec3(0.,1.,0.)*n.y+vF*n.z);vec3 al=a.rgb*a.rgb;float ly=vTy<1.5?0.:vTy<2.5?1.:vTy<3.5?2.:vTy<4.5?3.:vTy<5.5?2.:1.;bool bk=b.a<.06;if(!bk)al=ltint(al,ly,vTi);
-   float ao=b.a;Surf s=Surf(al*mix(.55,1.,ao),n,.88,vec3(.012),bk?.6:ao*ao,bk?0.:${RD.cfg.aut?'.42':'.75'},0.);float sh;vec3 v=normalize(uCam-vW);vec3 c=shade(s,vW+vF*1.2,v,sh);${RD.cfg.lit?LITF('s.alb'):''}oC=vec4(atmos(c,vW),1.);}`,
+   float ao=b.a;Surf s=Surf(al*mix(.55,1.,ao),n,.88,vec3(.012),bk?.6:ao*ao,bk?0.:${RD.cfg.aut?'.42':'.75'},0.);${RD.cfg.snow?SNW('(bk?-1.:ly)','vUv'):''}float sh;vec3 v=normalize(uCam-vW);vec3 c=shade(s,vW+vF*1.2,v,sh);${RD.cfg.lit?LITF('s.alb'):''}oC=vec4(atmos(c,vW),1.);}`,
    dpre:`in vec2 vUv;flat in float vTy;uniform sampler2D uI0;`,dfs:`void main(){vec4 a=texture(uI0,vUv);if(a.a<.45)discard;oC=vec4(1.);}`});
   const I=this.I;this.chunks=[];const big=new Map();for(const[k,a]of this.cells){const X=k%32>>1,Z=(k/32|0)>>1,q=X+Z*16;let b=big.get(q);if(!b)big.set(q,b=[]);for(const i of a)b.push(i);}
   for(const[,a]of big)for(const small of[0,1]){const l=a.filter(i=>(I.t[i]>4)==!!small);if(!l.length)continue;const A=new Float32Array(l.length*4),B=new Float32Array(l.length*4);const bb=new THREE.Box3;l.forEach((i,k)=>{A.set([I.x[i],I.y[i],I.z[i],I.s[i]],k*4);B.set([I.r[i],I.t[i],I.c[i],0],k*4);bb.expandByPoint(new V3(I.x[i],I.y[i]-1,I.z[i]));bb.expandByPoint(new V3(I.x[i],I.y[i]+20*I.s[i],I.z[i]));});

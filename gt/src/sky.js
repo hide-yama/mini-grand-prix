@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {U,G,Q} from './core.js';
+import {U,G,Q} from './core.js';import {RD} from './road.js';
 const quad=new THREE.BufferGeometry();quad.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
 quad.boundingSphere=new THREE.Sphere(new THREE.Vector3,1e9);
 const cam=new THREE.Camera();
@@ -62,7 +62,8 @@ void main(){
   float ci=smoothstep(.42,.95,n)*smoothstep(.35,.7,m)*uHigh*exp(-tc*.009);float c=dot(d,uSunDir);vec3 C=uSunC*(pM(c,.6)*.5+.05)+uAmbC*.55;L+=T*C*ci;A=1.-(1.-A)*(1.-ci);}
  oC=vec4(L,A);}
 `;
-const SKYFS=`
+const AUR=()=>RD.cfg.snow?`if(uNight>.5&&d.y>.03){vec3 A=vec3(0.);float t=uTime*.012;for(int i=0;i<14;i++){float f=float(i)/13.;float h=.55+.55*f;vec2 q=d.xz/(d.y+.10)*h;float w=textureLod(uNoise,q*.022+vec2(t,.3*t),0.).r;float n=textureLod(uNoise,vec2(q.x*.030+w*.22-t*.5,q.y*.012+w*.16)+.2,0.).g;float b=smoothstep(.075,.0,abs(n-.52))*(.45+.9*textureLod(uNoise,vec2(q.x*.25+q.y*.1+t*3.,w),0.).b);A+=b*exp(-f*2.3)*mix(vec3(.10,1.,.42),vec3(.55,.18,.95),smoothstep(.25,.95,f));}c+=A*.022*smoothstep(.03,.22,d.y)*(1.-.4*smoothstep(.75,1.,d.y));}\n`:'';
+const SKYFS=()=>`
 uniform sampler2D uClA,uStars;uniform float uDisc;uniform vec3 uSunT,uMoonDir;uniform float uFuji;
 float n1(float x){return textureLod(uNoise,vec2(x,.37),0.).r;}
 vec3 skyFull(vec3 d,bool disc){
@@ -70,7 +71,7 @@ vec3 skyFull(vec3 d,bool disc){
  if(uNight>.01&&d.y>0.){vec2 g=skyUV(d)*vec2(900.,420.);vec2 i=floor(g);float r=h12(i);vec2 f=fract(g)-.5-(h22(i+7.)-.5)*.7;float s=step(.985,r)*exp(-dot(f,f)*mix(60.,18.,fract(r*71.)))*(.3+2.5*pow(fract(r*917.),6.));
   float mw=textureLod(uNoise,d.xz/(d.y+.6)*.28,0.).r*exp(-pow(dot(d,normalize(vec3(.6,.35,-.7))),2.)*9.);c+=(s*vec3(.9,.95,1.1)*.12+mw*vec3(.010,.011,.016)*.8)*uNight*smoothstep(0.,.25,d.y);
   float m=dot(d,uMoonDir);c+=uNight*vec3(.75,.85,1.)*(smoothstep(.99988,.99992,m)*2.2+.02*pow(max(m,0.),300.)+.008*pow(max(m,0.),20.));}
- float cs=dot(d,uSunDir);
+ ${AUR()}float cs=dot(d,uSunDir);
  if(disc&&uDisc>0.){c+=uSunT*uDisc*smoothstep(.999955,.999972,cs)*600.;}
  // Mt. Fuji on the northern/western horizon
  float az=atan(d.z,d.x);float da=az-uFuji;da=mod(da+PI,2.*PI)-PI;float el=d.y;float w=abs(da);
@@ -106,7 +107,7 @@ export class Sky{
   const g=new THREE.BufferGeometry();g.setAttribute('position',quad.attributes.position);
   this.mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{...U,...this.su,uIPV:{value:new THREE.Matrix4}},depthWrite:false,depthFunc:THREE.LessEqualDepth,
    vertexShader:'out vec3 vD;uniform mat4 uIPV;void main(){vec4 a=uIPV*vec4(position.xy,1.,1.);vD=a.xyz/a.w-cameraPosition;gl_Position=vec4(position.xy,.999999,1.);}',
-   fragmentShader:G.common+G.atmos+SKYFS+'in vec3 vD;layout(location=0) out vec4 oC;void main(){oC=vec4(min(skyFull(normalize(vD),uDisc>0.),vec3(4000.)),1.);}'}));
+   fragmentShader:G.common+G.atmos+SKYFS()+'in vec3 vD;layout(location=0) out vec4 oC;void main(){oC=vec4(min(skyFull(normalize(vD),uDisc>0.),vec3(4000.)),1.);}'}));
   this.mesh.frustumCulled=false;this.mesh.renderOrder=50;
   this.mesh.onBeforeRender=(r,s,c)=>{const m=this.mesh.material.uniforms.uIPV.value;m.multiplyMatrices(c.matrixWorld,c.projectionMatrixInverse);this.mesh.material.uniformsNeedUpdate=true;};
   this.envS=new THREE.Scene();const em=this.mesh.clone();em.material=this.mesh.material;em.onBeforeRender=this.mesh.onBeforeRender;this.envS.add(em);

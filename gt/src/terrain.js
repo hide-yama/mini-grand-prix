@@ -30,8 +30,12 @@ struct Gs{vec3 a;vec2 n;float h;};
 Gs gs(vec2 uv,float l,vec2 dx,vec2 dy){Gs s;s.a=textureGrad(uGA,vec3(uv,l),dx,dy).rgb;vec3 q=textureGrad(uGN,vec3(uv,l),dx,dy).rgb;s.n=q.xy*2.-1.;s.h=q.z;return s;}
 `;
 const AUTC=`mix(vec3(.034,.050,.020),mix(vec3(.20,.045,.018),mix(vec3(.26,.10,.02),vec3(.24,.17,.035),smoothstep(.45,.7,n3)),smoothstep(.35,.65,texture(uNoise,p*.045).r)),smoothstep(.36,.56,cn*.6+n2*.4))`;
+// deep snow: rock only shows where it is too steep to lie
+const SNOWT=`float snw=1.-smoothstep(.34,.60,slope+(n2-.5)*.22+(n3-.5)*.10);{float w1=texture(uNoise,p*vec2(.05,.016)+n1*.3).r,w2=texture(uNoise,p*.27).g;vec3 sc=vec3(.80,.85,.92)*(.92+.10*w1);al=mix(mix(vec3(dot(al,vec3(.33))),al,.35)*vec3(.72,.76,.84),sc,snw);vec3 nn=normalize(vec3(nx.x,sqrt(max(1.-dot(nx,nx),.01)),nx.y)+vec3(w1-.5,0.,w2-.5)*vec3(.34,0.,.24)*exp(-d*.006));N=normalize(mix(N,nn,snw));rough=mix(rough,.78,snw);}`;
 // leaf litter under the maples
 const AUTF=`{float a=texture(uNoise,p*.37).g,b2=texture(uNoise,p*1.3).b;vec3 l=mix(vec3(.30,.045,.018),mix(vec3(.38,.13,.02),vec3(.36,.25,.05),smoothstep(.5,.75,b2)),smoothstep(.35,.62,a));fc=mix(fc,l*(.45+.9*c.h),.72);}`;
+// frozen lake
+const ICEW=`{float a1=texture(uNoise,p*.0045).r,a2=texture(uNoise,p*.021).g,a3=texture(uNoise,p*.11).b;float ck=smoothstep(.014,.0,abs(texture(uNoise,p*.0065).g-.5+(a3-.5)*.03))+.6*smoothstep(.016,.0,abs(texture(uNoise,p*.019+.3).b-.5));ck*=exp(-d*.004);float sn=smoothstep(.40,.62,a1*.55+a2*.45+.12*(a3-.5));vec3 ni=normalize(vec3((a3-.5)*.05,1.,(a2-.5)*.05));vec3 ri=reflect(-v,ni);ri.y=abs(ri.y)+.01;float Fi=.03+.97*pow(1.-max(dot(ni,v),0.),5.);vec3 ic=(mix(vec3(.045,.16,.23),vec3(.16,.36,.45),a2)+ck*vec3(.4,.5,.55));vec3 li=amb+sunl/PI;vec3 rf=envS(normalize(ri),.08);vec4 qi=ssr(vW,normalize(ri),140.,ign(gl_FragCoord.xy+uFrame*5.3));rf=mix(rf,qi.rgb,qi.a);c=ic*li*(1.-Fi)+rf*Fi;c=mix(c,vec3(.79,.85,.92)*(.92+.1*a3)*li,sn);}`;
 export function buildTerrain(scene,portals){
  const n=128;const geo=(inner)=>{const g=new THREE.BufferGeometry(),p=[],ix=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)p.push(i-n/2,0,j-n/2);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(inner&&i>=n/4+1&&i<n*3/4-1&&j>=n/4+1&&j<n*3/4-1)continue;const a=j*(n+1)+i;if((i+j)&1)ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2);else ix.push(a,a+n+1,a+n+2,a,a+n+2,a+1);}
@@ -81,13 +85,14 @@ export function buildTerrain(scene,portals){
    if(w.y>.2){c=gs(p*S,ly,dx*S,dy*S);rc+=c.a*w.y;rn+=vec3(c.n.x,0.,-c.n.y)*w.y;rh+=c.h*w.y;}
    rc*=mix(vec3(.60,.63,.60),vec3(.74,.73,.68),n2);rc=mix(rc,al*.8,smoothstep(.50,.72,texture(uNoise,vec2(p.x+p.y,vW.y)*.018).g)*.7*(1.-stp*.93));rc*=.75+.5*texture(uNoise,vec2(vW.y*.05+n2*.3,n1)).b;
    float ws=smoothstep(-.15,.15,wR-.5+(rh-hh)*.4+(wR-.5)*.8);al=mix(al,rc,ws);N=normalize(mix(N,normalize(n+rn*1.1*exp(-d*.003)),ws));rough=mix(rough,.8,ws);}
+  ${RD.cfg.snow?SNOWT:''}
   // far forests: canopy colour where single trees are no longer drawn
   float can=smoothstep(.15,.5,m.a)*smoothstep(260.,900.,d)*(1.-wR*.7);float cn=texture(uNoise,p*.016).b;
-  al=mix(al,${RD.cfg.aut?AUTC:'mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)'}*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));
+  al=mix(al,${RD.cfg.aut?AUTC:RD.cfg.snow?'mix(vec3(.10,.14,.15),vec3(.62,.68,.76),smoothstep(.35,.62,cn*.7+n2*.3))':'mix(vec3(.030,.052,.022),vec3(.075,.10,.036),cn)'}*(.7+.6*n1),can);N=normalize(mix(N,normalize(n+vec3(cn-.5,0.,texture(uNoise,p*.016+.4).b-.5)*1.1),can));
   al*=mix(1.,.62,uWet*(1.-can*.5));rough=mix(rough,.45,uWet*.6);
   float ao=mix(.55,1.,m2.g)*mix(1.,.62,smoothstep(.3,.9,m.a)*(1.-can)*exp(-d*.004));
   Surf s=Surf(al,N,rough,vec3(.03),ao,0.,0.);float sh;vec3 v=normalize(uCam-vW);vec3 c=shade(s,vW,v,sh);
-  oC=vec4(atmos(c,vW),1.);}`,dfs:'void main(){oC=vec4(1.);}',dside:THREE.DoubleSide});
+  ${RD.cfg.snow?'if(d<60.&&snw>.5){vec2 g=floor(p*38.);float r1=h12(g),r2=h12(g+31.);c+=uSunCol*sh*step(.988,r1)*pow(max(0.,1.-abs(dot(v,normalize(vec3(r1-.5,r2,h12(g+7.)-.5)))-.8)*9.),2.)*2.*smoothstep(60.,8.,d);}':''}oC=vec4(atmos(c,vW),1.);}`,dfs:'void main(){oC=vec4(1.);}',dside:THREE.DoubleSide});
  const grp=new THREE.Group();const levels=[];
  for(let k=0;k<6;k++){const mm=cl(m,{...m.uniforms,uClip:{value:new THREE.Vector3}});const dm=cl(m.userData.depth,mm.uniforms);const me=new THREE.Mesh(k?g1:g0,mm);me.frustumCulled=false;me.userData.depth=dm;me.userData.cast=k<3;mm.userData={};me.layers.enable(LAY.CUBE);me.renderOrder=20+k;grp.add(me);levels.push(me);}
  scene.add(grp);
@@ -101,7 +106,7 @@ export function buildWater(scene){
  const g=new THREE.BufferGeometry(),p=[],ix=[];const NR=90,NA=96;for(let r=0;r<=NR;r++)for(let a=0;a<=NA;a++){const R=r?4*Math.pow(1.092,r):0;p.push(Math.cos(a/NA*6.28318)*R,0,Math.sin(a/NA*6.28318)*R);}
  for(let r=0;r<NR;r++)for(let a=0;a<NA;a++){const i=r*(NA+1)+a;ix.push(i,i+1,i+NA+1,i+1,i+NA+2,i+NA+1);}
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));g.setIndex(ix);
- const m=mat({name:'water',side:THREE.DoubleSide,vs:G.terrain+`out vec3 vW;void main(){vec2 p=position.xz+floor(uCam.xz/8.)*8.;float dep=-hAt(p);float a=smoothstep(0.,14.,dep)*.55;float y=(sin(dot(p,vec2(.05,.11))+uTime*.9)+.6*sin(dot(p,vec2(-.13,.17))+uTime*1.35)+.35*sin(dot(p,vec2(.31,.09))-uTime*1.9))*a*exp(-length(position.xz)*.002);vW=vec3(p.x,y-.1,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+ const m=mat({name:'water',side:THREE.DoubleSide,vs:G.terrain+`out vec3 vW;void main(){vec2 p=position.xz+floor(uCam.xz/8.)*8.;float dep=-hAt(p);float a=smoothstep(0.,14.,dep)*${RD.cfg.snow?'0.':'.55'};float y=(sin(dot(p,vec2(.05,.11))+uTime*.9)+.6*sin(dot(p,vec2(-.13,.17))+uTime*1.35)+.35*sin(dot(p,vec2(.31,.09))-uTime*1.9))*a*exp(-length(position.xz)*.002);vW=vec3(p.x,y-.1,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
  fpre:G.terrain+`in vec3 vW;`,fs:`
  vec2 wn(vec2 p,float t){vec2 a=texture(uNoise,p+t*vec2(.013,.021)).gb,b=texture(uNoise,p*1.9-t*vec2(.019,-.011)+.37).gb;return a+b-vec2(1.);}
  void main(){vec2 p=vW.xz;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;
@@ -126,6 +131,6 @@ export function buildWater(scene){
   float fn=texture(uNoise,p*.09+uTime*.012).b*.6+texture(uNoise,p*.31-uTime*.02).a*.4;float line=smoothstep(.55,1.,sin(ph))*sw;
   float fo=smoothstep(.72-.42*line,.86-.22*line,fn+line*.12)*max(line,smoothstep(.55,.0,dep)*.9);float far=smoothstep(.735,.80,texture(uNoise,p*vec2(.02,.05)+uTime*.01).b*.55+fn*.45)*.35*exp(-d*.001);
   c=mix(c,vec3(.82)*(amb*.8+sunl/PI),saturate(fo+far)*.85);
-  oC=vec4(atmos(c,vW),1.);}`});
+  ${RD.cfg.snow?ICEW:''}oC=vec4(atmos(c,vW),1.);}`});
  const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=30;me.layers.enable(LAY.CUBE);scene.add(me);return me;
 }

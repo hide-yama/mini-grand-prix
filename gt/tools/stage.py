@@ -142,7 +142,7 @@ tgt=tot/np.maximum(tw,1e-9)
 land=inl>-5
 bl=np.exp(-(np.clip(D-10,0,None)/120)**1.4)
 isn=fl[I]
-bl=np.where((isn==1)|(isn==2),bl*np.clip(D/200,0,1),bl)
+bl=np.where((isn==1)|((isn==2)&(CF.hill[2]>80 if CF.hill else False)),bl*np.clip(D/200,0,1),bl)
 h=h*(1-bl)+(tgt+ (h-tgt)*.18 + 6*fbm(X,Z,1/90,4,77))*bl
 h=np.where(inl<0,np.minimum(h,inl*.1+1),h)
 h=rivers(h,X,Z,C)
