@@ -3,7 +3,7 @@
 (()=>{const nav=navigator,hid=nav.hid;const J=window.JOYCON={can:!!hid&&!/iPhone|iPad|Android/.test(nav.userAgent),n:0,sides:()=>Object.keys(S).join(''),connect,onchange:null};if(!hid)return;
 const S={},L=0x2006,R=0x2007,PRO=0x2009;const real=nav.getGamepads?nav.getGamepads.bind(nav):()=>[];
 // report 0x21/0x30: bit → standard button
-const MAP=[[2,[2,3,0,1,,,5,7]],[3,[8,9,11,10,16]],[4,[13,12,15,14,,,4,6]]];
+const MAP=[[2,[2,3,0,1,5,4,5,7]],[3,[8,9,11,10,16]],[4,[13,12,15,14,5,4,4,6]]];
 const fresh=()=>({b:new Array(17).fill(0),x:0,y:0,rx:0,ry:0,c:null});
 function stick(d,o,s,k){const x=d.getUint8(o)|(d.getUint8(o+1)&15)<<8,y=d.getUint8(o+1)>>4|d.getUint8(o+2)<<4;if(!x&&!y)return[0,0];const c=(s.c??={});if(!c[k])c[k]=Math.abs(x-2048)<450&&Math.abs(y-2048)<450?[x,y]:[2048,2048];const f=(v,m)=>Math.max(-1,Math.min(1,(v-m)/1250));return[f(x,c[k][0]),-f(y,c[k][1])];}
 function report(e,s,side){const d=e.data,id=e.reportId;if((id===0x21||id===0x30)&&d.byteLength>=11){const b=new Array(17).fill(0);for(const[o,m]of MAP){const v=d.getUint8(o);m.forEach((n,i)=>{if(v>>i&1)b[n]=1;});}s.b=b;if(side!=='R')[s.x,s.y]=stick(d,5,s,'l');if(side!=='L')[s.rx,s.ry]=stick(d,8,s,'r');s.t=performance.now();}
@@ -13,6 +13,16 @@ async function use(d){const side=d.productId===L?'L':d.productId===R?'R':d.produ
 async function connect(){const l=await hid.requestDevice({filters:[L,R,PRO].map(productId=>({vendorId:0x057e,productId}))});for(const d of l)await use(d);return J.sides();}
 const again=()=>hid.getDevices().then(l=>l.forEach(d=>use(d).catch(()=>{}))).catch(()=>{});
 hid.addEventListener('disconnect',e=>{for(const k in S)if(S[k].d===e.device)delete S[k];J.n=Object.keys(S).length;J.onchange&&J.onchange();});hid.addEventListener('connect',again);again();
-nav.getGamepads=()=>{let l=[];try{l=[...real()];}catch(e){}const k=Object.keys(S);if(!k.length||l.some(p=>p&&/joy-?con|057e/i.test(p.id)))return l;const b=new Array(17).fill(0);for(const s of Object.values(S))s.b.forEach((v,i)=>{if(v)b[i]=1;});
- const a=S.L||S.P,r=S.R||S.P,ax=a?[a.x,a.y]:[r.rx,r.ry];l.push({id:'Joy-Con '+k.join('+'),index:l.length,connected:true,mapping:'standard',timestamp:Math.max(...Object.values(S).map(s=>s.t||0)),axes:[...ax,r?r.rx:0,r?r.ry:0],buttons:b.map(v=>({pressed:!!v,touched:!!v,value:v})),vibrationActuator:null});return l;};
+// One Joy-Con alone is held sideways (as on an iPhone), a pair upright. A single right one follows the button setup:
+// if its "right" button is A it is being held upright. The stick / direction buttons turn together with the buttons.
+const face=()=>{try{const f=JSON.parse(localStorage.mgp_face||'null');if(f&&[f.R,f.D,f.L,f.U].every(Number.isInteger))return f;}catch(e){}return null;};
+nav.getGamepads=()=>{let l=[];try{l=[...real()];}catch(e){}const k=Object.keys(S);if(!k.length||l.some(p=>p&&/joy-?con.*l\s*[+/&]\s*r/i.test(p.id)))return l;
+ // the same Joy-Con may also arrive the usual way: count it once
+ l=l.filter(p=>!(p&&(S.P&&/2009|pro controller/i.test(p.id)||S.L&&/2006|joy-?con \(l\)/i.test(p.id)||S.R&&/2007|joy-?con \(r\)/i.test(p.id))));
+ const F=face(),G=F||{R:1,D:0,L:2,U:3},b=new Array(17).fill(0);for(const s of Object.values(S))s.b.forEach((v,i)=>{if(v)b[i]=1;});
+ const a=S.L||S.P,r=S.R||S.P;let ax=a?[a.x,a.y]:[r.rx,r.ry];
+ if(S.L&&S.R){const o=[b[1],b[0],b[2],b[3]];b[0]=b[1]=b[2]=b[3]=0;[G.R,G.D,G.L,G.U].forEach((n,i)=>{if(o[i])b[n]=1;});}
+ else if(S.L&&!S.P){const o=[b[13],b[14],b[12],b[15]];b[12]=b[13]=b[14]=b[15]=0;[G.R,G.D,G.L,G.U].forEach((n,i)=>{if(o[i])b[n]=1;});ax=[ax[1],-ax[0]];if(b[8]){b[8]=0;b[9]=1;}}
+ else if(S.R&&!S.P&&!(F&&F.R===1))ax=[-ax[1],ax[0]];
+ l.push({id:'Joy-Con '+k.join('+'),index:l.length,connected:true,mapping:'standard',timestamp:Math.max(...Object.values(S).map(s=>s.t||0)),axes:[...ax,r?r.rx:0,r?r.ry:0],buttons:b.map(v=>({pressed:!!v,touched:!!v,value:v})),vibrationActuator:null});return l;};
 })();
