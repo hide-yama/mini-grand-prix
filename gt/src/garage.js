@@ -14,11 +14,12 @@ export const GAR=[
  {id:'jimny',n:'スズキ ジムニー',s:'ジムニー',t:'カーブは苦手。でも雪の道と、道の外では頼もしい',sp:.965,ha:.98,c:[['キネティックイエロー',0xd9d21c],['ジャングルグリーン',0x3b4a33],['アイボリー',0xd8ccae],['グレー',0x6f7276],['ブラックパール',0x1a1c22],['ホワイト',0xf0f0ec]]},
  {id:'hustler',n:'スズキ ハスラー',s:'ハスラー',t:'小さな体で元気いっぱい。軽くて動きがかわいい',sp:.97,ha:1,c:[['オレンジ',0xf08a1e],['オフブルー',0x8fc4d8],['ホワイト',0xf2f1ec]]},
  {id:'beetle',n:'フォルクスワーゲン ビートル',s:'ビートル',t:'ゆっくりでも、いるだけで絵になるカブトムシ',sp:.96,ha:1,c:[['ライトブルー',0x8fb3cf],['アイボリー',0xe8dfc4],['レッド',0xa8221e],['ブラック',0x141416],['ミント',0x9cc7a6],['イエロー',0xe0b53a]]},
- {id:'n500',n:'フィアット 500（初代）',s:'チンクエチェント',t:'とびきり小さくて軽い。せまい所もくるっと曲がる',sp:.95,ha:1.045,c:[['パステルイエロー',0xecd98c],['ロッソ',0xb3201f],['アズーロ',0x8fb4cf],['ビアンコ',0xece8dc],['ヴェルデ',0xa9cdb0]]}];
-export const gar=id=>GAR.find(g=>g.id===id)||GAR[0];
+ {id:'n500',n:'フィアット 500（初代）',s:'チンクエチェント',t:'とびきり小さくて軽い。せまい所もくるっと曲がる',sp:.95,ha:1.045,c:[['パステルイエロー',0xecd98c],['ロッソ',0xb3201f],['アズーロ',0x8fb4cf],['ビアンコ',0xece8dc],['ヴェルデ',0xa9cdb0]]},
+ {id:'raleigh',n:'ラレー ロードバイク',s:'ラレー',t:'エンジンなし。自分の脚で車を追いぬく、英国の自転車',sp:.99,ha:1.07,c:[['クラブグリーン',0x1d4a36],['ブラック',0x16171a],['シルバー',0xb9bcc0],['ブリティッシュレッド',0x8e1c1f]]}];
+export const bikeId='raleigh';export const gar=id=>GAR.find(g=>g.id===id)||GAR[0];
 const lin=v=>{v/=255;return v<.04045?v/12.92:((v+.055)/1.055)**2.4;};
 export const paintOf=(id,i)=>{const h=(gar(id).c[i]||gar(id).c[0])[1];if(!h)return null;const k=.88;return[lin(h>>16)*k,lin(h>>8&255)*k,lin(h&255)*k];};
 // engine output that gives the car its place next to the MINI: heavy cars pull away more slowly, everybody can win
-export function perf(id){const g=gar(id),c=CARS[id];if(id==='mini')return{ps:c.ps,pw:1,cda:c.cda,ha:1};const m=(c.m/1240)**.85*(id==='prius'?1.06:id==='gtr'?1.05:1),ps=136*g.sp**3*m;return{ps,pw:ps/c.ps,cda:.68*m,ha:g.ha};}
+export function perf(id){const g=gar(id),c=CARS[id];if(id==='mini')return{ps:c.ps,pw:1,cda:c.cda,ha:1};const m=id==='raleigh'?.066:(c.m/1240)**.85*(id==='prius'?1.06:id==='gtr'?1.05:1),ps=136*g.sp**3*m;return{ps,pw:ps/c.ps,cda:.68*m,ha:g.ha};}
 const n5=(v,a,b)=>Math.max(.12,Math.min(1,(v-a)/(b-a)));
 export function stats(id){const g=gar(id),c=CARS[id],p=perf(id);return[['スピード',n5(g.sp,.93,1.045)],['加速',n5(p.ps/c.m,.086,.128)],['曲がる',n5(g.ha,.93,1.07)],['重さ',n5(Math.log(c.m),Math.log(430),Math.log(2100))]];}

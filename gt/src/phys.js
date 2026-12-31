@@ -13,6 +13,7 @@ export const CARS={ // m kg, hp, torque, mu grip, drive f/r/a, wheel base etc co
  jimny:{name:'スズキ ジムニー',m:1040,ps:78,nm:110,red:7000,cyl:3,turbo:1,mu:1.0,dr:'a',cda:.88,h:.66},
  hustler:{name:'スズキ ハスラー',m:820,ps:70,nm:98,red:7000,cyl:3,turbo:1,mu:1.02,dr:'f',cda:.76,h:.58},
  beetle:{name:'VW ビートル',m:820,ps:70,nm:105,red:5500,cyl:4,mu:1.02,dr:'r',cda:.80,h:.52},
+ raleigh:{name:'ラレー ロードバイク',m:80,ps:1,nm:60,red:6000,cyl:1,mu:1.12,dr:'r',cda:.40,h:.55},
  alphard:{name:'トヨタ アルファード',m:2060,ps:182,nm:235,red:6200,cyl:4,mu:1.05,dr:'f',cda:.95,h:.70,paint:[.72,.72,.69]},
  harrier:{name:'トヨタ ハリアー',m:1620,ps:218,nm:221,red:6300,cyl:4,mu:1.06,dr:'f',cda:.80,h:.62,paint:[.008,.009,.012]},
 };
@@ -31,10 +32,10 @@ let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1
 export const limAt=(i,s)=>limits()[s>0?0:1][RD.w(i)];
 const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
  return Math.sin(1.52*Math.atan(1.74*s-.05*(1.74*s-Math.atan(1.74*s))))/.9985;};
-export class Car{
+const TU0={push:1,grip:1,rough:0};export class Car{
  constructor(id,o={}){const c=this.c={...CARS[id],...o};this.id=id;this.wb=o.wb||2.567;this.tr=o.tr||1.50;this.wr=o.wr||.302;this.a=this.wb*(c.dr==='f'?.42:c.dr==='r'?.49:.46);this.b=this.wb-this.a;
   this.p=[0,0,0];this.v=[0,0,0];this.yaw=0;this.r=0;this.pit=0;this.rol=0;this.pr=0;this.rr=0;this.w=[0,0,0,0];this.spin=[0,0,0,0];this.sus=[0,0,0,0];this.Nz=[0,0,0,0];this.slip=[0,0,0,0];this.sa=[0,0,0,0];this.gear=1;this.rpm=900;this.boost=0;this.shiftT=0;this.steer=0;this.in={st:0,th:0,br:0,hb:0,rev:0};this.assist={abs:1,tcs:1,esc:1,auto:1};this.q=[{},{},{},{},{}].map(()=>({i:-1}));this.lim=0;this.off=[0,0,0,0];this.air=0;this.hit=0;this.slope=0;
-  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.fly=null;this.lockl=0;this.fol=1;this.hopT=0;this.swT=0;this.gh=[0,0,0,0];this.dt4=0;this.h0=this.wr;this.draft=0;}
+  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.fly=null;this.lockl=0;this.fol=1;this.hopT=0;this.swT=0;this.gh=[0,0,0,0];this.dt4=0;this.h0=this.wr;this.draft=0;this.tu=TU0;}
  place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.fly=null;this.vp=this.vy=0;this.dr=this.dE=this.dB=this.dT=0;this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
  torque(rpm){const c=this.c,x=rpm/c.red;let t;if(c.turbo){const b=this.boost;t=c.nm*(sst(.08,.2,x)*.55+b*.45)*(1-.35*sst(.66,1,x));}else t=c.nm*(.72+.28*sst(.15,.62,x)-.18*sst(.8,1.02,x))*sst(.02,.1,x);
   const pmax=c.ps*735.5*1.0;t=Math.min(t*(this.pw>1?1+(this.pw-1)*.9:1),pmax*this.pw/Math.max(rpm*.10472,60));return t*(1-sst(1.0,1.02,x));}
@@ -61,7 +62,7 @@ export class Car{
   if(c.turbo)this.boost+=((th>.2?th*sst(1100,2100,this.rpm):0)-this.boost)*h*(th>.2?3.2:7);
   if(this.shiftT>0){this.shiftT-=h;}
   if(this.assist.auto&&!this.hold){this.gT=(this.gT||0)-h;const vr=vl;if(I.rev&&vl<1.5){this.gear=-1;}else if(this.gear<0){if(!I.rev&&(I.th>.05||vl>-.3))this.gear=1;}else if(this.gT<0&&this.shiftT<=0){const up=c.red*(.62+.35*I.th),ng=(c.gears||[1,1,1,1,1,1]).length;const vrpm=Math.abs(vr/this.wr*R)*9.549;if(vrpm>up*.985&&this.gear<ng&&vl>2){this.gear++;this.shiftT=.11;this.gT=.55;this.shifted=1;}else if(this.gear>1){const lo=Math.abs(vr/this.wr*this.ratio(this.gear-1))*9.549;if(lo<c.red*(.40+.38*Math.max(I.th,I.br*.95))){this.gear--;this.shiftT=.07;this.gT=.28;this.shifted=-1;}}}}
-  let te=0;if(!this.hold){const g=this.ratio(this.gear);const eb=(I.th<.03&&!clutch)?-(18+.0085*this.rpm):0;te=(this.torque(Math.max(this.rpm,1200))*th+eb)*g*.90;if(this.gear===-1)te=-this.torque(2500)*(I.rev?Math.max(I.th,I.rev):0)*Math.abs(g)*.8*(vl>-9?1:0);}
+  let te=0;if(!this.hold){const g=this.ratio(this.gear)*lerp(this.tu.push,1,sst(14,40,Math.abs(vl)));const eb=(I.th<.03&&!clutch)?-(18+.0085*this.rpm):0;te=(this.torque(Math.max(this.rpm,1200))*th+eb)*g*.90;if(this.gear===-1)te=-this.torque(2500)*(I.rev?Math.max(I.th,I.rev):0)*Math.abs(g)*.8*(vl>-9?1:0);}
   // suspension
   const X=[this.a,this.a,-this.b,-this.b],Z=[-this.tr/2,this.tr/2,-this.tr/2,this.tr/2];let Fy=0,Mp=0,Mr=0,fx=0,fz=0,Mz=0,air=0;const ro=this.rol,pi=this.pit;let pow=0;
   for(let i=0;i<4;i++){const wx=this.p[0]+X[i]*cy-Z[i]*sy,wz=this.p[2]+X[i]*sy+Z[i]*cy;const q=query(wx,wz,this.q[i].i<0?this.q[4].i:this.q[i].i,this.q[i]);let g=groundAt(wx,wz,q);const al=Math.abs(q.lat);const off=al>5.5&&q.fl===0&&!(RD.cfg.wide&&RD.cfg.wide(q.i))?1:0;this.off[i]=off;
@@ -72,7 +73,7 @@ export class Car{
    this.Nz[i]=N;Fy+=N;Mp+=N*X[i];Mr+=N*Z[i];}
   const arb=this.k*.55;const dF=(this.sus[1]-this.sus[0])*arb,dR=(this.sus[3]-this.sus[2])*arb*(c.dr==='f'?1.35:.7);this.Nz[0]=Math.max(0,this.Nz[0]-dF);this.Nz[1]=Math.max(0,this.Nz[1]+dF);this.Nz[2]=Math.max(0,this.Nz[2]-dR);this.Nz[3]=Math.max(0,this.Nz[3]+dR);Mr+=(dF+dR)*this.tr;
   this.air=air;const N0=m*G/4;const qc=this.q[4];const wet=this.wet||0;
-  for(let i=0;i<4;i++){const N=this.Nz[i],f=i<2;const st=f?this.steer:0;const cs=Math.cos(st),ss=Math.sin(st);const lx=vl-this.r*Z[i],lz=vs+this.r*X[i];const wl=lx*cs+lz*ss,wt=-lx*ss+lz*cs;const off=this.off[i];const mu=c.mu*this.g2*(off?.62:1-.24*wet)*(1-.10*(N/N0-1))*(i>1?1.03:1);
+  for(let i=0;i<4;i++){const N=this.Nz[i],f=i<2;const st=f?this.steer:0;const cs=Math.cos(st),ss=Math.sin(st);const lx=vl-this.r*Z[i],lz=vs+this.r*X[i];const wl=lx*cs+lz*ss,wt=-lx*ss+lz*cs;const off=this.off[i];const mu=c.mu*this.g2*(off?.62+.14*this.tu.rough:1-.24*wet*(1-.6*this.tu.rough))*(1-.10*(N/N0-1))*(i>1?1.03:1);
    let T=0;if(drv.includes(i))T=te/drv.length+(c.dr==='a'?0:(this.w[drv[0]+drv[1]-i]-this.w[i])*28);
    const vm=Math.max(Math.abs(wl),2.5);const kp=.105,ap=off?.20:.118;const aw=Math.abs(this.w[i])<.0?0:0;
    let br=I.br*(f?.66:.34)*m*G*1.25*this.wr/2*1.0;if(I.hb&&!f)br=Math.max(br,m*G*.55*this.wr/2*2);if(this.hold)br=4000;
@@ -102,9 +103,9 @@ export class Car{
    this.be=Math.atan2(-vs,vl);let wt,bt,sc;const S=clamp(I.st*(1-Math.min(this.smart?1:.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1);
    if(this.dr){const d=this.dr,u=clamp(S*d,-1,1),kc=clamp(kr*d*sp,.25,2.0),c0=lerp(.98,kc,.62*fol*(pp?0:1));wt=d*sl*Math.max(.10,c0+(u>0?.72:.62)*u);bt=d*(.42+.17*Math.max(0,u)+.12*Math.min(0,u)+.03*Math.sin(this.dT*7));sc=.6+Math.max(0,Math.abs(wt)*sp-38)*.22;}
    else{const Y=1.55-Math.min(.60,sp/70);wt=S*Y*sl;if(Math.abs(rel)<1.2)wt+=fol*(1-Math.abs(S))*(kr*sp*(pp?.9:.5)-rel*(pp?.7:.8));bt=S*.055*Math.min(1,sp/25);sc=Math.max(0,Math.abs(wt)*sp-24)*.24;}
-   wt*=fly*(1-.10*wet)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(this.dr?10:14));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(this.dr?7:9));
-   const off=this.off[0]+this.off[1]+this.off[2]+this.off[3];const pwr=I.th*Math.min(6.4,c.ps*this.pw*735*.8/Math.max(sp,9)/m);
-   const a=pwr-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?(this.dF||7.5)*(1-sst(43,53,sp/(this.cc||1))):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*sp;
+   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(this.dr?10:14));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(this.dr?7:9));
+   const off=this.off[0]+this.off[1]+this.off[2]+this.off[3];const tu=this.tu,pwr=I.th*Math.min(6.4*tu.push,c.ps*this.pw*735*.8/Math.max(sp,9)/m*lerp(tu.push,1,sst(12,34,sp)));sc/=tu.grip**5;
+   const a=pwr-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?(this.dF||7.5)*(1-sst(43,53,sp/(this.cc||1))):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*(1-.6*tu.rough)*sp;
    const s2=Math.max(1,sp+a*h),ps=p0+this.om*h;this.v[0]=Math.cos(ps)*s2;this.v[2]=Math.sin(ps)*s2;this.r=this.om+(this.be-b0)/h;this.yaw=ps+this.be-this.r*h;Fxw=Fzw=Mz=0;fz=m*clamp(this.om*sp*.7,-9,9);fx=m*clamp(a*.7,-8,7);
    const dr=this.dr?1:0,sq=Math.max(0,Math.abs(this.om)*sp-15)*.05;for(let i=0;i<4;i++){this.slip[i]=dr?(i>1?1.75:.8):Math.min(1.3,.3+sq);this.w[i]=sp/this.wr*(dr&&i>1?1.18:1);}
    if(pp){const t=Math.atan(RD.slope(qc)),g=-G*.92*Math.sin(t)*h;this.v[0]+=-qc.tz*g;this.v[2]+=qc.tx*g;}}
@@ -136,7 +137,7 @@ export function collide(A,B){ // two cars, three discs each
  const dx=B.p[0]-A.p[0],dz=B.p[2]-A.p[2];if(dx*dx+dz*dz>30||Math.abs(A.p[1]-B.p[1])>2)return 0;let mx=0;const R=.88;
  // kart style: the player shoves the others aside and hardly loses any speed
  const kA=A.arc===2?2.4:1,kB=B.arc===2?2.4:1,V0=[A,B].map(c=>[c.v[0],c.v[2],c.r]);const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);
- for(const a of[-1.12,0,1.12])for(const b of[-1.12,0,1.12]){const rax=a*ca,raz=a*sa,rbx=b*cb,rbz=b*sb;let x=B.p[0]+rbx-A.p[0]-rax,z=B.p[2]+rbz-A.p[2]-raz;const d=Math.hypot(x,z);if(d>=2*R||d<1e-3)continue;x/=d;z/=d;const pen=2*R-d;const ma=A.c.m*kA,mb=B.c.m*kB,t=mb/(ma+mb);A.p[0]-=x*pen*t*.5;A.p[2]-=z*pen*t*.5;B.p[0]+=x*pen*(1-t)*.5;B.p[2]+=z*pen*(1-t)*.5;
+ for(const a of[-1.12,0,1.12])for(const b of[-1.12,0,1.12]){const rax=a*ca,raz=a*sa,rbx=b*cb,rbz=b*sb;let x=B.p[0]+rbx-A.p[0]-rax,z=B.p[2]+rbz-A.p[2]-raz;const d=Math.hypot(x,z);if(d>=2*R||d<1e-3)continue;x/=d;z/=d;const pen=2*R-d;const ma=Math.max(500,A.c.m)*kA,mb=Math.max(500,B.c.m)*kB,t=mb/(ma+mb);A.p[0]-=x*pen*t*.5;A.p[2]-=z*pen*t*.5;B.p[0]+=x*pen*(1-t)*.5;B.p[2]+=z*pen*(1-t)*.5;
   const vx=B.v[0]-B.r*rbz-(A.v[0]-A.r*raz),vz=B.v[2]+B.r*rbx-(A.v[2]+A.r*rax);const vn=vx*x+vz*z;if(vn>=0)continue;const ra=rax*z-raz*x,rb=rbx*z-rbz*x;const j=-vn*1.15/(1/ma+1/mb+ra*ra/A.J+rb*rb/B.J);A.v[0]-=x*j/ma;A.v[2]-=z*j/ma;B.v[0]+=x*j/mb;B.v[2]+=z*j/mb;A.r-=ra*j/A.J*.5;B.r+=rb*j/B.J*.5;mx=Math.max(mx,Math.min(1,-vn/6));}
  if(mx>0)[A,B].forEach((c,i)=>{if(c.arc!==2)return;const[a,b,r]=V0[i],l=Math.hypot(a,b);if(l<4)return;const x=a/l,z=b/l,f=Math.max(c.v[0]*x+c.v[2]*z,l*.95),s=clamp(-c.v[0]*z+c.v[2]*x,-2.6,2.6);c.v[0]=x*f-z*s;c.v[2]=z*f+x*s;c.r=r;mx=Math.min(mx,.5);});
  return mx;}
