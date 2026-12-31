@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="MINI GP">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<!-- MINI・グランプリ 駐車チャレンジ 更新：2026-12-29 11:45 JST（Ver.29） -->
+<!-- MINI・グランプリ 駐車チャレンジ 更新：2027-01-01 03:03 JST（Ver.30） -->
 <style>
 *{touch-action:manipulation}
 :root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
@@ -41,6 +41,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 .sbtn{background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
 .sbtn.sel{background:rgba(255,207,58,.3)}
 #cv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+#cv{position:relative}#cvG{position:absolute;pointer-events:none;display:none}#game.gl #cvG{display:block}#game.gl #cv{background:none!important}
 #cv3{position:fixed;display:block;touch-action:none;pointer-events:none}
 #say{position:absolute;left:50%;top:64px;transform:translateX(-50%);max-width:92%;background:rgba(0,0,0,.72);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.5;pointer-events:none}
 .ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--panel)}
@@ -99,7 +100,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 <div id="menu">
   <h1>🅿️ 駐車<span>チャレンジ</span></h1>
   <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
-  <p class="stamp">更新：2026年12月29日 11:45（Ver.29）</p>
+  <p class="stamp">更新：2027年1月1日 3:03（Ver.30）</p>
   <p class="wallet" id="wallet"></p>
   <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
   <div id="carsel"></div>
@@ -119,7 +120,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
     <div class="t"><span id="stname"></span><small>切り返し <b id="sw">0</b> 回 ／ 目標 <span id="par"></span> 回</small><small><span id="tm"></span><span id="contact"></span></small></div>
     <button class="sbtn" id="cam3">🚗 運転席</button><button class="sbtn sel" id="guide">予想線</button>
   </div>
-  <canvas id="cv"></canvas><canvas id="cv3" hidden></canvas>
+  <canvas id="cvG"></canvas><canvas id="cv"></canvas><canvas id="cv3" hidden></canvas>
   <div id="say" hidden></div>
   <div class="row">
     <button class="sbtn" id="undo">↶ 1手戻す</button><button class="sbtn" id="retry">やり直し</button><button class="sbtn" id="tip">💡 コツ</button><button class="sbtn" id="demo">▶ 模範解答</button>
@@ -151,6 +152,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <button class="go2" id="cretry">もう一度</button>
   <button class="go2" id="cmenu">ステージ選択へ</button>
 </div></div>
+<script src="touring/park.js" async></script>
 <script src="joycon.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>// MINI・グランプリ 駐車チャレンジ — physics core (shared by the page and the offline solver)
@@ -670,6 +672,7 @@ function mirrorStage(S0) {
 }
 const getStages = () => flip ? STAGES(car).map(mirrorStage) : STAGES(car);
 const BONUS = new URLSearchParams(location.search).has('bonus'), BONUS_VS = new URLSearchParams(location.search).has('vs') ? {} : null;
+const LOOK = BONUS ? new URLSearchParams(location.search).get('look') || '' : '';
 let car = CARS.picc, stages = getStages(), st = null;
 let hard = false; try { hard = localStorage.getItem('mgp_park_hard') === '1'; } catch (e) {}
 const bk = id => (hard ? 'H:' : '') + (flip ? 'F:' : '') + car.id + ':' + id;
@@ -855,6 +858,7 @@ let S = 20, OX = 0, OY = 0;
 function fit() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = r.width * dpr; cv.height = r.height * dpr;
+  { const p = $('game').getBoundingClientRect(), c = $('cvG').style; c.left = r.left - p.left + 'px'; c.top = r.top - p.top + 'px'; c.width = r.width + 'px'; c.height = r.height + 'px'; }
   const vw = st.view.x1 - st.view.x0, vh = st.view.y1 - st.view.y0;
   S = Math.min(cv.width / vw, cv.height / vh) * .96;
   OX = (cv.width - vw * S) / 2 - st.view.x0 * S; OY = (cv.height + vh * S) / 2 + st.view.y0 * S;
@@ -914,6 +918,7 @@ function predict(dir) {
 function line(P, col, w, dash) { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
 function draw() {
   if (!st) return;
+  if (drawGL()) return;
   g.fillStyle = '#5d6166'; g.fillRect(0, 0, cv.width, cv.height);
   g.fillStyle = '#6b7075'; g.fillRect(X(st.view.x0), Y(st.view.y1), (st.view.x1 - st.view.x0) * S, (st.view.y1 - st.view.y0) * S);
   // 1 m grid
@@ -951,6 +956,52 @@ function draw() {
   drawCar(pose);
   // scale bar
   g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * Math.min(2, devicePixelRatio || 1)}px sans-serif`; g.fillText('1m', 14 + S, cv.height - 10);
+}
+// ---------------- 本物の3D（touring/park.js）の上に重ねる案内：枠・通り道・名前 ----------------
+let gl3 = false;
+function carClip(grow) {   // 自分の車の形（案内の線は車の下にかくす）
+  const off = (car.WB + car.fo - car.ro) / 2, c = Math.cos(pose.th), s = Math.sin(pose.th), k = 62 / 61.3, mx = cv.width / 2, my = cv.height / 2;
+  const L = car.L / 2 + grow, W = car.W / 2 + grow, r = Math.min(.5, W * .6), P = [];
+  for (const [u, v, a] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= 4; i++) { const t = (a + i / 4) * Math.PI / 2, x = u * (L - r) + Math.cos(t) * r, y = v * (W - r) + Math.sin(t) * r; P.push([pose.x + c * (off + x) - s * y, pose.y + s * (off + x) + c * y]); }
+  return P.map(([x, y]) => [mx + (X(x) - mx) * k, my + (Y(y) - my) * k]);
+}
+function path2(P) { P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }
+function way(P, col, w, dash) {   // 先へ行くほどうすくなる線
+  const a = P[0], b = P[P.length - 1], gr = g.createLinearGradient(X(a[0]), Y(a[1]), X(b[0]), Y(b[1])); gr.addColorStop(0, `rgba(${col},.95)`); gr.addColorStop(.6, `rgba(${col},.85)`); gr.addColorStop(1, `rgba(${col},.25)`);
+  g.lineCap = dash ? 'butt' : 'round'; g.lineJoin = 'round'; line(P, 'rgba(8,14,22,.30)', w + 2.4, dash); line(P, gr, w, dash);
+}
+function label(t, x, y) {
+  const f = Math.round(11 * Math.min(2, devicePixelRatio || 1)); g.font = `700 ${f}px system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif`; const w = g.measureText(t).width + f, h = f * 1.7;
+  x = Math.max(4, Math.min(cv.width - w - 4, x)); y = Math.max(h / 2 + 4, Math.min(cv.height - h / 2 - 4, y)); g.fillStyle = 'rgba(12,16,22,.72)'; g.beginPath(); if (g.roundRect) g.roundRect(x, y - h / 2, w, h, h / 2); else g.rect(x, y - h / 2, w, h); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, x + f / 2, y + 1); g.textBaseline = 'alphabetic';
+}
+function drawOver() {
+  const u = Math.min(2, devicePixelRatio || 1), gl = st.goal; g.clearRect(0, 0, cv.width, cv.height);
+  g.save(); g.beginPath(); g.rect(0, 0, cv.width, cv.height); path2(carClip(.02)); g.clip('evenodd');
+  // タイヤの通ったあと
+  if (trail.length > 1) for (const k of [0, 2]) { g.beginPath(); trail.forEach((t, i) => i && Math.hypot(t[0] - trail[i - 1][0], t[1] - trail[i - 1][1]) < 1.2 ? g.lineTo(X(t[k]), Y(t[k + 1])) : g.moveTo(X(t[k]), Y(t[k + 1]))); g.strokeStyle = 'rgba(12,12,14,.26)'; g.lineWidth = (car.big ? .26 : .16) * S; g.lineCap = 'butt'; g.lineJoin = 'round'; g.stroke(); }
+  // 入れる枠と、車の前の向き
+  rrect(gl, .16, 'rgba(70,235,130,.15)'); g.save(); g.lineCap = 'round'; g.setLineDash([.34 * S, .26 * S]); g.translate(X(gl.x), Y(gl.y)); g.rotate(-(gl.a || 0)); g.beginPath(); const gw = gl.w * S, gh = gl.h * S; if (g.roundRect) g.roundRect(-gw / 2, -gh / 2, gw, gh, .16 * S); else g.rect(-gw / 2, -gh / 2, gw, gh); g.strokeStyle = 'rgba(6,30,16,.35)'; g.lineWidth = 2.2 * u + 2; g.stroke(); g.strokeStyle = 'rgba(126,255,170,.95)'; g.lineWidth = 2.2 * u; g.stroke(); g.restore();
+  g.save(); g.translate(X(gl.x), Y(gl.y)); g.rotate(-gl.th); g.lineCap = g.lineJoin = 'round'; g.setLineDash([]); for (const [w, c] of [[.26, 'rgba(6,30,16,.30)'], [.16, 'rgba(150,255,185,.92)']]) { g.strokeStyle = c; g.lineWidth = w * S; g.beginPath(); for (const x of [.15, .75]) { g.moveTo((x - .1) * S, -.42 * S); g.lineTo((x + .32) * S, 0); g.lineTo((x - .1) * S, .42 * S); } g.stroke(); } g.restore();
+  if (guide && !demo && !done) {
+    const F = predict(1), B = predict(-1), w = 2 * u;
+    way(B[0], '255,170,60', w); way(B[1], '255,170,60', w, [5 * u, 4 * u]); way(F[0], '96,178,255', w); way(F[1], '96,178,255', w, [5 * u, 4 * u]);
+  }
+  g.restore();
+  for (const o of st.obs) { if (o.r) label('電柱', X(o.x) + (o.r + .15) * S, Y(o.y) - .55 * S); else if (o.kind === 'pump') label('給油機', X(o.x) + .55 * S, Y(o.y) - .1 * S); else if (o.kind === 'shop' && o.label === 'お店') label('窓口', X(o.x + o.w * .05) - 14 * u, Y(o.y + o.h / 2) - .9 * S); }
+  // 後輪の軸（車はここを中心に回る）
+  if (guide && !demo && !done) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(X(pose.x), Y(pose.y), .10 * S + 1.4 * u, 0, 7); g.fill(); g.fillStyle = '#ffd600'; g.beginPath(); g.arc(X(pose.x), Y(pose.y), .10 * S, 0, 7); g.fill(); }
+  if (flash > 0) { g.beginPath(); path2(carClip(.06)); g.fillStyle = `rgba(255,30,30,${.35 * Math.min(1, flash * 2)})`; g.fill(); g.strokeStyle = '#ff2a2a'; g.lineWidth = 3 * u; g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(11, cv.height - 17, S + 2, 6); g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * u}px sans-serif`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4; g.fillText('1m', 16 + S, cv.height - 10); g.shadowBlur = 0;
+}
+// 3Dで描けたら true。準備中は暗い画面、使えない端末ではこれまでの絵（false）
+function drawGL() {
+  if (!window.PARKGL || view3d) return false;
+  const c = $('cvG'); if (!drawGL.on) { if (drawGL.on === 0) return false; const r = cv.getBoundingClientRect(); if (r.width < 10) return false; if (!PARKGL.init(c)) { drawGL.on = 0; return false; } drawGL.on = 1; }
+  if (st.flipped && drawGL.rk !== car.id + st.id) { drawGL.rk = car.id + st.id; drawGL.raw = STAGES(car).find(s => s.id === st.id); }
+  const q = PARKGL.render({car, st, raw: drawGL.raw, pose, delta: delta(car, notch), moving: demo ? 0 : moving, look: LOOK, view: {S, OX, OY, w: cv.width, h: cv.height}});
+  if (q === null) { g.fillStyle = '#23272c'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = 'rgba(255,255,255,.75)'; const f = 14 * Math.min(2, devicePixelRatio || 1); g.font = `600 ${f}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText('景色を準備しています…', cv.width / 2, cv.height / 2); g.textAlign = 'left'; return true; }
+  const on = q === true; if (gl3 !== on) { gl3 = on; $('game').classList.toggle('gl', on); }
+  if (on) drawOver(); return on;
 }
 // ---------------- screens ----------------
 function drawMenu() {
