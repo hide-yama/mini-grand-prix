@@ -79,7 +79,7 @@ for a,b,r,m in[(-.028,.012,.030,'Lamp_Lens'),(.034,.012,.030,'Lamp_Lens'),(.0,-.
 for a,b,w,h in[(0,.050,.13,.006),(0,-.012,.14,.005),(.003,.02,.006,.07)]:
     G,Fg=box((0,0,0),(h,h,w) if w>h*2 else (h,h,w));e=np.stack([dH,ty,tz],1)
     G=G*[1,1,1];O.add(hc-dH*.012+tz*a+ty*b+G@e.T*([1,1,1]),Fg,'Chrome',None,True)
-cap(HL,.945,-.001,'Lens',dep=dH)
+cap(HL,.962,-.0055,'Lens',dep=dH,n=22,dome=.026)
 # fog lamps
 inlay(FOG,[(1.0,0,''),(.97,.006,'Paint_ChiliRed'),(.90,.012,'Paint_ChiliRed')]);inlay(FOG,[(.90,.012,''),(.89,.008,'Gloss_Black'),(.80,.009,'Gloss_Black')]);inlay(FOG,[(.80,.009,''),(.78,.014,'Chrome'),(.70,.020,'Chrome'),(.5,.040,'Lamp_Bowl'),(.001,.050,'Lamp_Bowl')]);cap(FOG,.82,.007,'Lens',dome=.004)
 fc=onb([(.668,.392)])[0]+np.array([-.03,0,0]);ball(fc,.020,'LED_Fog')

@@ -4863,10 +4863,10 @@ void main(){if(uGhost>0.&&ign(gl_FragCoord.xy+5.588*mod(uFrame,16.))>uGhost)disc
  if(coat>.0){float F=(.04+.96*pow(1.-nv,5.))*coat;c*=1.-F;c+=cenv(vW,R,.0)*F*saturate(so*1.15);vec3 h=normalize(v+uSunDir);float a=.0012;c+=uSunCol*sh*coat*min(D_ggx(max(dot(n,h),0.),.022),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*Fs(vec3(.04),max(dot(v,h),0.))*max(dot(n,uSunDir),0.);}
  c+=headL(vW,n,v,alb,f0,max(rough,.2))*step(1.5,uId);
  c+=em;oC=vec4(atmos(c,vW),1.-uId/16.);}`,rb=Kf+`
-void main(){if(uGhost>0.)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);bool bk=dot(n,v)<0.;if(bk)n=-n;float nv=max(dot(n,v),.02);float F=.04+.96*pow(1.-nv,5.);F=min(F*1.7,1.);float ty=vC.w;vec3 R=reflect(-v,n);float sh=sunShadow(vW,n)*(1.-uInd);
+void main(){if(uGhost>0.)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);bool bk=dot(n,v)<0.;if(bk)n=-n;if(vC.w>21.5&&vC.w<22.5)bk=false;float nv=max(dot(n,v),.02);float F=.04+.96*pow(1.-nv,5.);F=min(F*1.7,1.);float ty=vC.w;bool ln=ty>21.5&&ty<22.5;if(ln)F=min(F*1.7+.075,1.);vec3 R=reflect(-v,n);float sh=sunShadow(vW,n)*(1.-uInd);
  vec3 c=cenv(vW,R,0.)*F*(bk?.15:1.)*max(vAo,.55);if(!bk){vec3 h=normalize(v+uSunDir);c+=uSunCol*sh*min(D_ggx(max(dot(n,h),0.),.02),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*F*max(dot(n,uSunDir),0.);}
  float a=ty<20.5?.42:ty<21.5?.10:ty<22.5?.03:.30;if(ty>22.5){vec3 q=vec3(.35,.01,.01);c+=q*.12*(envD(n)+uSunCol*max(dot(n,uSunDir),0.)*sh*.2)+vec3(.9,.03,.02)*uLamp.y*.06;}
- a=mix(a,1.,F*(bk?.2:.9));
+ if(ln&&!bk){a=.10;c+=vec3(.55,.60,.64)*.085*(envD(n)+uSunCol*max(dot(n,uSunDir),0.)*sh*.25);}a=mix(a,1.,F*(bk?.2:.9));
  #ifdef COCK
  if(bk){a=ty<20.5?.12:.04;c*=.35;}
  #endif
