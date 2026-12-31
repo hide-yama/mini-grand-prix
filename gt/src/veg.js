@@ -19,13 +19,13 @@ function conifer(seed,H,R0,start,k=1){const g=new Geo(),r=rng(seed);const lean=v
    g.card(c,dd,v3((r()-.5)*.8,1,(r()-.5)*.8).normalize(),s*1.0,s*1.12,0,N,ao,.25+t*.5);if(j%2===0||k<1)g.card(c,dd,v3(d.z,.25,-d.x).normalize(),s*.95,s*1.05,0,N,ao,.25+t*.5);}}
  for(let q=0;q<3;q++)g.card(ax(.93),v3((r()-.5)*.3,1,(r()-.5)*.3).normalize(),v3(Math.cos(q*2),.1,Math.sin(q*2)),1.0,1.5,0,()=>v3(0,1,0),()=>1,1);
  return g.geo();}
-function broad(seed,H,W,ly,dens=1,trunk=.3){const g=new Geo(),r=rng(seed);const C=v3(0,H*.63,0);const E=v3(W,H*.42,W);const tips=[];
- const bend=v3((r()-.5)*.9,0,(r()-.5)*.9);const base=[v3(0,-.3,0),v3(bend.x*.3,H*trunk*.5,bend.z*.3),v3(bend.x*.7,H*trunk,bend.z*.7)];g.tube(base,[.34*H/11,.23*H/11,.19*H/11],8);
+function broad(seed,H,W,ly,dens=1,trunk=.3,rk=1,cs=1){const g=new Geo(),r=rng(seed);const C=v3(0,H*.63,0);const E=v3(W,H*.42,W);const tips=[];
+ const bend=v3((r()-.5)*.9,0,(r()-.5)*.9);const base=[v3(0,-.3,0),v3(bend.x*.3,H*trunk*.5,bend.z*.3),v3(bend.x*.7,H*trunk,bend.z*.7)];g.tube(base,[.34*H/11*rk,.23*H/11*rk,.19*H/11*rk],8);
  const nb=6;for(let i=0;i<nb;i++){const a=i*2.399+r()*.6;const el=.55+.75*r()+(i===nb-1?.6:0);const d=v3(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el));const o=base[2].clone().add(v3(0,-r()*H*.06,0));const L=H*(.42+.16*r());const p=[o];let q=o.clone(),dd=d.clone();for(let k=0;k<4;k++){dd.add(v3((r()-.5)*.5,.13,(r()-.5)*.5)).normalize();q=q.clone().addScaledVector(dd,L/4);p.push(q);}
   g.tube(p,[.12,.09,.065,.04,.015].map(v=>v*H/11),5);
   for(let k=1;k<5;k++)for(let s=0;s<3;s++){const o2=p[k];const a2=r()*6.28;const d2=dd.clone().multiplyScalar(.45).add(v3(Math.cos(a2),r()*.7-.1,Math.sin(a2))).normalize();const l2=H*(.10+.13*r());const e=o2.clone().addScaledVector(d2,l2);if(dens>.8)g.tube([o2,e],[.035,.008],3);tips.push([o2,e,d2]);}}
  const N=q=>v3((q.x-C.x)/E.x,(q.y-C.y)/E.y+.25,(q.z-C.z)/E.z).normalize();const ao=q=>{const l=Math.hypot((q.x-C.x)/E.x,(q.y-C.y)/E.y,(q.z-C.z)/E.z);return clamp(.22+.80*l*l,0,1)*clamp(.75+.35*(q.y-C.y)/E.y,.45,1);};
- const put=(c,d)=>{const s=(1.35+.5*r())*H/11*(dens<1?1.45:1);const t=r()*3.1;const u=v3(Math.cos(t),.5,Math.sin(t)).normalize();g.card(c,d,u,s*.95,s*1.15,ly,N,ao,.4);g.card(c,d,u.clone().cross(d).normalize(),s*.95,s*1.15,ly,N,ao,.4);};
+ const put=(c,d)=>{const s=(1.35+.5*r())*H/11*(dens<1?1.45:1)*cs;const t=r()*3.1;const u=v3(Math.cos(t),.5,Math.sin(t)).normalize();g.card(c,d,u,s*.95,s*1.15,ly,N,ao,.4);g.card(c,d,u.clone().cross(d).normalize(),s*.95,s*1.15,ly,N,ao,.4);};
  for(const[o,e,d]of tips)for(let k=0;k<Math.ceil(3*dens);k++){const f=(k+.3)/3;put(o.clone().lerp(e,f),d.clone().add(v3((r()-.5)*1.3,(r()-.35)*1.0,(r()-.5)*1.3)).normalize());}
  return g.geo();}
 function bush(seed,ly,h,w){const g=new Geo(),r=rng(seed);for(let i=0;i<26;i++){const a=r()*6.28,R=Math.sqrt(r())*w*.75,c=v3(Math.cos(a)*R,-.08,Math.sin(a)*R);const d=v3(Math.cos(a)*(.25+R),1.05,Math.sin(a)*(.25+R)).normalize();const s=h*(1.05-.45*R/w)*(.75+.5*r());const N=q=>v3(q.x/w,q.y/h+.35,q.z/w).normalize();g.card(c,d,v3(Math.cos(r()*6),.2,Math.sin(r()*6)).normalize(),s*.95,s,ly,N,q=>clamp(.22+.95*q.y/h,0,1),.3);}
@@ -62,6 +62,7 @@ const treeMat=(lu,uRn,o)=>(LEAF_F=LEAF_F_())&&mat({name:'tree',side:THREE.Double
    if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*mix(vec3(.55,.45,.38),vec3(.75),vTi)*mix(1.,.6,uWet),n,mix(.9,.6,uWet),vec3(.03),.65,0.,0.);}
    else{if(lalpha(vUv,vL)<.42)discard;vec3 a=ltint(texture(uLeaf,vec3(vUv,vL)).rgb,vL,vTi);if(!gl_FrontFacing)n=n;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);s=Surf(a*mix(.55,1.,vAo)*(1.-.22*uWet),n,mix(.85,.66,uWet),vec3(.014),vAo*vAo,.42,0.);}
    ${RD.cfg.snow?SNW('vL','vUv'):''}vec3 c=shade(s,vW,v,sh);${RD.cfg.lit?LITF('s.alb'):''}oC=vec4(atmos(c,vW),1.);}`});
+export {broad,bush,conifer,Geo,leafTex,LEAF_F_,TREE_V};
 // real leafy trees for the little worlds: L=[x,y,z,scale,turn,kind 0-3,tint]
 export async function leafKit(base){const lu=await leafTex(base);const m=treeMat(lu,{value:1e6},{});const sp=[broad(5,11,4.6,1),broad(12,9.5,3.9,2),bush(2,2,1.25,1.0),bush(9,1,.95,.9)];
  return L=>{const g=new THREE.Group();sp.forEach((s,k)=>{const l=L.filter(o=>o[5]===k);if(!l.length)return;const q=new THREE.InstancedBufferGeometry();for(const n in s.attributes)q.setAttribute(n,s.attributes[n]);q.setIndex(s.index);const a=new Float32Array(l.length*4),b=new Float32Array(l.length*4);l.forEach((o,i)=>{a.set(o.slice(0,4),i*4);b.set([o[4],k,o[6],1.01],i*4);});q.setAttribute('iA',new THREE.InstancedBufferAttribute(a,4));q.setAttribute('iB',new THREE.InstancedBufferAttribute(b,4));q.instanceCount=l.length;const e=new THREE.Mesh(q,m);e.frustumCulled=false;e.userData.cast=false;e.renderOrder=15;g.add(e);});return g;};}

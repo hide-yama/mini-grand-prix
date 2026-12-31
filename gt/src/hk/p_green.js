@@ -1,0 +1,97 @@
+// ================= 木・生けがき・草（写真の葉をはった、本物の形） =================
+const GR = {slab: [], t: null, trees: [], shr: [], hedge: [], cx: 1e9, cz: 1e9,
+  R: QT.mobile ? {n: 24, m: 95, h: 17, s: 34} : QT.tier > 1 ? {n: 46, m: 180, h: 34, s: 60} : {n: 34, m: 130, h: 24, s: 45},
+  hd(f, lx, lz, w, d, y0, y1, c, top) { this.hedge.push({f, lx, lz, w, d, y0, y1, c, x: f.x + lx * f.c - lz * f.s, z: f.z + lx * f.s + lz * f.c}); }};
+const GVS = `in vec3 la;in vec4 iA;in vec4 iB;in vec3 iC;out vec3 vW,vN;out vec2 vUv;flat out float vL;out float vAo;flat out float vFade;flat out vec3 vT;uniform vec4 uMu;
+vec3 windOff(vec3 p,vec3 b,float w,float h){float g=texture(uNoise,b.xz*.004+uTime*.018).r;float a=.30+g*1.1;vec3 o=vec3(sin(uTime*1.1+b.x*.3)+.4*sin(uTime*2.3+b.z),0.,cos(uTime*.9+b.z*.3))*a*.010*h;o+=vec3(sin(uTime*5.1+p.x*3.1+p.y*2.),sin(uTime*6.3+p.z*3.7)*.6,cos(uTime*4.7+p.z*2.9+p.y))*.020*w*a;return o;}
+void main(){float c=cos(iB.x),s=sin(iB.x);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);vec3 b=iA.xyz;vec3 p=R*(position*vec3(iB.z,1.,iB.z)*iA.w);p+=windOff(p,b,la.x<0.?0.:la.z,p.y*.12);vW=p+b;
+ if(uMu.w>0.&&la.x>=0.){float m=uMu.w*smoothstep(3.6,.6,distance(vW.xz,uMu.yz))*smoothstep(5.,2.,vW.y-9.8);vW.xz+=vec2(sin(uTime*31.+vW.y*9.),cos(uTime*27.+vW.x*7.))*.09*m;}
+ vN=R*normal;vUv=uv;vL=la.x;vAo=la.y;vFade=iB.w;vT=iC;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);
+ #ifndef DEPTH
+ if(uMu.x>.05&&iB.y>.5&&distance(b,uCam)<5.6)gl_Position=vec4(0.,0.,-9.,1.);
+ #endif
+}`;
+const GFP = `uniform vec4 uKid;uniform sampler2DArray uLeaf;uniform sampler2D uBark,uBarkN;in vec3 vW,vN;in vec2 vUv;flat in float vL;in float vAo;flat in float vFade;flat in vec3 vT;
+float lalpha(vec2 uv,float l){vec4 c=texture(uLeaf,vec3(uv,l));vec2 t=uv*768.;float lod=max(0.,.5*log2(max(dot(dFdx(t),dFdx(t)),dot(dFdy(t),dFdy(t)))));return c.a*(1.+lod*.22);}
+float stDim(vec3 w){vec2 q=vec2(w.x*.80210-w.z*.59720,w.x*.59720+w.z*.80210)-vec2(-277.9,-191.8),d=abs(q)-vec2(5.7,18.2);return 1.-.35*smoothstep(1.6,-2.4,max(d.x,d.y))*smoothstep(9.,5.,w.y-9.8);}
+`;
+const GFS = `void main(){float dz=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));if(vFade>0.?dz>vFade:dz<=1.+vFade)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);Surf s;float sh,dm=stDim(vW);
+ if(vL<-.5){vec3 a=texture(uBark,vUv).rgb;vec3 q=texture(uBarkN,vUv).rgb*2.-1.;vec3 t=normalize(cross(vec3(0.,1.,0.),n)+1e-4);n=normalize(n+t*q.x*1.1+vec3(0.,q.y,0.)*.8);s=Surf(a*vec3(.86,.78,.68),n,.9,vec3(.03),.7*dm,0.,0.);}
+ else{if(uKid.w>0.){vec3 k=uKid.xyz-uCam,q=vW-uCam;float L=length(k),t=dot(q,k)/L;if(t>0.&&t<L+.1&&length(q-k/L*t)<.45+.10*t+.5*dz-.25)discard;}if(lalpha(vUv,vL)<.42)discard;vec3 a=texture(uLeaf,vec3(vUv,vL)).rgb;float g=dot(a,vec3(.25,.6,.15));a=mix(vec3(g),a,.8);if(vL>.5&&vL<1.5)a*=1.05;a*=vT;n=normalize(n+(h22(floor(vUv*7.)+vL).xyx-.5)*.55);n=normalize(n+v*max(0.,.55-dot(n,v)));s=Surf(a*mix(.70,.92,vAo),n,.74,vec3(.02),mix(.35,1.,vAo)*dm,.20,0.);}
+ if(vL>-.5){s.f0=vec3(.004);s.rough=.95;}
+#ifdef HEDGE
+s.trans=.4;
+#endif
+ vec3 c=shade(s,vW,v,sh);oC=vec4(atmos(c,vW),1.);}`;
+const GDF = `void main(){if(vL>-.5&&texture(uLeaf,vec3(vUv,vL)).a<.45)discard;oC=vec4(1.);}`;
+async function greenLoad() { const k = VEG; GR.k = k; GR.lu = await k.leafTex('assets/'); }
+// 1つの形を、たくさん置く（中身は、見る場所が動くたびに入れかえる）
+function greenInst(g, max, m, cast) { const q = new THREE.InstancedBufferGeometry(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(g.index); const at = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * k), k); a.setUsage(THREE.DynamicDrawUsage); q.setAttribute(n, a); return a; }, A = at('iA', 4), B = at('iB', 4), C = at('iC', 3); q.instanceCount = 0; const e = new THREE.Mesh(q, m); e.frustumCulled = false; e.renderOrder = 14; if (!cast) e.userData.cast = false; return {e, q, A, B, C, n: 0, max, put(x, y, z, s, r, k, w, f, c) { if (this.n >= max) return; const i = this.n++; A.array[i * 4] = x; A.array[i * 4 + 1] = y; A.array[i * 4 + 2] = z; A.array[i * 4 + 3] = s; B.array[i * 4] = r; B.array[i * 4 + 1] = k; B.array[i * 4 + 2] = w; B.array[i * 4 + 3] = f; C.array.set(c, i * 3); }, end() { q.instanceCount = this.n; for (const a of [A, B, C]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } e.visible = this.n > 0; this.n = 0; }}; }
+function greenBuild(scene) {
+  const {broad, bush, Geo} = GR.k, V3 = THREE.Vector3, U_ = {...GR.lu, uMu: ST.U.uMu, uKid}, M = coreMat({name: 'hktree', side: THREE.DoubleSide, uniforms: U_, vs: GVS, fpre: GFP, fs: GFS, dpre: 'uniform sampler2DArray uLeaf;in vec2 vUv;flat in float vL;\n', dfs: GDF});
+  // [近く, 中くらい, 影・遠く] 高さ1にそろえるため、作った高さで割って置く。0けやき 1丸い木 2赤松 3雑木林 4太いけやき
+  const pine = lod => { const g = new Geo(), r = k => { let s = 77 + k; return () => (s = (s * 16807) % 2147483647) / 2147483647; }, R = r(lod ? 1 : 1); const ax = h => new V3(Math.sin(h * 2.1) * .5, h * 10, Math.sin(h * 3 + 1) * .3); const P = [], W = []; for (let i = 0; i <= 7; i++) { P.push(ax(i / 7 * .95)); W.push(.19 * (1 - i / 7 * .75) * (i ? 1 : 1.3)); } g.tube(P, W, 7); const n = 11; for (let i = 0; i < n; i++) { const h = .58 + .40 * i / n, a = i * 2.4 + R(), o = ax(h), L = (2.0 - 1.5 * Math.max(0, h - .75) / .25) * (.8 + .4 * R()), d = new V3(Math.cos(a), .15 + R() * .25, Math.sin(a)).normalize(), e = o.clone().addScaledVector(d, L); g.tube([o, o.clone().lerp(e, .5).add(new V3(0, -.08, 0)), e], [.06, .045, .015], 4); const m = lod ? 5 : 13; for (let k = 0; k < m; k++) { const f = .35 + .7 * R(), c = o.clone().lerp(e, f).add(new V3((R() - .5) * .9, (R() - .3) * .25, (R() - .5) * .9)), dd = new V3(d.x + (R() - .5) * 1.6, .55 + R() * .6, d.z + (R() - .5) * 1.6).normalize(), s = (lod ? 1.25 : .78) * (.8 + .4 * R()), N = q => new V3(q.x - o.x, (q.y - o.y) * 1.2 + 1.1, q.z - o.z).normalize(), ao = q => Math.min(1, Math.max(.3, .55 + (q.y - o.y) * .8)); g.card(c, dd, new V3(-d.z, .2, d.x), s, s, 0, N, ao, .3); g.card(c, dd, new V3(d.x, .2, d.z), s, s, 0, N, ao, .3); } } return g.geo(); };
+  const S = [[[broad(5, 11, 4.4, 1), broad(5, 11, 4.4, 1, .34), broad(5, 11, 4.4, 1, .3, .3, 1, 1.25)], 11.4, .95, [1.02, 1.05, .78]], [[broad(12, 9.5, 4.0, 2, 1, .26), broad(12, 9.5, 4.0, 2, .34, .26), broad(12, 9.5, 4.0, 2, .3, .26, 1, 1.25)], 10, 1, [.88, 1, .72]], [[pine(0), pine(1), pine(1)], 10, 1, [.62, .80, .62]], [[broad(21, 11, 2.7, 1, 1, .5, .72), broad(21, 11, 2.7, 1, .34, .5, .72), broad(21, 11, 2.7, 1, .3, .5, .72, 1.25)], 11.2, 1, [1, 1.05, .75]], [[broad(33, 11, 4.6, 1, 1, .32, 1.25), broad(33, 11, 4.6, 1, .34, .32, 1.25), broad(33, 11, 4.6, 1, .3, .32, 1.25, 1.25)], 11.4, .95, [.95, 1, .74]]];
+  const add = (g, max, cast) => { const o = greenInst(g, max, M, cast); scene.add(o.e); return o; };
+  GR.t = S.map(s => ({h: s[1], w: s[2], c: s[3], near: add(s[0][0], 160), mid: add(s[0][1], 420), sh: add(s[0][2], 420, 1)})); for (const t of GR.t) { t.sh.e.layers.set(5); t.sh.e.userData.shLay = 1; }
+  const bs = [bush(2, 2, 1.1, .95), bush(9, 1, 1.0, .95)]; GR.b = bs.map(g => add(g, 700, 1)); for (const b of GR.b) b.e.userData.casc = [1, 1, 0];
+  for (const [x, z, h, k, s] of ST.trees) GR.trees.push([x, stGr(x, z) - .05, z, h, k, s]);
+  for (const [x, z, r, s] of ST.shrubs) GR.shr.push([x, stGr(x, z) - .05, z, r, s]);
+  // 生けがき：箱の外がわに、小枝を1本ずつさす
+  { const g = new Geo(), up = new V3(0, 1, 0); g.card(new V3(0, 0, 0), up, new V3(0, 0, 1), 1, 1, 2, () => new V3(0, 0, 1), () => 1, .5); const q = g.geo(); GR.hg = {m: null}; const max = QT.mobile ? 9000 : 42000;
+    const hm = coreMat({name: 'hkhedge', side: THREE.DoubleSide, uniforms: U_, defines: {HEDGE: 1}, vs: `in vec3 la;in vec4 iA;in vec4 iB;in vec3 iC;out vec3 vW,vN;out vec2 vUv;flat out float vL;out float vAo;flat out float vFade;flat out vec3 vT;
+void main(){float c=cos(iB.w),s=sin(iB.w);vec3 n=normalize(iB.xyz),t=normalize(cross(abs(n.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.),n)),b=cross(n,t);vec3 r=normalize(t*c+b*s),d=normalize(b*c-t*s+n*(.55+.5*fract(iB.w*7.)));vec3 p=r*position.z+d*(position.y-.18);p=(r*position.x+r*position.z+d*(position.y-.18))*iA.w;
+ vW=iA.xyz+p+vec3(sin(uTime*4.3+iA.x*3.+iA.y*5.),0.,cos(uTime*3.7+iA.z*4.))*.006*position.y;vN=normalize(n+d*.25+vec3(0.,.25,0.));vUv=vec2(uv.x,.30+uv.y*.68);vL=1.+step(.45,fract(iB.w*3.1));vAo=mix(.45,1.,uv.y);vFade=1.;vT=iC*1.45;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`, fpre: GFP, fs: GFS}); GR.hg = greenInst(q, max, hm, 0); scene.add(GR.hg.e); }
+}
+const gH = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
+function greenTick(cam) {
+  const x = cam.position.x, z = cam.position.z; if (Math.hypot(x - GR.cx, z - GR.cz) < 2.5) return; GR.cx = x; GR.cz = z; const {n, m, h: hr, s: sr} = GR.R;
+  for (const [tx, ty, tz, h, k, s] of GR.trees) { const d = Math.hypot(tx - x, tz - z), t = GR.t[k], S_ = h / t.h, w = t.w * (.92 + .22 * ((s * 7) % 1)), r = s * 6.28, b = .86 + .26 * ((s * 31) % 1), y2 = ((s * 53) % 1), c = [t.c[0] * b * (.92 + .22 * y2), t.c[1] * b, t.c[2] * b]; if (d < n) { const f = Math.min(1, (n - d) / 7); t.near.put(tx, ty, tz, S_, r, 0, w, f, c); if (f < 1) t.mid.put(tx, ty, tz, S_, r, 0, w, f - 1, c); } else if (d < m) t.mid.put(tx, ty, tz, S_, r, 0, w, Math.min(1, (m - d) / 14), c); if (d < m) t.sh.put(tx, ty, tz, S_, r, 0, w, 1, c); }
+  for (const t of GR.t) { t.near.end(); t.mid.end(); t.sh.end(); }
+  for (const [tx, ty, tz, r, s] of GR.shr) { const d = Math.hypot(tx - x, tz - z); if (d > sr * 2) continue; const k = s * 97 % 1 < .55 ? 0 : 1, b = .85 + .3 * ((s * 31) % 1), fl = Math.floor(s * 7), c = fl === 3 ? [2.2 * b, .52 * b, 1.7 * b] : fl === 4 ? [2.6 * b, .85 * b, 1.5 * b] : [1.0 * b, 1.05 * b, .72 * b]; GR.b[fl === 3 || fl === 4 ? 0 : k].put(tx, ty, tz, r * 1.25, s * 6.28, 1, 1, Math.min(1, (sr * 2 - d) / 12), c); } for (const b of GR.b) b.end();
+  const L = GR.hg, a = .105 * (QT.tier > 1 ? 1 : 1.35);
+  for (const q of GR.hedge) q.q = Math.hypot(q.x - x, q.z - z); const near = GR.hedge.filter(q => q.q < hr + q.w * .5).sort((a, b) => a.q - b.q);
+  for (const q of near) { const d0 = q.q; if (d0 > hr + q.w * .5) continue; const f = q.f, st = d0 < 9 ? a : d0 < 18 ? a * 1.3 : a * 1.75, sz = st * 2.35, H = q.y1 - Math.max(q.y0, stGr(q.x, q.z));
+    const face = (nx, ny, nz, ax, az, W, D, fn) => { const na = Math.max(1, Math.round(W / st)), nb = Math.max(1, Math.round(D / st)); for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) { const h = gH(q.x + i * 1.7 + nx * 5, q.z + j * 3.1 + nz * 9 + ny * 3), h2 = gH(h * 91, i + j * 7), p = fn((i + .5 + (h - .5) * .9) / na - .5, (j + .5 + (h2 - .5) * .9) / nb), X = f.x + p[0] * f.c - p[2] * f.s, Z = f.z + p[0] * f.s + p[2] * f.c, k = L.n; if (k >= L.max) return; L.n++; const s = sz * (.8 + .45 * h2), b = .72 + .5 * h; L.A.array.set([X, p[1], Z, s], k * 4); L.B.array.set([nx * f.c - nz * f.s, ny, nx * f.s + nz * f.c, h * 6.28 + h2 * 12.56], k * 4); L.C.array.set([q.c[0] * b, q.c[1] * b, q.c[2] * b], k * 3); } };
+    const yb = q.y1 - H, lx = q.lx, lz = q.lz, w2 = q.w / 2, d2 = q.d / 2, u = x - f.x, v = z - f.z, cu = u * f.c + v * f.s - lx, cv = -u * f.s + v * f.c - lz;
+    face(0, 1, 0, 1, 0, q.w, q.d, (i, j) => [lx + i * q.w, q.y1, lz + (j - .5) * q.d]); if (cv < d2 - .1) face(0, 0, -1, 1, 0, q.w, H, (i, j) => [lx + i * q.w, yb + j * H, lz - d2]); if (cv > -d2 + .1) face(0, 0, 1, 1, 0, q.w, H, (i, j) => [lx + i * q.w, yb + j * H, lz + d2]); if (cu < w2 - .1) face(-1, 0, 0, 0, 1, q.d, H, (i, j) => [lx - w2, yb + j * H, lz + i * q.d]); if (cu > -w2 + .1) face(1, 0, 0, 0, 1, q.d, H, (i, j) => [lx + w2, yb + j * H, lz + i * q.d]); }
+  GR.hn = L.n; L.end();
+}
+// ---------------- 草：カメラのまわりだけ、1本ずつ生やす ----------------
+function grassBuild(scene) {
+  // 地面の高さ（2mおき）と、草を生やさない所（道・建物・通路）の絵
+  const X0 = STG.x0, Z0 = STG.z0, SX = STG.x1 - STG.x0, SZ = STG.z1 - STG.z0, nx = SX / 2 | 0, nz = SZ / 2 | 0, D = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) D[j * nx + i] = stGr0(X0 + (i + .5) * SX / nx, Z0 + (j + .5) * SZ / nz);
+  const ht = new THREE.DataTexture(D, nx, nz, THREE.RedFormat, THREE.FloatType); ht.needsUpdate = true;
+  const W = QT.mobile ? 2048 : 4096, H = Math.round(W * SZ / SX), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', {willReadFrequently: true}), k = W / SX; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.setTransform(k, 0, 0, k, -X0 * k, -Z0 * k); g.strokeStyle = g.fillStyle = '#000'; g.lineJoin = 'round'; g.lineCap = 'butt';
+  for (const [p, w] of ST.rb) { g.lineWidth = w + .22; g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.stroke(); }
+  for (const b of STD.b) { if (b[7] && b[7].length) { g.beginPath(); b[7].forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.fill(); } g.save(); g.translate(b[1], b[2]); g.rotate(b[5]); const m = b[0] === 'T' || b[0] === 'M' ? .35 : .8; g.fillRect(-b[3] / 2 - m, -b[4] / 2 - m, b[3] + 2 * m, b[4] + 2 * m); g.restore(); }
+  for (const q of GR.hedge) { g.save(); g.translate(q.x, q.z); g.rotate(Math.atan2(q.f.s, q.f.c)); g.fillRect(-q.w / 2, -q.d / 2, q.w, q.d); g.restore(); }
+  for (const [f, lx, lz, w, d] of GR.slab) { g.save(); g.translate(f.x, f.z); g.rotate(Math.atan2(f.s, f.c)); g.fillRect(lx - w / 2 - .05, lz - d / 2 - .05, w + .1, d + .1); g.restore(); }
+  const im = g.getImageData(0, 0, W, H).data, M = new Uint8Array(W * H); for (let i = 0; i < M.length; i++) M[i] = im[i * 4]; const mt = new THREE.DataTexture(M, W, H, THREE.RedFormat); mt.minFilter = mt.magFilter = THREE.LinearFilter; mt.unpackAlignment = 1; mt.needsUpdate = true;
+  const mk = (bl, seg, seed) => { const p = [], e = [], ix = [], r = stR(seed); for (let b = 0; b < bl; b++) { const a = r() * 6.28, R = Math.sqrt(r()) * .15, h = .55 + .6 * r(), bd = .3 + .8 * r(), wa = a + (r() - .5) * 1.8, o = p.length / 3; for (let i = 0; i <= seg; i++) { const t = i / seg; for (const s of i === seg ? [0] : [-1, 1]) { p.push(Math.cos(a) * R, t * h, Math.sin(a) * R); e.push(s * .0042 * (1 - t * t * .85), wa, bd * t * t, t); } } for (let i = 0; i < seg - 1; i++) { const k = o + i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } const q = o + (seg - 1) * 2; ix.push(q, q + 1, q + 2); }
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('gb', new THREE.BufferAttribute(new Float32Array(e), 4)); g.setIndex(ix); return g; };
+  const f = v => v.toFixed(3), mat = (sp, rad, near, wide) => coreMat({name: 'hkgrass', side: THREE.DoubleSide, uniforms: {uHk: {value: ht}, uMk: {value: mt}, uGm: ST.U.uGm, uNz: ST.U.uNz, uTile: {value: new THREE.Vector2()}, uGr: {value: new THREE.Vector4(sp, rad, near, wide)}},
+    vs: `in vec4 gb;in vec2 iG;uniform vec2 uTile;uniform vec4 uGr;uniform highp sampler2D uHk;uniform sampler2D uMk,uGm,uNz;out vec3 vW,vN,vC;out float vT;
+float hT(ivec2 i){return texelFetch(uHk,clamp(i,ivec2(0),ivec2(${nx - 1},${nz - 1})),0).r;}
+void main(){vec2 id=uTile+iG;vec2 r=h22(id*1.37+.5),r2=h22(id*2.11+9.);vec2 p=(id+r)*uGr.x;float D=distance(p,uCam.xz);vec2 uv=(p-vec2(${f(X0)},${f(Z0)}))/vec2(${f(SX)},${f(SZ)});
+ vec2 q=uv*vec2(${f(nx)},${f(nz)})-.5;ivec2 i=ivec2(floor(q));vec2 u=fract(q);float h=mix(mix(hT(i),hT(i+ivec2(1,0)),u.x),mix(hT(i+ivec2(0,1)),hT(i+ivec2(1,1)),u.x),u.y);
+ vec3 m=textureLod(uGm,uv,0.).rgb;vec3 a=textureLod(uNz,p*.021,0.).rgb,b=textureLod(uNz,p*.17,0.).rgb;float gr=smoothstep(.40,.62,m.r+(b.r-.5)*.55+(a.g-.5)*.35)*(1.-smoothstep(.3,.5,m.g))*(1.-smoothstep(.25,.4,m.b));
+ float den=gr*step(.6,textureLod(uMk,uv,0.).r)*step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+ float fade=1.-smoothstep(uGr.y*.62,uGr.y,D+r2.x*uGr.y*.15),fin=smoothstep(uGr.z*.8,uGr.z,D+r2.y*1.2);float on=step(r2.x*.999,den*.94)*step(.02,fade)*step(.02,fin);
+ float tuft=step(.965,r2.y)*step(.45,b.g);float hg=(mix(.045,.14,b.g*.6+.4*r.x)+tuft*(.10+.16*r.x))*mix(.6,1.,den)*mix(.5,1.,fade)*fin;
+ float A=gb.y+r.x*6.283,c=cos(r.y*6.283),s=sin(r.y*6.283);vec3 e=vec3(position.x*c-position.z*s,position.y*hg,position.x*s+position.z*c);e.xz*=.9+hg*2.;vec2 d=vec2(cos(A),sin(A)),sd=vec2(-d.y,d.x);
+ float wv=(textureLod(uNoise,p*.006-uWind.xy*uTime*.022,0.).r-.32)*1.4+.22*sin(uTime*3.1+p.x*1.7+p.y*1.3),bd=gb.z*hg;e.xz+=d*bd+normalize(vec2(1.,.35))*wv*gb.w*gb.w*hg*.4;e.y-=bd*bd*.45/max(hg,.02);e.xz+=sd*gb.x*uGr.w*(1.+tuft);
+ vec3 wp=vec3(p.x,h-.005,p.y)+e;vN=normalize(vec3(0.,1.,0.)+vec3(d.x,0.,d.y)*.35+vec3(sd.x,0.,sd.y)*sign(gb.x)*.4);
+ vec3 lush=mix(vec3(.066,.112,.026),vec3(.12,.165,.040),r2.x),dry=mix(vec3(.24,.21,.09),vec3(.32,.28,.13),r.y);vC=mix(lush,dry,clamp(smoothstep(.55,.9,a.r*.7+b.r*.35)+step(.93,r.x)*.8,0.,1.));vC*=mix(.55,1.2,gb.w);vT=gb.w;vW=wp;gl_Position=on<.5?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(wp,1.);}`,
+    fpre: 'in vec3 vW,vN,vC;in float vT;', fs: 'void main(){vec3 v=normalize(uCam-vW);Surf s=Surf(vC,normalize(vN),.66,vec3(.03),.35+.65*vT,.8,0.);float sh;vec3 c=shade(s,vW,v,sh);oC=vec4(atmos(c,vW),1.);}'});
+  GR.gt = []; const add = (sp, rad, near, g, nt, wide) => { const mm = mat(sp, rad, near, wide), per = Math.ceil(rad * 2 / nt / sp), ig = new Float32Array(per * per * 2); for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) { ig[(j * per + i) * 2] = i; ig[(j * per + i) * 2 + 1] = j; } g.setAttribute('iG', new THREE.InstancedBufferAttribute(ig, 2)); g.instanceCount = per * per; const S = per * sp;
+    for (let j = 0; j <= nt; j++) for (let i = 0; i <= nt; i++) { const m = coreCl(mm, {...mm.uniforms, uTile: {value: new THREE.Vector2()}}); const me = new THREE.Mesh(g.clone(), m); me.geometry.instanceCount = per * per; me.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), S * .75 + 1); me.userData.cast = false; me.renderOrder = 6; scene.add(me); GR.gt.push({me, u: m.uniforms, i: i - nt / 2, j: j - nt / 2, S, per}); } };
+  const q = Math.sqrt(QT.grass); add(.10 / q, QT.mobile ? 6 : 9, 0, mk(8, 3, 4), 4, 1); add(.23 / q, QT.mobile ? 15 : 28, QT.mobile ? 5.4 : 8, mk(8, 2, 9), 6, 2.2);
+}
+function grassTick(cam) { const p = cam.position; for (const t of GR.gt) { const cx = Math.floor(p.x / t.S + .5) + t.i, cz = Math.floor(p.z / t.S + .5) + t.j; if (t.cx === cx && t.cz === cz) continue; t.cx = cx; t.cz = cz; t.u.uTile.value.set(cx * t.per, cz * t.per); const X = (cx + .5) * t.S, Z = (cz + .5) * t.S; t.me.geometry.boundingSphere.center.set(X, stGr0(X, Z), Z); } }
+// ---------------- 自転車 ----------------
+function bikeBuild(scene) {
+  const vs = `varying vec3 vW, vN; varying vec4 vA; attribute vec4 aA, iA, iB; attribute vec3 iC; void main(){ float c = cos(iB.x), s = sin(iB.x); mat3 R = mat3(c,0.,-s, 0.,1.,0., s,0.,c); vW = R * position + iA.xyz; vN = R * normal; vA = aA; if (aA.x > 5.) vA.rgb = iC; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }`, m = ST.vmat(vs, 'varying vec3 vW, vN; varying vec4 vA;\n' + ST.SOLID);
+  GR.bk = [0, 1, 2, 3].map(k => { const g = k > 1 ? stCarGeo(k - 2) : stBikeGeo(k), o = greenInst(g, 90, m, 1); o.e.renderOrder = 0; o.e.userData.casc = [1, 1, 0]; scene.add(o.e); return o; });
+}
+function bikeTick(cam) { const x = cam.position.x, z = cam.position.z; if (Math.hypot(x - (GR.bx ?? 1e9), z - GR.bz) < 4) return; GR.bx = x; GR.bz = z; for (const b of ST.bikes) if (Math.hypot(b[0] - x, b[2] - z) < 75) GR.bk[b[4]].put(b[0], b[1], b[2], 1, b[3], 0, 1, 1, b[5]); for (const b of ST.cars || []) if (Math.hypot(b[0] - x, b[2] - z) < 220) GR.bk[b[4] + 2].put(b[0], b[1], b[2], 1, b[3], 0, 1, 1, b[5]); GR.bk.forEach(o => o.end()); }
