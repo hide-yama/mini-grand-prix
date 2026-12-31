@@ -22,7 +22,7 @@ export function cornerCap(c,k=1){const q=c.qc,v=Math.max(c.vl,0);const g=Math.sq
 export function cornerHelp(c,dt){const I=c.in,q=c.qc,v=c.vl;c.aid=c.aid||0;let a=0;const A2=c.arc===2;if(v>8&&!c.hold&&c.air<3){
   if(A2);else if(!c.dr){const pi=RD.isPipe&&RD.isPipe(q.i),cap=cornerCap(c,pi?1.12:.93);const e=v-cap;if(e>0){I.th=Math.min(I.th,clamp(1-e*.6,0,1));if(e>1.2)I.br=Math.max(I.br,clamp((e-1.2)*.22,0,.85));}}
   else if(c.dE<=0){const e=v-cornerCap(c,.98);if(e>0)I.br=Math.max(I.br,clamp(e*.14,0,.8));}
-  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr||A2?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const pw=RD.isPipe&&RD.isPipe(q.i),e=Math.abs(pl)-(pw?5:3.3);if(e>0&&!(pw&&I.st*pl>.25*Math.abs(pl)))a=-Math.sign(pl)*clamp(e*(A2?.30:.42),0,A2?(pw?0:.7):c.dr?.55:.9);}}
+  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr||A2?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const pw=RD.isPipe&&RD.isPipe(q.i),e=Math.abs(pl)-(pw?5:c.smart?2.4:3.3);if(e>0&&!(pw&&I.st*pl>.25*Math.abs(pl)))a=-Math.sign(pl)*clamp(e*(A2?(c.smart?.5:.30):.42),0,A2?(pw?0:c.smart?1:.7):c.dr?.55:.9);}}
  c.aid+=(a-c.aid)*Math.min(1,dt*12);}
 const q0={};
 // lateral limits of the drivable area
@@ -98,12 +98,12 @@ export class Car{
   const K2=this.arc===2&&!this.hold&&this.gear>0&&!I.rev&&vl>4&&(air<3||this.hopT>0);
   if(K2){ // arcade handling: the car goes where it is pointed. Turning hard with the grip costs speed, drifting does not
    const pp=RD.isPipe&&RD.isPipe(qc.i),fol=this.fol,kr=RD.k[RD.w(qc.i+Math.round(sp*.14/RD.ds))],sl=Math.min(1,sp/9),fly=air>=3?.65:1;let ry=Math.atan2(qc.tz,qc.tx),p0=Math.atan2(this.v[2],this.v[0]),rel=p0-ry;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
-   this.be=Math.atan2(-vs,vl);let wt,bt,sc;const S=clamp(I.st*(1-Math.min(.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1);
+   this.be=Math.atan2(-vs,vl);let wt,bt,sc;const S=clamp(I.st*(1-Math.min(this.smart?1:.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1);
    if(this.dr){const d=this.dr,u=clamp(S*d,-1,1),kc=clamp(kr*d*sp,.25,2.0),c0=lerp(.95,kc,.62*fol*(pp?0:1));wt=d*sl*Math.max(.10,c0+(u>0?.70:.60)*u);bt=d*(.42+.17*Math.max(0,u)+.12*Math.min(0,u)+.03*Math.sin(this.dT*7));sc=.6+Math.max(0,Math.abs(wt)*sp-38)*.22;}
    else{const Y=1.5-Math.min(.80,sp/50);wt=S*Y*sl;if(Math.abs(rel)<1.2)wt+=fol*(1-Math.abs(S))*(kr*sp*(pp?.9:.5)-rel*(pp?.7:.8));bt=S*.055*Math.min(1,sp/25);sc=Math.max(0,Math.abs(wt)*sp-17)*.30;}
    wt*=fly*(1-.10*wet)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(this.dr?10:14));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(this.dr?7:9));
    const off=this.off[0]+this.off[1]+this.off[2]+this.off[3];const pwr=I.th*Math.min(6.4,c.ps*this.pw*735*.8/Math.max(sp,9)/m);
-   const a=pwr-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?(this.dF||7.5)*(1-sst(43,53,sp)):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*sp;
+   const a=pwr-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?(this.dF||7.5)*(1-sst(43,53,sp/(this.cc||1))):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*sp;
    const s2=Math.max(1,sp+a*h),ps=p0+this.om*h;this.v[0]=Math.cos(ps)*s2;this.v[2]=Math.sin(ps)*s2;this.r=this.om+(this.be-b0)/h;this.yaw=ps+this.be-this.r*h;Fxw=Fzw=Mz=0;fz=m*clamp(this.om*sp*.7,-9,9);fx=m*clamp(a*.7,-8,7);
    const dr=this.dr?1:0,sq=Math.max(0,Math.abs(this.om)*sp-15)*.05;for(let i=0;i<4;i++){this.slip[i]=dr?(i>1?1.75:.8):Math.min(1.3,.3+sq);this.w[i]=sp/this.wr*(dr&&i>1?1.18:1);}
    if(pp){const t=Math.atan(RD.slope(qc)),g=-G*.92*Math.sin(t)*h;this.v[0]+=-qc.tz*g;this.v[2]+=qc.tx*g;}}
@@ -131,9 +131,12 @@ export class Car{
 }
 export function collide(A,B){ // two cars, three discs each
  if(A.fly||B.fly)return 0;
- const dx=B.p[0]-A.p[0],dz=B.p[2]-A.p[2];if(dx*dx+dz*dz>30||Math.abs(A.p[1]-B.p[1])>2)return 0;let mx=0;const R=.88;const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);
- for(const a of[-1.12,0,1.12])for(const b of[-1.12,0,1.12]){const rax=a*ca,raz=a*sa,rbx=b*cb,rbz=b*sb;let x=B.p[0]+rbx-A.p[0]-rax,z=B.p[2]+rbz-A.p[2]-raz;const d=Math.hypot(x,z);if(d>=2*R||d<1e-3)continue;x/=d;z/=d;const pen=2*R-d;const ma=A.c.m,mb=B.c.m,t=mb/(ma+mb);A.p[0]-=x*pen*t*.5;A.p[2]-=z*pen*t*.5;B.p[0]+=x*pen*(1-t)*.5;B.p[2]+=z*pen*(1-t)*.5;
+ const dx=B.p[0]-A.p[0],dz=B.p[2]-A.p[2];if(dx*dx+dz*dz>30||Math.abs(A.p[1]-B.p[1])>2)return 0;let mx=0;const R=.88;
+ // kart style: the player shoves the others aside and hardly loses any speed
+ const kA=A.arc===2?2.4:1,kB=B.arc===2?2.4:1,V0=[A,B].map(c=>[c.v[0],c.v[2],c.r]);const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);
+ for(const a of[-1.12,0,1.12])for(const b of[-1.12,0,1.12]){const rax=a*ca,raz=a*sa,rbx=b*cb,rbz=b*sb;let x=B.p[0]+rbx-A.p[0]-rax,z=B.p[2]+rbz-A.p[2]-raz;const d=Math.hypot(x,z);if(d>=2*R||d<1e-3)continue;x/=d;z/=d;const pen=2*R-d;const ma=A.c.m*kA,mb=B.c.m*kB,t=mb/(ma+mb);A.p[0]-=x*pen*t*.5;A.p[2]-=z*pen*t*.5;B.p[0]+=x*pen*(1-t)*.5;B.p[2]+=z*pen*(1-t)*.5;
   const vx=B.v[0]-B.r*rbz-(A.v[0]-A.r*raz),vz=B.v[2]+B.r*rbx-(A.v[2]+A.r*rax);const vn=vx*x+vz*z;if(vn>=0)continue;const ra=rax*z-raz*x,rb=rbx*z-rbz*x;const j=-vn*1.15/(1/ma+1/mb+ra*ra/A.J+rb*rb/B.J);A.v[0]-=x*j/ma;A.v[2]-=z*j/ma;B.v[0]+=x*j/mb;B.v[2]+=z*j/mb;A.r-=ra*j/A.J*.5;B.r+=rb*j/B.J*.5;mx=Math.max(mx,Math.min(1,-vn/6));}
+ if(mx>0)[A,B].forEach((c,i)=>{if(c.arc!==2)return;const[a,b,r]=V0[i],l=Math.hypot(a,b);if(l<4)return;const x=a/l,z=b/l,f=Math.max(c.v[0]*x+c.v[2]*z,l*.95),s=clamp(-c.v[0]*z+c.v[2]*x,-2.6,2.6);c.v[0]=x*f-z*s;c.v[2]=z*f+x*s;c.r=r;mx=Math.min(mx,.5);});
  return mx;}
 // ---------------------------------------------------------------- driver AI
 export class Driver{constructor(car,o){this.car=car;this.skill=o.skill??.94;this.off=0;this.seed=o.seed||1;this.agg=o.agg??.5;this.t=0;this.to=0;}

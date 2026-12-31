@@ -65,9 +65,9 @@ def arch(P,inner=False):
     for xc in(XF,XR):o=np.minimum(o,np.where(y>=WR,np.hypot(x-xc,y-WR),np.abs(x-xc)+(WR-y)*(-.02 if inner else .10)))
     return dom(o,az(P)>.50)
 sillY=lambda x:.293-.017*x
-def r_arch(P):return arch(P)-.468
+def r_arch(P):return arch(P)-.440
 def r_sill(P):return dom(P[:,1]-sillY(P[:,0]),(np.abs(P[:,0])<1.25))
-def r_lip(P):return dom(P[:,1]-(.192+.030*(az(P)/.8)**2),P[:,0]>1.25)
+def r_lip(P):return dom(P[:,1]-(.190+.052*(az(P)/.8)**2),P[:,0]>1.25)
 def r_low(P):z=az(P);return dom(P[:,1]-(.395-.022*ss(.54,.61,z)),P[:,0]<-1.25)
 def r_win(i):
     q=WIN[i]
@@ -77,8 +77,9 @@ def r_rg(P):return np.where((rs_s(P)>-.03)&(P[:,0]<-1.1),inter(side_s(P)+.060,P[
 def roofedge(P):return 1.334+.017*ss(.15,.42,P[:,0])*np.clip(1-(P[:,2]/.52)**2,0,1)
 def r_roof(P):return roofedge(P)-P[:,1]
 def r_house(P):return np.where(P[:,1]>.86,house(P)-lower(P),BIG)
-def r_belt(P):return np.where((P[:,0]<.70)&(P[:,1]>.88),inter(np.abs(r_house(P)-.0075)-.0065),BIG)
-def r_cowl(P):return np.where((P[:,0]>.60)&(P[:,1]>.88)&(az(P)<.665),r_house(P)-.055,BIG)
+belto=lambda P:.0075+.0525*ss(.52,.80,P[:,0]) # the chrome line runs on around the back edge of the bonnet
+def r_belt(P):return np.where(P[:,1]>.86,np.abs(r_house(P)-belto(P))-.0065,BIG)
+def r_cowl(P):return np.where((P[:,0]>.52)&(P[:,1]>.86),r_house(P)-belto(P)+.0065,BIG)
 def fr(q,x0=1.2):return lambda P:np.where(P[:,0]>x0,sdp(az(P),P[:,1],q),BIG)
 def rr(q,x0=-1.45):return lambda P:np.where(P[:,0]<x0,sdp(az(P),P[:,1],q),BIG)
 def r_gap(i):
@@ -91,8 +92,8 @@ def r_hatch(P):return np.where(P[:,0]<-1.5,np.minimum(sdl(az(P),P[:,1],HG[0]),sd
 def r_bump(P):
     x,y,z=P[:,0],P[:,1],az(P);a=np.where((x>1.5)&(z>.575),np.abs(y-(.602+.02*ss(1.9,1.6,x))),BIG);b=np.where((x<-1.45)&(x>-1.80)&(z>.66),np.abs(y-(.690+.05*(x+1.6))),BIG);return np.minimum(a,b)-.0020
 def r_hood(P): # front shut line of the bonnet above the grille
-    return np.where((P[:,0]>1.5)&(az(P)<.60),np.abs(sdp(az(P),P[:,1],GRL)-.016)-.0018,BIG)
+    return np.where((P[:,0]>1.5)&(az(P)<.60),np.abs(sdp(az(P),P[:,1],GRL)-.0045)-.0015,BIG)
 
 # signed centre lines: cutting along these first keeps thin shut lines unbroken
 CL=[(lambda i:lambda P:np.where(az(P)>.35,sgl(P[:,0],P[:,1],GAPS[i]),BIG))(i) for i in range(4)]+[(lambda i:lambda P:np.where(P[:,0]<-1.5,sgl(az(P),P[:,1],HG[i]),BIG))(i) for i in range(2)]
-CL+=[lambda P:np.where((P[:,0]>1.5)&(az(P)>.575),P[:,1]-(.602+.02*ss(1.9,1.6,P[:,0])),BIG),lambda P:np.where((P[:,0]<-1.45)&(P[:,0]>-1.80)&(az(P)>.66),P[:,1]-(.690+.05*(P[:,0]+1.6)),BIG),lambda P:np.where((P[:,0]>1.5)&(az(P)<.60),sdp(az(P),P[:,1],GRL)-.016,BIG),lambda P:np.where((P[:,0]<.70)&(P[:,1]>.88),r_house(P)-.0075,BIG)]
+CL+=[lambda P:np.where((P[:,0]>1.5)&(az(P)>.575),P[:,1]-(.602+.02*ss(1.9,1.6,P[:,0])),BIG),lambda P:np.where((P[:,0]<-1.45)&(P[:,0]>-1.80)&(az(P)>.66),P[:,1]-(.690+.05*(P[:,0]+1.6)),BIG),lambda P:np.where((P[:,0]>1.5)&(az(P)<.60),sdp(az(P),P[:,1],GRL)-.0045,BIG),lambda P:np.where((P[:,0]<.70)&(P[:,1]>.88),r_house(P)-.0075,BIG)]

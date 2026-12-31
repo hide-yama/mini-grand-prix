@@ -81,11 +81,15 @@ for a,b,w,h in[(0,.050,.13,.006),(0,-.012,.14,.005),(.003,.02,.006,.07)]:
     G=G*[1,1,1];O.add(hc-dH*.012+tz*a+ty*b+G@e.T*([1,1,1]),Fg,'Chrome',None,True)
 cap(HL,.945,-.001,'Lens',dep=dH)
 # fog lamps
-inlay(FOG,[(1.0,0,''),(.97,-.003,'Gloss_Black'),(.80,.012,'Gloss_Black'),(.74,.014,'Gloss_Black')]);inlay(FOG,[(.74,.014,''),(.70,.010,'Chrome'),(.64,.018,'Chrome'),(.5,.040,'Lamp_Bowl'),(.001,.050,'Lamp_Bowl')]);cap(FOG,.70,.011,'Lens',dome=.004)
+inlay(FOG,[(1.0,0,''),(.97,.006,'Paint_ChiliRed'),(.90,.012,'Paint_ChiliRed')]);inlay(FOG,[(.90,.012,''),(.89,.008,'Gloss_Black'),(.80,.009,'Gloss_Black')]);inlay(FOG,[(.80,.009,''),(.78,.014,'Chrome'),(.70,.020,'Chrome'),(.5,.040,'Lamp_Bowl'),(.001,.050,'Lamp_Bowl')]);cap(FOG,.82,.007,'Lens',dome=.004)
 fc=onb([(.668,.392)])[0]+np.array([-.03,0,0]);ball(fc,.020,'LED_Fog')
 # grille
-inlay(GRL,[(1.0,.002,''),(1.0,-.010,'Chrome'),(.985,-.017,'Chrome'),(.955,-.016,'Chrome'),(.940,-.008,'Chrome'),(.938,.010,'Chrome')],mir=False,cen=(0,.47))
-inlay(GRL,[(.938,.010,''),(.93,.032,'Gloss_Black'),(.90,.038,'Mesh_Black'),(.6,.040,'Mesh_Black'),(.3,.040,'Mesh_Black'),(.001,.040,'Mesh_Black')],mir=False,cen=(0,.47))
+def inset(q,d): # move a closed outline inwards by an even distance
+    t=np.roll(q,-1,0)-np.roll(q,1,0);n=np.stack([-t[:,1],t[:,0]],1);n/=np.linalg.norm(n,axis=1)[:,None];n*=np.sign(((q.mean(0)-q)*n).sum(1).mean());return q+n*np.asarray(d).reshape(-1,1)
+gw=.028+.010*np.clip(np.abs(GRL[:,0])/.59,0,1)**4;R=[onb(inset(GRL,gw*k))-[d,0,0] for k,d in[(0,.002),(0,-.010),(.12,-.015),(.34,-.0185),(.62,-.018),(.86,-.013),(1.,-.004),(1.01,.012)]]
+G=np.vstack(R);Fg=gridF(len(R),len(GRL),True);O.add(G,Fg,'Chrome',None,False,50)
+GRI=inset(GRL,gw*1.01)
+inlay(GRI,[(1.,.012,''),(.99,.032,'Gloss_Black'),(.90,.038,'Mesh_Black'),(.6,.040,'Mesh_Black'),(.3,.040,'Mesh_Black'),(.001,.040,'Mesh_Black')],mir=False,cen=(0,.47))
 from numpy import interp
 def gw_at(y):
     k=np.where(np.diff(np.sign(GRL[:,1]-y)))[0];return np.abs(GRL[k,0]).max()*.925
@@ -127,7 +131,7 @@ for xc in(XF,XR):
 G=np.array([(x,.17,z) for x in np.linspace(-1.75,1.85,9) for z in(-.70,-.3,.3,.70)]);O.add(G,gridF(9,4),'WheelWell')
 # door handles, mirrors, scuttles, aerial, wipers
 def onside(x,y,off=0):A=np.stack([np.broadcast_to(x,np.shape(y)) if np.ndim(x)==0 else x,y,np.full(len(y),1.3)],1).astype(float);p=cast(f,A,(0,0,-1),0,.9,120);return p+normals(f,p)*off
-stY=lambda x:.835-.119*x
+stY=lambda x:.821-.033*x
 for x0 in(-.10,-.91):
     t=np.linspace(-1,1,25);xx=x0+.118*t;b=onside(xx,stY(xx));n=normals(f,b);off=.030-.022*np.abs(t)**4;rad=.0115*(1-.45*np.abs(t)**6);G,Fg=tube(b+n*off[:,None],rad,12,flat=.6 if 0 else .75);O.add(G,orient(G,Fg,b.mean(0)+n.mean(0)*.03),'Chrome',None,True,60)
     r=np.linspace(0,1,6)[1:];th=np.arange(28)/28*2*np.pi;S=[]
@@ -135,11 +139,17 @@ for x0 in(-.10,-.91):
     O.add(np.vstack(S),gridF(5,28,True),'Paint_Shade',None,True)
 bx=np.linspace(0,1,41);sc=rpoly([(.995,.812),(.845,.812-.018*0+.004),(.810,.788),(.840,.757),(.985,.742),(1.02,.752)],[.018,.02,.01,.015,.01,.01]);
 sp=onside(sc[:,0],sc[:,1]);c=np.array([.915,.780]);R=[onside(c[0]+(sc[:,0]-c[0])*k,c[1]+(sc[:,1]-c[1])*k,o) for k,o in[(1,0),(1,.006),(.93,.009),(.86,.007),(.84,.003)]];O.add(np.vstack(R),gridF(5,len(sc),True),'Chrome',None,True)
-R=[onside(c[0]+(sc[:,0]-c[0])*k,c[1]+(sc[:,1]-c[1])*k,.003) for k in(.84,.4,.001)];O.add(np.vstack(R),gridF(3,len(sc),True),'Gloss_Black',None,True)
+R=[onside(c[0]+(sc[:,0]-c[0])*k,c[1]+(sc[:,1]-c[1])*k,.003) for k in(.84,.4,.001)];O.add(np.vstack(R),gridF(3,len(sc),True),'Lamp_Bowl',None,True)
+# the two thin white lines on the bonnet, from the chrome at the windscreen down to the grille
+_x=np.linspace(.70,2.03,240);_z=.425+.047*np.clip((1.97-_x)/1.05,0,1.1)**1.2;_p=cast(f,np.stack([_x,np.full(240,1.6),_z],1),(0,-1,0),0,1.2,160);_k=(r_cowl(_p)>.018)&(_p[:,1]>.80*0+.672)&(sdp(_z,_p[:,1],GRL)>.016)
+_x=np.linspace(_x[_k][0],_x[_k][-1],60);_z=.425+.047*np.clip((1.97-_x)/1.05,0,1.1)**1.2;_p=[cast(f,np.stack([_x,np.full(60,1.6),_z+d],1),(0,-1,0),0,1.2,160) for d in(-.0055,.0055)];_p=np.vstack(_p);_n=normals(f,_p);G=_p+_n*.0010;Fg=gridF(2,60);_g=np.cross(G[Fg[:,1]]-G[Fg[:,0]],G[Fg[:,2]]-G[Fg[:,0]]).sum(0)
+O.add(G,Fg if _g[1]>0 else Fg[:,::-1],'Stripe_White',_n,True);print('bonnet lines',_x[[0,-1]],_p[[0,59]])
+# washer nozzles
 def blob(c,s,m,n=28,p=2.6,mir=True,cutx=None):
     u=np.linspace(-np.pi/2,np.pi/2,n//2+3);v=np.arange(n)/n*2*np.pi;pw=lambda a:np.sign(a)*np.abs(a)**(2/p);G=np.stack([np.outer(pw(np.cos(u)),pw(np.cos(v))),np.repeat(pw(np.sin(u))[:,None],n,1),np.outer(pw(np.cos(u)),pw(np.sin(v)))],-1).reshape(-1,3)
     if cutx is not None:G[:,0]=np.maximum(G[:,0],cutx)
     G=G*np.array(s)+np.array(c);Fg=gridF(len(u),n,True);O.add(G,orient(G,Fg,c),m,None,mir,45);return G
+_q=cast(f,np.array([[1.10,1.6,.245]]),(0,-1,0),0,1.2,160)[0];blob(_q+[0,.002,0],(.020,.007,.012),'Plastic_Black',14,2.2)
 mc=np.array([.545,1.000,.905]);blob(mc,(.090,.083,.128),'Paint_White',40,2.35,True,-.62);blob(mc-[.052,0,0],(.012,.066,.108),'Mirror',32,3.2)
 G,Fg=tube(np.array([(.55,.90,.80),(.548,.905,.85),(.545,.935,.875)]),np.array([.045,.042,.034]),14,flat=.6);O.add(G,orient(G,Fg,(.55,.91,.85)),'Plastic_Black',None,True)
 G,Fg=tube(np.array([(.545,.925,.905),(.545,.94,.905)]),.06,18,up=(1,0,0));O.add(G,orient(G,Fg,(.545,.93,.905)),'Plastic_Black',None,True)
@@ -220,16 +230,16 @@ def sideP(x0,x1,y0,y1,sk=0.):return lambda s:(lambda u,v:S_(x0+(x1-x0)*u,y0+(y1-
 for s in(1,-1):
     a,b=(-1.36,-1.565) if s>0 else (-1.565,-1.36)
     a,b=(a,b) if s<0 else (b,a)
-    a,b=(-1.545,-1.385) if s>0 else (-1.385,-1.545)
-    fn=sideP(a,b,.898,.945,-.10);p=(lambda fn,s:lambda u,v:fn(s)(u,v))(fn,s)
+    a,b=(-1.550,-1.405) if s>0 else (-1.405,-1.550)
+    fn=sideP(a,b,.878,.9225,-.033);p=(lambda fn,s:lambda u,v:fn(s)(u,v))(fn,s)
     u,v=np.meshgrid(np.linspace(0,1,12),np.linspace(0,1,5),indexing='ij');q=p(u.ravel(),v.ravel());qa=q*[1,1,s];n=normals(f,qa)*[1,1,s];DEC.append(('picc',q+n*.0012,n,np.stack([u.ravel(),v.ravel()],1),gridF(12,5)))
     # thin white coach line
-    for x0,x1 in((.805,.028),(-.225,-.785),(-1.035,-1.625)):
-        xx=np.linspace(x0,x1,30);pts=np.vstack([onside(xx,stY(xx)+d) for d in(-.0032,.0032)]);n=normals(f,pts);Fg=gridF(2,30);O=body;O.add((pts+n*.0010)*[1,1,s],Fg[:,::-1] if s>0 else Fg,'Stripe_White',n*[1,1,s])
-    a,b=(.985,.835) if s<0 else (.835,.985)
+    for x0,x1 in((.822,.024),(-.222,-.788),(-1.032,-1.625)):
+        xx=np.linspace(x0,x1,30);pts=np.vstack([onside(xx,stY(xx)+d) for d in(-.0048,.0048)]);n=normals(f,pts);Fg=gridF(2,30);O=body;O.add((pts+n*.0010)*[1,1,s],Fg[:,::-1] if s>0 else Fg,'Stripe_White',n*[1,1,s])
+    a,b=(.985,.874) if s<0 else (.874,.985)
     u,v=np.meshgrid(np.linspace(0,1,8),np.linspace(0,1,4),indexing='ij');x=a+(b-a)*u.ravel();q=onside(x,.752+.056*v.ravel());n=normals(f,q);DEC.append(('jack',(q+n*.0036)*[1,1,s],n*[1,1,s],np.stack([u.ravel(),v.ravel()],1),gridF(8,4)))
 def rear(z0,z1,y0,y1,off=0):return lambda u,v:onb(np.stack([z0+(z1-z0)*u,y0+(y1-y0)*v],1),-1)
-patch('piccR',rear(-.475,-.335,.685,.740),10,4);patch('cooper',rear(.350,.480,.690,.722),10,4)
+patch('piccR',rear(-.480,-.335,.690,.7345),10,4);patch('cooper',rear(.350,.480,.690,.722),10,4)
 def flat(name,c,w,h,nrm,offs=0): # flat plate facing +-x
     c=np.array(c,float);s=nrm;P4=np.array([(c[0],c[1]-h/2,c[2]+s*w/2*-1*-1*(-1)),(c[0],c[1]-h/2,c[2]+s*w/2),(c[0],c[1]+h/2,c[2]+s*w/2),(c[0],c[1]+h/2,c[2]-s*w/2)]);DEC.append((name,P4,np.tile([s,0,0.],(4,1)),np.array([(1,0),(0,0),(0,1),(1,1)],float),np.array([(0,1,2),(0,2,3)])))
 fx=onb([(0,.385)])[0][0]+.012;flat('plate',(fx+.003,.385,0),.33,.165,1);O=body;B((fx-.004,.385,0),(.012,.172,.337),'Plastic_Black',.004)
