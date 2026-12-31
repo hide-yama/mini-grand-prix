@@ -17,8 +17,8 @@ export class Renderer{
   this.pAO=new Pass(REC+`uniform vec2 px;void main(){vec2 c0=(floor(vUv/px+.01)+.5)*px;float d=textureLod(tD,c0,0.).r;if(d>.99999){oC=vec4(1.);return;}vec3 p=wpos(c0,d);float z=lz(d);
    vec3 r1=wpos(c0+vec2(px.x,0.),textureLod(tD,c0+vec2(px.x,0.),0.).r)-p,r2=p-wpos(c0-vec2(px.x,0.),textureLod(tD,c0-vec2(px.x,0.),0.).r);vec3 u1=wpos(c0+vec2(0.,px.y),textureLod(tD,c0+vec2(0.,px.y),0.).r)-p,u2=p-wpos(c0-vec2(0.,px.y),textureLod(tD,c0-vec2(0.,px.y),0.).r);
    vec3 n=normalize(cross(dot(r1,r1)<dot(r2,r2)?r1:r2,dot(u1,u1)<dot(u2,u2)?u1:u2));vec3 V=normalize(uCam-p);
-   float rad=clamp(1.1/z*.9,3.*px.y,.22);float an=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.))*6.2832;float o=0.;float asp=px.x/px.y;
-   for(int i=0;i<10;i++){float t=(float(i)+fract(an*3.7+.5))/10.;float a=an+float(i)*2.39996;vec2 q=c0+vec2(cos(a)*asp,sin(a))*rad*(t*t*.9+.03);float dd=textureLod(tD,q,0.).r;vec3 w=wpos(q,dd)-p;float l2=dot(w,w);float c=dot(w,n)-.012*z*.12-.01;o+=max(c,0.)/(l2+.02)*smoothstep(1.7,.3,sqrt(l2));}
+   float rad=clamp(1.1/z*.9,3.*px.y,.22);vec2 b0=mod(floor(gl_FragCoord.xy),4.),b1=mod(b0,2.),b2=floor(b0*.5);float bj=(4.*mod(2.*b1.x+3.*b1.y,4.)+mod(2.*b2.x+3.*b2.y,4.)+.5)/16.;float an=bj*6.2832;float o=0.;float asp=px.x/px.y;
+   for(int i=0;i<10;i++){float t=(float(i)+fract(bj*5.+.03))/10.;float a=an+float(i)*2.39996;vec2 q=c0+vec2(cos(a)*asp,sin(a))*rad*(t*t*.9+.03);float dd=textureLod(tD,q,0.).r;vec3 w=wpos(q,dd)-p;float l2=dot(w,w);float c=dot(w,n)-.012*z*.12-.01;o+=max(c,0.)/(l2+.02)*smoothstep(1.7,.3,sqrt(l2));}
    oC=vec4(clamp(1.-o*.15,0.,1.),z,0.,1.);}`,u);
   this.pVol=new Pass(G.atmos+`uniform vec4 uK;uniform sampler2DShadow uSM1,uSM2;uniform mat4 uSMat[3];uniform vec3 uCasc;`+REC+`void main(){float d=textureLod(tD,vUv,0.).r;vec3 p=wpos(vUv,d);vec3 v=p-uCam;float L=length(v);v/=L;L=min(L,uCasc.z*.85);float j=ign(gl_FragCoord.xy+5.588*mod(uFrame,16.));float a=0.,w=0.;
    for(int i=0;i<14;i++){float t=(float(i)+j)/14.;t=t*t*L;vec3 q=uCam+v*t;float s;float dw=2.*(float(i)+j)/14.*L/14.;if(t<uCasc.y*.9){vec3 c=(uSMat[1]*vec4(q,1.)).xyz;s=texture(uSM1,c);}else{vec3 c=(uSMat[2]*vec4(q,1.)).xyz;s=texture(uSM2,c);}float ds=exp(-max(q.y-uCam.y+6.,0.)*.03);a+=s*ds*dw*exp(-t*.004);w+=dw;}
@@ -32,7 +32,7 @@ export class Renderer{
     float idf=textureLod(tC,bu,0.).a;int id=int(floor((1.-idf)*16.+.5));vec3 p=wpos(bu,bd);vec4 q=vec4(p,1.);if(id>0&&id<14)q=uIdD[id]*q;vec4 c=uPVP*q;vec2 pu=c.xy/c.w*.5+.5;vec2 vel=bu-pu;vec2 h=vUv-vel;
     float cd=textureLod(tD,vUv,0.).r;float z=lz(cd);float ao=1.;
     #ifdef AO
-    {float s=0.,ws=0.;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*px*2.0;vec2 a=textureLod(tA,vUv+o,0.).rg;float w=1./(.02+abs(a.g-z)/z);s+=a.r*w;ws+=w;}ao=mix(s/ws,1.,smoothstep(60.,220.,z));}
+    {float s=0.,ws=0.;vec2 hp=1./vec2(textureSize(tA,0)),bc=floor(vUv/hp+.5)*hp;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*hp;vec2 a=textureLod(tA,bc+o,0.).rg;float w=1./(.02+abs(a.g-z)/z);s+=a.r*w;ws+=w;}ao=mix(s/ws,1.,smoothstep(60.,220.,z));}
     #endif
     vec3 vol=vec3(0.);
     #ifdef VOL
