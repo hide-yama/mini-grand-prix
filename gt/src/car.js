@@ -26,7 +26,11 @@ vec3 cabin(vec3 p,vec3 r){float y0=uWa.z,yt=uWa.w,zz=uWb.x-.07,xb=uWa.y,x0=uWa.x
  {vec3 c=vec3(xb-.52,y0-.02,uWb.x*.46),e=p-c;vec3 wn=normalize(vec3(-.9,.42,0.));float u=-dot(e,wn)/dot(r,wn);if(u>0.&&u<t){vec3 q=e+r*u;float l=length(q);if(abs(l-.175)<.014||(l<.17&&(abs(q.z)>abs(q.y)*3.&&abs(q.y)<.03))||l<.05){t=u;n=wn;al=vec3(.018);out_=false;}}}
  vec3 wr=-normalize(uCam-vW);if(out_)return textureLod(uCarEnv,wr,1.5).rgb*.72;
  vec3 hp=p+r*t;float dy=saturate((hp.y-y0+.35)/.6);return al*(envD(vec3(0.,1.,0.))*(.16+.42*dy*(.6+.4*max(n.y,0.)))+uSunCol*.10*dy*max(dot(n,normalize(vec3(.5,.8,.35))),.12)*(1.-uInd));}
-void main(){if(uGhost>0.&&ign(gl_FragCoord.xy+5.588*mod(uFrame,16.))>uGhost)discard;vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float ty=vC.w,rough=vP.x,metal=vP.y,coat=vP.z;vec3 base=vC.rgb;float ao=vAo;vec3 em=vec3(0.);
+void main(){
+#ifdef GH
+ if(uGhost>0.&&ign(gl_FragCoord.xy+5.588*mod(uFrame,16.))>uGhost)discard;
+#endif
+ vec3 v=normalize(uCam-vW);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float ty=vC.w,rough=vP.x,metal=vP.y,coat=vP.z;vec3 base=vC.rgb;float ao=vAo;vec3 em=vec3(0.);
  float d=distance(uCam,vW);if(!gl_FrontFacing&&(ty<1.5)&&vL.y>.3&&uId>.5){base=vec3(.045,.043,.040);coat=0.;rough=.9;ty=0.;ao*=.55;metal=0.;}
  float dirt=uDirt*smoothstep(.75,.15,vL.y)*(.5+.5*texture(uNoise,vL.xy*.9).b);
  if(ty>5.5&&ty<6.5){float r=length(vL.xy);float a=atan(vL.y,vL.x);base=vec3(.018);float side=smoothstep(.3,.9,abs(vN.y)*0.+abs(normalize(vL.xy).x*0.+1.));rough=.88;}
@@ -109,7 +113,7 @@ export class CarModel{constructor(def,id,paint){this.id=id;this.def=def;const g=
  const mk=p=>{const u={...base.uniforms,...carUni,uS:{value:p.s},uMc:{value:def.mc},uMp:{value:def.mp},uPaint:this.paint,uRoof:{value:new THREE.Color},uPR:{value:new THREE.Vector2},uLamp:lamp,uId:this.uid,uEnvK:this.envK,uDirt:this.dirt,uGy:gy,uInd:this.ind,uGhost:this.ghost,uSeat:this.seat,...this.wu};
   if(p.n==='Glass'||p.uv){const dc=!!p.uv;if(dc){const r=RC[p.g==='piccR'?'picc':p.g];u.uRc={value:new THREE.Vector4(r[0]/1024,1-(r[1]+r[3])/640,r[2]/1024,r[3]/640)};u.uAtl={value:atlas()};if(def.nm!=='mini'){u.uRc={value:new THREE.Vector4(0,0,1,1)};u.uAtl={value:plateTex(def.nm)};}u.uMp={value:[new THREE.Vector4(.3,p.g==='logo'||p.g==='cooper'?.85:0,0,0),...def.mp.slice(1)]};}
    const src=mat({vs:VS,fs:dc?DFS:GFS,transparent:true,premul:true,uniforms:u,defines:dc?{DECAL:1}:{},side:THREE.DoubleSide,depthWrite:false,...(dc?{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}:{})});src.uniforms=u;const me=new THREE.Mesh(p.g_,src);me.userData.cast=false;me.renderOrder=dc?60:62;return me;}
-  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:base.defines,vertexShader:base.vertexShader,fragmentShader:base.fragmentShader,side:THREE.DoubleSide});
+  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:Q.mobile&&id===1?base.defines:{...base.defines,GH:1},vertexShader:base.vertexShader,fragmentShader:base.fragmentShader,side:THREE.DoubleSide});
   const dm=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:base.userData.depth.defines,vertexShader:base.userData.depth.vertexShader,fragmentShader:base.userData.depth.fragmentShader,side:THREE.DoubleSide,colorWrite:false});
   const me=new THREE.Mesh(p.g_,m);me.userData.depth=dm;me.userData.casc=[1,1,0];me.renderOrder=0;return me;};
  const lp=[];for(const p of def.parts){const me=mk(p);if(p.lv)lp.push([me,p]);if(p.n==='CarBody')g.add(this.body=me);else if(p.n==='Win')g.add(this.win=me);else if(p.n==='Glass'){g.add(this.glass=me);if(def.nm==='mini'&&id===1){

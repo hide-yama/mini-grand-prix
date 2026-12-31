@@ -35,14 +35,22 @@ export class Renderer{
     #else
     vec2 tv=vUv,b0=vUv;
     #endif
-    vec2 bu=b0;float bd=1.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 q=b0+vec2(x,y)*px;float d=textureLod(tD,q,0.).r;if(d<bd){bd=d;bu=q;}}
+    vec2 bu=b0;float bd=1.;
+    #ifdef UP
+    for(int i=0;i<5;i++){vec2 q=b0+(i==0?vec2(0.):i<3?vec2(float(i)*2.-3.,-1.):vec2(float(i)*2.-7.,1.))*px;
+    #else
+    for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 q=b0+vec2(x,y)*px;
+    #endif
+    float d=textureLod(tD,q,0.).r;if(d<bd){bd=d;bu=q;}}
     float idf=textureLod(tC,bu,0.).a;int id=int(floor((1.-idf)*16.+.5));vec3 p=wpos(bu,bd);vec4 q=vec4(p,1.);if(id>0&&id<14)q=uIdD[id]*q;vec4 c=uPVP*q;vec2 pu=c.xy/c.w*.5+.5;vec2 vel=bu+uJ-pu;vec2 h=vUv-vel;
     float cd=textureLod(tD,b0,0.).r;float z=lz(cd);float ao=1.;
     #ifdef AO
     {float s=0.,ws=0.;vec2 hp=1./vec2(textureSize(tA,0)),bc=floor(b0/hp+.5)*hp;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*hp;vec2 a=textureLod(tA,bc+o,0.).rg;float w=1./(.02+abs(a.g-z)/z);s+=a.r*w;ws+=w;}ao=mix(s/ws,1.,smoothstep(60.,220.,z));}
     #endif
     vec3 vol=vec3(0.);
-    #ifdef VOL
+    #if defined(VOL)&&defined(UP)
+    vol=textureLod(tV,tv+px*vec2(1.5,-1.),0.).rgb*.5+textureLod(tV,tv-px*vec2(1.5,-1.),0.).rgb*.5;
+    #elif defined(VOL)
     vol=textureLod(tV,vUv,0.).rgb*.4+(textureLod(tV,vUv+px*vec2(3.,1.),0.).rgb+textureLod(tV,vUv+px*vec2(-1.,3.),0.).rgb+textureLod(tV,vUv-px*vec2(3.,1.),0.).rgb+textureLod(tV,vUv-px*vec2(-1.,3.),0.).rgb)*.15;
     #endif
     vec3 m1=vec3(0.),m2=vec3(0.),mn=vec3(9.),mx=vec3(-9.),cc=vec3(0.);float cw=0.,cm=0.;
@@ -68,13 +76,13 @@ export class Renderer{
     vec3 H=ty(hist(h));vec3 ctr=(lo+hi)*.5,e=(hi-lo)*.5+1e-5;vec3 r=H-ctr;vec3 k=abs(r/e);float mk=max(k.x,max(k.y,k.z));if(mk>1.)H=ctr+r/mk;
     vec3 o=fy(mix(H,cc,a));if(any(isnan(o))||any(isinf(o)))o=vec3(0.);oC=vec4(o,1.);oV=vec4(vel,z,id>0?1.:0.);}`,u,{...(Q.ao?{AO:1}:{}),...(Q.shafts?{VOL:1}:{}),...(Q.mobile?{UP:1}:{})});
   this.pMB=new Pass(`uniform sampler2D tC,tV;uniform vec2 px;uniform float uMb;uniform vec4 uDof;void main(){vec4 v=textureLod(tV,vUv,0.);vec2 mv=v.xy;float ml=length(mv/px);
-   for(int i=0;i<4;i++){vec2 o=(h22(gl_FragCoord.xy+float(i)*17.)-.5)*px*36.;vec4 q=textureLod(tV,vUv+o,0.);float l=length(q.xy/px);if(l>ml*1.2&&q.z<v.z+.5){ml=l;mv=q.xy;}}
+   for(int i=0;i<DIL;i++){vec2 o=(h22(gl_FragCoord.xy+float(i)*17.)-.5)*px*36.;vec4 q=textureLod(tV,vUv+o,0.);float l=length(q.xy/px);if(l>ml*1.2&&q.z<v.z+.5){ml=l;mv=q.xy;}}
    vec3 c=textureLod(tC,vUv,0.).rgb;float w=1.;
    #ifdef DOF
    if(uDof.x>0.){float coc=clamp(abs(1./uDof.y-1./max(v.z,.1))*uDof.x,0.,uDof.z);float an=ign(gl_FragCoord.xy+uFrame*5.588)*6.283;for(int i=0;i<40;i++){float t=sqrt((float(i)+.5)/40.);float a=an+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*t;vec2 q=vUv+o*max(coc,uDof.z*.55)*px;float z=textureLod(tV,q,0.).z;float c2=clamp(abs(1./uDof.y-1./max(z,.1))*uDof.x,0.,uDof.z);float rr=t*max(coc,uDof.z*.55);float ww=(z<v.z-.3?smoothstep(rr-1.5,rr+1.,c2):smoothstep(rr-1.5,rr+1.,min(c2,coc)));vec3 s=min(textureLod(tC,q,0.).rgb,vec3(60.));ww*=1.+dot(s,vec3(.05));c+=s*ww;w+=ww;}c/=w;oC=vec4(c,1.);return;}
    #endif
    mv*=uMb;float mxl=.05;float L=length(mv);if(L>mxl)mv*=mxl/L;if(length(mv/px)>1.){float j=ign(gl_FragCoord.xy+uFrame*5.588)-.5;for(int i=0;i<MBN;i++){float t=(float(i)+.5+j)/float(MBN)-.5;vec2 q=vUv-mv*t;vec4 s=textureLod(tV,q,0.);float ww=(v.w>.5!=s.w>.5)?(s.w<.5&&v.w>.5?.0:.35):1.;if(v.w<.5&&s.w>.5&&length(s.xy/px)<2.)ww=0.;c+=textureLod(tC,q,0.).rgb*ww;w+=ww;}c/=w;}
-   oC=vec4(c,1.);}`,u,{MBN:Q.tier>=2?14:8,DOF:1});
+   oC=vec4(c,1.);}`,u,{MBN:Q.tier>=2?14:Q.mobile?6:8,DIL:Q.mobile?2:4,DOF:1});
   this.pDn=new Pass(`uniform sampler2D tC;uniform vec2 px;uniform float uCutF;vec3 s(vec2 o){return min(textureLod(tC,vUv+o*px,0.).rgb,vec3(400.));}void main(){vec3 c=s(vec2(0.))*.125+(s(vec2(-2.,-2.))+s(vec2(2.,-2.))+s(vec2(-2.,2.))+s(vec2(2.,2.)))*.03125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,2.))+s(vec2(0.,-2.)))*.0625+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125;oC=vec4(c,1.);}`,u);
   this.pUp=new Pass(`uniform sampler2D tC;uniform vec2 px;uniform vec4 uK;vec3 s(vec2 o){return textureLod(tC,vUv+o*px,0.).rgb;}void main(){oC=vec4((s(vec2(0.))*4.+(s(vec2(-1.,0.))+s(vec2(1.,0.))+s(vec2(0.,1.))+s(vec2(0.,-1.)))*2.+s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))/16.*uK.x,1.);}`,u,{},{blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,transparent:true});
   this.pEx=new Pass(`uniform sampler2D tC,tE;uniform float uDt,uCutF;uniform vec4 uK;void main(){float s=0.,w=0.;for(int y=0;y<12;y++)for(int x=0;x<20;x++){vec2 u=(vec2(x,y)+.5)/vec2(20.,12.);float k=exp(-dot((u-vec2(.5,.42))*vec2(1.5,2.),(u-vec2(.5,.42))*vec2(1.5,2.))*1.6);vec3 c=textureLod(tC,u,0.).rgb;s+=log2(clamp(dot(c,vec3(.2126,.7152,.0722)),1e-4,40.))*k;w+=k;}float l=exp2(s/w);float t=.20/max(pow(l,.80)*uK.x,1e-3);t=clamp(t,uK.y,uK.z);float p=texelFetch(tE,ivec2(0),0).r;float r=uCutF>.5||p<=0.?1.:1.-exp(-uDt*(t<p?2.6:1.3));oC=vec4(mix(p,t,r),l,0.,1.);}`,u);
