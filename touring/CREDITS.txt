@@ -15,3 +15,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 MOTOR WORKS (shop): model, lighting and textures made for this game with Blender.
 Sign lettering: Lobster, Alfa Slab One, Bebas Neue, Playfair Display, Shippori Mincho (from Fontsource), all SIL Open Font License 1.1.
+
+絵日記の手書き文字: Klee One (Copyright 2020 The Klee Project Authors) SIL Open Font License 1.1、使う文字だけを抜き出して収録

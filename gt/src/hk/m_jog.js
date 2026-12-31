@@ -72,7 +72,7 @@ function jogTick(dt) {
 // 90秒で、多くタッチしたほうが勝ち。お兄さんは、ふつうに走るより速く、ダッシュより遅い。息切れしない。タッチされると、少しの間だけ速く逃げて、だんだん速くなる
 // まっすぐ追うと、ダッシュの息が先に切れる。地図を見て先回りするか、2人ではさむと近づける。決まりと速さは私の案
 const OJ = {LV: [.96, 1.03, 1.08], V: 7.35, UP: .12, MAX: 8.3, SAFE: 2.6, BURST: 10.4, R: 1.35};
-const ojiNear = p => hubFree() && JOG.on && !hubOpen() && !p.cl && !p.sk && Math.hypot(JOG.p.x - p.x, JOG.p.z - p.z) < 3.6 && Math.abs(JOG.p.y - p.y) < 1.5;
+const ojiNear = p => hubFree() && !DAY.home && JOG.on && !hubOpen() && !p.cl && !p.sk && Math.hypot(JOG.p.x - p.x, JOG.p.z - p.z) < 3.6 && Math.abs(JOG.p.y - p.y) < 1.5;
 function ojiAsk(p) {
   const at = [p.x, p.z, JOG.p.a]; if (!hubNet()) { ojiGo(at); return; } const q = P[1 - G.me]; if (Math.hypot(q.x - p.x, q.z - p.z) > 25) { say('モトハシのお兄さん', `${KID[1 - G.me].n}が近くに来ると、2人で追いかけられる。`, 3.5); return; }
   if (NET.host) ojiGo(at); else netSend({t: 'oji', at});

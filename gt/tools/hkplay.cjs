@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
 const W=+process.argv[3]||960,H=+process.argv[4]||540,TI=process.argv[5]||'2',TC=process.argv[6]==='touch';
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const cx=await b.newContext({viewport:{width:W,height:H},hasTouch:TC,isMobile:TC});const pg=await cx.newPage();pg.setDefaultTimeout(280000);
 pg.on('pageerror',e=>console.log('PE',e.message,(e.stack||'').split('\n')[1]));const sn={};pg.on('console',m=>{const k=m.text().slice(0,90);if(/GPU stall/.test(k)||sn[k])return;sn[k]=1;if(/error|warning/.test(m.type()))console.log('C',m.text().slice(0,400))});const t0=Date.now(),lg=(...s)=>console.log(((Date.now()-t0)/1000).toFixed(0)+'s',...s);
-await pg.goto(`http://localhost:${srv.address().port}/houkago.html?still&t=${TI}`);await pg.waitForFunction('window.READY||window.ERR');
+await pg.addInitScript(()=>{localStorage.shin_mode='0';});await pg.goto(`http://localhost:${srv.address().port}/houkago.html?still&t=${TI}`);await pg.waitForFunction('window.READY||window.ERR');
 await pg.evaluate(()=>{const H=HK_;window.$=i=>document.getElementById(i);window.tk=0;
  window.run=(s,f)=>{const D=H.VW.draw,L=H.VW.light;H.VW.draw=H.VW.light=()=>{};let n=0;const T0_=performance.now();for(let i=0;i<s*60;i++){tk++;if(f&&f(i/60)){n=1;break;}H.frame(tk*16,1/60);}H.VW.draw=D;H.VW.light=L;window.LR=`${(performance.now()-T0_).toFixed(0)}ms ${s}s n=${n} end=${H.G.end} c=${(H.MG.c||0).toFixed(1)}`;return n;};
  window.dr=async n=>{for(let i=0;i<n;i++){tk++;H.frame(tk*16,1/60);await new Promise(r=>setTimeout(r,0));}};

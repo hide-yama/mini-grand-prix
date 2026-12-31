@@ -19,7 +19,7 @@ uniform vec4 uCars[4]; float stCar(vec3 w){ float k = 1.; for (int i = 0; i < 4;
 vec3 stFog(vec3 c, vec3 w){ c = atmos(c, w); float L = distance(w, cameraPosition); return uMu.x > 0. ? mix(c, envD(vec3(0., 1., 0.)) * vec3(.30,.36,.38), uMu.x * uMu.x * (1. - exp(-max(L - 5., 0.) * .040))) : c; }   // uMu.x＝ムーのこわさ：もやがせまる
 // 向こう側の公園の木かげ：葉のすき間の空の光も減らして、うす暗くする（1＝ふつう）
 float stDim(vec3 w){ vec2 q = vec2(w.x * .80210 - w.z * .59720, w.x * .59720 + w.z * .80210) - vec2(-277.9, -191.8), d = abs(q) - vec2(5.7, 18.2); return 1. - .50 * smoothstep(1.6, -2.4, max(d.x, d.y)) * smoothstep(9., 5., w.y - 9.8) - .22 * smoothstep(5., 1.5, length(q - vec2(3.2, 5.2))) * smoothstep(9., 5., w.y - 9.8); }
-vec3 stLit(vec3 alb, vec3 N, vec3 w, float ao){ float dm = stDim(w); Surf s; s.alb = alb; s.n = N; s.rough = gRo; s.f0 = vec3(gF0); s.ao = ao * dm; s.trans = gTr; s.ind = 0.; vec3 c = shade(s, w, normalize(cameraPosition - w), gSh); return c * (.7 + .3 * dm); }
+vec3 stLit(vec3 alb, vec3 N, vec3 w, float ao){ float dm = stDim(w); if (uWet > 0.) { float wt = uWet * smoothstep(.55, .9, N.y); alb *= 1. - .42 * wt; gRo = mix(gRo, min(gRo, .34), wt * .8); } Surf s; s.alb = alb; s.n = N; s.rough = gRo; s.f0 = vec3(gF0); s.ao = ao * dm; s.trans = gTr; s.ind = 0.; vec3 c = shade(s, w, normalize(cameraPosition - w), gSh); return c * (.7 + .3 * dm); }
 // 写真の模様を「平均が1の濃淡」にして、ひでさんと決めた色の上に重ねる
 const vec3 GA[7] = vec3[7](vec3(.078,.094,.009), vec3(.344,.22,.13), vec3(.223,.148,.089), vec3(.151,.145,.092), vec3(.646,.364,.173), vec3(.023,.023,.022), vec3(.216,.205,.184));
 Gs gd(vec2 uv, float l){ Gs s = gs(uv, l, dFdx(uv), dFdy(uv)); vec3 r = s.a / GA[int(l + .5)]; s.a = mix(vec3(dot(r, vec3(.3,.6,.1))), r, .35); return s; }
