@@ -13,6 +13,7 @@ export const CARS={ // m kg, hp, torque, mu grip, drive f/r/a, wheel base etc co
  jimny:{name:'スズキ ジムニー',m:1040,ps:78,nm:110,red:7000,cyl:3,turbo:1,mu:1.0,dr:'a',cda:.88,h:.66},
  hustler:{name:'スズキ ハスラー',m:820,ps:70,nm:98,red:7000,cyl:3,turbo:1,mu:1.02,dr:'f',cda:.76,h:.58},
  beetle:{name:'VW ビートル',m:820,ps:70,nm:105,red:5500,cyl:4,mu:1.02,dr:'r',cda:.80,h:.52},
+ alphard:{name:'トヨタ アルファード',m:2060,ps:182,nm:235,red:6200,cyl:4,mu:1.05,dr:'f',cda:.95,h:.70,paint:[.72,.72,.69]},
  harrier:{name:'トヨタ ハリアー',m:1620,ps:218,nm:221,red:6300,cyl:4,mu:1.06,dr:'f',cda:.80,h:.62,paint:[.008,.009,.012]},
 };
 export const driftLevel=t=>t>2.7?3:t>1.55?2:t>.75?1:0;
