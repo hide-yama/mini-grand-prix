@@ -32,7 +32,7 @@ export class Renderer{
     float idf=textureLod(tC,bu,0.).a;int id=int(floor((1.-idf)*16.+.5));vec3 p=wpos(bu,bd);vec4 q=vec4(p,1.);if(id>0&&id<14)q=uIdD[id]*q;vec4 c=uPVP*q;vec2 pu=c.xy/c.w*.5+.5;vec2 vel=bu-pu;vec2 h=vUv-vel;
     float cd=textureLod(tD,vUv,0.).r;float z=lz(cd);float ao=1.;
     #ifdef AO
-    {float s=0.,ws=0.;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*px*1.0;vec2 a=textureLod(tA,vUv+o,0.).rg;float w=1./(.02+abs(a.g-z)/z);s+=a.r*w;ws+=w;}ao=mix(s/ws,1.,smoothstep(60.,220.,z));}
+    {float s=0.,ws=0.;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*px*2.0;vec2 a=textureLod(tA,vUv+o,0.).rg;float w=1./(.02+abs(a.g-z)/z);s+=a.r*w;ws+=w;}ao=mix(s/ws,1.,smoothstep(60.,220.,z));}
     #endif
     vec3 vol=vec3(0.);
     #ifdef VOL
@@ -81,7 +81,7 @@ export class Renderer{
  size(w,h){w=Math.max(2,w|0);h=Math.max(2,h|0);if(w===this.w&&h===this.h)return;this.w=w;this.h=h;this.R.setPixelRatio(1);this.R.setSize(w,h,false);const d=t=>t&&t.dispose();
   [this.main,this.ao,this.vol,...(this.hist||[]),this.mb,...(this.bl||[]),this.prevD].forEach(d);
   this.main=rt(w,h,{depthBuffer:true,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});this.main.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);
-  this.main2=null;this.ao=rt(w>>1,h>>1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,type:THREE.HalfFloatType});this.vol=rt(w>>2,h>>2);
+  this.main2=null;this.ao=rt(w>>1,h>>1,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type:THREE.HalfFloatType});this.vol=rt(w>>2,h>>2);
   this.hist=[0,1].map(()=>rt(w,h,{count:2}));this.mb=rt(w,h);this.bl=[];let a=w>>1,b=h>>1;for(let i=0;i<6&&a>4&&b>4;i++){this.bl.push(rt(a,b));a>>=1;b>>=1;}
   this.prevD=rt(w>>1,h>>1,{type:THREE.FloatType,format:THREE.RedFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
   this.pCopy=this.pCopy||new Pass(`uniform sampler2D tD;void main(){oC=vec4(textureLod(tD,vUv,0.).r);}`,this.u);this.cut=true;U.uRes.value.set(w,h);}

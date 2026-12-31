@@ -179,6 +179,8 @@ else:
 for p in parts.values():
     for k in 'PNMI':p[k]=np.concatenate(p[k])
 P=parts['CarBody'];gy=min((p['P'][:,1]+p['T'][1]).min() for p in parts.values());gy=min(p['P'][:,1].min()+p['T'][1] for n,p in parts.items() if n.startswith('Wheel'))
+if src=='roadster':
+    b=parts['CarBody'];t=b['I'].reshape(-1,3);q=b['P'][t];pl=[i for i,m in enumerate(mats) if m['n'].split('.')[0] in('Plastic_Black','WheelWell')];d=np.isin(b['M'][t[:,0]],pl)&(q[:,:,0].min(1)>.0)&(q[:,:,0].max(1)<.44)&(np.abs(q[:,:,2]).max(1)<.645)&(q[:,:,1].min(1)>.42);b['I']=t[~d].ravel();print('behind cowl',d.sum())
 # body panels hidden right behind the glass: remove, so the driver can see out
 if src!='roadster':
     b=parts['CarBody'];wp=parts['Win'];wb=BVHTree.FromPolygons(wp['P'].tolist(),wp['I'].reshape(-1,3).tolist(),all_triangles=True);tr=b['I'].reshape(-1,3);keep=np.ones(len(tr),bool);wl=wp['P'].min(0)-.05;wh_=wp['P'].max(0)+.05;Q=b['P'];cv={}
@@ -187,7 +189,7 @@ if src!='roadster':
             q=Q[j]
             if (q<wl).any() or (q>wh_).any():cv[j]=False
             else:
-                h=wb.find_nearest(Vector(q.tolist()),.045);cv[j]=h[0] is not None and (Vector(q.tolist())-h[0]).dot(Vector([h[0].x*.0,h[0].y-1.0,h[0].z]))<.004 and abs((Vector(q.tolist())-h[0]).normalized().dot(h[1]))>.72 or (h[0] is not None and h[3]<.002)
+                h=wb.find_nearest(Vector(q.tolist()),.045);cv[j]=h[0] is not None and (Vector(q.tolist())-h[0]).dot(Vector([h[0].x*.0,h[0].y-1.0,h[0].z]))<.004 and abs((Vector(q.tolist())-h[0]).normalized().dot(h[1]))>.93 or (h[0] is not None and h[3]<.002)
         return cv[j]
     pi=[i for i,m in enumerate(mats) if m['n'].split('.')[0] in('Paint_Body','Paint_Roof','WheelWell','Seam','Gloss_Black')]
     Pn=list(b['P']);Nn=list(b['N']);Mn=list(b['M']);Q=Pn;md={};out_=[];nd=0;st=[]
@@ -209,7 +211,7 @@ if src!='roadster':
         return md[k]
     for i in np.nonzero(np.isin(b['M'][tr[:,0]],pi))[0]:
         t=tr[i];q=b['P'][t]
-        if (q.max(0)<wl).any() or (q.min(0)>wh_).any() or q[:,1].max()<wl[1]+.03:continue
+        if q[:,0].min()<-1.0+.35*(src=='n500') or (q.max(0)<wl).any() or (q.min(0)>wh_).any() or q[:,1].max()<wl[1]+.03:continue
         keep[i]=False;st.append(tuple(int(x) for x in t))
     while st:
         t=st.pop();c=[cov(j) for j in t];n=sum(c)
