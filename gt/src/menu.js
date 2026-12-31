@@ -10,6 +10,8 @@ const recs=()=>{try{return JSON.parse(localStorage.mgp_tour_rec||'{}');}catch(e)
 export const record=(id,r,t)=>{const a=recs(),o=a[id]||{};const nr=!o.r||r<o.r,nt=!o.t||t<o.t;a[id]={r:nr?r:o.r,t:nt?t:o.t};try{localStorage.mgp_tour_rec=JSON.stringify(a);}catch(e){}return{first:!o.r,rank:nr&&!!o.r,time:nt&&!!o.t,dt:o.t?t-o.t:0};};
 const medal=r=>r&&r<4?`<i class="md m${r}">${r}</i>`:'';
 const mapSvg=id=>{const m=MAPS[id];if(!m)return'';let a=1e9,b=-1e9,u=1e9,v=-1e9;for(const[x,z]of m.p){a=Math.min(a,x);b=Math.max(b,x);u=Math.min(u,z);v=Math.max(v,z);}const s=180/Math.max(b-a,v-u),q=m.p.map(([x,z])=>[(100+(x-(a+b)/2)*s).toFixed(1),(100+(z-(u+v)/2)*s).toFixed(1)]);const d='M'+q.map(p=>p.join(' ')).join('L')+(m.o?'':'Z'),e=q[q.length-1];return`<svg class="map" viewBox="-4 -4 208 208"><path d="${d}" class="o"/><path d="${d}" class="i" pathLength="1"/><circle cx="${q[0][0]}" cy="${q[0][1]}" r="7" class="s"/>${m.o?`<rect x="${e[0]-6}" y="${e[1]-6}" width="12" height="12" class="g"/>`:''}</svg>`;};
+// a resting pointer must never steal the focus when a screen slides in under it: only real movement counts
+const mouse={x:null,y:null};addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
 export class Menu{
  constructor(h){this.h=h;this.on=false;this.cover=false;this.st=[];this.dev=h.touch?'touch':'key';this.mode=h.S.mode||'race';this.sel=h.S.course;this.root=$('ui');this.lay=$('uil');this.bg=$('uibg');this.rt=0;
   this.root.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')this.device('touch');});}
@@ -18,7 +20,7 @@ export class Menu{
  open(id,o={}){const F=this['s_'+id];this.cur=id;this.arg=o;this.on=true;this.t=0;clearTimeout(this.tm);this.root.classList.remove('hide');this.lay.innerHTML='';this.lay.className='scr '+id+(o.back?' rv':'');this.cover=/course|ready|setup/.test(id)&&!o.pause;this.root.dataset.s=id;this.root.classList.toggle('cover',this.cover);this.bk=null;this.f=null;this.any=null;this.tab=null;this.navX=null;this.lay.onclick=null;F.call(this,o);this.hints();if(!this.cover)this.bg.innerHTML='';this.paint();}
  close(){this.on=false;this.cover=false;this.cur='';this.any=null;this.lay.onclick=null;clearTimeout(this.tm);this.root.classList.add('hide');this.lay.innerHTML='';this.bg.innerHTML='';this.f=null;}
  add(h,c){const e=el(h,c);this.lay.append(e);return e;}
- btn(p,h,c,f,o={}){const b=document.createElement('button');b.className='b '+c;b.innerHTML=h;if(!o.nof)b.dataset.f=1;b.ok=()=>{this.h.snd.ui(o.s||'ok');f();};b.onclick=()=>{this.h.snd.start();if(o.two&&this.f!==b){this.focus(b);return;}this.focus(b,1);b.ok();};if(!o.two)b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!o.nof)this.focus(b);};b.foc=o.foc;p.append(b);return b;}
+ btn(p,h,c,f,o={}){const b=document.createElement('button');b.className='b '+c;b.innerHTML=h;if(!o.nof)b.dataset.f=1;b.ok=()=>{this.h.snd.ui(o.s||'ok');f();};b.onclick=()=>{this.h.snd.start();if(o.two&&this.f!==b){this.focus(b);return;}this.focus(b,1);b.ok();};if(!o.two)b.onpointermove=e=>{if(e.pointerType==='mouse'&&!o.nof&&this.f!==b&&mouse.x!=null&&(e.clientX!==mouse.x||e.clientY!==mouse.y))this.focus(b);};b.foc=o.foc;p.append(b);return b;}
  focus(b,q){if(!b||this.f===b)return;this.f?.classList.remove('f');this.f=b;b.classList.add('f');if(!q)this.h.snd.ui('move');b.foc&&b.foc();}
  paint(){if(!this.f){const b=this.lay.querySelector('[data-f]');if(b)this.focus(b,1);}}
  back(){if(this.bk){this.h.snd.ui('back');this.bk();}}
