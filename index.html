@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月31日 19:09（Ver.228） -->
+<!-- MINI・グランプリ 更新：2026年12月31日 19:14（Ver.229） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -356,7 +356,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月31日 19:09（Ver.228）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月31日 19:14（Ver.229）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -1876,8 +1876,9 @@ function gpPoll(dt) {
   if (!gpMode && (B.some(Boolean) || Math.abs(sx) > .5)) setGpMode(true);
   const racing = state === 'race' || state === 'count';
   if (B.some(Boolean)) audio.unlock();
-  if (hit(9) && player && (racing || paused)) setPause(!paused);
-  if (hit(8) && racing && !paused && !$('viewBtn').hidden) setView(!viewOn);
+  const own = i => FACE.R === i || FACE.D === i || FACE.L === i || FACE.U === i;   // 4つのボタンに割り当てた番号は、一時停止・ビューには使わない
+  if (hit(9) && !own(9) && player && (racing || paused)) setPause(!paused);
+  if (hit(8) && !own(8) && racing && !paused && !$('viewBtn').hidden) setView(!viewOn);
   if (racing && !paused) { gpFocus(null); gp.prev = B; return; }
   // ---- menus: stick / 十字キー to move, A to choose, B to go back, L/R to change car ----
   const dir = Math.abs(sy) > .6 ? Math.sign(sy) : Math.abs(sx) > .6 ? Math.sign(sx) : 0;
