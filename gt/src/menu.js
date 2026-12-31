@@ -1,4 +1,4 @@
-import {trophy,trophyLoad,trophyWarm} from './trophy.js';
+import {trophy,trophyWarm} from './trophy.js';
 // Menus, race announcements and the victory show. One decision per screen: title > mode > course > ready > start.
 import {COURSES} from './world.js';import {MAPS} from './maps.js';import {GAR,gar,stats,paintOf} from './garage.js';import {CARS} from './phys.js';
 const $=i=>document.getElementById(i),el=(h,c)=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstElementChild;if(c)e.className+=' '+c;return e;};
@@ -92,7 +92,7 @@ export class Menu{
  count(n){const e=$('msg');e.className='';void e.offsetWidth;e.innerHTML=n===0?'<b class="go1">GO!</b>':`<b class="n n${n}">${n}</b><i class="ring"></i>`;e.className='cnt';clearTimeout(this.ct);if(n===0)this.ct=setTimeout(()=>{e.innerHTML='';e.className='';},950);}
  banner(t,s='',c='',d=2.6){const e=$('ban');e.className='';e.innerHTML=`<div><b>${t}</b>${s?`<span>${s}</span>`:''}</div>`;void e.offsetWidth;e.className='in '+c;clearTimeout(this.bt);this.bt=setTimeout(()=>{e.className='out '+c;this.bt=setTimeout(()=>{e.className='hide';},400);},d*1000);}
  clear(){clearTimeout(this.bt);clearTimeout(this.ct);$('ban').className='hide';$('msg').innerHTML='';$('msg').className='';this.party(0);}
- intro(id,mode){if(mode==='race')trophyLoad();const c=byId(id),[l]=split(c);this.banner(c.name,`${MODE[mode][0]}　${l}`,'crs',2.7);}
+ intro(id,mode){const c=byId(id),[l]=split(c);this.banner(c.name,`${MODE[mode][0]}　${l}`,'crs',2.7);}
  wipe(){const e=$('wipe');e.className='';void e.offsetWidth;e.className='on';clearTimeout(this.wt);this.wt=setTimeout(()=>{e.className='';},900);}
  // ---- finish, victory, results
  s_victory({p,n,t,rec,done}){this.any=null;this.tab=null;this.navX=null;const w=p===1,m=p<4;this.lay.classList.add(w?'win':m?'pod':'fin');const L=this.lay;L.append(el('<div class="flag"><b>FINISH</b></div>'));this.h.snd.ui('flag');if(m)trophyWarm();

@@ -19,8 +19,8 @@ function make(D){const c=document.createElement('canvas');const R=new THREE.WebG
  const mats=[mk({metalness:1,roughness:.10}),mk({metalness:1,roughness:.30}),mk({metalness:0,roughness:.22,color:0x050507,clearcoat:1,clearcoatRoughness:.05}),mk({metalness:0,roughness:.4,specularIntensity:.25,clearcoat:.35,clearcoatRoughness:.04})];const dg=[];
  for(const[m,d,a,n]of h.g){const q=new THREE.BufferGeometry();for(const k in at)q.setAttribute(k,at[k]);q.setIndex(new THREE.BufferAttribute(I.subarray(a,a+n),1));q.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.1,0),1.6);const e=new THREE.Mesh(q,mats[m]);e.userData.d=d;if(d)dg.push(e);g.add(e);}
  return{c,R,s,cam,g,mats,dg,raf:0,w:0};}
-// called while the finish flag waves, so that everything is ready when the trophy comes up
-export async function trophyWarm(){try{const u=await trophyLoad();if(u&&!T){T=make(u);await T.R.compileAsync(T.s,T.cam);}}catch(e){console.warn('trophy',e);}}
+// called on the loading screen: no hitch when the trophy comes up
+export async function trophyWarm(){try{const u=await trophyLoad();if(u&&!T){T=make(u);await T.R.compileAsync(T.s,T.cam);T.R.setSize(8,10,false);T.R.render(T.s,T.cam);}}catch(e){console.warn('trophy',e);}}
 // put the trophy for this place into a box of the page; it stops by itself when the box leaves the page
 export async function trophy(box,place,still){try{const u=await trophyLoad();if(!u)throw new Error('no data');T??=make(u);const o=T;for(const e of o.dg)e.visible=e.userData.d===place;o.mats[0].color.setRGB(...COL[place]);o.mats[1].color.setRGB(...COL[place]).multiplyScalar(.92);o.mats[3].color.setRGB(...ENA[place]);
   await o.R.compileAsync(o.s,o.cam);if(!box.isConnected)return;cancelAnimationFrame(o.raf);box.append(o.c);box.classList.add('gl');const t0=performance.now();o.w=0;

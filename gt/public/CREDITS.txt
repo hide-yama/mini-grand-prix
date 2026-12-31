@@ -5,7 +5,7 @@ MINI ツーリング・グランプリ — 使用した素材とライセンス
 木の葉・樹皮・草の画像の一部: ez-tree (@dgreenheck/ez-tree, MIT License, Copyright Daniel Greenheck)
 岩・草地・林床・樹皮の写真素材: Poly Haven / ambientCG の CC0 素材 (npm "aframe-enviropacks" 収録分), "@pmndrs/assets" (CC0)
 ライバル車: 既存の「MINI・グランプリ」用に自作したモデルを加工
-画面の文字: Noto Sans JP (Copyright The Noto Project Authors) / Barlow Condensed (Copyright The Barlow Project Authors)。どちらも SIL Open Font License 1.1 (https://openfontlicense.org)、使う文字だけを抜き出して収録
+画面の文字: Noto Sans JP (Copyright The Noto Project Authors) / Barlow Condensed (Copyright The Barlow Project Authors) / トロフィーの文字の形: Inter (Copyright The Inter Project Authors)。いずれも SIL Open Font License 1.1 (https://openfontlicense.org)、使う文字だけを抜き出して収録
 トロフィー: 自作 (Blender)
 音楽: 制作者の曲 (SUNO で生成。既存ゲームと同じもの)
 
