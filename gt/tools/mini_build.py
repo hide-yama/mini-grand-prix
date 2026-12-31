@@ -144,6 +144,13 @@ R=[onside(c[0]+(sc[:,0]-c[0])*k,c[1]+(sc[:,1]-c[1])*k,.003) for k in(.84,.4,.001
 _x=np.linspace(.70,2.03,240);_z=.425+.047*np.clip((1.97-_x)/1.05,0,1.1)**1.2;_p=cast(f,np.stack([_x,np.full(240,1.6),_z],1),(0,-1,0),0,1.2,160);_k=(r_cowl(_p)>.018)&(_p[:,1]>.80*0+.672)&(sdp(_z,_p[:,1],GRL)>.016)
 _x=np.linspace(_x[_k][0],_x[_k][-1],60);_z=.425+.047*np.clip((1.97-_x)/1.05,0,1.1)**1.2;_p=[cast(f,np.stack([_x,np.full(60,1.6),_z+d],1),(0,-1,0),0,1.2,160) for d in(-.0055,.0055)];_p=np.vstack(_p);_n=normals(f,_p);G=_p+_n*.0010;Fg=gridF(2,60);_g=np.cross(G[Fg[:,1]]-G[Fg[:,0]],G[Fg[:,2]]-G[Fg[:,0]]).sum(0)
 O.add(G,Fg if _g[1]>0 else Fg[:,::-1],'Stripe_White',_n,True);print('bonnet lines',_x[[0,-1]],_p[[0,59]])
+# chrome along the back edge of the bonnet, as one clean strip
+_c=[]
+for _q in np.linspace(0,.80,81):
+    _x=np.linspace(1.35,.56,320);_p=cast(f,np.stack([_x,np.full(320,1.6),np.full(320,_q)],1),(0,-1,0),0,1.2,160);_v=r_house(_p)-belto(_p);_i=np.where((_v[:-1]>0)&(_v[1:]<=0)&(_p[1:,1]>.86))[0]
+    if len(_i):_i=_i[0];_c.append(_p[_i]+(_p[_i+1]-_p[_i])*_v[_i]/(_v[_i]-_v[_i+1]))
+_c=np.array(_c);_c=np.array([_c[max(0,i-2):i+3].mean(0) if 1<i<len(_c)-2 else _c[i] for i in range(len(_c))]);print('strip',len(_c),_c[[0,-1]])
+_c=np.vstack([_c[::-1],_c[1:]*[1,1,-1]]);_m=normals(f,_c);G,Fg=tube(_c+_m*.0015,.0065,10);O.add(G,orient(G,Fg,_c.mean(0)-[0,.3,0]),'Chrome',None,False,60)
 # washer nozzles
 def blob(c,s,m,n=28,p=2.6,mir=True,cutx=None):
     u=np.linspace(-np.pi/2,np.pi/2,n//2+3);v=np.arange(n)/n*2*np.pi;pw=lambda a:np.sign(a)*np.abs(a)**(2/p);G=np.stack([np.outer(pw(np.cos(u)),pw(np.cos(v))),np.repeat(pw(np.sin(u))[:,None],n,1),np.outer(pw(np.cos(u)),pw(np.sin(v)))],-1).reshape(-1,3)
@@ -179,7 +186,7 @@ for z in(.70,):
     B((.10,.62,z),(1.0,.60,.05),'Int_Dash',.02,True);B((.05,.70,z-.045),(.55,.05,.06),'Int_Seat',.02,True);B((-.75,.65,z),(.60,.55,.05),'Int_Dash',.02,True)
 B((-1.18,.70,0),(.06,.50,1.26),'Int_Seat',.03,False,14);B((-1.42,.93,0),(.42,.02,1.10),'Int_Dash',.008)
 G=np.array([(x,.26,z) for x in(-1.6,-.5,.6,1.0) for z in(-.74,0,.74)]);O.add(G,gridF(4,3)[:,::-1],'Int_Dash')
-G=np.array([(x,y,z) for x,y in((1.0,.26),(.98,.95)) for z in(-.72,0,.72)]);O.add(G,gridF(2,3),'Int_Dash')
+G=np.array([(x,y,z) for x,y in((1.0,.26),(.94,.86)) for z in(-.72,0,.72)]);O.add(G,gridF(2,3),'Int_Dash')
 B((.335,1.255,0),(.03,.065,.23),'Gloss_Black',.02);B((.318,1.255,0),(.004,.052,.21),'Mirror',.001)
 Q=[O]
 body=O
@@ -230,11 +237,11 @@ def sideP(x0,x1,y0,y1,sk=0.):return lambda s:(lambda u,v:S_(x0+(x1-x0)*u,y0+(y1-
 for s in(1,-1):
     a,b=(-1.36,-1.565) if s>0 else (-1.565,-1.36)
     a,b=(a,b) if s<0 else (b,a)
-    a,b=(-1.550,-1.405) if s>0 else (-1.405,-1.550)
+    a,b=(-1.512,-1.367) if s>0 else (-1.367,-1.512)
     fn=sideP(a,b,.878,.9225,-.033);p=(lambda fn,s:lambda u,v:fn(s)(u,v))(fn,s)
     u,v=np.meshgrid(np.linspace(0,1,12),np.linspace(0,1,5),indexing='ij');q=p(u.ravel(),v.ravel());qa=q*[1,1,s];n=normals(f,qa)*[1,1,s];DEC.append(('picc',q+n*.0012,n,np.stack([u.ravel(),v.ravel()],1),gridF(12,5)))
     # thin white coach line
-    for x0,x1 in((.822,.024),(-.222,-.788),(-1.032,-1.625)):
+    for x0,x1 in((.822,.024),(-.222,-.788),(-1.032,-1.548)):
         xx=np.linspace(x0,x1,30);pts=np.vstack([onside(xx,stY(xx)+d) for d in(-.0048,.0048)]);n=normals(f,pts);Fg=gridF(2,30);O=body;O.add((pts+n*.0010)*[1,1,s],Fg[:,::-1] if s>0 else Fg,'Stripe_White',n*[1,1,s])
     a,b=(.985,.874) if s<0 else (.874,.985)
     u,v=np.meshgrid(np.linspace(0,1,8),np.linspace(0,1,4),indexing='ij');x=a+(b-a)*u.ravel();q=onside(x,.752+.056*v.ravel());n=normals(f,q);DEC.append(('jack',(q+n*.0036)*[1,1,s],n*[1,1,s],np.stack([u.ravel(),v.ravel()],1),gridF(8,4)))

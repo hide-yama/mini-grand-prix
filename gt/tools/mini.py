@@ -51,7 +51,7 @@ def dom(v,c):return np.where(c,v,BIG)          # curve only exists where c
 def inter(*a):return np.maximum.reduce(a)
 # ---- outlines
 WIN=[rpoly([(.60,.950),(.309,1.311),(-.321,1.323),(-.245,.978)],[.02,.07,.03,.03]),rpoly([(-.42,1.323),(-.948,1.323),(-1.055,1.006),(-.405,.985)],[.03,.03,.03,.03]),rpoly([(-1.020,1.320),(-1.17,1.318),(-1.36,1.022),(-1.115,1.010)],[.03,.08,.03,.02])]
-GAPS=[smooth([(.752,.955),(.784,.82),(.797,.62),(.790,.42),(.764,.27)],12,False),smooth([(-.330,1.33),(-.262,.985),(-.274,.80),(-.268,.6),(-.271,.42),(-.284,.285)],12,False),smooth([(-1.070,1.004),(-1.092,.90),(-1.106,.75),(-1.107,.60)],12,False),smooth([(.752,.955),(.84,.872),(.97,.80),(1.03,.72)],12,False)]
+GAPS=[smooth([(.752,.955),(.784,.82),(.797,.62),(.790,.42),(.764,.27)],12,False),smooth([(-.330,1.33),(-.262,.985),(-.274,.80),(-.268,.6),(-.271,.42),(-.284,.285)],12,False),smooth([(-1.070,1.004),(-1.092,.90),(-1.106,.75),(-1.107,.60)],12,False),smooth([(.775,.955),(.885,.900),(1.015,.835),(1.062,.77),(1.085,.70)],12,False)]
 HL=np.array([(.640+.131*np.cos(t)*1.-.016*np.sin(t),.754+.124*np.sin(t)) for t in np.linspace(0,2*np.pi,96,endpoint=False)])
 FOG=np.array([(.668+.064*np.cos(t),.392+.064*np.sin(t)) for t in np.linspace(0,2*np.pi,48,endpoint=False)])
 _g=[(0,.648),(.22,.645),(.40,.630),(.52,.588),(.583,.515),(.590,.44),(.555,.365),(.46,.322),(.25,.306),(0,.303)]
@@ -78,8 +78,8 @@ def roofedge(P):return 1.334+.017*ss(.15,.42,P[:,0])*np.clip(1-(P[:,2]/.52)**2,0
 def r_roof(P):return roofedge(P)-P[:,1]
 def r_house(P):return np.where(P[:,1]>.86,house(P)-lower(P),BIG)
 belto=lambda P:.0075+.0525*ss(.52,.80,P[:,0]) # the chrome line runs on around the back edge of the bonnet
-def r_belt(P):return np.where(P[:,1]>.86,np.abs(r_house(P)-belto(P))-.0065,BIG)
-def r_cowl(P):return np.where((P[:,0]>.52)&(P[:,1]>.86),r_house(P)-belto(P)+.0065,BIG)
+def r_belt(P):return np.where((P[:,1]>.86)&(P[:,0]<.60),np.abs(r_house(P)-belto(P))-.0065,BIG)
+def r_cowl(P):return np.where((P[:,0]>.52)&(P[:,1]>.86),r_house(P)-belto(P)+.001,BIG)
 def fr(q,x0=1.2):return lambda P:np.where(P[:,0]>x0,sdp(az(P),P[:,1],q),BIG)
 def rr(q,x0=-1.45):return lambda P:np.where(P[:,0]<x0,sdp(az(P),P[:,1],q),BIG)
 def r_gap(i):
