@@ -7,7 +7,7 @@ MINI ツーリング・グランプリ — 使用した素材とライセンス
 ライバル車: 既存の「MINI・グランプリ」用に自作したモデルを加工
 画面の文字: Noto Sans JP (Copyright The Noto Project Authors) / Barlow Condensed (Copyright The Barlow Project Authors) / トロフィーの文字の形: Inter (Copyright The Inter Project Authors)。いずれも SIL Open Font License 1.1 (https://openfontlicense.org)、使う文字だけを抜き出して収録
 トロフィー: 自作 (Blender)
-音楽: 制作者の曲 (SUNO で生成。既存ゲームと同じもの)
+音楽: 制作者の曲 (SUNO で生成。既存ゲームの曲と、コースごとに新しく作った曲)
 
 MIT License:
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.

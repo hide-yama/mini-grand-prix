@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2026年12月31日 23:40（Ver.230） -->
+<!-- MINI・グランプリ 更新：2027年1月1日 01:28（Ver.231） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -356,7 +356,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2026年12月31日 23:40（Ver.230）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2027年1月1日 01:28（Ver.231）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">
@@ -10436,7 +10436,7 @@ function loadAxela() {
 // ================= 🎬 オープニング（タップ → 自分の車がコースを駆けぬけて、タイトルロゴがドン） =================
 // ================= 🎵 SUNOの曲（music/ または Mac版は 音楽/ フォルダのMP3。なければ今までの電子音） =================
 const BGM = {el: null, cur: null, bases: ['music/', '音楽/'], bi: 0, ok: null, res: null, vol: .5, fade: 1,
-  RACE: {pinball: 'race_night', microwave: 'race_magic', forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic', snow: 'race_snow', sea: 'race_sea', air: 'race_air', onsen: 'race_onsen', dam: 'race_dam'}, ONCE: {opening: 1, win: 1, lose: 1}, miss: {}, FB: {race_snow: 'race_pass', race_sea: 'race_forest', race_air: 'race_town', race_onsen: 'race_pass', race_dam: 'race_forest'}};
+  RACE: {pinball: 'race_pinball', microwave: 'race_microwave', factory: 'race_factory', somen: 'race_somen', sushi: 'race_sushi', washer: 'race_washer', domino: 'race_domino', forest: 'race_forest', pass: 'race_pass', town: 'race_town', night: 'race_night', park: 'race_magic', snow: 'race_snow', sea: 'race_sea', air: 'race_air', onsen: 'race_onsen', dam: 'race_dam'}, ONCE: {opening: 1, win: 1, lose: 1}, miss: {}, FB: {race_snow: 'race_pass', race_sea: 'race_forest', race_air: 'race_town', race_onsen: 'race_pass', race_dam: 'race_forest', race_pinball: 'race_night', race_microwave: 'race_magic', race_factory: 'race_town', race_somen: 'race_pass', race_sushi: 'race_town', race_washer: 'race_forest', race_domino: 'race_magic'}};
 function bgmWant() {
   if (PB.on || paused) return null;
   if (document.getElementById('opSplash')) return null;   // 「タップしてスタート」の前は鳴らさない（タップした瞬間にオープニング曲を始める）
