@@ -8,7 +8,7 @@ const LK={fit:'fit',axela:'axela_p',alphard:'alphard_p'};
 // となりの車：[長さ,幅]（実車）
 const PK={hustler:[3.395,1.475],nbox:[3.395,1.475],carry:[3.395,1.475],every:[3.395,1.475],jimny:[3.395,1.475],n500:[2.97,1.32],passo:[3.65,1.665],roadster:[3.955,1.675],fit:[3.995,1.695],beetle:[4.07,1.54],ae86:[4.2,1.625],axela:[4.46,1.795],gtr:[4.54,1.755],harrier:[4.74,1.855],crown:[4.91,1.8],vell:[4.995,1.85],alphard:[4.995,1.85],bus_p:[10.43,2.485]};
 const COL=[0xeeeeea,0xeeeeea,0xe6e4dc,0x15161a,0x1a1b20,0x8f9296,0xb4b7bb,0x5a5d62,0x1f2b44,0x7c1418,0xa8977c,0x3a4a5e];const OWN={hustler:[0xf08a1e,0x8fc4d8,0xf2f1ec],carry:[0xeeeeea],every:[0xeeeeea,0xb4b7bb,0x15161a],jimny:[0x3b4a33,0xd8ccae,0x6f7276,0xf0f0ec],n500:[0xecd98c,0xb3201f,0x8fb4cf,0xece8dc],beetle:[0x8fb3cf,0xe8dfc4,0xa8221e,0x9cc7a6],ae86:[0xf2f2ee,0xb9bcc0,0xf2f2ee,0x8e1218],roadster:[0x173d2b,0x9a1018,0xeeeee8,0x1d4a8c],passo:[0x24402f,0xeeeeea,0xb4b7bb,0x7c1418],nbox:[0xeeeeea,0x15161a,0xa8977c,0x8fb0bd],crown:[0xeeeeea,0x15161a,0xb4b7bb],vell:[0x15161a,0xeeeeea],alphard:[0xefeee9,0x121316],bus_p:null};
-const paint=h=>lin(h).map(v=>v*.88);
+const FP=/[?&]fps/.test(location.search);const paint=h=>lin(h).map(v=>v*.88);
 const fitK=(n,L,W)=>{const[l,w]=PK[n];return Math.min(1.05,(L+.04)/l,(W+.05)/w);};
 function pool(L,W,seed){const r=rng(seed);const c=Object.keys(PK).map(n=>{const k=fitK(n,L,W);return[n,k<.915?99:Math.abs(L-PK[n][0]*k)+.8*Math.abs(W-PK[n][1]*k)+r()*.12];}).filter(a=>a[1]<99).sort((a,b)=>a[1]-b[1]);const g=c.filter(a=>a[1]<Math.max(.5,c[0][1]+.25));return(g.length?g:c).slice(0,Q.mobile?3:5).map(a=>a[0]);}
 // バスの屋根：帯・点検口・冷房のファン・継ぎ目（真上から見えるのは屋根だけなので足す）
@@ -44,7 +44,7 @@ class Eng{
   const k=this.ok;if(!k||k.key!==key)return performance.now()-this.t0<9000?null:false;
   const {pose:p,car}=o;if(this.dl==null)this.dl=o.delta;const dt=1/60;this.dl+=(o.delta-this.dl)*.22;if(Math.abs(o.delta-this.dl)<.002)this.dl=o.delta;
   const lt=[0,o.moving?0:1,o.moving<0?1:0,0];const sig=[p.x.toFixed(4),p.y.toFixed(4),p.th.toFixed(5),this.dl.toFixed(3),lt,v.w,v.h,v.S.toFixed(3),v.OX|0,v.OY|0].join();const vs=[v.w,v.h,v.S,v.OX,v.OY].join();if(this.vs!==vs){this.vs=vs;this.r.cut=true;}
-  if(sig!==this.sig){this.sig=sig;this.frames=0;}else if(++this.frames>(Q.mobile?40:26))return true;
+  if(sig!==this.sig){this.sig=sig;this.frames=0;}else if(++this.frames>(Q.mobile?40:26)&&!FP)return true;
   this.view(o);const m=k.m,g=m.grp,W=m.wheels,rx=W.RL?W.RL.t[0]:-car.WB/2;const l=new V3(-rx,-k.def.h.ground,0).applyAxisAngle(new V3(0,1,0),p.th);g.position.set(p.x+l.x,l.y,-p.y+l.z);g.rotation.y=p.th;
   for(const w of['FL','FR'])if(W[w])W[w].piv.rotation.y=this.dl;if(this.lp){const d=(p.x-this.lp.x)*Math.cos(p.th)+(p.y-this.lp.y)*Math.sin(p.th);if(Math.abs(d)<.5){this.roll=(this.roll||0)-d/.3;for(const w in W)W[w].me.rotation.z=this.roll;}}this.lp={x:p.x,y:p.y};
   m.lamp.value.set(...lt);g.updateMatrixWorld(true);carUni.uCarC.value.copy(g.position);this.r.idM[1].copy(g.matrixWorld);const cx=(k.b[0]-rx);k.A.put(0,p.x+Math.cos(p.th)*cx,p.y+Math.sin(p.th)*cx,p.th,k.b[1],car.W);

@@ -303,7 +303,7 @@ function draw() {
   g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * Math.min(2, devicePixelRatio || 1)}px sans-serif`; g.fillText('1m', 14 + S, cv.height - 10);
 }
 // ---------------- 本物の3D（touring/park.js）の上に重ねる案内：枠・通り道・名前 ----------------
-let gl3 = false;
+let gl3 = false; const FPS = /[?&]fps/.test(location.search) ? {n: 0, t: 0, s: ''} : null;   // ?fps で速さを表示
 function carClip(grow) {   // 自分の車の形（案内の線は車の下にかくす）
   const off = (car.WB + car.fo - car.ro) / 2, c = Math.cos(pose.th), s = Math.sin(pose.th), k = 62 / 61.3, mx = cv.width / 2, my = cv.height / 2;
   const L = car.L / 2 + grow, W = car.W / 2 + grow, r = Math.min(.5, W * .6), P = [];
@@ -346,7 +346,9 @@ function drawGL() {
   const q = PARKGL.render({car, st, raw: drawGL.raw, pose, delta: delta(car, notch), moving: demo ? 0 : moving, look: LOOK, view: {S, OX, OY, w: cv.width, h: cv.height}});
   if (q === null) { g.fillStyle = '#23272c'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = 'rgba(255,255,255,.75)'; const f = 14 * Math.min(2, devicePixelRatio || 1); g.font = `600 ${f}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText('景色を準備しています…', cv.width / 2, cv.height / 2); g.textAlign = 'left'; return true; }
   const on = q === true; if (gl3 !== on) { gl3 = on; $('game').classList.toggle('gl', on); }
-  if (on) drawOver(); return on;
+  if (on) drawOver();
+  if (on && FPS) { const t = performance.now(); FPS.n++; if (t - FPS.t > 1000) { FPS.s = Math.round(FPS.n * 1000 / (t - FPS.t)) + 'コマ/秒'; FPS.n = 0; FPS.t = t; } if (FPS.s) label(FPS.s, cv.width, 30); }
+  return on;
 }
 // ---------------- screens ----------------
 function drawMenu() {
