@@ -77,7 +77,7 @@ def split_body(V,F,L,N=None):
     for part,s in(('CarBody',L2!=g),('Win',L2==g)):
         if not s.any():continue
         ii,iv=np.unique(inv[s],return_inverse=True);add(part,V2[k[ii,0]],N2[k[ii,0]],k[ii,1],iv.ravel())
-JS=('alphard','n500')
+JS=('alphard','n500','every')
 if src not in JS:
     bpy.ops.wm.open_mainfile(filepath=f'{PF}blender/{src}.blend');dg=bpy.context.evaluated_depsgraph_get()
     tyres=[o for o in bpy.data.objects if o.name.split('.')[0]=='Tire'];W={}
@@ -87,7 +87,7 @@ if src not in JS:
     b=bpy.data.objects['Body'];bm=b.evaluated_get(dg).to_mesh();bv,_=wv(b,bm);bm.calc_loop_triangles();BT=BVHTree.FromPolygons(bv.tolist(),[tuple(t.vertices) for t in bm.loop_triangles],all_triangles=True)
     OUT={}
     for sg in(1,-1):
-        z=bv[(bv[:,2]<bv[:,2].min()+.17)&(bv[:,0]*sg>0)];t=np.array([(z[np.abs(np.abs(z[:,1])-(i+.5)*.03)<.03][:,0]*sg).max(initial=-9) for i in range(40)]);t=np.where(t<0,t[t>0].min()-.05,t);OUT[sg]=t
+        z=bv[(bv[:,2]<bv[:,2].min()+.17)&(bv[:,0]*sg>0)];t=np.array([(z[np.abs(np.abs(z[:,1])-(i+.5)*.03)<.03][:,0]*sg).max(initial=-9) for i in range(40)]);t=np.where(t<0,(t[t>0].min() if (t>0).any() else 9)-.05,t);OUT[sg]=t
     sg_=[o for o in bpy.data.objects if o.name.split('.')[0]=='SideGlass' and src!='beetle'];SG=None
     if sg_:
         pv=[];pf=[];n=0

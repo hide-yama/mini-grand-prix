@@ -1,7 +1,7 @@
 // purse, cars bought and parts fitted. The money exists only inside the game: round steps, never the price of the real car
 import {LS} from './core.js';import {GAR} from './garage.js';
 export const UNIT='ピカ',pk=n=>Math.round(n).toLocaleString('ja-JP')+'<small class="pk">'+UNIT+'</small>',pt=n=>Math.round(n).toLocaleString('ja-JP')+' '+UNIT;
-export const PRICE={mini:0,hustler:1000,n500:1500,jimny:1500,fit:1500,beetle:2000,roadster:2000,axela:2000,prius:3000,ae86:3000,harrier:3000,alphard:5000,gtr:8000};
+export const PRICE={mini:0,hustler:1000,n500:1500,jimny:1500,fit:1500,beetle:2000,roadster:2000,axela:2000,prius:3000,ae86:3000,harrier:3000,alphard:5000,gtr:8000,rover:2000,m3dr:3000,mclb:3000,mcty:5000,mace:5000,every:500,carry:500,passo:1000,nbox:1500,beat:1500,fiat500:2000,crown:4000,vell:6000};
 export const PARTS=[['エンジン','いちばん高いスピードが上がる'],['ターボ','出だしと、カーブを出たあとの加速が速くなる'],['タイヤ','よく曲がる。ドリフトもねばる'],['サスペンション','道の外に出ても遅くなりにくい。雨の日もよく曲がる'],['軽量化','車が軽くなって、ぜんぶ少しずつよくなる']];
 export const TP=[50,100,200,300,500];
 const J=(k,d)=>{try{return JSON.parse(LS[k]||'null')??d;}catch(e){return d;}};const put=(k,v)=>{try{LS[k]=JSON.stringify(v);}catch(e){}};
