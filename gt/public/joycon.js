@@ -1,0 +1,18 @@
+// Chrome on a Mac does not hand Joy-Cons to games in the usual way, so read them directly (WebHID)
+// and add them to navigator.getGamepads() as one ordinary controller. Needs one click the first time.
+(()=>{const nav=navigator,hid=nav.hid;const J=window.JOYCON={can:!!hid&&!/iPhone|iPad|Android/.test(nav.userAgent),n:0,sides:()=>Object.keys(S).join(''),connect,onchange:null};if(!hid)return;
+const S={},L=0x2006,R=0x2007,PRO=0x2009;const real=nav.getGamepads?nav.getGamepads.bind(nav):()=>[];
+// report 0x21/0x30: bit → standard button
+const MAP=[[2,[2,3,0,1,,,5,7]],[3,[8,9,11,10,16]],[4,[13,12,15,14,,,4,6]]];
+const fresh=()=>({b:new Array(17).fill(0),x:0,y:0,rx:0,ry:0,c:null});
+function stick(d,o,s,k){const x=d.getUint8(o)|(d.getUint8(o+1)&15)<<8,y=d.getUint8(o+1)>>4|d.getUint8(o+2)<<4;if(!x&&!y)return[0,0];const c=(s.c??={});if(!c[k])c[k]=Math.abs(x-2048)<450&&Math.abs(y-2048)<450?[x,y]:[2048,2048];const f=(v,m)=>Math.max(-1,Math.min(1,(v-m)/1250));return[f(x,c[k][0]),-f(y,c[k][1])];}
+function report(e,s,side){const d=e.data,id=e.reportId;if((id===0x21||id===0x30)&&d.byteLength>=11){const b=new Array(17).fill(0);for(const[o,m]of MAP){const v=d.getUint8(o);m.forEach((n,i)=>{if(v>>i&1)b[n]=1;});}s.b=b;if(side!=='R')[s.x,s.y]=stick(d,5,s,'l');if(side!=='L')[s.rx,s.ry]=stick(d,8,s,'r');s.t=performance.now();}
+ else if(id===0x3f&&d.byteLength>=3){const v=d.getUint8(0),w=d.getUint8(1),b=new Array(17).fill(0);const m=side==='R'?[1,3,0,2]:[14,13,12,15];m.forEach((n,i)=>{if(v>>i&1)b[n]=1;});if(w&1)b[8]=1;if(w&2)b[9]=1;if(w&64)b[side==='R'?5:4]=1;if(w&128)b[side==='R'?7:6]=1;s.b=b;const h=d.getUint8(2);if(h<8){const a=h*Math.PI/4+(side==='R'?-Math.PI/2:Math.PI/2);const X=Math.sin(a),Y=-Math.cos(a);if(side==='R'){s.rx=X;s.ry=Y;}else{s.x=X;s.y=Y;}}else s.x=s.y=s.rx=s.ry=0;s.t=performance.now();}}
+async function use(d){const side=d.productId===L?'L':d.productId===R?'R':d.productId===PRO?'P':null;if(!side)return;if(!d.opened)await d.open();const s=S[side]=fresh();s.d=d;d.oninputreport=e=>report(e,s,side);let n=0;
+ const full=()=>d.sendReport(1,new Uint8Array([n++&15,0,1,64,64,0,1,64,64,3,0x30])).catch(()=>{});await full();setTimeout(()=>{if(S[side]===s)full();},600);J.n=Object.keys(S).length;J.onchange&&J.onchange();}
+async function connect(){const l=await hid.requestDevice({filters:[L,R,PRO].map(productId=>({vendorId:0x057e,productId}))});for(const d of l)await use(d);return J.sides();}
+const again=()=>hid.getDevices().then(l=>l.forEach(d=>use(d).catch(()=>{}))).catch(()=>{});
+hid.addEventListener('disconnect',e=>{for(const k in S)if(S[k].d===e.device)delete S[k];J.n=Object.keys(S).length;J.onchange&&J.onchange();});hid.addEventListener('connect',again);again();
+nav.getGamepads=()=>{let l=[];try{l=[...real()];}catch(e){}const k=Object.keys(S);if(!k.length||l.some(p=>p&&/joy-?con|057e/i.test(p.id)))return l;const b=new Array(17).fill(0);for(const s of Object.values(S))s.b.forEach((v,i)=>{if(v)b[i]=1;});
+ const a=S.L||S.P,r=S.R||S.P,ax=a?[a.x,a.y]:[r.rx,r.ry];l.push({id:'Joy-Con '+k.join('+'),index:l.length,connected:true,mapping:'standard',timestamp:Math.max(...Object.values(S).map(s=>s.t||0)),axes:[...ax,r?r.rx:0,r?r.ry:0],buttons:b.map(v=>({pressed:!!v,touched:!!v,value:v})),vibrationActuator:null});return l;};
+})();
