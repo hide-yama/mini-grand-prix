@@ -366,7 +366,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       </div>
       <div class="shops one"><button class="shopbtn" id="toShop">🏪 MOTOR WORKS<small>車を買う・改造する（店の中で選べます）</small></button></div>
       <a class="parkbtn" id="tourLink" href="touring/" style="background:linear-gradient(100deg,rgba(224,38,30,.55),rgba(224,38,30,.18));border-color:rgba(255,120,100,.6)">🏁 MINI ツーリング・グランプリ<small>映像を新しくした、もう1つのゲーム。お金と車の記録は別々です</small></a>
-      <script>if (!/^https?:$/.test(location.protocol) || /claude/.test(location.hostname)) document.getElementById('tourLink').remove();</script>
+      <script>if (!/^https?:$/.test(location.protocol) || /claude(usercontent)?\.(ai|com)$/.test(location.hostname)) document.getElementById('tourLink').remove();</script>
       <a class="parkbtn" id="parkLink" href="parking.html">🅿️ 駐車チャレンジ<small>切り返しを練習するパズル。初クリアとベスト更新で賞金</small></a>
       <p class="rec" id="rec"></p>
       <details class="how2"><summary>操作方法</summary><div class="how howtxt"></div></details>
