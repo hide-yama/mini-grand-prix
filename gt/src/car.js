@@ -40,10 +40,10 @@ void main(){if(uGhost>0.&&ign(gl_FragCoord.xy+5.588*mod(uFrame,16.))>uGhost)disc
  c+=headL(vW,n,v,alb,f0,max(rough,.2))*step(1.5,uId);
  c+=em;oC=vec4(atmos(c,vW),1.-uId/16.);}`;
 const GFS=CAR_FS+`
-void main(){if(uGhost>0.)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);bool bk=dot(n,v)<0.;if(bk)n=-n;if(vC.w>21.5&&vC.w<22.5)bk=false;float nv=max(dot(n,v),.02);float F=.04+.96*pow(1.-nv,5.);F=min(F*1.7,1.);float ty=vC.w;bool ln=ty>21.5&&ty<22.5;if(ln)F=min(F*1.7+.075,1.);vec3 R=reflect(-v,n);float sh=sunShadow(vW,n)*(1.-uInd);
+void main(){if(uGhost>0.)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);bool bk=dot(n,v)<0.;if(bk)n=-n;if(vC.w>21.5&&vC.w<22.5)bk=false;float nv=max(dot(n,v),.02);float F=.04+.96*pow(1.-nv,5.);F=min(F*1.7,1.);float ty=vC.w;bool ln=ty>21.5&&ty<22.5;if(ln)F=min(F*1.8+.13,1.);vec3 R=reflect(-v,n);float sh=sunShadow(vW,n)*(1.-uInd);
  vec3 c=cenv(vW,R,0.)*F*(bk?.15:1.)*max(vAo,.55);if(!bk){vec3 h=normalize(v+uSunDir);c+=uSunCol*sh*min(D_ggx(max(dot(n,h),0.),.02),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*F*max(dot(n,uSunDir),0.);}
  float a=ty<20.5?.42:ty<21.5?.10:ty<22.5?.03:.30;if(ty>22.5){vec3 q=vec3(.35,.01,.01);c+=q*.12*(envD(n)+uSunCol*max(dot(n,uSunDir),0.)*sh*.2)+vec3(.9,.03,.02)*uLamp.y*.06;}
- if(ln&&!bk){a=.10;c+=vec3(.55,.60,.64)*.085*(envD(n)+uSunCol*max(dot(n,uSunDir),0.)*sh*.25);}a=mix(a,1.,F*(bk?.2:.9));
+ if(ln&&!bk){float w=smoothstep(.70,.80,R.y)*(1.-smoothstep(.93,.985,R.y)),e=smoothstep(.62,.25,nv);a=.15+.22*w+.2*e;c+=vec3(.55,.60,.64)*(.11+.34*w+.12*e)*(envD(n)+uSunCol*max(dot(n,uSunDir),0.)*sh*.25);}a=mix(a,1.,F*(bk?.2:.9));
  #ifdef COCK
  if(bk){a=ty<20.5?.12:.04;c*=.35;}
  #endif
@@ -89,7 +89,9 @@ export class CarModel{constructor(def,id,paint){this.id=id;this.def=def;const g=
   const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:base.defines,vertexShader:base.vertexShader,fragmentShader:base.fragmentShader,side:THREE.DoubleSide});
   const dm=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:u,defines:base.userData.depth.defines,vertexShader:base.userData.depth.vertexShader,fragmentShader:base.userData.depth.fragmentShader,side:THREE.DoubleSide,colorWrite:false});
   const me=new THREE.Mesh(p.g_,m);me.userData.depth=dm;me.userData.casc=[1,1,0];me.renderOrder=0;return me;};
- for(const p of def.parts){const me=mk(p);if(p.n==='CarBody')g.add(this.body=me);else if(p.n==='Glass'){g.add(this.glass=me);}else if(p.uv)g.add(me);else if(p.n==='Steer'){const q=new THREE.Group();q.position.set(...p.t);q.rotation.z=.384;q.add(me);g.add(q);this.steer=me;}else if(p.n.startsWith('Brake')){me.position.set(...p.t);g.add(me);(this.brakes??={})[p.n.slice(-2)]=me;}else{const piv=new THREE.Group();piv.position.set(...p.t);piv.add(me);g.add(piv);this.wheels[p.n.slice(-2)]={piv,me,r:p.t[1]-def.h.ground,t:p.t};}}}
+ for(const p of def.parts){const me=mk(p);if(p.n==='CarBody')g.add(this.body=me);else if(p.n==='Glass'){g.add(this.glass=me);if(id===1){
+  // headlamp cover also writes depth, so screen-space shading follows the glass and not the hollow behind it
+  const z=mat({vs:VS,fs:CAR_FS+'void main(){oC=vec4(0.);if(uGhost>0.||vC.w<21.5||vC.w>22.5)discard;}',uniforms:me.material.uniforms,side:THREE.DoubleSide});z.uniforms=me.material.uniforms;z.colorWrite=false;z.transparent=true;const zm=new THREE.Mesh(p.g_,z);zm.userData.cast=false;zm.renderOrder=63;g.add(zm);}}else if(p.uv)g.add(me);else if(p.n==='Steer'){const q=new THREE.Group();q.position.set(...p.t);q.rotation.z=.384;q.add(me);g.add(q);this.steer=me;}else if(p.n.startsWith('Brake')){me.position.set(...p.t);g.add(me);(this.brakes??={})[p.n.slice(-2)]=me;}else{const piv=new THREE.Group();piv.position.set(...p.t);piv.add(me);g.add(piv);this.wheels[p.n.slice(-2)]={piv,me,r:p.t[1]-def.h.ground,t:p.t};}}}
 }
 // live reflections: one cube face per frame around the player car
 export class CarCube{constructor(R){this.R=R;const s=Q.cube;this.t=new THREE.WebGLCubeRenderTarget(s,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});this.cc=new THREE.CubeCamera(.6,6000,this.t);this.cc.children.forEach(c=>c.layers.set(LAY.CUBE));this.f=0;carUni.uCarEnv.value=this.t.texture;}
