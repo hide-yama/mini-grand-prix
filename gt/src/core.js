@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 export const Q={tier:2,shadow:2048,tex:1024,scale:1,grass:1,trees:1,ao:true,shafts:true,ssr:true,cube:192,taa:true,mb:true};
-const mobile=/iPhone|iPad|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+const mobile=/[?&]phone/.test(location.search)||/iPhone|iPad|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 Q.mobile=mobile;
 export function setTier(t){Q.tier=t;
   if(t<=0)Object.assign(Q,{shadow:1024,tex:512,grass:.3,trees:.45,ao:false,shafts:false,ssr:false,cube:96,scale:.62});
@@ -12,7 +12,7 @@ const V3=THREE.Vector3,V4=THREE.Vector4,M4=THREE.Matrix4;
 // ---- uniforms shared by every material -------------------------------------
 export const U={
   uTime:{value:0},uSunDir:{value:new V3(.4,.5,.3).normalize()},uSunCol:{value:new V3(10,9,8)},uCam:{value:new V3()},
-  uRes:{value:new THREE.Vector2(1,1)},uFrame:{value:0},
+  uRes:{value:new THREE.Vector2(1,1)},uLb:{value:0},uFrame:{value:0},
   uEnv:{value:null},uEnvMax:{value:7},uSkyLut:{value:null},uAmb:{value:1},uGrove:{value:new THREE.Vector4(0,0,0,0)},uHall:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uHallC:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uHallN:{value:0},uWin:{value:new THREE.Vector4(0,0,0,0)},uWinZ:{value:new THREE.Vector4(0,1,1,0)},uAmbT:{value:new V3(1,1,1)},uCity:{value:new V3(0,0,0)},
   uSM0:{value:null},uSM1:{value:null},uSM2:{value:null},uSMat:{value:[new M4,new M4,new M4]},uSMi:{value:new V4(1/2048,.02,.06,.25)},uCasc:{value:new V3(22,85,340)},
   uTSh:{value:null},uNoise:{value:null},
@@ -22,6 +22,8 @@ export const U={
   uWind:{value:new V3(1,.35,1)},uTunA:{value:new V4()},uNight:{value:0},
   uH:{value:null},uM:{value:null},uM2:{value:null},
 };
+// phones draw small and rebuild a larger picture over time: pick texture detail for the larger one
+const LBIAS='uniform float uLb;\n#define texture(a,b) texture(a,b,uLb)\n';
 export const G={common:`
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;precision highp samplerCube;precision highp sampler2DArray;
 #define PI 3.14159265
@@ -139,7 +141,7 @@ G.light=G.light.replace('uniform sampler2D uTSh;','uniform sampler2D uTSh;unifor
 export function mat(o){ // o:{vs,fs,uniforms,defines,side,...}
   const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{...U,...(o.uniforms||{})},defines:{...all(),...(o.defines||{})},
     vertexShader:G.common+(o.vpre||'')+o.vs,
-    fragmentShader:G.common+G.atmos+G.light+G.ssr+'layout(location=0) out vec4 oC;\n'+(o.fpre||'')+o.fs});
+    fragmentShader:G.common+(Q.mobile?LBIAS:'')+G.atmos+G.light+G.ssr+'layout(location=0) out vec4 oC;\n'+(o.fpre||'')+o.fs});
   for(const k of['side','transparent','depthWrite','depthTest','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','alphaToCoverage','blending','name'])if(o[k]!==undefined)m[k]=o[k];
   if(o.transparent){m.blending=THREE.CustomBlending;m.blendSrc=o.add?THREE.SrcAlphaFactor:(o.premul?THREE.OneFactor:THREE.SrcAlphaFactor);m.blendDst=o.add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;}
   if(o.dfs!==undefined){m.userData.depth=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:m.uniforms,defines:{...m.defines,DEPTH:1},side:o.dside??THREE.DoubleSide,

@@ -60,7 +60,7 @@ export function build(scene,api){const k=new Kit,r=rng(31);const T=atlas(1024,x=
  for(let x=-60;x<=60;x+=12)for(const l of[-9,-18,-28,-38]){const p=RD.P(I.st+Math.round(x/2),l,0);RD.clear.push([p[0],p[2],10]);}for(let x=-14;x<=18;x+=6)for(const l of[9,15,22]){const p=RD.P(I.tea+Math.round(x/2),l,0);RD.clear.push([p[0],p[2],6.5]);}
  k.build(scene,T,1024);
  // ---- a thousand gates
- {const g=new Kit;torii(g,6.25,6.3,.25);const L=[];for(let i=I.t0;i<=I.t1;i+=2){const p=RD.P(i,0,0);L.push([p[0],p[1]-.1,p[2],Math.atan2(RD.tz[RD.w(i)],RD.tx[RD.w(i)])]);}g.many(scene,L);}
+ {const g=new Kit;torii(g,6.25,6.3,.25);const L=[];for(let i=I.t0;i<=I.t1;i+=2){const p=RD.P(i,0,0);L.push([p[0],p[1]-.1,p[2],Math.atan2(RD.tz[RD.w(i)],RD.tx[RD.w(i)])]);}g.manyS(scene,L);}
  // ---- leaves: a gentle fall everywhere, and a burst behind the cars
  const leafF=`in vec3 vW,vN;in vec2 vU;flat in vec3 vC;`,shape=`vec2 q=vU*2.-1.;float an=atan(q.y,q.x),r=length(q);float s=(.52+.48*pow(abs(cos(an*2.5)),.75))*(.75+.25*cos(an*.5));if(r>s)discard;`;
  const LC=`vec3 lcol(float a){return a<.4?mix(vec3(.62,.045,.018),vec3(.75,.12,.02),a*2.5):a<.75?vec3(.78,.30,.03):vec3(.72,.50,.06);}`;

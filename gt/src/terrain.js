@@ -20,7 +20,7 @@ export async function loadTerrain(base){
 export async function loadArrays(base,R){
  const S=Q.tex,L=7;const mk=()=>new Uint8Array(S*S*4*L);const A=mk(),B=mk();
  await Promise.all([...Array(L).keys()].flatMap(i=>[['a',A],['n',B]].map(async([k,D])=>{const im=await img(base+`tex/g${i}${k}.webp`);D.set(pixels(im,S),i*S*S*4);im.close();})));
- const tx=(D,srgb)=>{const t=new THREE.DataArrayTexture(D,S,S,L);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Q.mobile?4:12;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;};
+ const tx=(D,srgb)=>{const t=new THREE.DataArrayTexture(D,S,S,L);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Q.mobile?8:12;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;};
  U.uGA={value:tx(A,true)};U.uGN={value:tx(B,false)};
  const nm=await img(base+'tex/noise.png');const t=new THREE.DataTexture(new Uint8Array(pixels(nm,512)),512,512,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;U.uNoise.value=t;
 }
