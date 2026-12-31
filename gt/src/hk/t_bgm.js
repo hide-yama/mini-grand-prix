@@ -1,8 +1,8 @@
-// ================= 曲：歩く・遊ぶ・帰り道・絵日記・おわり。ムーとべろばぁさんの時は、わざと無音。曲のファイルがなければ、だまって無音のまま =================
-const BG = {a: {}, dead: {}, cur: '', hold: 0, V: {hk_walk: .20, hk_game: .22, hk_home: .24, hk_diary: .26, hk_ending: .34}};
+// ================= 曲：歩く・遊ぶ・帰り道・絵日記・おわり。ムーとべろばぁさんの時は、わざと無音。曲のファイルがなければ、だまって無音のまま。hk_*.mp3 を public/music に入れたら have を 1 にする =================
+const BG = {a: {}, dead: {}, have: 0, cur: '', hold: 0, V: {hk_walk: .20, hk_game: .22, hk_home: .24, hk_diary: .26, hk_ending: .34}};
 const bgWant = () => { if (!AU.on || document.hidden) return ''; if (padShow($('nik'))) return NK.ph === 5 ? 'hk_ending' : 'hk_diary'; if (MU.s >= 2 || BERO.s >= 2) return ''; if (DAY.on && (DAY.home || DAY.sc)) return 'hk_home'; if (G.mg || NET.on) return 'hk_game'; return 'hk_walk'; };
 function bgTick(dt) {
-  if (!AU.c) return; const w = bgWant(); if (w !== BG.cur) { if (w === 'hk_home' && BG.cur !== 'hk_diary') BG.hold = 9; BG.cur = w; } BG.hold -= dt; if (w && BG.hold > 0 && w === 'hk_home') { bgFade(''); return; }   // チャイムが鳴りおわってから
+  if (!AU.c || !BG.have) return; const w = bgWant(); if (w !== BG.cur) { if (w === 'hk_home' && BG.cur !== 'hk_diary') BG.hold = 9; BG.cur = w; } BG.hold -= dt; if (w && BG.hold > 0 && w === 'hk_home') { bgFade(''); return; }   // チャイムが鳴りおわってから
   if (w && !BG.a[w] && !BG.dead[w]) { const e = new Audio(`music/${w}.mp3`), g = AU.c.createGain(); e.loop = w !== 'hk_ending'; g.gain.value = 0; e.onerror = () => { BG.dead[w] = 1; delete BG.a[w]; }; try { AU.c.createMediaElementSource(e).connect(g); g.connect(AU.c.destination); BG.a[w] = {e, g, v: 0}; } catch (x) { BG.dead[w] = 1; } } bgFade(w);
 }
 function bgFade(w) { for (const n in BG.a) { const s = BG.a[n], v = n === w ? BG.V[n] : 0; if (v && s.e.paused && !s.e.ended && !s.t) { s.t = 1; const p = s.e.play(); if (p) p.then(() => { s.t = 0; }, () => { setTimeout(() => { s.t = 0; }, 800); }); } if (s.v !== v) { s.v = v; s.g.gain.setTargetAtTime(v, AU.c.currentTime, v ? .6 : .35); s.off = v ? 0 : performance.now() + 1800; } if (!v && s.off && performance.now() > s.off) { s.off = 0; s.e.pause(); if (n === 'hk_ending') s.e.currentTime = 0; } } }
