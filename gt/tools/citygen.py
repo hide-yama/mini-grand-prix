@@ -72,6 +72,11 @@ def sweep(f):
             d.polygon(T([(a[0]+nx,a[1]+nz),(b[0]+nx,b[1]+nz),(b[0]-nx,b[1]-nz),(a[0]-nx,a[1]-nz)]),fill=1);c=T([(a[0],a[1])])[0];q=w/S*.99;d.ellipse([c[0]-q,c[1]-q,c[0]+q,c[1]+q],fill=1)
     return np.array(im)>0
 boat=K['boat'](I);road=sweep(lambda i:0 if boat(i) or R[i][2]>K.get('fly',1e9) and not(K.get('hillroad') or i<I.get('lg',0) or i>=I['s0']) else WI[i]+K.get('side',1.6));sea=sweep(lambda i:WI[i]+2 if boat(i) else 0)
+if pl.get('ap') and not boat(0): # the grid behind the start line
+    im=Image.new('L',sz,0);d=ImageDraw.Draw(im)
+    for x,z,w in pl['ap']:
+        c=T([(x,z)])[0];q=(w+K.get('side',1.6))/S;d.ellipse([c[0]-q,c[1]-q,c[0]+q,c[1]+q],fill=1)
+    road=road|(np.array(im)>0)
 # ---- land and water
 im=Image.new('L',sz,0 if K['land']=='islands' else 1);d=ImageDraw.Draw(im)
 if K['land']=='islands':
@@ -144,7 +149,7 @@ def put(t,r,holes,kind,part):
 def kind(t):
     n=t.get('name','');b=t.get('building','')
     if t.get('man_made')=='pier' or t.get('public_transport')=='platform' or t.get('floating')=='yes':return 6
-    if t.get('man_made')=='tower' or 'tower:type' in t or re.match(r'(Campanile|Torre )',n):return 4
+    if t.get('man_made')=='tower' and not n.startswith('Torre') or t.get('tower:type')=='bell_tower' or n.startswith('Campanile'):return 4
     if re.search(K.get('arcade','^$'),n):return 3
     if b in('church','cathedral','basilica','chapel') or re.match(r'(Chiesa|Basilica|Cattedrale|San |Santa |Oratorio)',n):return 2
     if re.match(r"(Palazz|Ca'|Font|Scuola)",n) or 'wikidata' in t:return 1
