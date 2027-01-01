@@ -48,7 +48,7 @@ const stC = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }, stMul = 
 // ---------------- 地面の高さ（25mおきの標高を、なめらかにつなぐ） ----------------
 // 棟の玄関がわ：自転車を縦に置ける空き（自転車の長さ1.7mの約1.5倍＝2.55m、12/27 ひでさん）→通路1.5m→溝。p＝通路のまん中、e＝溝の外のふちまで（壁から）
 const GK = {f: 2.55, p: 3.3, e: 4.82};
-function stGr(x, z) { const s = stStepAt(x, z); return stGr0(x, z) + (s && s[0] > 0 ? s[1] : 0) + (ST.beds ? stBedAt(x, z) : 0); }   // 段差（縁石）の上もふくめた高さ
+function stGr(x, z) { const s = stStepAt(x, z); return stGr0(x, z) + (s && s[0] > 0 ? s[1] : 0) + (ST.beds ? stBedAt(x, z) : 0) + (x < -512 && x > -536 && z > 192 && z < 216 ? stOkaAt(x, z) : 0); }   // 段差（縁石）の上もふくめた高さ
 function stGr0(x, z) {
   const G = STD.dem, u = Math.max(1, Math.min(G[0].length - 3.001, (x + 1300) / 25)), v = Math.max(1, Math.min(G.length - 3.001, (z + 500) / 25)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
   const cr = (p, q, r, s, t) => q + .5 * t * (r - p + t * (2 * p - 5 * q + 4 * r - s + t * (3 * (q - r) + s - p))); const row = k => cr(G[k][i - 1], G[k][i], G[k][i + 1], G[k][i + 2], a); return cr(row(j - 1), row(j), row(j + 1), row(j + 2), b);
