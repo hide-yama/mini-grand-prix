@@ -1,7 +1,7 @@
 // 雲の港へ: a Welsh mining valley, a stone viaduct and a castle by the sea, then up on a kite to a slate harbour in the clouds.
 // The places on the ground follow real ones (Blaenavon, Cefn Coed, Caernarfon). The islands are our own.
 import {clamp,lerp} from './core.js';import {RD,setRoad} from './road.js';
-import {curve} from './world.js';import {wings} from './italy.js';
+import {curve} from './world.js';import {wings} from './wings.js';
 export {build,SKYO,light,EV,leaf} from './wales_view.js';
 export const CST={x:1450,z:18},SEAX=1625,CLOUD=244;
 const CT=()=>[[0,0,20],[60,0,20],[125,8,21],[180,46,25],[196,106,31],[160,160,38],[95,182,43],[20,192,48],[-44,226,54],[-62,290,59],[-22,344,63],[50,362,66],[130,350,67],[210,316,66],[290,280,63],[370,262,60],[450,262,57],[525,252,55],
@@ -19,7 +19,7 @@ const CT=()=>[[0,0,20],[60,0,20],[125,8,21],[180,46,25],[196,106,31],[160,160,38
  [3840,522,283],[3910,522,282],[3976,546,284],[4020,596,287],[4080,622,288],[4142,600,286],[4170,544,282],[4160,480,279],[4170,416,278],[4220,376,278],[4290,368,278],[4360,368,278],[4430,368,277],
  [4540,460,200],[4560,1100,-60],[3400,1800,-140],[1200,1800,-140],[-600,1300,-120],[-900,600,-80],[-820,120,-20],[-700,10,12],[-600,-4,18],[-500,0,20],[-400,0,20],[-300,0,20],[-200,0,20],[-100,0,20]];
 export const I={};
-export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'たこの翼がひらいた！　ドリフトを押すと上昇',down:'雲の港に着いた！',pad:110,cap:40})});
+export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'たこの翼がひらいた！　ドリフトを押すと上昇',land:'雲の港に着いた！',pad:110,cap:40})});
  const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;};
  const s0=M-150,pit=near(290,280,350,800),v0=near(566,234,pit,pit+300),v1=near(600,-120,v0,v0+300),cg=near(1316,18,v1,v1+700),up=near(1502,48,cg,cg+200),top=near(1384,78,up,up+400),t0=near(1500,84,top,top+120),wo=near(1658,36,t0,t0+160),wa=near(3060,88,wo,wo+1100),
   g2=near(3326,403,wa+200,wa+700),l2=near(3366,402,g2,g2+60),sail=near(3544,318,l2,l2+300),r0=near(3775,530,sail,sail+400),r1=near(3910,522,r0,r0+150),li=near(4080,622,r1,r1+300),fin=near(4290,368,li,li+400),end=near(4425,368,fin,fin+120);
