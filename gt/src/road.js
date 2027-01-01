@@ -243,3 +243,5 @@ export function buildRoad(scene){
 const U_ref=.35;
 export const portals=()=>!RD.tunnel?[new THREE.Vector4(0,-9999,0,0),new THREE.Vector4(0,-9999,0,0)]:RD.tunnel.map(i=>{const p=RD.P(i,0,0);return new THREE.Vector4(p[0],p[1],p[2],34);});
 export function updateLamps(cx,cz){const l=RD.tunLamps;if(!l)return;const s=l.map(p=>[(p[0]-cx)**2+(p[2]-cz)**2,p]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<24;i++){const p=s[i]&&s[i][1];if(p)RD.lamps.value[i].set(p[0],p[1],p[2],1);}}
+// how a car stands, for drawing. rol > 0 means its right side is up, and a turn about +x lowers the right side
+export const stand=(e,c)=>e.set(-Math.atan(c.rol),-c.yaw-(c.vy||0),c.pit+(c.vp||0),'YZX');

@@ -1,5 +1,5 @@
 // racing boats that grow under the cars on water, gondolas to dodge, white water behind
-import * as THREE from 'three';import {mat,clamp,lerp,sst} from './core.js';import {RD} from './road.js';import {part,merge} from './items.js';import {at,yawAt} from './world.js';import {wave,SEAT} from './italy.js';
+import * as THREE from 'three';import {mat,clamp,lerp,sst} from './core.js';import {RD,stand} from './road.js';import {part,merge} from './items.js';import {at,yawAt} from './world.js';import {wave,SEAT} from './italy.js';
 import {OBJ,V,M4,PI,bx,cy,mx,WHT} from './italy_kit.js';
 // wa..end: samples on water; ramps: samples where a wooden ramp ends; lanes: [from,to,count] of rowing gondolas; moored: [x,z,yaw]
 export function boats({K,I,api,R,ALL,wa,end,ramps=[],lanes=[],moored=[]}){const{ob0,dress,inst}=K,ds=RD.ds,N=12;
@@ -21,7 +21,7 @@ export function boats({K,I,api,R,ALL,wa,end,ramps=[],lanes=[],moored=[]}){const{
   draw(dt){const X=api.cam.position.x,Zc=api.cam.position.z;
    for(const o of ob){const l=o.l??o.lat,p=at(o.s,l,0),ok=Math.hypot(p[0]-X,p[2]-Zc)<420;o.me.visible=ok;if(!ok)continue;o.me.position.set(p[0],wave(p[0],p[2])*.7-.02,p[2]);o.me.rotation.set(Math.sin(T*1.1+o.ph)*.05+Math.max(0,o.hit)*.25,-yawAt(o.s)+(o.v<0?PI:0)+Math.sin(T*.6+o.ph)*.10,Math.sin(T*.9+o.ph)*.02);}
    const A=api.act;for(let k=0;k<N;k++){const c=A[k];let b=0;if(c){const i=c.qc?c.qc.i:0;b=c.btU=clamp((c.btU||0)+(i>=wa-16&&i<=end+6?1:-1)*dt*3,0,1);}
-    if(b>0){eu.set(Math.atan(c.rol),-c.yaw-(c.vy||0),c.pit+(c.vp||0),'XYZ');q.setFromEuler(eu);m.compose(cu.set(c.p[0],c.p[1]+(c.vh||0),c.p[2]),q,new V(1,1,1));}
+    if(b>0){stand(eu,c);q.setFromEuler(eu);m.compose(cu.set(c.p[0],c.p[1]+(c.vh||0),c.p[2]),q,new V(1,1,1));}
     HB.forEach((e,j)=>{if(b>0&&j===k%4){const s=b*b*(3-2*b);m2.makeScale(s,s,s).setPosition(.05,-.04,0);e.setMatrixAt(k,m2.premultiply(m));}else e.setMatrixAt(k,zero);});
     if(b>.9&&!c.fly&&c.sp>5&&!ramp(c.qc.i)){const a=Math.atan2(c.v[2],c.v[0]),L=clamp(c.sp*.62,5,26);WK.setMatrixAt(k,mx(c.p[0]-Math.cos(a)*(L/2-1.5),-.10,c.p[2]-Math.sin(a)*(L/2-1.5),a,L,1,3.2+L*.30));}else WK.setMatrixAt(k,zero);}
    for(const e of[WK,...HB])e.instanceMatrix.needsUpdate=true;},

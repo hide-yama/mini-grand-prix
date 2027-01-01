@@ -1,5 +1,5 @@
 // イタリアひとめぐり: everything you see. The course itself (path, flying, boats) is in italy.js
-import * as THREE from 'three';import {U,Q,mat,clamp,lerp,sst,rng,LAY} from './core.js';import {RD} from './road.js';import {OBJ as OBJ_,part,merge} from './items.js';
+import * as THREE from 'three';import {U,Q,mat,clamp,lerp,sst,rng,LAY} from './core.js';import {RD,stand} from './road.js';import {OBJ as OBJ_,part,merge} from './items.js';
 import {at,yawAt,PF,prof,pipe,ribbon,words,clothM} from './world.js';import {stick} from './somen.js';import {surfM as surfM_,nml,block,lathe} from './sushi.js';
 import {I,PT,SEA,PA,PTOP,wave,SEAT} from './italy.js';
 import {BRK,DRK,GLD,GO,M4,MAR,OBJ,PI,TIL,TRA,V,WHT,WOD,WV,bowlM,bx,cy,mx,puffM,puffs,stoneF,stoneM,surfM,wall,wayM,kit} from './italy_kit.js';
@@ -122,7 +122,7 @@ export function build(scene,api){const R=rng(41),ds=RD.ds;
    for(const o of ob){const ok=Math.abs(at(o.s,0,0)[0]-X)<700;o.me.visible=ok;if(!ok)continue;const l=o.l??o.lat,i=RD.w(Math.round(o.s/ds)),p=at(o.s,l,o.h);const e=o.me;if(o.kind==='gon'){e.position.set(p[0],wave(p[0],p[2])*.7-.02,p[2]);e.rotation.set(Math.sin(T*1.1+o.ph)*.05+Math.max(0,o.hit)*.25,-yawAt(o.s)+(o.v<0?PI:0)+Math.sin(T*.6+o.ph)*.10,Math.sin(T*.9+o.ph)*.02);}else if(o.kind==='bell'){e.position.set(p[0],p[1]+Math.abs(Math.sin(T*3+o.ph))*.25,p[2]);e.rotation.set(-T*9-o.ph,-yawAt(o.s)+PI/2+Math.sin(T+o.ph)*.3,0,'YXZ');}else{e.position.set(p[0],p[1]+.05*Math.abs(Math.sin(T*12+o.ph)),p[2]);e.rotation.set(0,-yawAt(o.s),Math.sin(T*12+o.ph)*.035+Math.max(0,o.hit)*.3);}}
    const ps=api.pl.fly&&api.pl.fly.pass||{};const sh=X>900&&X<3100;RG.visible=sh;if(sh)I.rings.forEach((r,k)=>{const p=at(r.s,r.lat,r.h),s=ps[k]?.001:r.r*(1+.03*Math.sin(T*3+k));m.compose(cu.set(...p),q.setFromEuler(eu.set(0,-yawAt(r.s),0)),new V(s,s,s));RG.setMatrixAt(k,m);});RG.instanceMatrix.needsUpdate=true;
    const A=api.act;for(let k=0;k<N;k++){const c=A[k];let w=0,b=0;if(c){const f=phase(c);w=c.wgU=clamp((c.wgU||0)+(f[0]?1:-1)*dt*1.8,0,1);b=c.btU=clamp((c.btU||0)+(f[1]?1:-1)*dt*3,0,1);}
-    if(w>0||b>0){eu.set(Math.atan(c.rol),-c.yaw-(c.vy||0),c.pit+(c.vp||0),'XYZ');q.setFromEuler(eu);m.compose(cu.set(c.p[0],c.p[1]+(c.vh||0),c.p[2]),q,new V(1,1,1));}
+    if(w>0||b>0){stand(eu,c);q.setFromEuler(eu);m.compose(cu.set(c.p[0],c.p[1]+(c.vh||0),c.p[2]),q,new V(1,1,1));}
     if(w>0){const u=w*w*(3-2*w),fl=c.in&&c.in.hb&&c.fly?Math.sin(T*9+k)*.30:Math.sin(T*2+k)*.06;for(const[e,s]of[[WL,1],[WR,-1]]){m2.makeRotationX(-s*(fl+(1-u)*1.2)).multiply(m3.makeRotationZ(.34)).setPosition(-.1,1.46,0);m2.scale(new V(u,u,u));e.setMatrixAt(k,m2.premultiply(m));}}else{WL.setMatrixAt(k,zero);WR.setMatrixAt(k,zero);}
     HB.forEach((e,j)=>{if(b>0&&j===k%4){const s=b*b*(3-2*b);m2.makeScale(s,s,s).setPosition(.05,-.04,0);e.setMatrixAt(k,m2.premultiply(m));}else e.setMatrixAt(k,zero);});
     if(b>.9&&!c.fly&&c.sp>5&&!(c.qc.i>I.g2-9&&c.qc.i<=I.g2)){const a=Math.atan2(c.v[2],c.v[0]),L=clamp(c.sp*.62,5,26);WK.setMatrixAt(k,mx(c.p[0]-Math.cos(a)*(L/2-1.5),-.10,c.p[2]-Math.sin(a)*(L/2-1.5),a,L,1,3.2+L*.30));}else WK.setMatrixAt(k,zero);}

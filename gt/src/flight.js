@@ -1,5 +1,6 @@
 // Leonardo's wings that open on the cars, and the golden rings in the sky (the flying itself is in wings.js)
 import * as THREE from 'three';import {clamp,lerp} from './core.js';import {part,merge} from './items.js';import {at,yawAt} from './world.js';import {stick} from './somen.js';
+import {stand} from './road.js';
 import {OBJ,V,M4,PI,GLD,WOD} from './italy_kit.js';
 export function flight({K,I,api,ALL}){const{ob0,dress}=K;
  const N=12,wing=(()=>{const o=[],rib=(a,b,r)=>{const g=new THREE.CylinderGeometry(1,1,1,7);g.translate(0,.5,0);g.applyMatrix4(stick(a,b,r));o.push(part(g,WOD,[0,.45,0,0]));};const root=[.7,0,.35],tips=[[1.0,.55,5.4],[-.3,.42,5.1],[-1.5,.25,4.1],[-2.2,.08,2.7],[-2.3,0,.5]],mid=[1.35,.42,2.3];rib(root,mid,.07);rib(mid,tips[0],.05);for(const t of tips.slice(1))rib([lerp(root[0],mid[0],.35),.16,1.0],t,.035);
@@ -11,5 +12,5 @@ export function flight({K,I,api,ALL}){const{ob0,dress}=K;
  return{reset(){for(const c of api.act)c.wgU=0;},step(dt,cars){T+=dt;for(const c of cars){if(c.ring){if(c===api.pl){api.snd.beep(660*Math.pow(2,[0,2,4,5,7,9,11,12,14,16][Math.min(9,c.ring.c-1)]/12),.14,.14);api.pop(c);}c.ring=null;}}},
   draw(dt){const ps=api.pl.fly&&api.pl.fly.pass||{};I.rings.forEach((r,k)=>{const p=at(r.s,r.lat,r.h),s=ps[k]?.001:r.r*(1+.03*Math.sin(T*3+k));m.compose(cu.set(...p),q.setFromEuler(eu.set(0,-yawAt(r.s),0)),new V(s,s,s));RG.setMatrixAt(k,m);});RG.instanceMatrix.needsUpdate=true;
    const A=api.act;for(let k=0;k<N;k++){const c=A[k];let w=0;if(c){const i=c.qc?c.qc.i:0,on=i>=I.wo-1&&i<I.wa-3&&(c.fly||c.net);w=c.wgU=clamp((c.wgU||0)+(on?1:-1)*dt*1.8,0,1);}
-    if(w>0){eu.set(Math.atan(c.rol),-c.yaw-(c.vy||0),c.pit+(c.vp||0),'XYZ');q.setFromEuler(eu);eu.order='YXZ';m.compose(cu.set(c.p[0],c.p[1]+(c.vh||0),c.p[2]),q,new V(1,1,1));const u=w*w*(3-2*w),fl=c.in&&c.in.hb&&c.fly?Math.sin(T*9+k)*.30:Math.sin(T*2+k)*.06;for(const[e,s]of[[WL,1],[WR,-1]]){m2.makeRotationX(-s*(fl+(1-u)*1.2)).multiply(m3.makeRotationZ(.34)).setPosition(-.1,1.46,0);m2.scale(new V(u,u,u));e.setMatrixAt(k,m2.premultiply(m));}}else{WL.setMatrixAt(k,zero);WR.setMatrixAt(k,zero);}}
+    if(w>0){stand(eu,c);q.setFromEuler(eu);m.compose(cu.set(c.p[0],c.p[1]+(c.vh||0),c.p[2]),q,new V(1,1,1));const u=w*w*(3-2*w),fl=c.in&&c.in.hb&&c.fly?Math.sin(T*9+k)*.30:Math.sin(T*2+k)*.06;for(const[e,s]of[[WL,1],[WR,-1]]){m2.makeRotationX(-s*(fl+(1-u)*1.2)).multiply(m3.makeRotationZ(.34)).setPosition(-.1,1.46,0);m2.scale(new V(u,u,u));e.setMatrixAt(k,m2.premultiply(m));}}else{WL.setMatrixAt(k,zero);WR.setMatrixAt(k,zero);}}
    WL.instanceMatrix.needsUpdate=WR.instanceMatrix.needsUpdate=true;}};}
