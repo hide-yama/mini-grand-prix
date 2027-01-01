@@ -1,10 +1,11 @@
 // Leonardo's wings: the flight that two courses share. I: wo (take-off sample), wa (landing sample), t0 (start of the run-up), rings
 import {clamp} from './core.js';import {RD,query} from './road.js';import {at,yawAt,Fly} from './world.js';
+// options: up, land (messages), floor, pad (metres before the landing without diving below the path), cap (landing speed)
 // ---- flying on wings: hold the drift button to climb, let go to sink and gain speed
 export const wings=(I,o={})=>({...Fly,
- wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note='ダ・ビンチの翼！　ドリフトを押すと上昇';},
+ wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note=o.up||'ダ・ビンチの翼！　ドリフトを押すと上昇';},
  step(c,dt){const F=c.fly;if(F.k!=='wing')return Fly.step(c,dt);const J=c.in;F.t+=dt;
-  const g0=(F.s/RD.ds-I.wo)*RD.ds,g1=(I.wa-F.s/RD.ds)*RD.ds,LW=Math.min(46,7+Math.max(0,g0)*.30,8+Math.max(0,g1)*.16),HU=Math.min(34,3+Math.max(0,g0)*.28,Math.max(0,g1)*.13),HD=Math.min(36,Math.max(0,g0)*.25,Math.max(0,g1)*.13,Math.max(0,RD.y[RD.w(Math.round(F.s/RD.ds))]-(o.floor||6)));
+  const g0=(F.s/RD.ds-I.wo)*RD.ds,g1=(I.wa-F.s/RD.ds)*RD.ds,LW=Math.min(46,7+Math.max(0,g0)*.30,8+Math.max(0,g1)*.16),HU=Math.min(34,3+Math.max(0,g0)*.28,Math.max(0,g1)*.13),HD=Math.min(36,Math.max(0,g0)*.25,Math.max(0,g1-(o.pad||0))*.13,Math.max(0,RD.y[RD.w(Math.round(F.s/RD.ds))]-(o.floor||6)));
   let up=J.hb?1:0,st=J.st;
   if(c.drv){ // rivals steer for the next ring, each a little different
    const r=I.rings.find(r=>r.s>F.s+12),on=r&&r.s-F.s<320;const tl=on?r.lat+((c.ix||0)%5-2)*1.6:0,th=on?r.h:0;st=clamp((tl-F.lat)*.12-F.lv*.06,-1,1);F.ai=F.ai?F.h<th+2:F.h<th-2;up=F.ai?1:0;}
@@ -17,6 +18,6 @@ export const wings=(I,o={})=>({...Fly,
   const ba=clamp(g1/120,0,1);c.rol+=(-(F.lv/27*.62+RD.k[w]*18)*ba-c.rol)*Math.min(1,dt*5);c.pit+=(clamp(RD.gr[w]+F.hv/F.v,-.42,.62)*ba-c.pit)*Math.min(1,dt*5);
   const op=c.p;c.v=[(p[0]-op[0])/dt,(p[1]-op[1])/dt,(p[2]-op[2])/dt];c.p=p;c.sp=c.vl=F.v;c.vs=0;c.r=0;c.air=4;c.hit*=Math.exp(-dt*6);query(p[0],p[2],w,c.q[4]);c.qc=c.q[4];for(const q of c.q)q.i=c.q[4].i;
   for(let k=0;k<4;k++){c.sus[k]+=(.06-c.sus[k])*Math.min(1,dt*10);c.w[k]*=1-dt;c.spin[k]=(c.spin[k]+c.w[k]*dt)%6.2832;c.slip[k]=0;c.gh[k]=p[1]-3;}c.rpm+=(c.c.red*(.5+.28*up)-c.rpm)*Math.min(1,dt*3);c.sPrev=c.qc.s;c.vy=c.vp=0;
-  if(i>=I.wa){const y2=yawAt(F.s);c.fly=null;c.yaw=y2;c.v=[Math.cos(y2)*F.v,-.8,Math.sin(y2)*F.v];c.gh=c.gh.map(()=>p[1]);c.air=0;c.om=0;c.land=1.1;c.lockl=.35;c.note=o.land||'ボートに変身！';}},
+  if(i>=I.wa){const y2=yawAt(F.s);c.fly=null;if(o.cap){F.v=Math.min(F.v,o.cap);c.dB=Math.min(c.dB,.3);}c.yaw=y2;c.v=[Math.cos(y2)*F.v,-.8,Math.sin(y2)*F.v];c.gh=c.gh.map(()=>p[1]);c.air=0;c.om=0;c.land=1.1;c.lockl=.35;c.note=o.land||'ボートに変身！';}},
  watch(c,dt){const q=c.qc;if(c.hold)return;if(q.i>=I.wo&&q.i<I.wa-20){this.wing(c);return;}const D=I.wo-q.i;if(D>0&&q.i>=I.t0&&c.vl<34&&c.in.th>.2){c.v[0]+=q.tx*9*dt;c.v[2]+=q.tz*9*dt;}Fly.watch.call(Fly,c,dt);
-  if(RD.isBoat(q.i)&&c.vl<11&&c.fin==null&&c.in.th>.3){c.v[0]+=q.tx*5*dt;c.v[2]+=q.tz*5*dt;}}});
+  if(RD.isBoat&&RD.isBoat(q.i)&&c.vl<11&&c.fin==null&&c.in.th>.3){c.v[0]+=q.tx*5*dt;c.v[2]+=q.tz*5*dt;}}});
