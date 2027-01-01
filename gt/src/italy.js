@@ -1,18 +1,16 @@
-// イタリアひとめぐり: up the stands of a giant Colosseum, over an aqueduct, round the Leaning Tower,
+// 斜塔からベネチアへ: through Tuscany, up the back of the Leaning Tower as a runway,
 // a flight on Leonardo's wings above Florence, Castel del Monte, Alberobello and Etna, and a boat race through Venice
 import {clamp,lerp,sst} from './core.js';import {RD,setRoad,query} from './road.js';
-import {curve,at,yawAt,PF,prof,slope,Fly} from './world.js';
+import {curve,at,yawAt,Fly} from './world.js';
 export {build,SKYO,light,EV,leaf} from './italy_view.js';
 const PI=Math.PI;
 // ---- places
-export const CO={a:186,b:154},PT={x:1130,z:430,g:.70,s:1.25,r:41.6,L:252},SEA=2590;
+export const PT={x:1130,z:430,g:.70,s:1.25,r:41.6,L:252},SEA=2590;
 // the tower leans so far towards +x that its upper side is a runway: y = g (x - PT.x)
 export const PA=Math.atan(PT.g),PTOP=[PT.x+PT.L*Math.cos(PA),PT.L*Math.sin(PA)];const onT=x=>PT.g*(x-PT.x);
-const colo=()=>{const o=[],n=24;for(let k=0;k<=n;k++){const u=k/n,a=PI+.12+u*(PI*2*1.35-.12);o.push([Math.cos(a)*lerp(92,164,u),Math.sin(a)*lerp(70,132,u),lerp(4.5,60,u)]);}return o;};
-const CT=()=>{return[[-90,430,2.5],[-90,360,2.5],[-90,290,2.5],[-90,220,2.5],[-91,150,2.7],[-92,80,3.3],[-92,40,3.8],
- ...colo(),[126,-88,62],[150,-69,64.5],[172,-52,67],[215,-20,58],[262,12,52],[330,38,50],[400,20,49],[458,-38,47],[530,-62,45],[596,-20,43],[640,48,41],[712,84,38],[780,48,34],[838,-10,30],[905,-16,25],[952,44,20],[948,120,15],[900,182,11],[880,258,8],[925,322,6],[980,346,5],[1050,352,4],[1130,318,4],[1215,312,4],[1290,345,4],[1326,410,4],[1322,482,4],[1275,540,4],[1195,566,4],[1105,572,4],[1020,562,4],[958,518,4],[956,458,4],[1000,431,4],[1045,430,4],[1085,430,4],[1115,430,5],[1139,430,10],
+const CT=()=>{return[[800,-20,2.5],[860,-19,2.6],[912,-4,3],[944,44,4],[944,116,5],[904,178,6],[886,250,6],[925,322,6],[980,346,5],[1050,352,4],[1130,318,4],[1215,312,4],[1290,345,4],[1326,410,4],[1322,482,4],[1275,540,4],[1195,566,4],[1105,572,4],[1020,562,4],[958,518,4],[956,458,4],[1000,431,4],[1045,430,4],[1085,430,4],[1115,430,5],[1139,430,10],
  ...[1165,1195,1225,1255,1285,1315].map(x=>[x,PT.z,onT(x)]),[PTOP[0],PT.z,PTOP[1]],[PTOP[0]+34,PT.z,PTOP[1]+22],[1425,428,196],[1490,418,208],[1600,372,202],[1730,350,186],[1850,410,178],[1960,500,178],[2080,520,188],[2190,450,178],[2290,360,148],[2400,310,104],[2510,300,58],[2620,304,20],[2700,308,2],[2760,308,0],[2830,306,0],
- [2910,280,0],[2980,220,0],[3060,196,0],[3130,236,0],[3160,310,0],[3130,390,0],[3070,452,0],[3062,530,0],[3120,590,0],[3200,590,0],[3262,536,0],[3282,456,0],[3290,376,0],[3340,312,0],[3420,300,0],[3482,350,0],[3494,430,0],[3470,510,0],[3484,590,0],[3550,636,0],[3630,620,0],[3690,560,0],[3770,530,0],[3860,530,0],[3960,530,0],[4060,530,-2],[4140,600,-60],[4000,1300,-90],[2200,1700,-90],[200,1500,-90],[-80,1100,-60],[-90,800,-10],[-90,720,2.5],[-90,640,2.5],[-90,570,2.5],[-90,500,2.5]];};
+ [2910,280,0],[2980,220,0],[3060,196,0],[3130,236,0],[3160,310,0],[3130,390,0],[3070,452,0],[3062,530,0],[3120,590,0],[3200,590,0],[3262,536,0],[3282,456,0],[3290,376,0],[3340,312,0],[3420,300,0],[3482,350,0],[3494,430,0],[3470,510,0],[3484,590,0],[3550,636,0],[3630,620,0],[3690,560,0],[3770,530,0],[3860,530,0],[3960,530,0],[4060,530,-2],[4140,600,-60],[4000,1300,-90],[2200,1700,-90],[700,1500,-90],[300,1000,-70],[300,200,-50],[330,40,-12],[390,-8,2.3],[460,-20,2.5],[540,-20,2.5],[620,-20,2.5],[700,-20,2.5]];};
 export const I={};
 // ---- waves on the lagoon (metres), shared by physics and the boats
 export const SEAT={t:0};export const wave=(x,z,t=SEAT.t)=>.10*Math.sin(x*.21+z*.07-t*1.7)+.07*Math.sin(-x*.10+z*.26-t*2.1)+.04*Math.sin(x*.33-z*.29+t*2.9);
@@ -37,22 +35,21 @@ const Wing={...Fly,
  watch(c,dt){const q=c.qc;if(c.hold)return;if(q.i>=I.wo&&q.i<I.wa-20){this.wing(c);return;}const D=I.wo-q.i;if(D>0&&q.i>=I.t0&&c.vl<34&&c.in.th>.2){c.v[0]+=q.tx*9*dt;c.v[2]+=q.tz*9*dt;}Fly.watch.call(Fly,c,dt);
   if(RD.isBoat(q.i)&&c.vl<11&&c.fin==null&&c.in.th>.3){c.v[0]+=q.tx*5*dt;c.v[2]+=q.tz*5*dt;}}};
 export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:Wing});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;};
- const s0=M-150,cin=near(-91,150,0,300),c0=near(-92,20,cin,cin+120),g1=near(172,-52,c0+480,c0+700),l1=near(262,12,g1,g1+120),aq1=near(905,-16,l1,l1+600),u0=near(1215,312,aq1,aq1+700),t0=near(1118,PT.z,u0+120,u0+500);
+ const s0=M-150,u0=near(1215,312,100,800),t0=near(1118,PT.z,u0+120,u0+500);
  const t1=near(PTOP[0]-4,PT.z,t0,t0+200),wo=t1+1,wa=near(2740,308,wo,wo+1100),ria=near(3290,400,wa,wa+900),fin=near(3790,530,ria,ria+900),end=near(3960,530,fin,fin+200),g2=near(3482,370,ria,fin),l2=g2+15;
- Object.assign(I,{s0,cin,c0,g1,l1,aq1,t0,t1,wo,wa,ria,g2,l2,fin,end,u0});
+ Object.assign(I,{s0,t0,t1,wo,wa,ria,g2,l2,fin,end,u0});
  for(let i=wa;i<end+20;i++){RD.y[i]=0;RD.gr[i]=0;RD.bk[i]=0;}
- RD.gaps=[{a:g1,b:l1-8,m:12,vmin:27},{a:g2,b:l2,m:10,vmin:24,up:.1}];const gap=i=>i>g1&&i<l1-5;
- const W=new Float32Array(M);for(let i=c0;i<=g1+1;i++)W[i]=sst(c0,c0+16,i)*(1-sst(g1-14,g1-2,i));I.W=W;
+ RD.gaps=[{a:g2,b:l2,m:10,vmin:24,up:.1}];
  // a ramp floats in the canal
  for(let i=g2-9;i<=g2;i++)RD.y[i]=1.5*((i-g2+9)/9)**1.4;for(let i=g2-8;i<=g2;i++)RD.gr[i]=(RD.y[i]-RD.y[i-1])/RD.ds;
- RD.isPipe=i=>W[RD.w(i)]>.9&&!gap(RD.w(i));RD.isFlat=i=>W[RD.w(i)]<.5;const boat=i=>i>=wa&&i<=end+20;RD.isBoat=i=>boat(RD.w(i));
+ RD.isPipe=()=>false;RD.isFlat=()=>true;const boat=i=>i>=wa&&i<=end+20;RD.isBoat=i=>boat(RD.w(i));
  for(let i=t0;i<=wo+4;i++)RD.bk[i]=0;
  for(let i=wa;i<=end;i++)RD.vmaxB[i]*=i<wa+190?.90:1.02;
- RD.slope=q=>slope(q.lat)*W[q.i];RD.gnd=(x,z,q)=>q.yc-clamp(q.lat,-9,9)*q.bk+prof(q.lat)*W[q.i]+(boat(q.i)&&!(q.i>g2-9&&q.i<=g2)?wave(x,z):0);
+ RD.slope=()=>0;RD.gnd=(x,z,q)=>q.yc-clamp(q.lat,-9,9)*q.bk+(boat(q.i)&&!(q.i>g2-9&&q.i<=g2)?wave(x,z):0);
  // open water at both ends, a canal in between
  I.open=i=>Math.max(1-sst(wa+70,wa+130,i),sst(fin-30,fin+4,i));
- I.wid=i=>i>=wa&&i<end+20?(i>g2-14&&i<l2+4?8.2:lerp(11.5,17,I.open(i))):i>=t0-4&&i<=wo?7.0:W[i]<.5?7.4:PF.rim+.1;RD.limF=I.wid;
- RD.fin=fin*RD.ds;RD.boxRows=[c0+60,c0+300,l1+60,l1+290,u0+60,t0+34,wa+80,wa+300,ria+40,l2+70].map(Math.round);RD.world='italy';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
+ I.wid=i=>i>=wa&&i<end+20?(i>g2-14&&i<l2+4?8.2:lerp(11.5,17,I.open(i))):i>=t0-4&&i<=wo?7.0:7.4;RD.limF=I.wid;
+ RD.fin=fin*RD.ds;RD.boxRows=[90,210,u0-60,u0+60,t0+34,wa+80,wa+300,ria+40,l2+70].map(Math.round);RD.world='italy';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  // golden rings in the sky: s, sideways, up
  const n=10,a=wo+75,b=wa-95,LA=[0,14,24,10,-12,-26,-12,8,18,4],HI=[6,16,4,-14,-22,-6,14,20,4,-2];I.rings=LA.map((lat,k)=>({n:k,s:lerp(a,b,k/(n-1))*RD.ds,lat,h:HI[k],r:6.2}));
  return I;}
