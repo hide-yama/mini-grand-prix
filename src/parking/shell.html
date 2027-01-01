@@ -13,21 +13,7 @@
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
 button{font:inherit;color:#fff;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #game *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#menu{max-width:560px;margin:0 auto;padding:18px 16px 40px}
-h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
-.sub{color:var(--dim);font-size:13px;margin:0 0 4px}.stamp{color:var(--dim);font-size:11px;margin:0 0 14px}
-.lbl{font-size:12px;color:var(--dim);margin:10px 0 6px}
-#carsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.chip{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:8px;text-align:left;font-weight:800;font-size:13px;display:flex;flex-direction:column;gap:4px}
-.chip small{font-weight:500;font-size:10.5px;color:var(--dim)}.chip.sel{border-color:var(--gold);background:rgba(255,207,58,.14)}
-.sw{height:12px;border-radius:4px;display:block}
-#stlist{display:grid;gap:8px}
-#modesel{display:grid;grid-template-columns:1fr 1fr;gap:6px}#modesel .chip.sel[data-m="1"]{border-color:#ff6a4a;background:rgba(255,90,60,.16)}
 .hardtag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#c8321e;font-size:11px;vertical-align:2px}
-.stb{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px}
-.stb b{font-size:15px}.stb span{grid-column:1;font-size:12px;color:var(--dim)}.stb em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--gold);font-size:18px}
-.backlink{display:inline-block;margin-top:16px;color:var(--dim);font-size:13px}
-.how{font-size:12.5px;color:var(--dim);line-height:1.6;margin:14px 0 0}
 #game{position:fixed;inset:0;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel)}
 .top .t{flex:1;font-weight:800;font-size:14px;line-height:1.25}.top .t small{display:block;white-space:nowrap;overflow:hidden;color:var(--dim);font-weight:600;font-size:12px}
@@ -37,6 +23,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 #cv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
 #cv{position:relative}#cvG{position:absolute;pointer-events:none;display:none}#game.gl #cvG{display:block}#game.gl #cv{background:none!important}
 #cv3{position:fixed;display:block;touch-action:none;pointer-events:none}
+#zoom{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:3}#zoom[hidden]{display:none}#zoom button{width:44px;height:44px;border:0;border-radius:22px;background:rgba(12,16,22,.72);color:#fff;font-size:24px;font-weight:800;line-height:1;touch-action:manipulation;-webkit-user-select:none;user-select:none}#zoom button:disabled{opacity:.35}
 #say{position:absolute;left:50%;top:64px;transform:translateX(-50%);max-width:92%;background:rgba(0,0,0,.72);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.5;pointer-events:none}
 .ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--panel)}
 .steer{display:flex;align-items:center;gap:8px}
@@ -70,6 +57,34 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 .go2{width:100%;padding:10px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;font-weight:800;margin-top:6px}
 .legend{font-size:11px;color:var(--dim);display:flex;gap:10px;justify-content:center;padding:2px 0 0}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:3px}
+/* ---- メニュー：本編（MINI ツーリング・グランプリ）と同じ見た目。ななめの板・太い文字・赤とクリーム ---- */
+@font-face{font-family:GPP;src:url(touring/assets/park/ui.bin) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:GPN;src:url(touring/assets/ui/num.bin) format("woff2");font-weight:100 900;font-display:swap}
+:root{--r:#e5231b;--c:#fff8ea;--k:#0b0c0f;--y:#ffd23f;--slab:rgba(11,12,15,.80);--gj:GPP,"Hiragino Kaku Gothic StdN","Hiragino Sans","Noto Sans JP",sans-serif;--gn:GPN,"Avenir Next Condensed","Arial Narrow",GPP,sans-serif}
+#menu{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--c);font-family:var(--gj);font-weight:900;background:var(--k)}
+#mbg{position:fixed;inset:0;background:url(touring/assets/park/menu.webp) 50% 50%/cover;pointer-events:none}#mbg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,12,.92),rgba(8,9,12,.42) 55%,rgba(8,9,12,.72))}#menu:not([data-s=home]) #mbg::after{background:rgba(8,9,12,.86)}
+#mhd{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:14px;padding:max(12px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 12px max(22px,env(safe-area-inset-left));background:linear-gradient(rgba(8,9,12,.94) 60%,rgba(8,9,12,0))}
+#mhd h2{margin:0;font-size:20px;line-height:1.1;transform:skewX(-9deg);white-space:nowrap}
+.mbk{display:flex;align-items:center;gap:9px;height:48px;padding:0 20px 0 15px;background:var(--r);border:0;color:var(--c);font:inherit;font-size:16px;text-decoration:none;transform:skewX(-10deg);white-space:nowrap;box-shadow:0 0 0 2px var(--c)}.mbk>*{transform:skewX(10deg)}.mbk i{border:8px solid transparent;border-right:12px solid var(--c);border-left:0}
+.mny{margin-left:auto;font-size:12px;text-align:right;line-height:1.25;white-space:nowrap}.mny b{display:block;font:900 21px/1 var(--gn);font-style:italic;color:var(--y)}
+.scr{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:4px max(24px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.scr h1{margin:10px 0 4px;font-size:clamp(34px,9.6vw,64px);line-height:1.08;transform:skewX(-9deg);transform-origin:0 100%;text-shadow:0 3px 12px rgba(0,0,0,.6);white-space:nowrap}.scr h1 u{display:table;text-decoration:none;background:var(--r);font-size:.36em;padding:.18em .7em;margin-bottom:.35em}
+.lead{margin:0 0 16px;font-size:13px;line-height:1.6;text-shadow:0 1px 4px #000}.stamp{margin:22px 0 0;font:500 11px system-ui,sans-serif;color:rgba(255,248,234,.6)}
+.mb{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:10px 22px;margin:0 0 11px;border:0;text-align:left;font:inherit;color:var(--c);background:var(--slab);transform:skewX(-7deg);transition:transform .12s}.mb>*{transform:skewX(7deg)}.mb:active{transform:skewX(-7deg) scale(.97)}.mb.main{background:var(--r);box-shadow:0 0 0 3px var(--c),0 10px 24px rgba(0,0,0,.45);min-height:92px;margin-bottom:16px}
+.mb .tx{flex:1;min-width:0}.mb b{display:block;font-size:22px;line-height:1.2}.mb small{display:block;font-size:12px;line-height:1.45;opacity:.88;margin-top:3px}.mb .rc{color:var(--y);opacity:1}.mb::after{content:"";border:9px solid transparent;border-left:14px solid currentColor;border-right:0;opacity:.8;flex:none}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}.op{border:0;min-height:72px;padding:9px 18px;text-align:left;font:inherit;color:var(--c);background:var(--slab);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);display:flex;flex-direction:column;justify-content:center;gap:3px;position:relative;overflow:hidden}.op>*{position:relative}.op small{font-size:11.5px;opacity:.75}.op b{font-size:17px;line-height:1.2}.op u{text-decoration:none;font-size:11px;color:var(--y)}.op.car{grid-column:1/-1;min-height:88px}.op.car img{position:absolute;right:0;top:0;height:100%;width:56%;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%)}.op.hot{background:#5a1512}
+#stlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:13px 12px}
+.sc2{position:relative;border:0;padding:0;text-align:left;font:inherit;color:var(--c);background:#15171b;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 2px rgba(255,248,234,.18)}.sc2:active{box-shadow:0 0 0 3px var(--r)}.sc2 img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#2b2f35}.flipd .sc2 img{transform:scaleX(-1)}
+.sc2 i{position:absolute;left:0;top:0;min-width:34px;padding:4px 9px 3px 8px;background:var(--r);font:900 21px/1 var(--gn);font-style:italic;clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}.sc2 .in{padding:8px 10px 9px;display:flex;flex-direction:column;gap:3px;flex:1}.sc2 b{font-size:14px;line-height:1.3}.sc2 small{font-size:11px;opacity:.75;margin-top:auto}.sc2 em{font-style:normal;color:var(--y);font-size:17px;letter-spacing:1px;line-height:1.1;display:flex;justify-content:space-between;align-items:baseline}.sc2 em s{text-decoration:none;font:900 15px/1 var(--gn);font-style:italic}.sc2.clr{box-shadow:0 0 0 2px var(--y)}
+#carsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:13px 12px}.cc{border:0;padding:0 0 10px;text-align:center;font:inherit;color:var(--c);background:var(--slab);box-shadow:0 0 0 2px rgba(255,248,234,.18);display:flex;flex-direction:column;gap:4px;align-items:center;position:relative}.cc img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:5px}.cc b{font-size:14px;line-height:1.25}.cc small{font-size:11px;opacity:.78;line-height:1.4}.cc.sel{background:#3a1210;box-shadow:0 0 0 3px var(--c),0 0 0 6px var(--r)}.cc.sel::before{content:"いまの車";position:absolute;left:0;top:0;background:var(--r);font-size:11px;padding:3px 9px}
+.mb.okb{min-height:60px;max-width:420px;margin-left:auto;margin-right:auto;position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));margin-top:20px;z-index:3;justify-content:center}.okb b{text-align:center}
+.hp{display:grid;gap:10px}.hp div{background:var(--slab);padding:13px 16px;box-shadow:inset 5px 0 0 var(--r)}.hp b{display:block;font-size:16px;margin-bottom:4px}.hp p{margin:0;font:500 13.5px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+@media (min-width:700px){.two{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}.two .opt{margin-top:0}.scr h1{font-size:clamp(40px,6vw,64px)}}
+@media (min-width:700px){#stlist,#carsel{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}@media (max-height:480px){.scr h1{font-size:34px;margin-top:0}.lead{margin-bottom:10px}.mb{min-height:60px;margin-bottom:9px}.mb.main{min-height:66px;margin-bottom:12px}.op{min-height:58px}.op.car{min-height:70px}.opt{margin-bottom:9px}.mb.okb{min-height:52px;max-width:300px}}@media (max-width:360px){.mbk{padding:0 14px 0 11px;font-size:14px}#mhd h2{font-size:17px}}
+/* 一時停止・クリア */
+.card{background:var(--k)!important;border-radius:0!important;box-shadow:0 0 0 3px var(--c),0 0 0 7px var(--r);font-family:var(--gj);max-height:92vh;overflow:auto}#clear .go,#clear .go2,#pause .go,#pause .go2{display:block;text-decoration:none;color:#fff;border-radius:0;min-height:48px;padding:12px;font-family:var(--gj);font-weight:900;font-size:16px;text-align:center;line-height:1.5}#clear .go,#pause .go{background:var(--r);min-height:56px;font-size:19px}#clear .go2,#pause .go2{border:0;background:rgba(255,248,234,.13)}
+#back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:54px;height:46px;padding:2px 6px;background:var(--r);font-size:17px;line-height:1}#back small{font-size:10px;font-weight:800}
+
 /* phone held sideways: wheel on the left thumb, 前進/バック on the right thumb, map in the middle */
 @media (orientation:landscape) and (max-height:560px){
   #game{display:grid;height:100%;overflow:hidden;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);background:var(--panel)}
@@ -91,35 +106,51 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 </style>
 </head>
 <body>
-<div id="menu">
-  <h1>🅿️ 駐車<span>チャレンジ</span></h1>
-  <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
-  <p class="stamp">更新：__STAMP_JA__</p>
-  <p class="wallet" id="wallet"></p>
-  <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
-  <div id="carsel"></div>
-  <div class="lbl">むずかしさ</div>
-  <div id="modesel"><button class="chip" data-m="0">ふつう<small>予想線あり</small></button><button class="chip" data-m="1">上級<small>予想線なし・自分の感覚だけで</small></button></div>
-  <button class="chip" id="flipsel" style="width:100%;margin-top:6px">⇆ 左右反転<small>ステージを鏡に映したように左右入れかえ（星は別に記録）</small></button>
-  <div class="lbl" id="lblrun">チャレンジ（タイムと点数の記録）</div>
-  <div id="runs" style="display:grid;gap:8px"></div>
-  <div class="lbl" id="lblst">ステージごと（ステージ別のベスト記録）</div>
-  <div id="stlist"></div>
-  <p class="how">操作：◀ ▶ でハンドルを1/4回転ずつ（止まったままでも切れます）。▲前進・▼バックは押している間だけ動きます。<br>青い線＝前に進んだときの通り道、オレンジ＝バックしたとき。実線は内側の後輪、点線は外側の前の角。黄色い点は後輪の軸（車はここを中心に回ります）。<br>パソコンは矢印キー（↑↓は押している間だけ動く）、Zで1手戻す、Rでやり直し。<br>🎮 コントローラー（Switchのプロコン・Joy-Con、PS、Xbox）：←→ ハンドル、A／ZR 前進、B／ZL バック、L 1手戻す、− やり直し、R 運転席、X 予想線、＋ 一時停止。メニューはスティックで選んでA。</p>
-  <a class="backlink" id="raceLink" href="__RACE__">← MINI・グランプリ（レース）へ戻る</a>
+<div id="menu" data-s="home">
+  <div id="mbg"></div>
+  <div id="mhd"><a class="mbk" id="raceLink" href="index.html"><i></i><span>レースにもどる</span></a><button class="mbk" id="mback" hidden><i></i><span>もどる</span></button><h2 id="mttl"></h2><div class="mny" id="wallet"></div></div>
+  <div class="scr" data-p="home">
+    <h1><u>切り返しのパズル</u>駐車チャレンジ</h1>
+    <p class="lead">ぶつけないで、緑の枠に入れよう。</p>
+    <div class="two"><div>
+      <button class="mb main" id="goStages"><span class="tx"><b>ステージをえらぶ</b><small id="stsum"></small></span></button>
+      <div id="runs"></div>
+    </div><div>
+      <div class="opt">
+        <button class="op car" id="goCars"><small>のる車</small><b id="carnm"></b><u>タップして車をかえる</u><img id="carim" alt=""></button>
+        <button class="op" id="modesel"><small>むずかしさ</small><b></b><u></u></button>
+        <button class="op" id="flipsel"><small>左右反転</small><b></b><u></u></button>
+      </div>
+      <button class="mb" id="goHelp" style="min-height:58px"><span class="tx"><b style="font-size:17px">操作のしかた</b></span></button>
+    </div></div>
+    <p class="stamp">更新：2027年1月1日 10:20（Ver.32）</p>
+  </div>
+  <div class="scr" data-p="stages" hidden><p class="lead" id="lblst"></p><div id="stlist"></div></div>
+  <div class="scr" data-p="cars" hidden><p class="lead">車が小さいほど、小回りがききます。記録は車ごとに残ります。</p><div id="carsel"></div><button class="mb main okb" id="carok"><span class="tx"><b>この車にする</b></span></button></div>
+  <div class="scr" data-p="help" hidden><div class="hp">
+    <div><b>ハンドル</b><p>丸いハンドルを指で回すか、◀ ▶ を押します。1回で1/4回転。止まったままでも切れます。</p></div>
+    <div><b>前進・バック</b><p>押している間だけ動きます。はなすと止まります。</p></div>
+    <div><b>線の見かた</b><p>青い線は前に進んだときの通り道、オレンジはバックしたときの通り道です。実線は内側の後輪、点線は外側の前の角。黄色い点は後輪の軸で、車はここを中心に回ります。</p></div>
+    <div><b>ズーム</b><p>右下の＋－ボタンか、2本の指で広げると大きく見えます。大きくすると、当たる線と、あと何cmかが出ます。1本の指でずらせます。</p></div>
+    <div><b>ピピピの音</b><p>ぶつかりそうな所に近づくほど速く鳴ります。一時停止の画面で切れます。</p></div>
+    <div><b>お金</b><p>はじめてのクリアとベスト更新で賞金が出ます。たまったお金は、レースで車を買うのに使えます。</p></div>
+    <div><b>パソコン</b><p>←→ ハンドル、↑ 前進、↓ バック、＋－ ズーム、Z 1手戻す、R やり直し、Esc 一時停止。</p></div>
+    <div><b>コントローラー</b><p>十字キーかスティックの左右でハンドル（ぐるっと回すと回した分だけ回ります）。下ボタンかZRで前進、上ボタンかZLでバック、左ボタンでブレーキ、右ボタンで予想線、スティックの押しこみでズーム、Lで1手戻す、－でやり直し、Rで運転席、＋で一時停止。</p></div>
+  </div></div>
 </div>
 <div id="game" hidden>
   <div class="top">
-    <button class="sbtn" id="back" title="一時停止（Escキー）">⏸</button>
+    <button class="sbtn" id="back" title="一時停止（Escキー）">⏸<small>メニュー</small></button>
     <div class="t"><span id="stname"></span><small>切り返し <b id="sw">0</b> 回 ／ 目標 <span id="par"></span> 回</small><small><span id="tm"></span><span id="contact"></span></small></div>
     <button class="sbtn" id="cam3">🚗 運転席</button><button class="sbtn sel" id="guide">予想線</button>
   </div>
   <canvas id="cvG"></canvas><canvas id="cv"></canvas><canvas id="cv3" hidden></canvas>
+  <div id="zoom"><button id="zIn" aria-label="大きくする">＋</button><button id="zOut" aria-label="小さくする" disabled>－</button></div>
   <div id="say" hidden></div>
   <div class="row">
     <button class="sbtn" id="undo">↶ 1手戻す</button><button class="sbtn" id="retry">やり直し</button><button class="sbtn" id="tip">💡 コツ</button><button class="sbtn" id="demo">▶ 模範解答</button>
   </div>
-  <div id="keyhelp">⌨️ ←→ ハンドル　↑ 前進・↓ バック（押している間だけ動く）　Z 1手戻す　R やり直し　Esc 一時停止</div>
+  <div id="keyhelp">⌨️ ←→ ハンドル　↑ 前進・↓ バック（押している間だけ動く）　Z 1手戻す　R やり直し　＋－ ズーム　Esc 一時停止</div>
   <div class="legend"><span><i style="background:#5aaaff"></i>前進</span><span><i style="background:#ffaa3c"></i>バック</span><span>実線＝内側の後輪／点線＝外側の前の角</span></div>
   <div class="ctl">
     <div class="steer"><button class="rb" id="bL">◀</button></div>
@@ -135,8 +166,10 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <div style="font-size:20px;font-weight:900">⏸ 一時停止</div>
   <div id="pinfo" style="white-space:pre-line;color:var(--dim);font-size:13px;margin:6px 0 10px"></div>
   <button class="go" id="presume">▶ 再開</button>
+  <button class="go2" id="psonar"></button>
   <button class="go2" id="pretry">やり直し</button>
   <button class="go2" id="pmenu">ステージ選択へ</button>
+  <a class="go2" id="prace" href="index.html">レースにもどる</a>
 </div></div>
 <div id="clear" hidden><div class="card">
   <div style="font-size:20px;font-weight:900">駐車できました！</div>
