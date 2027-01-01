@@ -10,7 +10,8 @@ const HSP = [
   {n: 'ムーの木', g: 'ムーがくるぞ', c: '#6b6f9c', at: muHome, tree: 1},
   {n: 'モトハシのお兄さん', g: '追いかけっこ', c: '#8f9398', at: hubHome, jog: 1},
   {n: 'うち', g: 'うちへ帰る', c: '#c8452f', at: hubHome, home: 1}];   // 走っているお兄さんに近づくと始められる（12/27 ひでさん「捕まえるゲームも追加」）
-const hubCard = v => { $('hub').hidden = !v; document.body.classList.toggle('hubon', !!v); };
+const hubOpenL = v => $('hub').classList.toggle('open', !!v);   // 場所の一覧は、ふだんは小さなボタンだけ（1/1 ひでさん「この表示邪魔」）
+const hubCard = v => { $('hub').hidden = !v; hubOpenL(0); $('hubT').onclick = () => hubOpenL(!$('hub').classList.contains('open')); document.body.classList.toggle('hubon', !!v); };
 const hubNet = () => HUB.net && NET.c, hubFree = () => HUB.on && !DAY.sc && !G.mg && MU.s < 2 && !NET.on;
 function hubMake() {
   if (HSP[0].p) return; const ul = $('spots');
@@ -18,7 +19,7 @@ function hubMake() {
     const [x, z] = s.at(), y = stGr(x, z), g = new T.Group(), ring = (a, b, o) => { const m = new T.Mesh(new T.RingGeometry(a, b, 48), new T.MeshBasicMaterial({color: o ? 0xffffff : s.c, transparent: true, opacity: o || .55, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6})), q = m.geometry.attributes.position; for (let j = 0; j < q.count; j++) { const u = q.getX(j), v = q.getY(j); q.setXYZ(j, u, stGr(x + u, z + v) - y + .05, v); } m.frustumCulled = false; m.renderOrder = 4; return m; };
     s.p = [x, y, z]; s.ring = ring(1.12, HUB.R, .85); s.fill = ring(.02, 1.12); g.add(s.ring, s.fill); const cv = document.createElement('canvas'); cv.width = 512; cv.height = 176; const c = cv.getContext('2d'); c.fillStyle = '#f7f0dc'; c.strokeStyle = s.c; c.lineWidth = 10; c.beginPath(); c.moveTo(20, 8); c.lineTo(492, 8); c.lineTo(492, 132); c.lineTo(284, 132); c.lineTo(256, 168); c.lineTo(228, 132); c.lineTo(20, 132); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#3b2d20'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 66px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif`; c.fillText(s.g, 256, 74, 440);
     const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; s.sp = new T.Sprite(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false})); s.sp.scale.set(1.7, .584, 1); s.sp.renderOrder = 41; g.add(s.sp); g.position.set(x, y, z); g.visible = false; scene.add(g); s.o = g;
-    const b = document.createElement('button'); b.innerHTML = '<i></i><b></b><small></small>'; b.querySelector('b').textContent = s.n; b.querySelector('small').textContent = s.g; b.onclick = () => { HUB.sel = HUB.sel === i ? -1 : i; hubList(); }; ul.append(b); s.b = b;
+    const b = document.createElement('button'); b.innerHTML = '<i></i><b></b><small></small>'; b.querySelector('b').textContent = s.n; b.querySelector('small').textContent = s.g; b.onclick = () => { HUB.sel = HUB.sel === i ? -1 : i; hubList(); hubOpenL(0); }; ul.append(b); s.b = b;
   });
 }
 function hubList() { HSP.forEach((s, i) => { if (s.home && !dayCan()) s.b.hidden = true; s.b.className = HUB.sel === i ? 'sel' : ''; s.b.firstChild.textContent = HUB.done[i] ? '✓' : '・'; }); }
@@ -26,7 +27,7 @@ function hubHome() { const [f, lx, d] = ST.home, a = stL(f, lx, -d / 2 - 3.2), b
   return [a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])]; }
 // spot＝さっき遊んだ場所（なければ家の玄関から）
 function hubGo(net, spot) {
-  hubMake(); if (G.mg) mgOff(); tagUse('danchi'); JOG.oj = 0; NET.on = false; if (!net) { NET.ai = 1; } Object.assign(HUB, {on: 1, net: net ? 1 : 0, at: -1, fill: 0, lock: spot === undefined ? -1 : spot, ask: 0, wait: 0, snd: 0}); G.mode = 'walk'; G.mg = G.free = 0; start(G.me); clearTimeout(start.t); if (spot !== undefined) $('look').className = '';
+  hubMake(); if (G.mg) mgOff(); tagUse('danchi'); JOG.oj = 0; NET.on = false; if (!net) { NET.ai = 1; } Object.assign(HUB, {on: 1, net: net ? 1 : 0, at: -1, fill: 0, lock: spot === undefined ? -1 : spot, ask: 0, wait: 0, snd: 0}); G.mode = 'walk'; G.mg = G.free = 0; { const s = rdSave(); start(G.me); if (spot !== undefined) rdLoad(s); } clearTimeout(start.t); if (spot !== undefined) $('look').className = '';
   let [x, z, a] = hubHome(); if (spot !== undefined) { const s = HSP[spot].p; x = s[0]; z = s[2]; a = spot === 1 ? BL.A : spot === 2 ? TAGC.kita.pl[2] : spot === 0 ? Math.atan2(ST.hako[0].x - x, ST.hako[0].z - z) : G.yaw; if (HSP[spot].jog) { if (TAG.at) [x, z, a] = TAG.at; JOG.on = 0; } if (HSP[spot].tree) { const g = muGoal(); a = Math.atan2(g[0] - x, g[1] - z); MU.ok = G.t + 75; } }
   P.forEach((p, i) => { const s = i ? .42 : -.42; Object.assign(p, {x: x + Math.cos(a) * s, z: z - Math.sin(a) * s, a, vx: 0, vz: 0, vy: 0, air: 0, cl: 0, sk: 0, sp: 0}); p.y = floorAt(p.x, p.z, stGr(p.x, p.z) + .4)[0]; }); G.yaw = a; G.cx = 0; G.pitch = .1; G.trail = []; G.cheer = 0; NET.rp = null; NET.at = G.t;
   for (const id of ['memo', 'bh', 'mm', 'stm', 'res', 'mgBack', 'vs', 'gat', 'blk', 'sch', 'title', 'vsb']) $(id).hidden = true; hubCard(1); $('tagQuit').hidden = true; $('bd').hidden = $('bj').hidden = false; $('arr').classList.remove('bad'); $('arr').firstElementChild.style.opacity = 1; items.forEach(it => { it.g.visible = false; }); G.bw = -1; hubList();

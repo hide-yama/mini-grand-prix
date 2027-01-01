@@ -6,6 +6,7 @@ import {Renderer as GRenderer} from '../render.js';
 import {loadArrays, GND, cl as coreCl} from '../terrain.js';
 import {flatTerrain} from '../world.js';
 import * as VEG from '../veg.js';
+import {loadCar, CarModel, carUni} from '../car.js';
 const HQ = new URLSearchParams(location.search);
 setTier(HQ.has('t') ? +HQ.get('t') : QT.mobile ? 1 : 2);
 GS.light = GS.light.replace('*.10*mix(.35,1.,sh)', '*.15*mix(.5,1.,sh)').replace('vec3(.50,.52,.36)', 'vec3(.62,.54,.42)');   // 町の照り返し
