@@ -24,11 +24,11 @@ export function cornerCap(c,k=1){const q=c.qc,v=Math.max(c.vl,0);const g=Math.sq
 export function cornerHelp(c,dt){const I=c.in,q=c.qc,v=c.vl;c.aid=c.aid||0;let a=0;const A2=c.arc===2;if(v>8&&!c.hold&&c.air<3){
   if(A2);else if(!c.dr){const pi=RD.isPipe&&RD.isPipe(q.i),cap=cornerCap(c,pi?1.12:.93);const e=v-cap;if(e>0){I.th=Math.min(I.th,clamp(1-e*.6,0,1));if(e>1.2)I.br=Math.max(I.br,clamp((e-1.2)*.22,0,.85));}}
   else if(c.dE<=0){const e=v-cornerCap(c,.98);if(e>0)I.br=Math.max(I.br,clamp(e*.14,0,.8));}
-  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr||A2?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const pw=RD.isPipe&&RD.isPipe(q.i),e=Math.abs(pl)-(pw?5:c.smart?2.4:3.3);if(e>0&&!(pw&&I.st*pl>.25*Math.abs(pl)))a=-Math.sign(pl)*clamp(e*(A2?(c.smart?.5:.30):.42),0,A2?(pw?0:c.smart?1:.7):c.dr?.55:.9);}}
+  const ry=Math.atan2(q.tz,q.tx),hd=Math.atan2(c.v[2],c.v[0]);let d=hd-ry;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.1){const T=c.dr?.55:.75;let k=0;for(let j=0;j<4;j++)k+=RD.k[RD.w(q.i+Math.round(v*T*j/4/RD.ds))]*.25;const w=c.dr||A2?c.om:c.r;const pl=q.lat+v*Math.sin(d)*T+.5*v*(w-v*k)*T*T;const pw=RD.isPipe&&RD.isPipe(q.i),e=Math.abs(pl)-(pw?5:(c.smart?2.4:3.3)+RD.E);if(e>0&&!(pw&&I.st*pl>.25*Math.abs(pl)))a=-Math.sign(pl)*clamp(e*(A2?(c.smart?.5:.30):.42),0,A2?(pw?0:c.smart?1:.7):c.dr?.55:.9);}}
  c.aid+=(a-c.aid)*Math.min(1,dt*12);}
 const q0={};
 // lateral limits of the drivable area
-let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:8.8;if(RD.cfg.tight)a[i]=Math.min(a[i],RD.cfg.tight(i)||99);if(RD.cfg.wide){const W=RD.cfg.wide(i);if(W)a[i]=W;}if(f===4)a[i]=5.2;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
+let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=(f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:RD.E?6.5:8.8)+RD.E;if(RD.cfg.tight)a[i]=Math.min(a[i],RD.cfg.tight(i)+RD.E*(RD.cfg.tight(i)>0)||99);if(RD.cfg.wide){const W=RD.cfg.wide(i);if(W)a[i]=W;}if(f===4)a[i]=5.2+RD.E;}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
 export const limAt=(i,s)=>limits()[s>0?0:1][RD.w(i)];
 const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
  return Math.sin(1.52*Math.atan(1.74*s-.05*(1.74*s-Math.atan(1.74*s))))/.9985;};
@@ -65,7 +65,7 @@ const TU0={push:1,grip:1,rough:0};export class Car{
   let te=0;if(!this.hold){const g=this.ratio(this.gear)*lerp(this.tu.push,1,sst(14,40,Math.abs(vl)));const eb=(I.th<.03&&!clutch)?-(18+.0085*this.rpm):0;te=(this.torque(Math.max(this.rpm,1200))*th+eb)*g*.90;if(this.gear===-1)te=-this.torque(2500)*(I.rev?Math.max(I.th,I.rev):0)*Math.abs(g)*.8*(vl>-9?1:0);}
   // suspension
   const X=[this.a,this.a,-this.b,-this.b],Z=[-this.tr/2,this.tr/2,-this.tr/2,this.tr/2];let Fy=0,Mp=0,Mr=0,fx=0,fz=0,Mz=0,air=0;const ro=this.rol,pi=this.pit;let pow=0;
-  for(let i=0;i<4;i++){const wx=this.p[0]+X[i]*cy-Z[i]*sy,wz=this.p[2]+X[i]*sy+Z[i]*cy;const q=query(wx,wz,this.q[i].i<0?this.q[4].i:this.q[i].i,this.q[i]);let g=groundAt(wx,wz,q);const al=Math.abs(q.lat);const off=al>5.5&&q.fl===0&&!(RD.cfg.wide&&RD.cfg.wide(q.i))?1:0;this.off[i]=off;
+  for(let i=0;i<4;i++){const wx=this.p[0]+X[i]*cy-Z[i]*sy,wz=this.p[2]+X[i]*sy+Z[i]*cy;const q=query(wx,wz,this.q[i].i<0?this.q[4].i:this.q[i].i,this.q[i]);let g=groundAt(wx,wz,q);const al=Math.abs(q.lat);const off=al>5.5+RD.E&&q.fl===0&&!(RD.cfg.wide&&RD.cfg.wide(q.i))?1:0;this.off[i]=off;
    if(off)g+=(Math.sin(wx*2.1)*Math.sin(wz*1.7)+Math.sin(wx*5.3+wz*3.1)*.4)*.016;else g+=(Math.sin(q.s*2.3+i)*.0006+Math.sin(q.s*.61+i*2)*.0012);this.gh=this.gh||[0,0,0,0];
    const by=this.p[1]+X[i]*pi+Z[i]*ro;const vb=this.v[1]+X[i]*this.pr+Z[i]*this.rr;const gv=(g-this.gh[i])/h;this.gh[i]=g;let cp=this.rest+g-by;const cap=.17;let N=0;if(cp>0){N=this.k*cp+this.d*clamp((Math.abs(gv)<14?gv:0)-vb,-2.2,2.2);if(cp>cap)N+=(cp-cap)*this.k*5;N=clamp(N,0,m*G*2.2);}else air++;
    this.sus[i]=clamp(cp-this.rest,-.10,.10);
@@ -146,9 +146,9 @@ export class Driver{constructor(car,o){this.car=car;this.skill=o.skill??.94;this
  drive(dt,cars,rub=0){const c=this.car,q=c.qc,v=Math.max(c.vl,0);this.t+=dt;const M=RD.M,ds=RD.ds;
   // look around: pick a free lane when somebody slower is ahead
   let want=0,block=1e9,bk=null;for(const o of cars){if(o===c)continue;let d=o.qc.s-q.s;if(d>RD.L/2)d-=RD.L;if(d<-RD.L/2)d+=RD.L;if(d>-5&&d<9+v*1.3){const la=o.qc.lat-q.lat;if(d>3.2&&d<block&&Math.abs(la)<2.3&&(v-o.vl)*2.2>d-14){block=d;bk=o;}if(Math.abs(d)<4.9&&Math.abs(la)<2.6)want+=-Math.sign(la||1)*1.1;}}
-  if(bk){const l=bk.qc.lat;const s=l>0?-1:1;const t=clamp(l+s*2.35,-3.7,3.7);want+=t-RD.rl[RD.w(q.i+6)];}
+  if(bk){const l=bk.qc.lat;const s=l>0?-1:1;const t=clamp(l+s*2.35,-3.7-RD.E,3.7+RD.E);want+=t-RD.rl[RD.w(q.i+6)];}
   this.to+=(want-this.to)*Math.min(1,dt*(want?2.6:.7));
-  const la=5+v*.42;const ii=q.i+la/ds;const i0=Math.floor(ii);const wob=Math.sin(this.t*.37+this.seed*9)*.18;let lt=clamp(RD.rl[RD.w(i0)]*(1-Math.min(1,Math.abs(this.to)*.0))+this.to+wob,-3.75,3.75);const P=RD.P(i0,lt,0);const dx=P[0]-c.p[0],dz=P[2]-c.p[2];const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw);const lx=dx*cy+dz*sy,lz=-dx*sy+dz*cy;const d2=lx*lx+lz*lz;const kap=2*lz/d2;const st=Math.atan(kap*c.wb*(1+v*v/1100));
+  const la=5+v*.42;const ii=q.i+la/ds;const i0=Math.floor(ii);const wob=Math.sin(this.t*.37+this.seed*9)*.18;let lt=clamp(RD.rl[RD.w(i0)]*(1-Math.min(1,Math.abs(this.to)*.0))+this.to+wob,-3.75-RD.E,3.75+RD.E);const P=RD.P(i0,lt,0);const dx=P[0]-c.p[0],dz=P[2]-c.p[2];const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw);const lx=dx*cy+dz*sy,lz=-dx*sy+dz*cy;const d2=lx*lx+lz*lz;const kap=2*lz/d2;const st=Math.atan(kap*c.wb*(1+v*v/1100));
   const lim=Math.min(.60,Math.atan(c.wb*c.c.mu*G/Math.max(v*v,8))+.0945);c.in.st+=(clamp(st/lim,-1,1)-c.in.st)*Math.min(1,dt*9);
   // speed plan
   const mu=Math.sqrt(c.c.mu/1.12*(1-.22*(c.wet||0)));let tv=99;for(let k=0;k<=Math.min(70,8+v*1.1);k+=2){const i=RD.w(q.i+k);const vv=RD.vmaxB[i]*mu*this.skill*(1-Math.min(.10,Math.abs(this.to)*.03));tv=Math.min(tv,Math.sqrt(vv*vv+2*6.6*k*ds*.9));}

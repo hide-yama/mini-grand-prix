@@ -3,7 +3,7 @@ import {U,G,Q,mat,LAY,rng,clamp,lerp,sst} from './core.js';
 import {hAt,GND,T as TT} from './terrain.js';
 export const RD={cfg:{}};const HW=4.8;
 export async function loadRoad(base){setRoad(await(await fetch(base+'road.json')).json());}
-export function setRoad(j,o={}){Object.assign(RD,{isPipe:()=>false,latA:9.2},o);const M=j.M,p=j.p;Object.assign(RD,{M,L:j.L,ds:j.L/M,HW,fl:j.flags,bridge:j.bridge,tunnel:j.tunnel,gapi:j.gaps||[]});
+export function setRoad(j,o={}){Object.assign(RD,{isPipe:()=>false,latA:9.2},o);const M=j.M,p=j.p;Object.assign(RD,{M,L:j.L,ds:j.L/M,E:j.E||0,SX:1+(j.E||0)/HW,HW:HW+(j.E||0),fl:j.flags,bridge:j.bridge,tunnel:j.tunnel,gapi:j.gaps||[]});
  const F=()=>new Float32Array(M);const x=F(),z=F(),y=F(),tx=F(),tz=F(),k=F(),bk=F(),gr=F();
  for(let i=0;i<M;i++){x[i]=p[i*3];z[i]=p[i*3+1];y[i]=p[i*3+2];}
  const w=i=>(i%M+M)%M;RD.w=w;
@@ -14,10 +14,10 @@ export function setRoad(j,o={}){Object.assign(RD,{isPipe:()=>false,latA:9.2},o);
  // positive k = turning right (towards +lat). lat>0 is the right-hand side.
  Object.assign(RD,{x,z,y,tx,tz,k,bk,gr});
  // racing line by relaxation
- const rl=F();const lim=HW-1.35;for(let q=0;q<1500;q++){for(let i=0;i<M;i+=1){const s=6;const a=w(i-s),b=w(i+s);const ax=x[a]-tz[a]*rl[a],az=z[a]+tx[a]*rl[a],bx=x[b]-tz[b]*rl[b],bz=z[b]+tx[b]*rl[b];const mx=(ax+bx)/2-x[i],mz=(az+bz)/2-z[i];const t=-mx*tz[i]+mz*tx[i];rl[i]+=(clamp(t,-lim,lim)-rl[i])*.6;}}
+ const rl=F();const lim=RD.HW-1.35;for(let q=0;q<1500;q++){for(let i=0;i<M;i+=1){const s=6;const a=w(i-s),b=w(i+s);const ax=x[a]-tz[a]*rl[a],az=z[a]+tx[a]*rl[a],bx=x[b]-tz[b]*rl[b],bz=z[b]+tx[b]*rl[b];const mx=(ax+bx)/2-x[i],mz=(az+bz)/2-z[i];const t=-mx*tz[i]+mz*tx[i];rl[i]+=(clamp(t,-lim,lim)-rl[i])*.6;}}
  sm(rl,4);RD.rl=rl;const rk=F();for(let i=0;i<M;i++){const a=w(i-4),b=w(i+4);const P=q=>[x[q]-tz[q]*rl[q],z[q]+tx[q]*rl[q]];const A=P(a),B=P(i),C=P(b);const h1=Math.atan2(B[1]-A[1],B[0]-A[0]);let d=Math.atan2(C[1]-B[1],C[0]-B[0])-h1;d=Math.atan2(Math.sin(d),Math.cos(d));rk[i]=d/(4*RD.ds);}RD.rk=sm(rk,3);
  {const v=new Float32Array(M);for(let i=0;i<M;i++)v[i]=Math.min(62,Math.sqrt(RD.latA/Math.max(Math.abs(RD.rk[i]),1e-4)));for(let q=0;q<2;q++)for(let i=M-1;i>=0;i--){const n=w(i+1);v[i]=Math.min(v[i],Math.sqrt(v[n]*v[n]+2*7.5*RD.ds));}RD.vmaxB=v;}
- RD.P=P;}
+ }
 // query: nearest centre-line sample with sub-sample precision
 export function query(px,pz,hint,o){const {M,x,z,tx,tz,y,bk,gr,w,ds}=RD;let b=-1,bd=1e18;
  if(hint==null||hint<0){for(let i=0;i<M;i+=4){const d=(x[i]-px)**2+(z[i]-pz)**2;if(d<bd){bd=d;b=i;}}hint=b;}
@@ -27,7 +27,7 @@ export function query(px,pz,hint,o){const {M,x,z,tx,tz,y,bk,gr,w,ds}=RD;let b=-1
  const cx=lerp(x[i],x[n],f),cz=lerp(z[i],z[n],f);o.i=b;o.f=f;o.i0=i;o.s=(i+f)*ds;o.lat=-(px-cx)*az+(pz-cz)*ax;o.tx=ax;o.tz=az;o.bk=lerp(bk[i],bk[n],f);
  const f2=f*f,f3=f2*f,p=w(i-1),q=w(i+2);o.yc=.5*((2*y[i])+(-y[p]+y[n])*f+(2*y[p]-5*y[i]+4*y[n]-y[q])*f2+(-y[p]+3*y[i]-3*y[n]+y[q])*f3);
  o.gr=lerp(gr[i],gr[n],f);o.fl=RD.fl[b];return o;}
-export function groundAt(px,pz,q){ // height & normal under a wheel
+export function groundAt(px,pz,q){const HW=RD.HW; // height & normal under a wheel
  if(RD.gnd)return RD.gnd(px,pz,q);
  const a=Math.abs(q.lat);const yr=q.yc-clamp(q.lat,-HW-1,HW+1)*q.bk*-1*-1;
  let h=yr;if(a>HW+.5&&q.fl!==1){const t=sst(HW+.5,HW+3.8,a);const g=hAt(px,pz);h=lerp(yr-.08,g,t);}
@@ -35,8 +35,11 @@ export function groundAt(px,pz,q){ // height & normal under a wheel
 class B{constructor(at){this.at=at;this.d={};for(const k in at)this.d[k]=[];this.ix=[];this.n=0;}
  v(o){for(const k in this.at)this.d[k].push(...(Array.isArray(o[k])?o[k]:[o[k]??0]));return this.n++;}
  geo(){const g=new THREE.BufferGeometry();for(const k in this.at)g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(this.d[k]),this.at[k]));g.setIndex(new THREE.BufferAttribute(new Uint32Array(this.ix),1));g.computeBoundingSphere();return g;}}
-const P=(i,lat,up,fw=0)=>{const {x,z,y,tx,tz,bk,w}=RD;i=w(i);return[x[i]-tz[i]*lat+tx[i]*fw,y[i]-clamp(lat,-HW-1,HW+1)*bk[i]+up,z[i]+tx[i]*lat+tz[i]*fw];};
-RD.P=P;
+// RD.P: real metres. P / RD.PV: written for the standard 9.6 m road; on a wide one the lanes stretch and everything beside the road moves out by RD.E
+const PR=(i,lat,up,fw=0)=>{const {x,z,y,tx,tz,bk,w}=RD,c=RD.HW+1;i=w(i);return[x[i]-tz[i]*lat+tx[i]*fw,y[i]-clamp(lat,-c,c)*bk[i]+up,z[i]+tx[i]*lat+tz[i]*fw];};
+export const wl=l=>{const E=RD.E;return !E?l:Math.abs(l)<=HW?l*RD.SX:l+Math.sign(l)*E;};
+const P=(i,lat,up,fw=0)=>PR(i,wl(lat),up,fw);
+RD.P=PR;RD.PV=P;
 const SNOWS=`if(vM.w==0.&&vM.x<.5){float q=smoothstep(.55,.82,normalize(vN).y*sign(dot(normalize(vN),v)*0.+1.)+(g1-.5)*.35);al=mix(al,vec3(.80,.85,.92),q);r=mix(r,.8,q);dn*=1.-q;float hz=smoothstep(.62,.80,g2*.5+g1*.5);al=mix(al,vec3(.76,.82,.90),hz*.35);}`;
 export const STR=(o={})=>mat({name:'struct',side:THREE.DoubleSide,vs:`in vec3 col;in vec4 mt;out vec3 vW,vN,vC;out vec4 vM;out vec3 vL;
   #ifdef INST
@@ -98,7 +101,7 @@ export function buildRoad(scene){
    if(ins===1&&a>5.6){lt=Math.sign(lt)*5.6;up=.05;}if(ins===2&&a>5.6){lt=Math.sign(lt)*5.6;up=.25;}
    p=P(i,lt,up);
    if(!ins&&a>7){const g=hAt(p[0],p[2]);p[1]=a<9?Math.min(p[1]-.12,Math.max(g-.02,p[1]-.5)):g-(a>12?.5:.16);if(a<9&&g>p[1])p[1]=Math.min(g-.05,p[1]);}
-   b.v({position:p,normal:[tz[wi]*bk[wi]*0,1,0],rd:[s,lt,k[wi],rl[wi]],ex:[ins===2?1:0,skid[wi],ins===1?1:0]});}}
+   b.v({position:p,normal:[tz[wi]*bk[wi]*0,1,0],rd:[s,lt,k[wi],rl[wi]/RD.SX],ex:[ins===2?1:0,skid[wi],ins===1?1:0]});}}
  const W=prof.length;
  for(let i=0;i<M;i++)for(let j=0;j<W-1;j++){const a=i*W+j;if(fl[i]===4){b.ix.push(a,a,a,a,a,a);continue;}b.ix.push(a,a+1,a+W,a+1,a+W+1,a+W);}
  const full=b.geo();full.computeVertexNormals();
@@ -109,7 +112,7 @@ export function buildRoad(scene){
  float rip(vec2 p,float t){vec2 i=floor(p),f=fract(p);float o=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=vec2(x,y);vec2 r=h22(i+g);float a=fract(t+r.x*7.3+r.y);float d=length(f-g-r)-a*.9;o+=sin(d*28.)*smoothstep(.22,0.,abs(d))*(1.-a)*(1.-a);}return o;}`+(RD.cfg.decoF||''),
  fs:`void main(){
   vec3 n=normalize(vN);float s=vR.x,l=vR.y,al_=abs(l);float stp_=al_>6.4&&vE.z<.5?abs(normalize(cross(dFdx(vW),dFdy(vW))).y):1.;float d=distance(vW,uCam);vec3 v=(uCam-vW)/d;float aa=fwidth(l)*.8+.004;float ad=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));
-  vec2 p=vec2(s,l);vec2 q=vW.xz;
+  vec2 p=vec2(s,l${RD.E?'*'+RD.SX.toFixed(3):''});vec2 q=vW.xz;
   float m1=texture(uNoise,p*vec2(.004,.05)).r,m2=texture(uNoise,p*vec2(.045,.11)+.2).g,m3=texture(uNoise,q*.23).b,m4=texture(uNoise,q*.9).a;
   Gs a=gs(p*.62,5.,dFdx(p)*.62,dFdy(p)*.62);Gs a2=gs(p.yx*.197+.5,5.,dFdx(p.yx)*.197,dFdy(p.yx)*.197);
   float blk=floor(s/57.+.3*sin(floor(s/57.)));float age=h12(vec2(blk,3.));
@@ -192,8 +195,8 @@ export function buildRoad(scene){
   const n=b_-a;const drop=i=>{const t=(i-a)/n*2-1;return -4.2-(RD.cfg.arch||46)*t*t;};
   for(const sd of[1,-1]){const o=sd*4.0;for(let i=a+4;i<b_-4;i++){const u0=drop(i),u1=drop(i+1);const A=P(i,o,u0),C=P(i+1,o,u1);const dv=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],l=Math.hypot(...dv);const X=dv.map(v=>v/l);const Z=ax(i)[2];const Y=[X[1]*Z[2]-X[2]*Z[1],X[2]*Z[0]-X[0]*Z[2],X[0]*Z[1]-X[1]*Z[0]].map(v=>-v);
      box([0,1,2].map(q=>(A[q]+C[q])/2),X,Y,Z,l/2+.05,.95,.42,red,[0,.42,2,0]);
-     if((i-a)%6===0&&-u0>6){const h=(-u0-2.5)/2;box(P(i,o,-2.5-h),...ax(i),.28,h,.28,red,[0,.42,2,0]);if(sd>0){box(P(i,0,-4),...ax(i),.16,.16,4,red,[0,.42,2,0]);box(P(i,0,u0),...ax(i),.22,.3,4,red,[0,.42,2,0]);}}}}
-  for(const i of[a-2,b_+2]){box(P(i,0,-7),...ax(i),1.6,6.2,5.6,cn,[0,.9,1,0]);}
+     if((i-a)%6===0&&-u0>6){const h=(-u0-2.5)/2;box(P(i,o,-2.5-h),...ax(i),.28,h,.28,red,[0,.42,2,0]);if(sd>0){box(P(i,0,-4),...ax(i),.16,.16,4*RD.SX,red,[0,.42,2,0]);box(P(i,0,u0),...ax(i),.22,.3,4*RD.SX,red,[0,.42,2,0]);}}}}
+  for(const i of[a-2,b_+2]){box(P(i,0,-7),...ax(i),1.6,6.2,5.6+RD.E,cn,[0,.9,1,0]);}
  }
  // power poles + lamps + signs come from props.js
  RD.finish=()=>{const m=STR();const g=sb.geo();const me=new THREE.Mesh(g,m);me.userData.cast=true;me.layers.enable(LAY.CUBE);

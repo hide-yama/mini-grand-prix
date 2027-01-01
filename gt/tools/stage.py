@@ -82,7 +82,7 @@ g=(np.arange(N)+.5)*C-W/2
 X,Z=np.meshgrid(g,g)
 import importlib,os
 from scipy.spatial import cKDTree
-NM=sys.argv[1];sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));CF=importlib.import_module('stage_'+NM);P=CF.P;rng=np.random.default_rng(getattr(CF,'seed',7))
+NM=sys.argv[1];sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));CF=importlib.import_module('stage_'+NM);P=CF.P;E=getattr(CF,'E',0.);rng=np.random.default_rng(getattr(CF,'seed',7))
 os.makedirs(f'../work/{NM}',exist_ok=True);os.makedirs(f'../public/assets/{NM}',exist_ok=True)
 def rivers(h,X,Z,C,rough=0):
     # valleys with a bed height along a polyline: pts (x,z,bed), half width, side slope
@@ -131,7 +131,7 @@ h=CF.base(X,Z,inl,wx,wz,smooth,fbm,ridge)
 def rdist(X,Z,sub=1):
     from scipy.spatial import cKDTree
     t=cKDTree(R[:,:2]);d,i=t.query(np.stack([X.ravel(),Z.ravel()],1),workers=-1)
-    return d.reshape(X.shape),i.reshape(X.shape)
+    return np.maximum(d-E,0).reshape(X.shape),i.reshape(X.shape)
 D,I=rdist(X,Z)
 # soft guide so mountains agree with the road, but gorge & tunnel hill stay
 fl=flags.astype(float)
@@ -255,7 +255,7 @@ for (a,b),sp_,l0,ty_,sc0,sc1 in CF.avenue: # rows of trees right beside the road
     a=seg(a);b=seg(b)
     for sg in (-1,1):
         for i_ in np.arange(a,b if b>a else b+M,sp_/2):
-            k_=int(i_)%M;l_=sg*(l0+rr.random()*1.2)
+            k_=int(i_)%M;l_=sg*(E+l0+rr.random()*1.2)
             if f'{flags[k_]}' in '14':continue
             inst.append(np.array([[R[k_,0]-T[k_,1]*l_,R[k_,1]+T[k_,0]*l_,ty_,sc0+(sc1-sc0)*rr.random(),rr.random(),rr.random()]]))
 A=np.concatenate(inst);
@@ -265,7 +265,7 @@ cell=(zi//2048)*64+(xi//2048);od=np.lexsort((A[:,2],cell));
 o[:,0]=xi&255;o[:,1]=xi>>8;o[:,2]=zi&255;o[:,3]=zi>>8;o[:,4]=A[:,2];o[:,5]=np.clip(A[:,3]*80,0,255);o[:,6]=A[:,4]*255;o[:,7]=A[:,5]*255
 o=o[od];print('inst',len(o),np.bincount(o[:,4]))
 dump('inst.bin.gz',o)
-json.dump(dict(L=float(L),M=M,p=np.round(R,3).ravel().tolist(),flags=flags.tolist(),bridge=br,tunnel=tn,gaps=gp),open(out+'road.json','w'))
+json.dump(dict(**({'E':E} if E else {}),L=float(L),M=M,p=np.round(R,3).ravel().tolist(),flags=flags.tolist(),bridge=br,tunnel=tn,gaps=gp),open(out+'road.json','w'))
 if 'plot' in sys.argv:
     import matplotlib;matplotlib.use('Agg')
     import matplotlib.pyplot as plt

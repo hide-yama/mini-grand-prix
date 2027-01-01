@@ -8,8 +8,9 @@ export const MODE={race:['レース','ライバル11台と順位をあらそう'
 const VSM={duo:['ひとつの画面で2人','画面を2つに分けて、いっしょに走る'],net:['それぞれのスマホで','部屋の番号でつながる。2〜8人']};const mname=k=>(MODE[k]||VSM[k])[0];
 const CUPS=[...new Set(COURSES.map(c=>c.cup))];const byId=id=>COURSES.find(c=>c.id===id);
 const split=c=>{const[l,...r]=c.d.split('　');return[l,r.join('　')];};
-const recs=()=>{try{return JSON.parse(localStorage.mgp_tour_rec||'{}');}catch(e){return{};}};
-export const record=(id,r,t)=>{const a=recs(),o=a[id]||{};const nr=!o.r||r<o.r,nt=!o.t||t<o.t;a[id]={r:nr?r:o.r,t:nt?t:o.t};try{localStorage.mgp_tour_rec=JSON.stringify(a);}catch(e){}return{first:!o.r,rank:nr&&!!o.r,time:nt&&!!o.t,dt:o.t?t-o.t:0};};
+// the momiji pass got a new shape (v2): keep the medal, forget the time
+const recs=()=>{try{const a=JSON.parse(localStorage.mgp_tour_rec||'{}'),m=a.momiji;if(m&&!m.v2)delete m.t;return a;}catch(e){return{};}};
+export const record=(id,r,t)=>{const a=recs(),o=a[id]||{};const nr=!o.r||r<o.r,nt=!o.t||t<o.t;a[id]={r:nr?r:o.r,t:nt?t:o.t,...(id==='momiji'?{v2:1}:{})};try{localStorage.mgp_tour_rec=JSON.stringify(a);}catch(e){}return{first:!o.r,rank:nr&&!!o.r,time:nt&&!!o.t,dt:o.t?t-o.t:0};};
 const lvs=id=>{const n=BK.fx(BK.lv(id)).sum;return n?`<u class="lvb">${n}</u>`:'';};
 const medal=r=>r&&r<4?`<i class="md m${r}">${r}</i>`:'';
 const mapSvg=id=>{const m=MAPS[id];if(!m)return'';let a=1e9,b=-1e9,u=1e9,v=-1e9;for(const[x,z]of m.p){a=Math.min(a,x);b=Math.max(b,x);u=Math.min(u,z);v=Math.max(v,z);}const s=180/Math.max(b-a,v-u),q=m.p.map(([x,z])=>[(100+(x-(a+b)/2)*s).toFixed(1),(100+(z-(u+v)/2)*s).toFixed(1)]);const d='M'+q.map(p=>p.join(' ')).join('L')+(m.o?'':'Z'),e=q[q.length-1];return`<svg class="map" viewBox="-4 -4 208 208"><path d="${d}" class="o"/><path d="${d}" class="i" pathLength="1"/><circle cx="${q[0][0]}" cy="${q[0][1]}" r="7" class="s"/>${m.o?`<rect x="${e[0]-6}" y="${e[1]-6}" width="12" height="12" class="g"/>`:''}</svg>`;};

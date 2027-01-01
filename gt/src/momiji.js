@@ -2,8 +2,8 @@
 import * as THREE from 'three';import {U,Q,mat,rng,clamp,LAY} from './core.js';import {RD} from './road.js';import {hAt} from './terrain.js';import {Kit,atlas,near} from './kit.js';import {Fly} from './world.js';
 const F='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Hiragino Sans","Noto Sans JP",serif',FG='"Hiragino Sans","Noto Sans JP",sans-serif';
 let I={};
-export const CFG={aut:1,nostand:1,arch:27,menu:0,sg:[['山頂の茶屋','もみじ峠','湖ぞい'],['赤い橋','千本鳥居','道の駅']],signs:[[330,[0,256,384,256]],[1980,[384,256,384,256]]],spect:[[36,-1,12],[60,-1,10],[1395,1,14],[1420,1,12],[2060,-1,10],[2096,1,9],[830,1,9],[1010,-1,8]],lit:[130,-324,-215,-362]};
-export function setup(){const n=(x,z)=>near(x,z);I={tea:n(214,-326),st:n(-330,428),av0:n(130,-324),av1:n(-215,-362),t0:n(-795,300),t1:n(-832,452),g:RD.gapi[0]};CFG.menu=I.av0+75;RD.cfg=CFG;
+export const CFG={aut:1,nostand:1,arch:34,menu:0,sg:[['山頂の茶屋','もみじ峠','湖ぞい'],['赤い橋','千本鳥居','道の駅']],lit:[130,-326,-180,-328]};
+export function setup(){const n=(x,z)=>near(x,z);I={tea:n(214,-326),st:n(-330,428),av0:n(130,-326),av1:n(-180,-336),t0:n(-806,278),t1:n(-826,460),g:RD.gapi[0]};CFG.menu=I.av0+75;RD.boxW=RD.SX;const ps=(x,z,sd,c)=>[n(x,z),sd,c];CFG.signs=[[n(190,425),[0,256,384,256]],[n(-620,-334),[384,256,384,256]]];CFG.spect=[ps(-440,447,-1,12),ps(-390,447,-1,10),[I.tea-28,1,14],[I.tea-4,1,12],ps(-774,-160,-1,10),ps(-775,-88,1,9),ps(-2,100,1,9),ps(6,-40,1,9),ps(440,30,-1,10),ps(-120,402,-1,8)];RD.cfg=CFG;
  CFG.tight=i=>(i>I.av0-6&&i<I.av1+6||i>I.t0-6&&i<I.t1+6||Math.abs(i-I.tea)<30||i>RD.M-12)?5.7:0;
  const[a,b]=I.g;RD.gaps=[{a:a-1,b,m:16,vmin:19,up:.12}];RD.Fly=Fly;}
 const RED=[.46,.030,.007],BLK=[.03,.03,.032],WD=[.20,.115,.06],WL=[.66,.60,.48],TL=[.10,.115,.13],P0=[0,.62,0,0],P1=[0,.8,0,0],TX=[0,.85,2,0];
@@ -25,7 +25,7 @@ export function build(scene,api){const k=new Kit,r=rng(31);const T=atlas(1024,x=
   R(768,592,256,96,'#0b3f8f');S('P　もみじ峠 展望',896,640,28,'#fff',700,FG);R(768,688,256,96,'#f3e9d2');S('標高 一二〇米',896,736,36,'#3a2413',800);
   R(0,800,256,128,'#2a5f3b');S('もみじ峠',128,846,44,'#fff',800,FG);S('ヘアピン 4つ',128,896,26,'#ffe08a',700,FG);});
  // ---- the summit: great gate and tea house
- {const i=I.tea,y=RD.P(i,0,0)[1];k.at(i-26,0);torii(k,7.6,9.4,.46,[768,0,128,192]);
+ {const i=I.tea,y=RD.P(i,0,0)[1];k.at(i-26,0);torii(k,7.6+RD.E,10.8,.46,[768,0,128,192]);
   k.at(i,17,null,0);const g=hAt(k.M.elements[12],k.M.elements[14]);k.M.elements[13]=g;
   // X runs along the road, -Z faces it
   k.box(0,.18,0,9.4,.32,5.0,[.42,.40,.37],[0,.9,1,0]);k.box(0,.62,.4,8.2,.12,3.9,WD,TX);
@@ -55,12 +55,12 @@ export function build(scene,api){const k=new Kit,r=rng(31);const T=atlas(1024,x=
  // ---- lantern posts under the maples and between the hairpins
  for(let i=I.av0-4;i<I.av1;i+=8)for(const s of[-1,1]){k.at(i,s*6.5);k.cyl([0,-.6,0],[0,2.15,0],.05,.05,WD,TX,8);k.box(0,2.12,-s*.2,.03,.03,.28,WD,TX);lamp(k,0,1.75,-s*.42);}
  // ---- the take-off and landing decks of the jump
- {const[a,b]=I.g;for(const[i,s]of[[a,-1],[b,1]]){k.at(i,0);for(let z=-5.6;z<=5.6;z+=.7)k.box(s*.05,-.30,z,.12,.24,.33,WD,TX);for(const z of[-5,-1.7,1.7,5]){k.cyl([s*.7,-9,z],[s*.7,-.5,z],.2,.18,WD,TX,8);}k.box(s*.7,-.7,0,.18,.18,5.8,WD,TX);k.box(s*.7,-3.4,0,.12,.12,5.6,WD,TX);
-   for(const z of[-6.2,6.2]){k.cyl([0,-1,z],[0,4.4,z],.05,.05,[.7,.7,.7],P0,8);k.card(-.4,3.3,z,.36,1.1,[384,256,96,320],1);}}}
- for(let x=-60;x<=60;x+=12)for(const l of[-9,-18,-28,-38]){const p=RD.P(I.st+Math.round(x/2),l,0);RD.clear.push([p[0],p[2],10]);}for(let x=-14;x<=18;x+=6)for(const l of[9,15,22]){const p=RD.P(I.tea+Math.round(x/2),l,0);RD.clear.push([p[0],p[2],6.5]);}
+ {const[a,b]=I.g;for(const[i,s]of[[a,-1],[b,1]]){k.at(i,0);for(let z=-5.6-RD.E;z<=5.6+RD.E;z+=.7)k.box(s*.05,-.30,z,.12,.24,.33,WD,TX);for(const z of[-5-RD.E,-1.7,1.7,5+RD.E]){k.cyl([s*.7,-9,z],[s*.7,-.5,z],.2,.18,WD,TX,8);}k.box(s*.7,-.7,0,.18,.18,5.8+RD.E,WD,TX);k.box(s*.7,-3.4,0,.12,.12,5.6+RD.E,WD,TX);
+   for(const z of[-6.2-RD.E,6.2+RD.E]){k.cyl([0,-1,z],[0,4.4,z],.05,.05,[.7,.7,.7],P0,8);k.card(-.4,3.3,z,.36,1.1,[384,256,96,320],1);}}}
+ for(let x=-60;x<=60;x+=12)for(const l of[-9,-18,-28,-38]){const p=RD.PV(I.st+Math.round(x/2),l,0);RD.clear.push([p[0],p[2],10]);}for(let x=-14;x<=18;x+=6)for(const l of[9,15,22]){const p=RD.PV(I.tea+Math.round(x/2),l,0);RD.clear.push([p[0],p[2],6.5]);}
  k.build(scene,T,1024);
  // ---- a thousand gates
- {const g=new Kit;torii(g,6.25,6.3,.25);const L=[];for(let i=I.t0;i<=I.t1;i+=2){const p=RD.P(i,0,0);L.push([p[0],p[1]-.1,p[2],Math.atan2(RD.tz[RD.w(i)],RD.tx[RD.w(i)])]);}g.manyS(scene,L);}
+ {const g=new Kit;torii(g,6.25+RD.E,7.2,.28);const L=[];for(let i=I.t0;i<=I.t1;i+=2){const p=RD.P(i,0,0);L.push([p[0],p[1]-.1,p[2],-Math.atan2(RD.tz[RD.w(i)],RD.tx[RD.w(i)])]);}g.manyS(scene,L);}
  // ---- leaves: a gentle fall everywhere, and a burst behind the cars
  const leafF=`in vec3 vW,vN;in vec2 vU;flat in vec3 vC;`,shape=`vec2 q=vU*2.-1.;float an=atan(q.y,q.x),r=length(q);float s=(.52+.48*pow(abs(cos(an*2.5)),.75))*(.75+.25*cos(an*.5));if(r>s)discard;`;
  const LC=`vec3 lcol(float a){return a<.4?mix(vec3(.62,.045,.018),vec3(.75,.12,.02),a*2.5):a<.75?vec3(.78,.30,.03):vec3(.72,.50,.06);}`;
@@ -72,5 +72,5 @@ export function build(scene,api){const k=new Kit,r=rng(31);const T=atlas(1024,x=
   add(qd(n,{iR:new THREE.InstancedBufferAttribute(a,4)}),mat({name:'leaves',side:THREE.DoubleSide,vs:`in vec4 iR;out vec3 vW,vN;out vec2 vU;flat out vec3 vC;${LC}${rotV}void main(){vec3 B=vec3(52.,20.,52.);float t=uTime;vec3 p=iR.xyz*B;p.y-=t*(.75+.6*iR.w);p.x+=t*uWind.x*.9+sin(t*(1.1+iR.w)+iR.x*40.)*.6;p.z+=cos(t*(.9+iR.y)+iR.w*50.)*.6;vec3 o=uCam-B*.5;p=o+mod(p-o,B);float w=6.283*iR.w;vec3 q=rt(position*(.045+.03*iR.x),t*(1.+iR.y*2.)+w,t*(2.+3.*iR.z)+w);vN=rt(vec3(0.,1.,0.),t*(1.+iR.y*2.)+w,t*(2.+3.*iR.z)+w);vC=lcol(iR.w);vU=position.xz*.5+.5;vW=p+q;float d=distance(p,uCam);gl_Position=d<1.3?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(vW,1.);}`,fpre:leafF,fs:lfs}));}
  const N=Q.mobile?160:420,A=new Float32Array(N*4).fill(-99),B=new Float32Array(N*4);const aA=new THREE.InstancedBufferAttribute(A,4),aB=new THREE.InstancedBufferAttribute(B,4);aA.setUsage(THREE.DynamicDrawUsage);aB.setUsage(THREE.DynamicDrawUsage);let h=0;
  add(qd(N,{iA:aA,iB:aB}),mat({name:'whirl',side:THREE.DoubleSide,vs:`in vec4 iA,iB;out vec3 vW,vN;out vec2 vU;flat out vec3 vC;${LC}${rotV}void main(){float t=uTime-iA.w;float k=(1.-exp(-2.6*t))/2.6;vec3 p=iA.xyz+iB.xyz*k;p.y=max(p.y-.55*max(0.,t-.35)*(1.+iB.w),iA.y+.02);p.x+=sin(t*4.+iB.w*20.)*.15*t;float w=6.283*iB.w,a=t*(5.+6.*iB.w)*exp(-t*.6)+w;vec3 q=rt(position*(.05+.03*iB.w),a,a*1.3);vN=rt(vec3(0.,1.,0.),a,a*1.3);vC=lcol(fract(iB.w*7.1));vU=position.xz*.5+.5;vW=p+q;gl_Position=t>2.6||t<0.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(vW,1.);}`,fpre:leafF,fs:lfs}));
- let ac=0;const draw=dt=>{if(!dt)return;const t=U.uTime.value;let ch=0;for(const c of api.act()){if(!c.qc||c.fly||c.sp<9)continue;const near_=c===api.pl;const e=Math.abs(c.qc.lat);const rate=(near_?34:9)*clamp(c.sp/28,0,1.4)*(e>3.4?2.2:1)*(c.qc.i>I.av0-20&&c.qc.i<I.av1+10?2:1);let m=rate*dt;while(m>0){if(Math.random()<m){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),z=(Math.random()<.5?-1:1)*(.55+Math.random()*.5),x=-2.0-Math.random()*.6;const j=h=(h+1)%N;A.set([c.p[0]+cy*x-sy*z,c.p[1]+.08+Math.random()*.25,c.p[2]+sy*x+cy*z,t-Math.random()*dt],j*4);const o=Math.sign(z)*(1.2+Math.random()*2.4);B.set([c.v[0]*(.35+Math.random()*.35)-sy*o,1.2+Math.random()*3.4,c.v[2]*(.35+Math.random()*.35)+cy*o,Math.random()],j*4);ch=1;}m-=1;}}if(ch)aA.needsUpdate=aB.needsUpdate=true;};
+ let ac=0;const draw=dt=>{if(!dt)return;const t=U.uTime.value;let ch=0;for(const c of api.act()){if(!c.qc||c.fly||c.sp<9)continue;const near_=c===api.pl;const e=Math.abs(c.qc.lat);const rate=(near_?34:9)*clamp(c.sp/28,0,1.4)*(e>3.4+RD.E?2.2:1)*(c.qc.i>I.av0-20&&c.qc.i<I.av1+10?2:1);let m=rate*dt;while(m>0){if(Math.random()<m){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),z=(Math.random()<.5?-1:1)*(.55+Math.random()*.5),x=-2.0-Math.random()*.6;const j=h=(h+1)%N;A.set([c.p[0]+cy*x-sy*z,c.p[1]+.08+Math.random()*.25,c.p[2]+sy*x+cy*z,t-Math.random()*dt],j*4);const o=Math.sign(z)*(1.2+Math.random()*2.4);B.set([c.v[0]*(.35+Math.random()*.35)-sy*o,1.2+Math.random()*3.4,c.v[2]*(.35+Math.random()*.35)+cy*o,Math.random()],j*4);ch=1;}m-=1;}}if(ch)aA.needsUpdate=aB.needsUpdate=true;};
  return{draw,I};}

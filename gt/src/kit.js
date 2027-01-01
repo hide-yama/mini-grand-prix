@@ -4,7 +4,7 @@ const M4=THREE.Matrix4,V3=THREE.Vector3;
 export class Kit{constructor(){this.p=[];this.n=[];this.c=[];this.m=[];this.ix=[];this.M=new M4;this.S=[];this.K={p:[],n:[],u:[],k:[],ix:[]};}
  frame(o,yaw){this.M=new M4().makeRotationY(-yaw).setPosition(...o);return this;}
  // on the course: X along the road, Y up, Z to the right
- at(i,lat,y,yaw=0,fw=0){i=RD.w(i);const q=RD.P(i,lat,0,fw);if(y!=null)q[1]=y;return this.frame(q,Math.atan2(RD.tz[i],RD.tx[i])+yaw);}
+ at(i,lat,y,yaw=0,fw=0){i=RD.w(i);const q=RD.PV(i,lat,0,fw);if(y!=null)q[1]=y;return this.frame(q,Math.atan2(RD.tz[i],RD.tx[i])+yaw);}
  push(x,y,z,ry=0,rx=0,rz=0){this.S.push(this.M);this.M=this.M.clone().multiply(new M4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z));return this;}
  pop(){this.M=this.S.pop();return this;}
  v(p,n,c,m){const a=new V3(...p).applyMatrix4(this.M),b=new V3(...n).transformDirection(this.M);this.p.push(a.x,a.y,a.z);this.n.push(b.x,b.y,b.z);this.c.push(...c);this.m.push(...m);return this.p.length/3-1;}
