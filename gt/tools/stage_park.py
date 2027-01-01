@@ -29,3 +29,9 @@ def green(x,z):
 def species(n1,n2,h,r,x,z):
     far=np.hypot(x-250,z-80)>560
     return np.where(far,np.where(n1>0,0,np.where(r<.5,1,2)),np.where(r<.5,1,2)).astype(float)
+
+# 2027/1: more corners and a wider road, laid over the first shape (tools/base, see bend.py). Numbers are samples of the old road
+from bend import zig
+E=2.2
+bends=[zig(241,331,2,17,50,1,0.87),zig(480,699,4,14,42,1,0.85),zig(739,906,3,19,46,-1,1.1),zig(920,1179,5,12,42,1,1.08),zig(1384,1523,2,14,46,-1,0.81),zig(1552,1768,3,17,42,-1,0.81)]
+narrow=[(1985,2011),(0,240)]

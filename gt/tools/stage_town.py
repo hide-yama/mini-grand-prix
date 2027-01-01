@@ -34,3 +34,9 @@ def species(n1,n2,h,r,x,z):
     t=np.where(r<.35,3,2.)
     far=np.hypot(x,z)>1330
     return np.where(shrine|canal|pond|far,t,255).astype(float)
+
+# 2027/1: more corners and a wider road, laid over the first shape (tools/base, see bend.py). Numbers are samples of the old road
+from bend import zig
+E=2.2
+bends=[zig(49,267,4,22,40,-1,0.42),zig(377,496,2,13,50,-1,0.5),zig(1130,1230,2,18,42,1,0.5),zig(1229,1646,7,26,40,1,0.97),zig(2005,2210,4,25,40,-1,0.35)]
+narrow=[]

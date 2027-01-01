@@ -2,12 +2,14 @@
 import * as THREE from 'three';import {U,Q,mat,LAY} from './core.js';import {RD,STR} from './road.js';import {lod} from './lod.js';
 const M4=THREE.Matrix4,V3=THREE.Vector3;
 export class Kit{constructor(){this.p=[];this.n=[];this.c=[];this.m=[];this.ix=[];this.M=new M4;this.S=[];this.K={p:[],n:[],u:[],k:[],ix:[]};}
- frame(o,yaw){this.M=new M4().makeRotationY(-yaw).setPosition(...o);return this;}
+ frame(o,yaw){this.X=null;this.M=new M4().makeRotationY(-yaw).setPosition(...o);return this;}
  // on the course: X along the road, Y up, Z to the right
- at(i,lat,y,yaw=0,fw=0){i=RD.w(i);const q=RD.PV(i,lat,0,fw);if(y!=null)q[1]=y;return this.frame(q,Math.atan2(RD.tz[i],RD.tx[i])+yaw);}
+ at(i,lat,y,yaw=0,fw=0){if(RD.J)i=RD.J(i);const q=RD.PV(i,lat,0,fw),a=RD.w(Math.floor(i)),b=RD.w(a+1),f=i-Math.floor(i);if(y!=null)q[1]=y;const h=Math.atan2(RD.tz[a]*(1-f)+RD.tz[b]*f,RD.tx[a]*(1-f)+RD.tx[b]*f);this.frame(q,h+yaw);if(RD.J&&Math.abs(lat)<1&&RD.Ea[a]>.01)this.X=[q[0],q[2],-Math.sin(h),Math.cos(h),RD.Ea[a],lat];return this;}
+ // gates and arches drawn for the plain road: whatever stands beside it moves out with the edge of a wider one (v: world point, c: use the shift of this point)
+ x(v,c=v){const X=this.X;if(!X)return v;const l=(c.x-X[0])*X[2]+(c.z-X[1])*X[3]+X[5],d=Math.sign(l)*X[4]*Math.min(1,Math.max(0,(Math.abs(l)-4.85)/.6));v.x+=X[2]*d;v.z+=X[3]*d;return v;}
  push(x,y,z,ry=0,rx=0,rz=0){this.S.push(this.M);this.M=this.M.clone().multiply(new M4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z));return this;}
  pop(){this.M=this.S.pop();return this;}
- v(p,n,c,m){const a=new V3(...p).applyMatrix4(this.M),b=new V3(...n).transformDirection(this.M);this.p.push(a.x,a.y,a.z);this.n.push(b.x,b.y,b.z);this.c.push(...c);this.m.push(...m);return this.p.length/3-1;}
+ v(p,n,c,m){const a=this.x(new V3(...p).applyMatrix4(this.M)),b=new V3(...n).transformDirection(this.M);this.p.push(a.x,a.y,a.z);this.n.push(b.x,b.y,b.z);this.c.push(...c);this.m.push(...m);return this.p.length/3-1;}
  quad(a,b,c,d,col,mt,n){if(!n){const u=new V3(...b).sub(new V3(...a)),w=new V3(...d).sub(new V3(...a));n=w.cross(u).normalize().toArray();}const q=[a,b,c,d].map(p=>this.v(p,n,col,mt));this.ix.push(q[0],q[1],q[2],q[0],q[2],q[3]);}
  box(x,y,z,hx,hy,hz,col,mt){const f=(s,t,r)=>[x+hx*s,y+hy*t,z+hz*r];const F=[[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1],[1,0,0]],[[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1],[-1,0,0]],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1],[0,1,0]],[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1],[0,-1,0]],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],[0,0,1]],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],[0,0,-1]]];for(const q of F)this.quad(...q.slice(0,4).map(p=>f(...p)),col,mt,q[4]);}
  // round post from a to b
@@ -19,7 +21,7 @@ export class Kit{constructor(){this.p=[];this.n=[];this.c=[];this.m=[];this.ix=[
    this.quad([-L,a[1],a[0]],[L,a[1],a[0]],[L,b[1],b[0]],[-L,b[1],b[0]],col,mt,m);this.quad([-L,a[1]-t,a[0]],[L,a[1]-t,a[0]],[L,b[1]-t,b[0]],[-L,b[1]-t,b[0]],under||col,mt,m.map(v=>-v));for(const e of[-L,L])this.quad([e,a[1],a[0]],[e,b[1],b[0]],[e,b[1]-t,b[0]],[e,a[1]-t,a[0]],col,mt,[Math.sign(e),0,0]);if(i===N-1)this.quad([-L,b[1],b[0]],[L,b[1],b[0]],[L,b[1]-t,b[0]],[-L,b[1]-t,b[0]],col,mt,[0,0,s]);}}
  gend(y,h,W,x,col,mt,s){const a=this.v([x,y,-W],[s,0,0],col,mt),b=this.v([x,y,W],[s,0,0],col,mt),c=this.v([x,y+h,0],[s,0,0],col,mt);this.ix.push(a,b,c);}
  // printed card, rect in pixels of the atlas; k: 0 board, 1 cloth that waves, 2 shining at night, 3 always shining
- card(x,y,z,hx,hy,r,k=0,ry=0){this.push(x,y,z,ry);const K=this.K,o=K.p.length/3,n=new V3(0,0,1).transformDirection(this.M);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const q=new V3(a*hx,b*hy,0).applyMatrix4(this.M);K.p.push(q.x,q.y,q.z);K.n.push(n.x,n.y,n.z);K.u.push(r[0]+(a+1)/2*r[2],r[1]+(1-b)/2*r[3]);K.k.push(k,k===1?(a+1)/2:0);}K.ix.push(o,o+1,o+2,o,o+2,o+3);this.pop();}
+ card(x,y,z,hx,hy,r,k=0,ry=0){this.push(x,y,z,ry);const K=this.K,o=K.p.length/3,n=new V3(0,0,1).transformDirection(this.M),C=new V3(0,0,0).applyMatrix4(this.M);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const q=this.x(new V3(a*hx,b*hy,0).applyMatrix4(this.M),C);K.p.push(q.x,q.y,q.z);K.n.push(n.x,n.y,n.z);K.u.push(r[0]+(a+1)/2*r[2],r[1]+(1-b)/2*r[3]);K.k.push(k,k===1?(a+1)/2:0);}K.ix.push(o,o+1,o+2,o,o+2,o+3);this.pop();}
  geo(){const g=new THREE.BufferGeometry();for(const[n,a,k]of[['position',this.p,3],['normal',this.n,3],['col',this.c,3],['mt',this.m,4]])g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(a),k));g.setIndex(new THREE.BufferAttribute(new Uint32Array(this.ix),1));g.computeBoundingSphere();return g;}
  build(scene,tex,size){const g=this.geo(),m=STR(),ps=this.p,B={};for(let i=0;i<this.ix.length;i+=3){const a=this.ix[i]*3,q=((ps[a]+4096)>>7)+','+((ps[a+2]+4096)>>7);(B[q]=B[q]||[]).push(this.ix[i],this.ix[i+1],this.ix[i+2]);}
   for(const q in B){const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(new Uint32Array(B[q]),1));const bb=new THREE.Box3,v=new V3;for(const i of B[q])bb.expandByPoint(v.fromArray(ps,i*3));h.boundingSphere=bb.getBoundingSphere(new THREE.Sphere);const e=new THREE.Mesh(h,m);e.userData.cast=true;e.layers.enable(LAY.CUBE);scene.add(e);lod(e);}
@@ -34,4 +36,4 @@ function cards(K,tex,size){const g=new THREE.BufferGeometry();g.setAttribute('po
   fs:`void main(){vec4 t=texture(uA,vU);vec3 v=normalize(uCam-vW),n=normalize(vN);if(dot(n,v)<0.)n=-n;Surf s=Surf(t.rgb*.75,n,.62,vec3(.03),1.,vK>.5&&vK<1.5?.6:0.,0.);float sh;vec3 c=shade(s,vW,v,sh);if(vK>1.5)c+=t.rgb*(vK>2.5?1.6:uNight*1.5);oC=vec4(atmos(c,vW),1.);if(t.a<.5)discard;}`,dpre:'in vec2 vU;uniform sampler2D uA;',dfs:'void main(){oC=vec4(1.);if(texture(uA,vU).a<.5)discard;}'});
  const e=new THREE.Mesh(g,m);e.frustumCulled=false;e.userData.cast=true;e.layers.enable(LAY.CUBE);e.renderOrder=12;return e;}
 export function atlas(n,draw){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');draw(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.flipY=false;return t;}
-export const near=(x,z)=>{let b=0,d=1e18;for(let i=0;i<RD.M;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<d){d=e;b=i;}}return b;};
+export const near=(x,z)=>{let b=0,d=1e18;for(let i=0;i<RD.M;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<d){d=e;b=i;}}return RD.K?Math.round(RD.K(b)):b;};

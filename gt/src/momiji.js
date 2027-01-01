@@ -3,7 +3,7 @@ import * as THREE from 'three';import {U,Q,mat,rng,clamp,LAY} from './core.js';i
 const F='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Hiragino Sans","Noto Sans JP",serif',FG='"Hiragino Sans","Noto Sans JP",sans-serif';
 let I={};
 export const CFG={aut:1,nostand:1,arch:34,menu:0,sg:[['山頂の茶屋','もみじ峠','湖ぞい'],['赤い橋','千本鳥居','道の駅']],lit:[130,-326,-180,-328]};
-export function setup(){const n=(x,z)=>near(x,z);I={tea:n(214,-326),st:n(-330,428),av0:n(130,-326),av1:n(-180,-336),t0:n(-806,278),t1:n(-826,460),g:RD.gapi[0]};CFG.menu=I.av0+75;RD.boxW=RD.SX;const ps=(x,z,sd,c)=>[n(x,z),sd,c];CFG.signs=[[n(190,425),[0,256,384,256]],[n(-620,-334),[384,256,384,256]]];CFG.spect=[ps(-440,447,-1,12),ps(-390,447,-1,10),[I.tea-28,1,14],[I.tea-4,1,12],ps(-774,-160,-1,10),ps(-775,-88,1,9),ps(-2,100,1,9),ps(6,-40,1,9),ps(440,30,-1,10),ps(-120,402,-1,8)];RD.cfg=CFG;
+export function setup(){const n=(x,z)=>near(x,z);I={tea:n(214,-326),st:n(-330,428),av0:n(130,-326),av1:n(-180,-336),t0:n(-806,278),t1:n(-826,460),g:RD.gapi[0]};CFG.menu=I.av0+75;const ps=(x,z,sd,c)=>[n(x,z),sd,c];CFG.signs=[[n(190,425),[0,256,384,256]],[n(-620,-334),[384,256,384,256]]];CFG.spect=[ps(-440,447,-1,12),ps(-390,447,-1,10),[I.tea-28,1,14],[I.tea-4,1,12],ps(-774,-160,-1,10),ps(-775,-88,1,9),ps(-2,100,1,9),ps(6,-40,1,9),ps(440,30,-1,10),ps(-120,402,-1,8)];RD.cfg=CFG;
  CFG.tight=i=>(i>I.av0-6&&i<I.av1+6||i>I.t0-6&&i<I.t1+6||Math.abs(i-I.tea)<30||i>RD.M-12)?5.7:0;
  const[a,b]=I.g;RD.gaps=[{a:a-1,b,m:16,vmin:19,up:.12}];RD.Fly=Fly;}
 const RED=[.46,.030,.007],BLK=[.03,.03,.032],WD=[.20,.115,.06],WL=[.66,.60,.48],TL=[.10,.115,.13],P0=[0,.62,0,0],P1=[0,.8,0,0],TX=[0,.85,2,0];

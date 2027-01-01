@@ -1,5 +1,5 @@
 // ダム湖: start on the crest of an arch dam, down a helix, under the arcs of discharged water, along the gorge, a ridge of wind turbines and an observatory, a summer shower and a rainbow, bridges on the lake, a jump through the sluice gate
-import * as THREE from 'three';import {U,Q,G,mat,rng,clamp,lerp,sst,LAY} from './core.js';import {RD} from './road.js';import {hAt} from './terrain.js';import {Kit,atlas,near} from './kit.js';import {Fly} from './world.js';import {sweepK,glows} from './night.js';import {quadG,iat,pools} from './forest.js';import {steam} from './plant.js';
+import * as THREE from 'three';import {U,Q,G,mat,rng,clamp,lerp,sst,LAY} from './core.js';import {RO as RD,RD as RN,qo,sn} from './road.js';import {hAt} from './terrain.js';import {Kit,atlas,near} from './kit.js';import {Fly} from './world.js';import {sweepK,glows} from './night.js';import {quadG,iat,pools} from './forest.js';import {steam} from './plant.js';
 const F='"Hiragino Sans","Noto Sans JP",sans-serif';let I={};const LV=80,ZD=x=>-24+(x/200)**2*64;
 const HX=[222,606],DS=[8,214];
 const DECO=`{float hx=smoothstep(${HX[0]*2}.,${HX[0]*2+12}.,s)*smoothstep(${HX[1]*2}.,${HX[1]*2-12}.,s);float cr=smoothstep(5400.,5407.,s)+smoothstep(${DS[1]*2}.,${DS[1]*2-8}.,s)*step(s,800.);
@@ -10,7 +10,7 @@ export const CFG={lake:[LV,`if(p.y>-24.+p.x*p.x*.0016-2.||p.x>900.||p.x<-1100.)d
  deco:'vec3 dem=vec3(0.);'+DECO,sg:[['らせん高架','放水アーチ','発電所'],['風車の丘','天文台','水門ジャンプ']],signs:[[1010,[0,256,384,256]],[1960,[384,256,384,256]]],spect:[[1590,1,10],[1660,-1,9],[2530,-1,10],[2560,-1,9],[930,-1,8],[1012,1,8]]};
 export function setup(){const[a,b]=RD.gapi[0];I={g:[a,b],w0:637,w1:764};function n(x,z){return near(x,z);}RD.cfg=CFG;const v=i=>RD.fl[RD.w(i)]===1;CFG.tight=i=>v(i)?5.42:0;RD.gaps=[{a:a-1,b,m:16,vmin:19,up:.13}];RD.Fly=Fly;}
 const P0=[0,.5,0,0],P1=[0,.85,1,0],P2=[.0,.6,2,0],CO=[.46,.455,.44],CD=[.36,.355,.345],WH=[.80,.80,.79],BLK=[.03,.03,.033],BLU=[.025,.15,.42],ORG=[.80,.22,.03],YEL=[.82,.55,.04],GR=[.42,.44,.46],ME=[1,.35,0,0],GL=[.03,.05,.06],GM=[0,.06,0,0],WD=[.24,.145,.075],LIT=[0,.4,0,2.4],WARM=[1,.68,.34],RK=[0,.92,3,0];
-export function build(scene,api){const k=new Kit,r=rng(515),M=RD.M,ds=RD.ds,P=RD.P,w=RD.w,GW=[],STM=[],JT=[],PO=[];const glow=(p,c=WARM,s=1,ph=0)=>GW.push([p[0],p[1],p[2],c[0],c[1],c[2],s,ph]);const wp=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).applyMatrix4(k.M);return[v.x,v.y,v.z];};
+export function build(scene,api){const k=new Kit,r=rng(515),M=RD.M,ds=RD.ds,P=RD.P,w=RD.w,GW=[],STM=[],JT=[],PO=[];const glow=(p,c=WARM,s=1,ph=0)=>GW.push([p[0],p[1],p[2],c[0],c[1],c[2],s,ph]);const wp=(x,y,z)=>{const v=k.x(new THREE.Vector3(x,y,z).applyMatrix4(k.M));return[v.x,v.y,v.z];};
  const add=(g,m,ro=16,cast=false)=>{const e=new THREE.Mesh(g,m);e.frustumCulled=false;e.userData.cast=cast;e.renderOrder=ro;scene.add(e);return e;};
  const T=atlas(1024,x=>{const R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h);};const S=(t,a,b,s,f,mw=900,wg=900)=>{x.fillStyle=f;x.font=`${wg} ${s}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,a,b,mw);};
   R(0,0,1024,128,'#123a6b');S('MINI ダム　満水位 80.0m',512,68,64,'#fff',960);R(0,128,512,112,'#f6c40e');S('放流中　水しぶき注意',256,186,46,'#111',480);R(512,128,512,112,'#1f7a4a');S('らせん高架　2回転半',768,186,46,'#fff',490);
@@ -93,9 +93,9 @@ export function build(scene,api){const k=new Kit,r=rng(515),M=RD.M,ds=RD.ds,P=RD
  // ---------------------------------------------------------------- every frame
  let th=6,fs=0,said=0,bi=0;const draw=dt=>{const t=U.uTime.value,wet=U.uWet.value,ra=U.uRain.value;uRb.value=clamp((wet-ra*1.25)*1.5,0,1)*sst(-1,3,U.uSunDir.value.y*57)*(1-U.uNight.value);
   for(const m of BT){const a=m.geometry.attributes.iPos,b=m.geometry.attributes.iRot;for(let j=0;j<a.count;j++){a.setY(j,LV+.02+.09*Math.sin(t*1.1+j*1.7+a.getX(j)*.1));b.setXY(j,.03*Math.sin(t*.9+j*2.1),.03*Math.cos(t*1.2+j));}a.needsUpdate=b.needsUpdate=true;}
-  if(!dt)return;const pl=api.pl,i=pl.qc.i;
+  if(!dt)return;const pl=api.pl,i=qo(pl.qc);
   if(i>I.w0-46&&i<I.w0-30&&t-said>20){said=t;pl.note='放水のアーチをくぐれ！';api.snd&&api.snd.whoosh&&api.snd.whoosh(.5);}
-  for(const c of api.act()){const q=c.qc.i;if(((q>I.w0-21&&q<I.w0+26)||(q>I.w1-15&&q<I.w1+22))&&Math.random()<dt*22){const a=Math.random()*6.28;api.fx.add([c.p[0]+Math.cos(a)*1.4,c.p[1]+1.2+Math.random()*.4,c.p[2]+Math.sin(a)*1.4],[c.v[0]*.6+Math.cos(a)*2,1.5+Math.random()*2,c.v[2]*.6+Math.sin(a)*2],.5+Math.random()*.3,.14,1.6,[.85,.93,.98],.30,0,6);}}
+  for(const c of api.act()){const q=qo(c.qc);if(((q>I.w0-21&&q<I.w0+26)||(q>I.w1-15&&q<I.w1+22))&&Math.random()<dt*22){const a=Math.random()*6.28;api.fx.add([c.p[0]+Math.cos(a)*1.4,c.p[1]+1.2+Math.random()*.4,c.p[2]+Math.sin(a)*1.4],[c.v[0]*.6+Math.cos(a)*2,1.5+Math.random()*2,c.v[2]*.6+Math.sin(a)*2],.5+Math.random()*.3,.14,1.6,[.85,.93,.98],.30,0,6);}}
   // thunder in the shower
   if(ra>.6){th-=dt;if(th<0){th=7+Math.random()*8;fs=.22;api.snd&&api.snd.whoosh&&setTimeout(()=>api.snd.whoosh(1.6),900);}}fs=Math.max(0,fs-dt);CFG.flash=fs>0&&(fs>.15||fs<.08)?1:0;};
  return{draw,I};}

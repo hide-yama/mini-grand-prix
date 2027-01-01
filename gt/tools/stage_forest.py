@@ -33,3 +33,9 @@ def species(n1,n2,h,r,x,z):
     t=np.where(con,0,np.where(n2>.05,1,2))
     t=np.where(con&(r>.72),np.where(r>.86,1,2),t);t=np.where(~con&(r<.16),0,t)
     return t.astype(float)
+
+# 2027/1: more corners and a wider road, laid over the first shape (tools/base, see bend.py). Numbers are samples of the old road
+from bend import zig
+E=2.2
+bends=[zig(178,252,2,17,42,-1,0.5),zig(747,870,3,16,46,-1,1.06),zig(887,1090,4,23,40,1,0.35),zig(1151,1225,2,19,42,-1,0.59),zig(1558,1803,5,23,46,1,0.99),zig(2302,2431,3,25,46,1,0.77)]
+narrow=[(1094,1140)]

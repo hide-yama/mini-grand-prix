@@ -95,20 +95,28 @@ def rivers(h,X,Z,C,rough=0):
         k=6.;m=np.clip(.5+.5*(h-v)/k,0,1);h=h*(1-m)+v*m-k*m*(1-m)
     return h
 # --- road ---------------------------------------------------------------
-P=np.array(P,float)
-pc=np.vstack([P,P[:1]])
-tck,u=splprep(pc.T,s=0,per=1)
-uu=np.linspace(0,1,40001);q=np.array(splev(uu,tck)).T
-ds=np.hypot(*np.diff(q[:,:2],axis=0).T);S=np.r_[0,np.cumsum(ds)];L=S[-1]
-M=int(round(L/2));L2=L
-sa=np.arange(M)*L/M
-R=np.stack([np.interp(sa,S,q[:,k]) for k in range(3)],1)
-R[:,2]=gaussian_filter1d(R[:,2],30,mode='wrap')
+BEND=getattr(CF,'bends',None)
+if BEND is None:
+ P=np.array(P,float)
+ pc=np.vstack([P,P[:1]])
+ tck,u=splprep(pc.T,s=0,per=1)
+ uu=np.linspace(0,1,40001);q=np.array(splev(uu,tck)).T
+ ds=np.hypot(*np.diff(q[:,:2],axis=0).T);S=np.r_[0,np.cumsum(ds)];L=S[-1]
+ M=int(round(L/2));L2=L
+ sa=np.arange(M)*L/M
+ R=np.stack([np.interp(sa,S,q[:,k]) for k in range(3)],1)
+ R[:,2]=gaussian_filter1d(R[:,2],30,mode='wrap')
 def circ(a,sg): return gaussian_filter1d(a,sg,mode='wrap')
-R[:,0]=circ(R[:,0],3);R[:,1]=circ(R[:,1],3)
-# gentle local undulation for life
-R[:,2]+=.5*np.sin(sa/L*2*np.pi*17)*smooth(0,1,np.abs(np.sin(sa/L*np.pi*3)))
-if hasattr(CF,'yf'): R[:,2]=CF.yf(sa,R[:,2],smooth)
+if BEND is None:
+ R[:,0]=circ(R[:,0],3);R[:,1]=circ(R[:,1],3)
+ # gentle local undulation for life
+ R[:,2]+=.5*np.sin(sa/L*2*np.pi*17)*smooth(0,1,np.abs(np.sin(sa/L*np.pi*3)))
+if BEND is None and hasattr(CF,'yf'): R[:,2]=CF.yf(sa,R[:,2],smooth)
+MAP=None;Ea=None
+if BEND is not None:
+    from bend import build
+    R,L,M,MAP,Ea,B0=build(NM,BEND,E,getattr(CF,'narrow',[]));sa=np.arange(M)*L/M;J=lambda i:int(round(np.interp(i,MAP[0],MAP[1])))
+else: Ea=np.full(M,E)
 T=np.roll(R,-1,0)-np.roll(R,1,0);T/=np.linalg.norm(T[:,:2],axis=1)[:,None]
 hd=np.unwrap(np.arctan2(T[:,1],T[:,0]));k=(np.roll(hd,-1)-np.roll(hd,1));k=(k+np.pi)%(2*np.pi)-np.pi;k/=2*L/M
 print('len',L,'M',M,'minR',1/np.abs(k).max(),'grade',np.abs(T[:,2]).max())
@@ -123,6 +131,9 @@ for g in getattr(CF,'via',[]):
     else:flags[a:]=1;flags[:b]=1
 if tn:flags[tn[0]:tn[1]]=2
 for a,b in gp:flags[a:b]=4
+if MAP:
+    f0=np.array(B0['flags'],np.uint8);flags=f0[np.clip(np.round(np.interp(np.arange(M),MAP[1],MAP[0])).astype(int),0,len(f0)-1)];jj=lambda p:p and tuple(J(i) for i in p)
+    br=jj(B0['bridge']);tn=jj(B0['tunnel']);gp=[jj(g) for g in B0['gaps'] or []]
 print('bridge',br,'tunnel',tn,'gaps',gp,[(R[a,2],R[b,2]) for a,b in gp])
 # --- base terrain ---------------------------------------------------------
 wx=X+120*fbm(X,Z,1/700,4,11);wz=Z+120*fbm(X,Z,1/700,4,23)
@@ -131,7 +142,7 @@ h=CF.base(X,Z,inl,wx,wz,smooth,fbm,ridge)
 def rdist(X,Z,sub=1):
     from scipy.spatial import cKDTree
     t=cKDTree(R[:,:2]);d,i=t.query(np.stack([X.ravel(),Z.ravel()],1),workers=-1)
-    return np.maximum(d-E,0).reshape(X.shape),i.reshape(X.shape)
+    return np.maximum(d-Ea[i],0).reshape(X.shape),i.reshape(X.shape)
 D,I=rdist(X,Z)
 # soft guide so mountains agree with the road, but gorge & tunnel hill stay
 fl=flags.astype(float)
@@ -191,9 +202,15 @@ H=np.where((f==1)&(D2<14),np.minimum(H,rh-3.5),H)
 H=np.where((f==4)&(D2<12),np.minimum(H,rh-5),H)
 pad=np.zeros_like(H)
 for x_,z_,rr_,hh_,sf in CF.pads:
-    if hh_ is None:hh_=R[seg((x_,z_)),2]-.35
-    q_=1-smooth(rr_,rr_+sf,np.hypot(X2-x_,Z2-z_)+2*fbm(X2,Z2,1/14,2,31));q_*=np.where((f==0)|(D2>14),1,0);H=H*(1-q_)+hh_*q_;pad=np.maximum(pad,1-smooth(rr_-1,rr_+3,np.hypot(X2-x_,Z2-z_)))
+    if hh_ is None:
+        Q_=np.array(B0['p']).reshape(-1,3) if MAP else R;hh_=Q_[int(np.argmin(np.hypot(Q_[:,0]-x_,Q_[:,1]-z_))),2]-.35
+    q_=1-smooth(rr_,rr_+sf,np.hypot(X2-x_,Z2-z_)+2*fbm(X2,Z2,1/14,2,31));q_*=np.where((f==0)|(D2>14),1,0);q_=q_*(smooth(6,11,D2) if MAP else 1);H=H*(1-q_)+hh_*q_;pad=np.maximum(pad,1-smooth(rr_-1,rr_+3,np.hypot(X2-x_,Z2-z_)))
 if hasattr(CF,'keep'): H=np.where((D2>8.6)|(f==1)|(f==4),np.minimum(H,CF.keep(X2,Z2)),H)
+# where the road passes over itself the ground must stay below the lowest deck, not only below the nearest one
+if (fl==1).any():
+    for i_ in np.where(fl==1)[0]:
+        r_=9.5+Ea[i_];x0=int((R[i_,0]-r_+W/2)/C2);x1=int((R[i_,0]+r_+W/2)/C2)+2;z0=int((R[i_,1]-r_+W/2)/C2);z1=int((R[i_,1]+r_+W/2)/C2)+2
+        b_=H[z0:z1,x0:x1];m_=((X2[z0:z1,x0:x1]-R[i_,0])**2+(Z2[z0:z1,x0:x1]-R[i_,1])**2<r_*r_)&((f[z0:z1,x0:x1]!=0)|(D2[z0:z1,x0:x1]>12));b_[m_]=np.minimum(b_[m_],R[i_,2]-2.5)
 # sea bed
 np.savez(f'../work/{NM}/world.npz',H=H.astype(np.float32),WE=WE.astype(np.float32),D=D2.astype(np.float32),lat=lat.astype(np.float32),I=I2,R=R,T=T,k=k,flags=flags,L=L,sl=sl)
 print('H',H.min(),H.max())
@@ -255,7 +272,7 @@ for (a,b),sp_,l0,ty_,sc0,sc1 in CF.avenue: # rows of trees right beside the road
     a=seg(a);b=seg(b)
     for sg in (-1,1):
         for i_ in np.arange(a,b if b>a else b+M,sp_/2):
-            k_=int(i_)%M;l_=sg*(E+l0+rr.random()*1.2)
+            k_=int(i_)%M;l_=sg*(Ea[k_]+l0+rr.random()*1.2)
             if f'{flags[k_]}' in '14':continue
             inst.append(np.array([[R[k_,0]-T[k_,1]*l_,R[k_,1]+T[k_,0]*l_,ty_,sc0+(sc1-sc0)*rr.random(),rr.random(),rr.random()]]))
 A=np.concatenate(inst);
@@ -265,7 +282,7 @@ cell=(zi//2048)*64+(xi//2048);od=np.lexsort((A[:,2],cell));
 o[:,0]=xi&255;o[:,1]=xi>>8;o[:,2]=zi&255;o[:,3]=zi>>8;o[:,4]=A[:,2];o[:,5]=np.clip(A[:,3]*80,0,255);o[:,6]=A[:,4]*255;o[:,7]=A[:,5]*255
 o=o[od];print('inst',len(o),np.bincount(o[:,4]))
 dump('inst.bin.gz',o)
-json.dump(dict(**({'E':E} if E else {}),L=float(L),M=M,p=np.round(R,3).ravel().tolist(),flags=flags.tolist(),bridge=br,tunnel=tn,gaps=gp),open(out+'road.json','w'))
+json.dump(dict(**({'E':E} if E and not MAP else {}),**(dict(M0=len(B0['flags']),ds0=B0['L']/B0['M'],map=MAP,e=np.round(Ea,2).tolist()) if MAP else {}),L=float(L),M=M,p=np.round(R,3).ravel().tolist(),flags=flags.tolist(),bridge=br,tunnel=tn,gaps=gp),open(out+'road.json','w'))
 if 'plot' in sys.argv:
     import matplotlib;matplotlib.use('Agg')
     import matplotlib.pyplot as plt

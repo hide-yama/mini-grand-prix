@@ -1,5 +1,5 @@
 // 街なか: a shopping street on festival evening, railway bridges, a hill of houses, a trunk road, a level crossing, a jump over the canal and fireworks
-import * as THREE from 'three';import {U,Q,mat,rng,clamp,lerp,sst,LAY} from './core.js';import {RD} from './road.js';import {hAt} from './terrain.js';import {Kit,atlas,near} from './kit.js';import {Fly} from './world.js';import {sweepK,city,glows,bump} from './night.js';
+import * as THREE from 'three';import {U,Q,mat,rng,clamp,lerp,sst,LAY} from './core.js';import {RO as RD,RD as RN,qo,sn} from './road.js';import {hAt} from './terrain.js';import {Kit,atlas,near} from './kit.js';import {Fly} from './world.js';import {sweepK,city,glows,bump} from './night.js';
 const F='"Hiragino Sans","Noto Sans JP",sans-serif',FM='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Sans JP",serif';let I={};const PIT=72,OZ=52;
 export const CFG={city:1,town:1,nostand:1,time:'dusk',dusk:{el:.2,az:238,mie:2.4,cov:.40},duskN:.75,duskE:-.32,menu:34,spy:.12,sg:[['国道16号','駅前','はね橋'],['商店街','運河','国道16号']],signs:[[470,[0,256,384,256]],[1215,[0,256,384,256]],[1840,[384,256,384,256]]],
  spect:[[8,1,9],[30,-1,10],[52,1,9],[70,-1,9],[92,1,8],[118,-1,10],[140,1,9],[168,-1,8],[200,1,9],[222,-1,9],[244,1,8],[2212,1,9],[2232,-1,9],[2250,1,8],[340,-1,8],[1660,1,9],[1664,-1,8],[1790,1,8],[950,1,8],[1350,-1,5],[1430,1,6]],
@@ -9,7 +9,7 @@ const CN=[.46,.46,.45],MT=[.50,.52,.55],AL=[.62,.63,.63],DK=[.05,.05,.055],WH=[.
 const WARM=[1,.74,.44],REDL=[1,.06,.03];
 // zones by index
 const Z=i=>{i=RD.w(i);return i>=2176||i<268?'shop':i<560?'sta':i<1186?'res':i<1652?'nat':i<1870?'can':'old';};
-export function build(scene,api){const k=new Kit,c2=new Kit,r=rng(2027),M=RD.M,ds=RD.ds,P=RD.P,w=RD.w;const G=[];const glow=(p,c,s=1,ph=0)=>G.push([p[0],p[1],p[2],c[0],c[1],c[2],s,ph]);const wp=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).applyMatrix4(k.M);return[v.x,v.y,v.z];};const at=(i,l,dy=0,yaw=0,f=0)=>k.at(i,l,P(i,0,0)[1]+dy,yaw,f);
+export function build(scene,api){const k=new Kit,c2=new Kit,r=rng(2027),M=RD.M,ds=RD.ds,P=RD.P,w=RD.w;const G=[];const glow=(p,c,s=1,ph=0)=>G.push([p[0],p[1],p[2],c[0],c[1],c[2],s,ph]);const wp=(x,y,z)=>{const v=k.x(new THREE.Vector3(x,y,z).applyMatrix4(k.M));return[v.x,v.y,v.z];};const at=(i,l,dy=0,yaw=0,f=0)=>k.at(i,l,P(i,0,0)[1]+dy,yaw,f);
  // ---------------------------------------------------------------- printed things
  const SH=[['八百屋 まるしん','#1f7a37'],['ベーカリー MINI','#a55a22'],['らーめん 龍','#c4161c'],['お花の みどり','#c93b7d'],['源氏書店','#21407f'],['喫茶 ピカデリー','#4a2c18'],['お肉の コロッケ','#d9791a'],['だがし きんとき','#6c33ad'],['くすりの 松','#0f7f8c'],['銀座 靴店','#33363c'],['魚 政','#125a9c'],['時計・めがね','#7b1f2b']];
  const NB=[['夏まつり','#c4161c','#fff'],['大売出し','#f2b705','#a01010'],['冷やし中華','#1b67c9','#fff'],['営業中','#1f7a37','#fff'],['かき氷','#e9f4fb','#1b67c9'],['生ビール','#f7f1dd','#b0301a'],['花火大会','#1b1f4b','#ffd34a'],['コロッケ','#e88a1a','#fff']];
@@ -211,12 +211,12 @@ export function build(scene,api){const k=new Kit,c2=new Kit,r=rng(2027),M=RD.M,d
  const setI=(m,i,p,yaw,gx=0,gz=0)=>{const a=m.geometry.attributes.iPos,b=m.geometry.attributes.iRot;a.setXYZW(i,p[0],p[1],p[2],yaw);b.setXYZW(i,gx,gz,-1,1);a.needsUpdate=b.needsUpdate=true;};
  const X1=RD.x[I.r1],X2=RD.x[I.r2],xR=RD.x[I.x],yR=P(I.x,0,0)[1];const tr={on:false,x:0,v:20,wait:0},lt={x:xR-60,v:0,st:'come',t:0};let bar=0,bell=0;
  const draw=dt=>{const t=U.uTime.value,pl=api.pl;
-  for(const o of LO){if(dt)o.u=(o.u+o.v*dt/ds)%o.len;const f=I.g[1]+36+o.u,i=Math.floor(f),e=f-i,wi=w(i);const A=P(i,o.lat,0),B=P(i+1,o.lat,0),p=[0,1,2].map(j=>lerp(A[j],B[j],e));const s=o.u<14?o.u/14:o.u>o.len-14?(o.len-o.u)/14:1;p[1]+=.02-(1-s)*30;o.qc.s=(wi+e)*ds;o.qc.lat=o.lat;o.i=wi;o.p=p;setI(LT[o.q&1],o.q>>1,p,Math.atan2(RD.tz[wi],RD.tx[wi]),RD.gr[wi]*RD.tx[wi],RD.gr[wi]*RD.tz[wi]);}
+  for(const o of LO){if(dt)o.u=(o.u+o.v*dt/ds)%o.len;const f=I.g[1]+36+o.u,i=Math.floor(f),e=f-i,wi=w(i);const A=P(i,o.lat,0),B=P(i+1,o.lat,0),p=[0,1,2].map(j=>lerp(A[j],B[j],e));const s=o.u<14?o.u/14:o.u>o.len-14?(o.len-o.u)/14:1;p[1]+=.02-(1-s)*30;o.qc.s=sn((wi+e)*ds);o.qc.lat=o.lat;o.i=wi;o.p=p;setI(LT[o.q&1],o.q>>1,p,Math.atan2(RD.tz[wi],RD.tx[wi]),RD.gr[wi]*RD.tx[wi],RD.gr[wi]*RD.tz[wi]);}
   // the train that is always overhead when we pass below
-  const pi=pl.qc.i;if(tr.on){const g=lerp(X1+34,X2+34,(pi-I.r1)/(I.r2-I.r1));const v=pi>180&&pi<I.r2+40?clamp(pl.sp*.52+(g-tr.x)*.7,6,55):26;if(dt){tr.v+=(v-tr.v)*Math.min(1,dt*3);tr.x+=tr.v*dt;}if(tr.x>1480)tr.on=false;}
+  const pi=qo(pl.qc);if(tr.on){const g=lerp(X1+34,X2+34,(pi-I.r1)/(I.r2-I.r1));const v=pi>180&&pi<I.r2+40?clamp(pl.sp*.52+(g-tr.x)*.7,6,55):26;if(dt){tr.v+=(v-tr.v)*Math.min(1,dt*3);tr.x+=tr.v*dt;}if(tr.x>1480)tr.on=false;}
   for(let q=0;q<TN;q++){const x=tr.x-(q+.5)*TLn;setI(TI,q,tr.on&&x>-980?[x,11.42,407.15]:[0,-500,0],0);}
   // the light railway waits at the crossing until nobody is near, then goes
-  const stop=xR-13;if(dt){let near_=99,pe=99;for(const c of api.act()){let d=(I.x-c.qc.i);if(d<-M/2)d+=M;if(d>M/2)d-=M;d*=ds;if(d>-9){const e=d/Math.max(c.sp,9);near_=Math.min(near_,e);if(c===pl)pe=e;}}
+  const stop=xR-13;if(dt){let near_=99,pe=99;for(const c of api.act()){let d=(I.x-qo(c.qc));if(d<-M/2)d+=M;if(d>M/2)d-=M;d*=ds;if(d>-9){const e=d/Math.max(c.sp,9);near_=Math.min(near_,e);if(c===pl)pe=e;}}
    if(lt.st==='come'){const d=stop-lt.x;lt.v+=(clamp(d*.55,0,15)-lt.v)*Math.min(1,dt*2);lt.x+=lt.v*dt;if(d<.4){lt.st='wait';lt.v=0;}}
    else if(lt.st==='wait'){if(near_>3.3&&(pe<4.1||lt.t>40&&near_>8))lt.st='go';lt.t+=dt;}
    else{{const need=clamp((xR+8+28.4-lt.x)/Math.max(near_-.7,.3),0,46);lt.v=Math.min(lt.x<xR+37?Math.max(20,need):17,lt.v+(need>lt.v?16:9)*dt);}lt.x+=lt.v*dt;if(lt.x>xR+262){lt.x=xR-300;lt.v=0;lt.st='come';lt.t=0;}}

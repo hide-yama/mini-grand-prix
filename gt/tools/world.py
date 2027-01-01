@@ -98,13 +98,14 @@ def circ(a,sg): return gaussian_filter1d(a,sg,mode='wrap')
 R[:,0]=circ(R[:,0],3);R[:,1]=circ(R[:,1],3)
 # gentle local undulation for life
 R[:,2]+=1.1*np.sin(sa/L*2*np.pi*17)*smooth(0,1,np.abs(np.sin(sa/L*np.pi*3)))
+# 2027/1: more corners and a wider road laid over that first shape
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import stage_coast as CF
+from bend import build
+R_old=R;R,L,M,MAP,Ea,B0=build('coast',CF.bends,CF.E,CF.narrow);sa=np.arange(M)*L/M;J=lambda i:int(round(np.interp(i,MAP[0],MAP[1])))
 T=np.roll(R,-1,0)-np.roll(R,1,0);T/=np.linalg.norm(T[:,:2],axis=1)[:,None]
 hd=np.unwrap(np.arctan2(T[:,1],T[:,0]));k=(np.roll(hd,-1)-np.roll(hd,1));k=(k+np.pi)%(2*np.pi)-np.pi;k/=2*L/M
 print('len',L,'M',M,'minR',1/np.abs(k).max(),'grade',np.abs(T[:,2]).max())
-seg=lambda pt: int(np.argmin(np.hypot(R[:,0]-pt[0],R[:,1]-pt[1])))
-flags=np.zeros(M,np.uint8)
-br=(seg((-190,-510)),seg((-410,-445))); tn=(seg((-700,-405)),seg((-905,-300)))
-flags[br[0]:br[1]]=1; flags[tn[0]:tn[1]]=2
+flags=np.array(B0['flags'],np.uint8)[np.clip(np.round(np.interp(np.arange(M),MAP[1],MAP[0])).astype(int),0,B0['M']-1)];br=tuple(J(i) for i in B0['bridge']);tn=tuple(J(i) for i in B0['tunnel'])
 print('bridge',br,'tunnel',tn)
 # --- base terrain ---------------------------------------------------------
 wx=X+120*fbm(X,Z,1/700,4,11);wz=Z+120*fbm(X,Z,1/700,4,23)
@@ -121,7 +122,7 @@ h=np.where(inl<0,np.minimum(h,inl*.1),h)
 def rdist(X,Z,sub=1):
     from scipy.spatial import cKDTree
     t=cKDTree(R[:,:2]);d,i=t.query(np.stack([X.ravel(),Z.ravel()],1),workers=-1)
-    return d.reshape(X.shape),i.reshape(X.shape)
+    return np.maximum(d-Ea[i],0).reshape(X.shape),i.reshape(X.shape)
 D,I=rdist(X,Z)
 # soft guide so mountains agree with the road, but gorge & tunnel hill stay
 fl=flags.astype(float)
@@ -193,7 +194,7 @@ d=np.diff(u.astype(np.int32),axis=1,prepend=0).astype(np.uint16)
 dump('height.bin.gz',np.stack([d&255,d>>8]).astype(np.uint8))
 gy,gx=np.gradient(H,C2);sl=np.hypot(gx,gy)
 dens=smooth(-.5,.05,fbm(X2,Z2,1/260,4,101)+.35*fbm(X2,Z2,1/60,3,102))
-s_of=I2*2.0
+s_of=np.interp(I2,MAP[1],MAP[0])*2.0
 plate=smooth(4000,4200,s_of)*(1-smooth(5000,5150,s_of))*(1-smooth(120,300,D2))
 dens*=1-.96*plate
 coastal=1-smooth(3,14,H);dens*=1-coastal
@@ -242,7 +243,7 @@ cell=(zi//2048)*64+(xi//2048);od=np.lexsort((A[:,2],cell));
 o[:,0]=xi&255;o[:,1]=xi>>8;o[:,2]=zi&255;o[:,3]=zi>>8;o[:,4]=A[:,2];o[:,5]=np.clip(A[:,3]*80,0,255);o[:,6]=A[:,4]*255;o[:,7]=A[:,5]*255
 o=o[od];print('inst',len(o),np.bincount(o[:,4]))
 dump('inst.bin.gz',o)
-json.dump(dict(L=float(L),M=M,p=np.round(R,3).ravel().tolist(),flags=flags.tolist(),bridge=br,tunnel=tn),open(out+'road.json','w'))
+json.dump(dict(M0=B0['M'],ds0=B0['L']/B0['M'],map=MAP,e=np.round(Ea,2).tolist(),L=float(L),M=M,p=np.round(R,3).ravel().tolist(),flags=flags.tolist(),bridge=br,tunnel=tn),open(out+'road.json','w'))
 if 'plot' in sys.argv:
     import matplotlib;matplotlib.use('Agg')
     import matplotlib.pyplot as plt

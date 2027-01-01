@@ -32,3 +32,9 @@ def yf(s,y,S):
     y=5.2+(y-5.2)*S(1700,1850,s)*(1-S(3440,3590,s))
     w=S(2430,2510,s)*(1-S(2994,3070,s))
     return y*(1-w)+21.9*w
+
+# 2027/1: more corners and a wider road, laid over the first shape (tools/base, see bend.py). Numbers are samples of the old road
+from bend import zig
+E=2.2
+bends=[zig(708,969,4,15,50,-1,0.79),zig(1575,1820,4,20,40,1,0.5),zig(1839,2029,3,15,50,1,0.72),zig(2047,2245,4,21,46,1,1),zig(2265,2496,4,16,42,1,1.07)]
+narrow=[(0,240),(335,445),(565,705),(960,1575)]

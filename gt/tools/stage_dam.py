@@ -51,3 +51,9 @@ def keep(x,z):
     # nothing rises in front of the dam face, nor above the plunge pool
     d=np.abs(x);f=np.where((z>ZD(x)-9)&(z<110)&(d<230),np.maximum(1.5,.62*(d-34)-2)+np.clip(z-60,0,99)*.6,999.)
     return f
+
+# 2027/1: more corners and a wider road, laid over the first shape (tools/base, see bend.py). Numbers are samples of the old road
+from bend import zig
+E=2.2
+bends=[zig(799,1076,6,24,42,1,0.95),zig(1154,1332,3,23,42,-1,1.09),zig(1346,1554,4,23,50,-1,0.74),zig(1567,1774,4,16,40,-1,0.36),zig(1777,2005,4,16,50,1,0.59),zig(2013,2159,2,19,40,-1,0.87),zig(2479,2672,3,23,40,1,1.03)]
+narrow=[(2670,2704),(0,790)]
