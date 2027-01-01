@@ -17,16 +17,27 @@ const pcMarks = () => [['家', -274, 18], ['北小学校', -480, 140], ['向陽�
 function pcSpot(x, z) {   // その場所のまわりにある物
   const y = stGr(x, z), n = {h: 0, t: 0, f: 0, w: 0}; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; for (let r = .6; r < 7; r += .4) { const o = stHit(x + Math.sin(a) * r, z + Math.cos(a) * r, .05); if (!o) continue; if (o.k === 'hedge') n.h++; else if (o.k === 'net') n.f++; else if (o.k === 'tree' || o.r) n.t++; else if (o.y1 > y + 2) n.w++; break; } }
   return n.h > 3 ? '生けがきのそば' : n.f > 3 ? '金網のフェンスのそば' : n.w > 14 ? '建物にかこまれた、せまいすき間' : n.t > 2 ? '木のそば' : '建物のうら'; }
+function pcToward(fx, fz, x, z, no) {   // 方角を、その向きにある知っている場所の名前で言う（1/1 ひでさん「方角のヒントでは分かりにくい」）
+  const a = Math.atan2(x - fx, z - fz), L = pcMarks().filter(m => m[0] !== no && Math.hypot(m[1] - fx, m[2] - fz) > 60).map(m => { const d = Math.atan2(m[1] - fx, m[2] - fz) - a; return [Math.abs(Math.atan2(Math.sin(d), Math.cos(d))), m[0]]; }).sort((p, q) => p[0] - q[0])[0];
+  return L[0] < .45 ? `${L[1]}のほう` : `${PCH.dir(x - fx, z - fz)}のほう`; }
+function pcComp(v) {   // 方位磁石：上が今見ている向き。針の赤いほうが北。ヒントを聞くたびに、黄色い所がせまくなる。近くまで来たら全部光る
+  let e = PC.ce; if (!e) { e = PC.ce = document.createElement('button'); e.id = 'pcComp'; e.setAttribute('aria-label', '方位磁石。押すと、ヒントをもう一度聞く'); const T = (t, x, y, c) => `<text x="${x}" y="${y}" fill="${c}">${t}</text>`;
+    e.innerHTML = `<svg viewBox="-50 -50 100 100"><circle r="48" fill="#f7f0dc" stroke="#8a6a34" stroke-width="4"/><g><path fill="#ffc81f"/><circle r="27" fill="#f7f0dc"/>${T('北', 0, -36, '#c8321f')}${T('東', 36, 0, '#3b2f25')}${T('南', 0, 36, '#3b2f25')}${T('西', -36, 0, '#3b2f25')}<path d="M0-25 6 0H-6Z" fill="#d8402c"/><path d="M0 25 6 0H-6Z" fill="#8d8577"/><circle r="3" fill="#3b2f25"/></g><path d="M0-50 5-42H-5Z" fill="#2b3a2a"/></svg><small></small>`; e.onclick = pcHint; $('hud').append(e); }
+  v = v && PC.hl > 0; if (e.hidden === v) e.hidden = !v; if (!v) return;
+  const car = PC.key, [x, z] = car ? PC.at : PC.ka, me = P[G.me], dx = x - me.x, dz = z - me.z, l = Math.hypot(dx, dz), n = [90, 60, 40][PC.hl - 1], k = PC.hl < 3 ? 45 : 22.5, c = l < 25 ? 360 : Math.round(Math.atan2(dx, -dz) * 57.2958 / k) * k, id = c + '_' + n;
+  const g = e.firstChild.children[1], R = (Math.atan2(Math.sin(G.yaw), -Math.cos(G.yaw)) * -57.2958).toFixed(1); if (e._r !== R) { e._r = R; g.setAttribute('transform', `rotate(${R})`); for (const t of g.querySelectorAll('text')) t.setAttribute('transform', `rotate(${-R} ${t.getAttribute('x')} ${t.getAttribute('y')})`); } if (e._i === id) return; e._i = id;
+  const q = d => `${(46 * Math.sin(d / 57.2958)).toFixed(1)} ${(-46 * Math.cos(d / 57.2958)).toFixed(1)}`; g.children[0].setAttribute('d', c === 360 ? 'M0-46A46 46 0 1 1-.1-46Z' : `M0 0L${q(c - n / 2)}A46 46 0 0 1 ${q(c + n / 2)}Z`); e.lastChild.textContent = c === 360 ? 'このあたり' : `${car ? '車' : '鍵'}は黄色のほう`;
+}
 const pcHintOn = () => HUB.on && PC.b && !PC.got && !NET.on && !G.mg;
 function pcHint() {
   if (!pcHintOn()) return; const car = PC.key, [x, z] = car ? PC.at : PC.ka, me = P[G.me], w = PCH.W - (PC.t - PC.ht); if (PC.hl < 3 && w <= 0) { PC.hl++; PC.ht = PC.t; AU.tone(1319, 0, .3, .08, 'sine'); AU.tone(1760, .1, .4, .07, 'sine'); }
   const M = pcMarks().map(m => [Math.hypot(m[1] - x, m[2] - z), ...m]).sort((a, b) => a[0] - b[0])[0], dx = x + 274, dz = z - 18, l = Math.hypot(dx, dz), t = car ? '車' : '鍵';
-  const s = [`家から見て、${PCH.dir(dx, dz)}のほう。${l < 250 ? 'そんなに遠くない。' : l < 500 ? '少し遠い。' : 'かなり遠い。'}`, M[0] < 45 ? `${M[1]}のすぐ近く。` : `${M[1]}から、${PCH.dir(x - M[2], z - M[3])}へ${PCH.m(M[0])}。`, `${pcSpot(x, z)}。今いる所から、${PCH.dir(x - me.x, z - me.z)}へ${PCH.m(Math.hypot(x - me.x, z - me.z))}。`][PC.hl - 1];
+  const near = M[0] < 45 ? `${M[1]}のすぐ近く。` : `${M[1]}から、${pcToward(M[2], M[3], x, z, M[1])}へ${PCH.m(M[0])}。`, s = [`家から見て、${pcToward(-274, 18, x, z, '家')}。${l < 250 ? 'そんなに遠くない。' : l < 500 ? '少し遠い。' : 'かなり遠い。'}`, near, `${pcSpot(x, z)}。今いる所から、方位磁石の黄色いほうへ${PCH.m(Math.hypot(x - me.x, z - me.z))}。`][PC.hl - 1];
   const r = Math.ceil(PCH.W - (PC.t - PC.ht)); say(`${t}のヒント ${PC.hl}/3`, s + (PC.hl < 3 ? `　次のヒントまで、あと${Math.max(1, r)}秒。` : ''), 9);
 }
 function pcHintTick() {   // 「遊びの場所」の一覧のいちばん下のボタン
-  let b = PC.hb; if (!b) { b = PC.hb = document.createElement('button'); b.id = 'pcHint'; b.innerHTML = '<i>？</i><b></b><small></small>'; b.onclick = () => { pcHint(); hubOpenL(0); }; $('spots').append(b); } const v = pcHintOn(); if (b.hidden === v) b.hidden = !v; if (!v) return;
-  const r = Math.ceil(PCH.W - (PC.t - PC.ht)), a = PC.key ? 'ピカデリーの場所のヒント' : 'かくれた鍵のヒント', c = PC.hl >= 3 ? 'もう一度聞くと、今いる所からの方角' : !PC.hl ? '押すと、1つめのヒント' : r > 0 ? `次のヒントまで ${r}秒` : `${PC.hl + 1}つめのヒントが聞ける`; if (b._a !== a) b.children[1].textContent = b._a = a; if (b._c !== c) b.lastChild.textContent = b._c = c;
+  let b = PC.hb; if (!b) { b = PC.hb = document.createElement('button'); b.id = 'pcHint'; b.innerHTML = '<i>？</i><b></b><small></small>'; b.onclick = () => { pcHint(); hubOpenL(0); }; $('spots').append(b); } const v = pcHintOn(); pcComp(v); if (b.hidden === v) b.hidden = !v; if (!v) return;
+  const r = Math.ceil(PCH.W - (PC.t - PC.ht)), a = PC.key ? 'ピカデリーの場所のヒント' : 'かくれた鍵のヒント', c = PC.hl >= 3 ? 'もう一度聞くと、今いる所からの遠さ' : !PC.hl ? '押すと、1つめのヒント' : r > 0 ? `次のヒントまで ${r}秒` : `${PC.hl + 1}つめのヒントが聞ける`; if (b._a !== a) b.children[1].textContent = b._a = a; if (b._c !== c) b.lastChild.textContent = b._c = c;
 }
 function pcKeyGeo() {   // 長さ16cmほど。+y がキーホルダーの側、+z が表
   const s = new StS(), M = (x, y, z, rx, ry, rz) => new T.Matrix4().makeRotationFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)).setPosition(x, y, z), BK = '#131314', SV = '#d9dcde', GM = '#6d6f73', W = '#eef0f0', wire = (L, r, c, sp) => s.put(new T.TubeGeometry(new T.CatmullRomCurve3(L.map(p => new T.Vector3(...p))), L.length * 5, r, 8), new T.Matrix4(), c, sp);
