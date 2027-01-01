@@ -1,6 +1,6 @@
 // the building kit shared by the two Italian courses (roma_view.js, italy_view.js)
 import * as THREE from 'three';import {U,Q,mat,clamp,lerp,sst,rng,LAY} from './core.js';import {RD} from './road.js';import {OBJ as OBJ_,part,merge} from './items.js';
-import {at,yawAt,PF,prof,pipe,ribbon,words,clothM} from './world.js';import {stick} from './somen.js';import {surfM as surfM_,nml,block,lathe} from './sushi.js';
+import {at,yawAt,PF,prof,pipe,ribbon,words,clothM} from './world.js';import {stick} from './somen.js';import {surfM as surfM_,nml,lathe} from './sushi.js';
 export const OBJ=(o={})=>OBJ_(o.fs?{...o,fs:"{"+o.fs+"}"}:o),surfM=(n,f)=>surfM_(n,"{vec3 gn=cross(dFdx(vW),dFdy(vW));if(dot(gn,v)<0.)gn=-gn;n=normalize(vN);if(dot(n,gn)<0.)n=-n;"+f+"}");
 export const V=THREE.Vector3,M4=THREE.Matrix4,PI=Math.PI,GO='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif';
 export const TRA=[.66,.56,.42],MAR=[.80,.78,.72],BRK=[.50,.19,.10],TIL=[.52,.17,.075],GLD=[.95,.60,.14],WHT=[.82,.80,.76],DRK=[.018,.020,.026],WOD=[.30,.13,.05];
@@ -8,6 +8,8 @@ export const mx=(x,y,z,yaw=0,sx=1,sy=sx,sz=sx)=>new M4().compose(new V(x,y,z),ne
 export const bx=(w,h,d,c,m,p,r)=>part(new THREE.BoxGeometry(w,h,d),c,m,p,r);export const cy=(a,b,h,s,c,m,p,r)=>part(new THREE.CylinderGeometry(a,b,h,s),c,m,p,r);
 // a wall with arched openings: w x h, thickness d, openings [x, sill, half width, spring height]
 export const wall=(w,h,d,holes,c,m,seg=10)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(-w/2,h);s.closePath();for(const[x,y,r,t,pt]of holes){const o=new THREE.Path();o.moveTo(x-r,y);o.lineTo(x-r,t);if(pt){o.quadraticCurveTo(x-r,t+r*.9,x,t+r*1.55);o.quadraticCurveTo(x+r,t+r*.9,x+r,t);}else o.absarc(x,t,r,PI,0,true);o.lineTo(x+r,y);o.closePath();s.holes.push(o);}const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:seg});g.translate(0,0,-d/2);return part(g,c,m);};
+// a rounded block with as many faces as asked for
+export const block=(a,b,c,e=.5,q=[14,9])=>{const g=new THREE.SphereGeometry(1,q[0],q[1]),p=g.attributes.position,f=v=>Math.sign(v)*Math.pow(Math.abs(v),e);for(let i=0;i<p.count;i++)p.setXYZ(i,f(p.getX(i))*a,f(p.getY(i))*b,f(p.getZ(i))*c);g.computeVertexNormals();return g;};
 // ---- surfaces
 export const stoneF=`float g=texture(uNoise,vW.xz*.013+vW.y*.021).r,h=texture(uNoise,vec2(vW.x+vW.z,vW.y*2.)*.07).g,f=texture(uNoise,vec2(vW.x-vW.z,vW.y)*.31).a;al*=.62+.34*g+.30*h+.18*f;al=mix(al,al*vec3(.62,.58,.52),smoothstep(.56,.80,h)*.7);r=.86;n=normalize(n+vec3(f-.5,h-.5,g-.5)*.22);`;
 export const stoneM=()=>OBJ({fs:stoneF});

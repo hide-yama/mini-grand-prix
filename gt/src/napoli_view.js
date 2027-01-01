@@ -1,8 +1,8 @@
 // ナポリ: everything you see. The path is in napoli.js, the houses come from map data (city.js), the landmarks are built here at their real places and sizes
 import * as THREE from 'three';import {U,Q,clamp,lerp,sst,rng} from './core.js';import {RD} from './road.js';import {part,merge} from './items.js';
-import {at,yawAt,ribbon,words,clothM} from './world.js';import {stick} from './somen.js';import {block,lathe} from './sushi.js';
+import {at,yawAt,ribbon,words,clothM} from './world.js';import {stick} from './somen.js';import {lathe} from './sushi.js';
 import {I,hill} from './napoli.js';
-import {BRK,DRK,GLD,M4,OBJ,PI,V,WOD,WV,bx,cy,mx,surfM,wall,kit} from './italy_kit.js';
+import {BRK,DRK,GLD,M4,OBJ,PI,V,WOD,WV,block,bx,cy,mx,surfM,wall,kit} from './italy_kit.js';
 import {mat} from './core.js';import {loadCity,town,ground,trim,facM,roofM,inside,area,built,onLand,terrain,roadH,crowd} from './city.js';
 import {marM,prism,sph,con,gab,disc,torus,fig} from './firenze_view.js';
 export const load=()=>loadCity('napoli');
@@ -77,7 +77,7 @@ export function build(scene,api){const R=rng(83),ds=RD.ds,ALL=new THREE.Group();
  {// ---- the vineyard: posts, vines, walls of tuff beside the hairpins, cactus and umbrella pines
   const ok=(x,z,m)=>!built(x,z)&&!near2(x,z,m,0,I.qs,3)&&!near2(x,z,m,I.s0,RD.M,3)&&!inside(x,z,CERT)&&!inside(x,z,ELM)&&!inside(x,z,OVO);
   const lf=OBJ({fs:'float f=texture(uNoise,vec2(vW.x+vW.z,vW.y*.35)*.55).b;if(vC.y>vC.x){al*=.45+1.2*f;n=normalize(n+vec3(f-.5,.2,.5-f)*.9);}r=.95;'});
-  const vine=merge([cy(.05,.07,1.7,5,[.30,.22,.14],R9,[0,.85,0]),part(block(1.75,.46,.30,.5,[8,3,3]),[.038,.075,.014],R9,[0,1.25,0]),part(block(.55,.30,.34,.8,[4,2,3]),[.055,.10,.018],R9,[.7,1.62,.08]),part(block(.5,.34,.30,.8,[4,2,3]),[.048,.09,.015],R9,[-.75,1.60,-.07]),bx(3.1,.03,.03,[.3,.3,.3],R9,[0,1.5,0]),sph(.07,[.07,.02,.09],[0,.5,0,0],[-.35,.93,.2],1.7,6),sph(.07,[.07,.02,.09],[0,.5,0,0],[.4,.95,-.2],1.7,6)]),L=[];
+  const vine=merge([cy(.05,.07,1.7,5,[.30,.22,.14],R9,[0,.85,0]),part(block(1.75,.46,.30,.5,[10,6]),[.038,.075,.014],R9,[0,1.25,0]),part(block(.55,.30,.34,.8,[7,5]),[.055,.10,.018],R9,[.7,1.62,.08]),part(block(.5,.34,.30,.8,[7,5]),[.048,.09,.015],R9,[-.75,1.60,-.07]),bx(3.1,.03,.03,[.3,.3,.3],R9,[0,1.5,0]),sph(.07,[.07,.02,.09],[0,.5,0,0],[-.35,.93,.2],1.7,6),sph(.07,[.07,.02,.09],[0,.5,0,0],[.4,.95,-.2],1.7,6)]),L=[];
   for(let x=-588;x<-420;x+=3.1)for(let z=-978;z<-706;z+=4.6)if(ok(x,z,10.2)&&R()<.9){const y=gy(x,z),s=Math.abs(gy(x+2,z)-gy(x-2,z))+Math.abs(gy(x,z+2)-gy(x,z-2));if(s<5)L.push(mx(x+R()*.5,y-.1,z,.02,.9+R()*.25));}instS(vine,lf,L,{far:Q.mobile?170:300,cast:0},80);
   const pine=merge([cy(.34,.55,10,7,[.24,.14,.085],[0,.95,0,0],[0,5,0]),...[-1,1].map(s=>cy(.14,.22,4,6,[.24,.14,.085],R9,[s*1.3,9.4,0],[0,0,-s*.8])),part(block(6,1.5,6,.9,[12,6,12]),[.040,.085,.020],[0,.95,0,0],[0,11.6,0]),part(block(3.6,1.1,3.6,.9,[10,6,10]),[.06,.115,.028],[0,.95,0,0],[1.2,12.9,.6])]),palm=merge([cy(.24,.34,7.5,8,[.32,.24,.15],R9,[0,3.7,0]),sph(.5,[.28,.20,.10],R9,[0,7.5,0]),...Array.from({length:17},(_,k)=>{const a=k*2.4,q=[];let x=.15,y=0,t=.95-.085*k;for(let j=0;j<5;j++){const l=.78,w=[.34,.52,.50,.38,.18][j];for(const s of[-1,1])q.push(part(new THREE.BoxGeometry(l+.06,.025,w),[.065+.02*(k%3),.135,.03],R9,[x+Math.cos(t)*l/2,y+Math.sin(t)*l/2-.10*w,s*w*.45],[s*.55,0,t]));x+=Math.cos(t)*l;y+=Math.sin(t)*l;t-=.38;}return merge(q).applyMatrix4(new M4().makeTranslation(0,7.5,0).multiply(new M4().makeRotationY(a)));})]);
   const PN=[],PA=[];
