@@ -33,44 +33,45 @@ export class Items{constructor(scene,api){this.api=api;this.scene=scene;this.on=
  // rows of boxes along the course
  place(rows){for(const o of this.boxm?[this.boxm]:[])this.scene.remove(o);const n=rows.length*NB;this.boxm=new THREE.InstancedMesh(this.bg,this.bm,n);this.boxm.frustumCulled=false;this.boxm.userData.cast=false;this.boxm.renderOrder=40;this.boxm.visible=false;this.scene.add(this.boxm);this.boxes=[];for(const i of rows)for(let k=0;k<NB;k++)this.boxes.push({i,lat:LT[k]*(RD.boxW||1),off:0,p:RD.P(i,LT[k]*(RD.boxW||1),1.0),s:0});}
  start(on){this.on=on;for(const o of this.objs)this.scene.remove(o.m);this.objs=[];for(const m of this.sh.values())m.visible=false;if(this.boxm)this.boxm.visible=on;for(const b of this.boxes){b.off=0;b.s=1;}let ci=0;for(const c of this.api.act()){c.ix=ci++;c.it=[];c.roul=0;c.spn=0;c.lift=0;c.inv=0;c.shd=0;c.mag=0;c.foam=0;c.fw=0;c.vy=0;c.vh=0;c.slow=0;c.wait=2+Math.random()*4;c.star=0;}}
- give(c){if(c.it.length>=(c===this.api.pl?2:1))return;const A=this.api.act();const f=(this.api.rank(c)-1)/Math.max(1,A.length-1);const id=pick(f);c.it.push(id==='turbo3'?'turbo3:3':id);if(c===this.api.pl){c.roul=.9;}else c.wait=1.5+Math.random()*5;}
- use(c,fwd=0){if(!this.on||!c.it.length||c.spn>0||c.lift>0||(c===this.api.pl&&c.roul>0))return;const A=this.api,q=c.it[0];const[id,n]=q.split(':');const me=c===A.pl;if(+n>1)c.it[0]=id+':'+(n-1);else c.it.shift();
+ give(c){if(c.net)return;if(c.it.length>=(this.api.me(c)?2:1))return;const A=this.api.act();const f=(this.api.rank(c)-1)/Math.max(1,A.length-1);const id=pick(f);c.it.push(id==='turbo3'?'turbo3:3':id);if(this.api.me(c)){c.roul=.9;}else c.wait=1.5+Math.random()*5;}
+ use(c,fwd=0,rm){if(!this.on||!rm&&(!c.it.length||c.spn>0||c.lift>0||(this.api.me(c)&&c.roul>0)))return;const A=this.api,q=rm?rm.id:c.it[0];const[id,n]=q.split(':');const me=A.me(c),r1=rm?!!rm.r1:A.rank(c)===1;if(!rm){if(+n>1)c.it[0]=id+':'+(n-1);else c.it.shift();A.sent?.(c,id,fwd,r1);}
   const ahead=()=>A.act().filter(o=>o!==c&&o.dist>c.dist&&o.fin==null).sort((a,b)=>a.dist-b.dist)[0];
   if(id==='turbo'||id==='turbo3'){c.dB=Math.max(c.dB,1.7);c.dF=11;this.puff(c,[60,24,6]);if(me)A.snd.whoosh?.(1);}
   else if(id==='star'){c.star=c.inv=5.5;if(me){A.snd.whoosh?.(1.2);}}
   else if(id==='shield'){c.shd=14;if(me)A.snd.beep(660,.25);}
   else if(id==='magnet'){c.mag=5;c.magT=ahead();if(me)A.snd.beep(300,.3);}
   else if(id==='oil'||id==='cones'){const d=fwd?1:-1;const i=c.qc.i,ds=RD.ds;const dd=fwd?26+c.vl*1.2:-4.6;const j=RD.w(Math.round(i+dd/ds));const L=id==='oil'?[c.qc.lat]:[-1.5,0,1.5].map(v=>c.qc.lat+v);L.forEach((l,k)=>{l=clamp(l,-4.3,4.3);const p=RD.P(RD.w(j+(id==='cones'?(k%2)*1:0)*d),l,.02);const m=new THREE.Mesh(id==='oil'?this.og:this.cg,id==='oil'?this.oilm:this.obm);m.frustumCulled=false;if(id==='oil')m.userData.cast=false;m.renderOrder=11;const o={k:id,m,own:c,t:0,life:45,to:p,fr:[c.p[0],c.p[1]+1,c.p[2]],fl:fwd?.75:.28,i:j,lat:l,arm:fwd?.75:.6,v:null};if(id==='oil'){const g=RD.gr[j],b=RD.bk[j];m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-g*RD.tx[j]-b*RD.tz[j]*-1*-1,1,-g*RD.tz[j]+b*RD.tx[j]).normalize());}this.add(o);});if(me)A.snd.whoosh?.(.5);}
-  else if(id==='wind'){const back=!fwd&&A.rank(c)===1;const m=new THREE.Mesh(this.wg,this.wm);m.userData.cast=false;m.frustumCulled=false;m.renderOrder=45;this.add({k:'wind',m,own:c,t:0,life:9,s:c.qc.s,lat:c.qc.lat,v:back?-16:c.vl+20,dir:back?-1:1,n:0,arm:.35,hit:new Set});if(me)A.snd.whoosh?.(1);}
-  else if(id==='foam'){for(const o of A.act())if(o!==c&&o.fin==null){const d=o.dist-c.dist;if((d>0&&d<260)||(A.rank(c)===1&&d<0&&d>-160))this.hitBy(o,'foam',c);}if(me)A.snd.whoosh?.(.7);}
+  else if(id==='wind'){const back=!fwd&&r1;const m=new THREE.Mesh(this.wg,this.wm);m.userData.cast=false;m.frustumCulled=false;m.renderOrder=45;this.add({k:'wind',m,own:c,t:0,life:9,s:c.qc.s,lat:c.qc.lat,v:back?-16:c.vl+20,dir:back?-1:1,n:0,arm:.35,hit:new Set});if(me)A.snd.whoosh?.(1);}
+  else if(id==='foam'){for(const o of A.act())if(o!==c&&o.fin==null){const d=o.dist-c.dist;if((d>0&&d<260)||(r1&&d<0&&d>-160))this.hitBy(o,'foam',c);}if(me)A.snd.whoosh?.(.7);}
   else if(id==='fireworks'){for(const o of A.act())if(o!==c&&o.fin==null)this.hitBy(o,'fw',c);this.fw={t:0,c,n:0};}
   if(me)A.used?.(IT[id][0]);}
  add(o){const p=o.fr||RD.P(0,0,0);o.m.position.set(...p);this.scene.add(o.m);this.objs.push(o);}
- hitBy(c,k,by){const A=this.api;if(c.inv>0){return;}if(c.shd>0&&k!=='fw'){c.shd=0;c.inv=.8;if(c===A.pl){A.snd.beep(990,.2);A.note?.('バリアで防いだ');}return;}const me=c===A.pl;
+ hitBy(c,k,by){const A=this.api;if(c.net)return;if(c.inv>0){return;}if(c.shd>0&&k!=='fw'){c.shd=0;c.inv=.8;if(A.me(c)){A.snd.beep(990,.2);A.note?.('バリアで防いだ',c);}return;}const me=A.me(c);
   if(k==='spin'){if(c.spn>0)return;c.spn=1.15;c.hit=Math.max(c.hit,.4);}
   if(k==='cone'){c.slow=2.2;c.slT=.45;c.hit=Math.max(c.hit,.35);}
   if(k==='wind'){if(c.lift>0)return;c.lift=1.5;}
   if(k==='foam'){c.foam=4.5;}
   if(k==='fw'){c.fw=2.6;}
-  if(c.dr){c.dr=0;}
-  if(me){A.note?.({spin:'スリップ',cone:'コーンに当たった',wind:'つむじ風に巻きこまれた',foam:'あわで前が見えない',fw:'花火がまぶしい'}[k]);A.snd.beep(170,.35,.2);}else if(by===A.pl)A.note?.(c.c.name+'に命中');}
+  if(c.dr){c.dr=0;}A.struck?.(c,k,by);
+  if(me){A.note?.({spin:'スリップ',cone:'コーンに当たった',wind:'つむじ風に巻きこまれた',foam:'あわで前が見えない',fw:'花火がまぶしい'}[k],c);A.snd.beep(170,.35,.2);}if(by&&by!==c&&A.me(by))A.note?.((me?'相手':c.c.name)+'に命中',by);}
  puff(c,col){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw);for(let i=0;i<10;i++)this.api.fx.add([c.p[0]-cy*2+sy*(i%2?.45:-.45),c.p[1]+.3,c.p[2]-sy*2-cy*(i%2?.45:-.45)],[c.v[0]*.6-cy*4*Math.random(),Math.random(),c.v[2]*.6-sy*4*Math.random()],.25+Math.random()*.25,.02,0,col,1,2,0);}
  step(dt){this.t+=dt;const A=this.api,cs=A.act(),fx=A.fx;if(this.boxm&&this.on){const m=new THREE.Matrix4,e=new THREE.Euler(),q=new THREE.Quaternion(),v=new THREE.Vector3,s=new THREE.Vector3;for(let i=0;i<this.boxes.length;i++){const b=this.boxes[i];if(b.off>0)b.off-=dt;b.s+=((b.off>0?0:1)-b.s)*Math.min(1,dt*(b.off>0?20:6));e.set(.35,this.t*1.3+i,.2);q.setFromEuler(e);const k=Math.max(.001,b.s);this.boxm.setMatrixAt(i,m.compose(v.set(b.p[0],b.p[1]+Math.sin(this.t*2+i)*.08,b.p[2]),q,s.set(k,k,k)));}this.boxm.instanceMatrix.needsUpdate=true;}
   if(!this.on)return;
   for(const c of cs){ // timers and what they do to the car
-   if(c.roul>0)c.roul-=dt;c.vy=0;c.vh=0;c.slT=Math.max(0,(c.slT||0)-dt);let sl=c.slT>0?2.2:0;const me=c===A.pl;
+   if(c.roul>0)c.roul-=dt;const ny=c.vy,nh=c.vh;c.vy=0;c.vh=0;c.slT=Math.max(0,(c.slT||0)-dt);let sl=c.slT>0?2.2:0;const me=A.me(c);
    if(c.spn>0){c.spn-=dt;const u=clamp(1-c.spn/1.15,0,1);c.vy=6.2832*2*(1-(1-u)*(1-u))*(c.ix%2?1:-1);sl=1.0;c.in.th=0;c.in.hb=0;for(let i=0;i<4;i++)c.slip[i]=1.8;}
    if(c.lift>0){c.lift-=dt;const u=clamp(1-c.lift/1.5,0,1);c.vh=Math.sin(u*Math.PI)*2.0;c.vy=6.2832*3*u;sl=1.15;c.in.th=0;c.in.hb=0;}
    c.slow=sl;for(const k of['inv','shd','foam','fw','star','mag'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);
    if(c.star>0){c.dB=Math.max(c.dB,.1);c.dF=8.5;if(Math.random()<dt*40){const h=this.t*6;fx.add([c.p[0]+(Math.random()-.5)*2,c.p[1]+.3+Math.random(),c.p[2]+(Math.random()-.5)*2],[c.v[0]*.5,1,c.v[2]*.5],.5,.02,0,[8+8*Math.cos(h),8+8*Math.cos(h+2.1),8+8*Math.cos(h+4.2)],1,2,0);}}
    if(c.mag>0){const o=c.magT;if(!o||o.dist-c.dist<6||o.dist-c.dist>400)c.mag=0;else{c.dB=Math.max(c.dB,.1);c.dF=10;if(Math.random()<dt*50){const f=Math.random();const d=Math.min(1,18/(o.dist-c.dist));fx.add([lerp(c.p[0],o.p[0],f*d),lerp(c.p[1],o.p[1],f*d)+.5,lerp(c.p[2],o.p[2],f*d)],[(o.p[0]-c.p[0])*.5+c.v[0],Math.random(),(o.p[2]-c.p[2])*.5+c.v[2]],.3,.018,0,[6,18,60],1,2,0);}}}
    if(!me&&c.foam>0)c.in.st+=Math.sin(this.t*4+c.ix)*.02;if(!me&&(c.foam>0||c.fw>0)&&c.vl>14)c.slow=Math.max(c.slow,.10);
+   if(c.net){c.vy=ny;c.vh=nh;}
    // pick up
    for(const b of this.boxes){if(b.off>0)continue;let d=b.i-c.qc.i;if(d>3||d<-3)continue;const dx=b.p[0]-c.p[0],dz=b.p[2]-c.p[2];if(dx*dx+dz*dz<3.1){b.off=2.2;this.give(c);if(me)A.snd.beep(880,.12);for(let k=0;k<12;k++)fx.add(b.p.slice(),[c.v[0]*.7+(Math.random()-.5)*7,Math.random()*4,c.v[2]*.7+(Math.random()-.5)*7],.5,.02,0,[40,8,6],1,2,9.8);}}
    // rivals decide
-   if(!me&&c.it.length&&!c.hold&&c.fin==null){c.wait-=dt;if(c.wait<=0){const id=c.it[0].split(':')[0];const near=(a,b)=>cs.some(o=>{const d=o.dist-c.dist;return o!==c&&d>a&&d<b;});let ok=1;if(/oil|cones/.test(id))ok=near(-45,-6);else if(/turbo|star/.test(id))ok=Math.abs(RD.k[RD.w(c.qc.i+12)])<.012;else if(id==='magnet')ok=near(10,160);else if(id==='wind')ok=near(8,90)||A.rank(c)===1;if(ok||c.wait<-8){this.use(c);c.wait=1.2+Math.random()*2;}}}
+   if(!me&&!c.net&&c.it.length&&!c.hold&&c.fin==null){c.wait-=dt;if(c.wait<=0){const id=c.it[0].split(':')[0];const near=(a,b)=>cs.some(o=>{const d=o.dist-c.dist;return o!==c&&d>a&&d<b;});let ok=1;if(/oil|cones/.test(id))ok=near(-45,-6);else if(/turbo|star/.test(id))ok=Math.abs(RD.k[RD.w(c.qc.i+12)])<.012;else if(id==='magnet')ok=near(10,160);else if(id==='wind')ok=near(8,90)||A.rank(c)===1;if(ok||c.wait<-8){this.use(c);c.wait=1.2+Math.random()*2;}}}
    // barrier
-   const want=c.shd>0||c.star>0;let m=this.sh.get(c);if(want&&!m){m=new THREE.Mesh(this.sg,this.sm());m.userData.cast=false;m.frustumCulled=false;m.renderOrder=60;m.scale.set(2.5,1.15,1.32);m.material.uniforms.uA.value=c===A.pl?.45:1;this.scene.add(m);this.sh.set(c,m);}if(m){m.visible=want&&!(A.inside&&me);if(want){m.position.set(c.p[0],c.p[1]+.62+c.vh,c.p[2]);m.rotation.y=-c.yaw;m.material.uniforms.uK.value=c.star>0?1:0;}}
+   const want=c.shd>0||c.star>0;let m=this.sh.get(c);if(want&&!m){m=new THREE.Mesh(this.sg,this.sm());m.userData.cast=false;m.frustumCulled=false;m.renderOrder=60;m.scale.set(2.5,1.15,1.32);m.material.uniforms.uA.value=A.me(c)?.45:1;this.scene.add(m);this.sh.set(c,m);}if(m){m.visible=want&&!(A.inside&&me);if(want){m.position.set(c.p[0],c.p[1]+.62+c.vh,c.p[2]);m.rotation.y=-c.yaw;m.material.uniforms.uK.value=c.star>0?1:0;}}
   }
   for(let i=this.objs.length-1;i>=0;i--){const o=this.objs[i];o.t+=dt;let dead=o.t>o.life;
    if(o.k==='wind'){o.s+=o.v*dt;const j=o.s/RD.ds,q=Math.floor(j),f=j-q;const a=RD.P(q,o.lat,0),b=RD.P(q+1,o.lat,0);o.m.position.set(lerp(a[0],b[0],f),lerp(a[1],b[1],f),lerp(a[2],b[2],f));if(Math.random()<dt*60)fx.add([o.m.position.x+(Math.random()-.5)*2,o.m.position.y+.1,o.m.position.z+(Math.random()-.5)*2],[(Math.random()-.5)*5,2+Math.random()*4,(Math.random()-.5)*5],.8,.2,1.3,[.6,.55,.45],.2);
