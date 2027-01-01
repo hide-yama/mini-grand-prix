@@ -47,7 +47,7 @@ function stPose(o, dt, sp, air, vy, turn, t, cheer) {
 }
 // スケボーに乗る（stPose のあとに上書き）：左足が前の横向き。こいでいる間は前を向いて、右足で地面をける
 function stSkate(o, dt, p, t) {
-  const u = o.userData, k = u.k, on = p.sk ? 1 : 0; u.kb = (u.kb || 0) + (on - (u.kb || 0)) * (1 - Math.exp(-dt * 12)); const w = u.kb; if (w < .01) { if (u.kr) { u.kr = 0; for (const l of [u.lL, u.lR]) l[0].rotation.z = l[2].rotation.z = 0; } return; } u.kr = 1;
+  const u = o.userData, k = u.k, on = p.sk && boards[p.sk - 1].k === 's' ? 1 : 0; u.kb = (u.kb || 0) + (on - (u.kb || 0)) * (1 - Math.exp(-dt * 12)); const w = u.kb; if (w < .01) { if (u.kr) { u.kr = 0; for (const l of [u.lL, u.lR]) l[0].rotation.z = l[2].rotation.z = 0; } return; } u.kr = 1;
   u.kp = ((u.kp || 0) + dt * 1.15) % 1; u.kk = (u.kk || 0) + ((on && p.pu && !p.air ? 1 : 0) - (u.kk || 0)) * (1 - Math.exp(-dt * 7)); const q = u.kk, c = u.kp < .45 ? u.kp / .45 : 1 - (u.kp - .45) / .55, lf = u.kp < .45 ? 0 : Math.sin((u.kp - .45) / .55 * Math.PI), m = (r, a, v) => { r[a] += (v - r[a]) * w; }, mix = (a, b) => a + (b - a) * q, air = p.air ? 1 : 0;
   o.position.y += SKB.h * w; const ya = mix(-1.22, -.38); o.rotation.y += ya * w; m(o.rotation, 'z', 0); const cr = air * .22 + .10 * Math.min(1, u.sp / 8), sb = .36 + cr;   // cr＝しゃがみ
   const L = k.leg - .05, drop = L * (1 - Math.cos(mix(sb, .30)) * Math.cos(.24)); u.hip.position.y += (u.y0 - drop - u.hip.position.y) * w;
