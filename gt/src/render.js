@@ -126,7 +126,7 @@ export class Renderer{
  shadows(scene,cam){
   const R=this.R,s=U.uSunDir.value,cc=U.uCasc.value,rad=[cc.x,cc.y,cc.z],f=this.frame;if(!this.casters.length)this.collect(scene);
   const vis=scene.children.map(c=>c);const fw=new V3;cam.getWorldDirection(fw);
-  for(let i=0;i<NC;i++){if(!this.cut&&!this.still&&(Q.mobile?i===1&&f%3||i===2&&f%9!==1:i===1&&f%2||i===2&&f%6!==1))continue;
+  for(let i=0;i<NC;i++){if(!this.cut&&!this.still&&(Q.mobile?i===1&&f%3||i===2&&f%9!==1:this.rect?i===1&&f%4!==(this.vk?2:0)||i===2&&f%12!==(this.vk?7:1):i===1&&f%2||i===2&&f%6!==1))continue;
    const r=rad[i]*1.0,c=this.sc[i];const ctr=cam.position.clone().addScaledVector(fw,r*(i===2?.45:.42)); // bias the box ahead of the view
    const R2=r*(i===2?.72:.72);const far=i===2?900:420;c.left=c.bottom=-R2;c.right=c.top=R2;c.near=1;c.far=far*2;
    c.position.copy(ctr).addScaledVector(s,far);c.up.set(0,1,0);if(Math.abs(s.y)>.99)c.up.set(1,0,0);c.lookAt(ctr);c.updateMatrixWorld();c.updateProjectionMatrix();
