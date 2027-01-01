@@ -14,7 +14,7 @@ export const OBJ=(o={})=>mat({name:'obj',side:THREE.DoubleSide,vs:`in vec3 col;i
  m=m*mat3(instanceMatrix);
  #endif
  vN=normalize(m*normal);vC=col;vM=mt;vL=position;gl_Position=projectionMatrix*viewMatrix*w;}`,fpre:'in vec3 vW,vN,vC,vL;in vec4 vM;'+(o.fpre||''),
- fs:`void main(){vec3 n=normalize(vN),v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;vec3 al=vC;float r=vM.y,me=vM.x,em=vM.w;${o.fs||''}Surf s=Surf(al*(1.-me),n,clamp(r,.05,1.),mix(vec3(.04),al,me),1.,0.,0.);float sh;vec3 c=shade(s,vW,v,sh);c+=al*em;oC=vec4(atmos(c,vW),1.);}`,uniforms:o.uniforms,dfs:'void main(){oC=vec4(1.);}'});
+ fs:`void main(){vec3 n=normalize(vN),v=normalize(uCam-vW);if(dot(n,v)<0.)n=-n;vec3 al=vC;float r=vM.y,me=vM.x,em=vM.w;${o.fs||''}Surf s=Surf(al*(1.-me),n,clamp(r,.05,1.),mix(vec3(.04),al,me),1.,0.,0.);float sh;vec3 c=shade(s,vW,v,sh);c+=al*em;${o.post||''}oC=vec4(atmos(c,vW),1.);}`,uniforms:o.uniforms,dfs:'void main(){oC=vec4(1.);}'});
 export function part(g,col,mt=[0,.6,0,0],at=[0,0,0],rot=[0,0,0]){g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),new THREE.Vector3(1,1,1)));const n=g.attributes.position.count,c=new Float32Array(n*3),m=new Float32Array(n*4);for(let i=0;i<n;i++){c.set(col,i*3);m.set(mt,i*4);}g.setAttribute('col',new THREE.BufferAttribute(c,3));g.setAttribute('mt',new THREE.BufferAttribute(m,4));return g;}
 export const merge=a=>mergeGeometries(a);
 const NB=4,LT=[-3.3,-1.1,1.1,3.3];
