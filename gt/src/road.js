@@ -244,4 +244,15 @@ const U_ref=.35;
 export const portals=()=>!RD.tunnel?[new THREE.Vector4(0,-9999,0,0),new THREE.Vector4(0,-9999,0,0)]:RD.tunnel.map(i=>{const p=RD.P(i,0,0);return new THREE.Vector4(p[0],p[1],p[2],34);});
 export function updateLamps(cx,cz){const l=RD.tunLamps;if(!l)return;const s=l.map(p=>[(p[0]-cx)**2+(p[2]-cz)**2,p]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<24;i++){const p=s[i]&&s[i][1];if(p)RD.lamps.value[i].set(p[0],p[1],p[2],1);}}
 // how a car stands, for drawing. rol > 0 means its right side is up, and a turn about +x lowers the right side
+// the same car with every wheel out of the ground, for drawing: the body follows a wall or a crest a little late, so lift and
+// tilt it until no wheel is below the road. Nothing changes while the wheels are on or above it
+const SQ={i:-1},SO={p:[0,0,0],yaw:0,rol:0,pit:0,vy:0,vp:0},SD=[0,0,0,0];
+export function sit(c){if(!c.tr||c.fly||c.vp||c.vh||!c.qc||RD.isBoat&&RD.isBoat(c.qc.i))return c;const o=SO;o.p[0]=c.p[0];o.p[1]=c.p[1];o.p[2]=c.p[2];o.yaw=c.yaw;o.vy=c.vy||0;o.rol=c.rol;o.pit=c.pit;const A=c.a,B=c.b,t=c.tr/2,w=c.yaw+o.vy,cy=Math.cos(w),sy=Math.sin(w);let ch=false;
+ for(let n=0;n<3;n++){const r=Math.atan(o.rol),cr=Math.cos(r),sr=Math.sin(r),cp=Math.cos(o.pit),sp=Math.sin(o.pit);let m=0;
+  for(let i=0;i<4;i++){const X=i<2?A:-B,Z=i&1?t:-t,S=Math.max(-.07,Math.min(.075,c.sus[i]));
+   // the wheel's foot in the world: across the car by the roll, along it by the pitch, then the heading
+   const v=S*cr+Z*sr,l=Z*cr-S*sr,f=X*cp-v*sp,x=o.p[0]+f*cy-l*sy,z=o.p[2]+f*sy+l*cy;SQ.i=c.qc.i;const q=query(x,z,c.qc.i,SQ);SD[i]=Math.max(0,groundAt(x,z,q)-o.p[1]-X*sp-v*cp);m=Math.max(m,SD[i]);}
+  if(m<.004||m>1.2)break;ch=true;if(n===2){o.p[1]+=m;break;}
+  const dr=(SD[1]+SD[3]-SD[0]-SD[2])/2/c.tr,dp=(SD[0]+SD[1]-SD[2]-SD[3])/2/(A+B);o.rol+=dr;o.pit+=dp*cp*cp;o.p[1]+=(SD[0]+SD[1]+SD[2]+SD[3])/4-dp*(A-B)/2;}
+ return ch?o:c;}
 export const stand=(e,c)=>e.set(-Math.atan(c.rol),-c.yaw-(c.vy||0),c.pit+(c.vp||0),'YZX');

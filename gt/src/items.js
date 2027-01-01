@@ -58,7 +58,7 @@ export class Items{constructor(scene,api){this.api=api;this.scene=scene;this.on=
  step(dt){this.t+=dt;const A=this.api,cs=A.act(),fx=A.fx;if(this.boxm&&this.on){const m=new THREE.Matrix4,e=new THREE.Euler(),q=new THREE.Quaternion(),v=new THREE.Vector3,s=new THREE.Vector3;for(let i=0;i<this.boxes.length;i++){const b=this.boxes[i];if(b.off>0)b.off-=dt;b.s+=((b.off>0?0:1)-b.s)*Math.min(1,dt*(b.off>0?20:6));e.set(.35,this.t*1.3+i,.2);q.setFromEuler(e);const k=Math.max(.001,b.s);this.boxm.setMatrixAt(i,m.compose(v.set(b.p[0],b.p[1]+Math.sin(this.t*2+i)*.08,b.p[2]),q,s.set(k,k,k)));}this.boxm.instanceMatrix.needsUpdate=true;}
   if(!this.on)return;
   for(const c of cs){ // timers and what they do to the car
-   if(c.roul>0)c.roul-=dt;const ny=c.vy,nh=c.vh;c.vy=0;c.vh=0;c.slT=Math.max(0,(c.slT||0)-dt);let sl=c.slT>0?2.2:0;const me=A.me(c);
+   if(c.roul>0)c.roul-=dt;const ny=c.vy,nh=c.vh;c.vy=c.fly?ny||0:0;c.vh=0;c.slT=Math.max(0,(c.slT||0)-dt);let sl=c.slT>0?2.2:0;const me=A.me(c);
    if(c.spn>0){c.spn-=dt;const u=clamp(1-c.spn/1.15,0,1);c.vy=6.2832*2*(1-(1-u)*(1-u))*(c.ix%2?1:-1);sl=1.0;c.in.th=0;c.in.hb=0;for(let i=0;i<4;i++)c.slip[i]=1.8;}
    if(c.lift>0){c.lift-=dt;const u=clamp(1-c.lift/1.5,0,1);c.vh=Math.sin(u*Math.PI)*2.0;c.vy=6.2832*3*u;sl=1.15;c.in.th=0;c.in.hb=0;}
    c.slow=sl;for(const k of['inv','shd','foam','fw','star','mag'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);
