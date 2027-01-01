@@ -19,6 +19,9 @@ const face=()=>{try{const f=JSON.parse(localStorage.mgp_face||'null');if(f&&[f.R
 nav.getGamepads=()=>{let l=[];try{l=[...real()];}catch(e){}const k=Object.keys(S);if(!k.length||l.some(p=>p&&/joy-?con.*l\s*[+/&]\s*r/i.test(p.id)))return l;
  // the same Joy-Con may also arrive the usual way: count it once
  l=l.filter(p=>!(p&&(S.P&&/2009|pro controller/i.test(p.id)||S.L&&/2006|joy-?con \(l\)/i.test(p.id)||S.R&&/2007|joy-?con \(r\)/i.test(p.id))));
+ // Two players on one screen: each of them holds one Joy-Con sideways
+ if(J.split&&S.L&&S.R&&!S.P){[['L',S.L],['R',S.R]].forEach(([n,s])=>{const G={R:1,D:0,L:2,U:3},b=new Array(17).fill(0),q=s.b;const o=n==='L'?[q[13],q[14],q[12],q[15]]:[q[3],q[1],q[0],q[2]];[G.R,G.D,G.L,G.U].forEach((k,i)=>{if(o[i])b[k]=1;});b[4]=n==='L'?q[4]:q[5];b[5]=n==='L'?q[6]:q[7];b[9]=q[8]||q[9]?1:0;
+  l.push({id:'Joy-Con '+n,index:l.length,connected:true,mapping:'standard',timestamp:s.t||0,axes:[...(n==='L'?[s.y,-s.x]:[-s.ry,s.rx]),0,0],buttons:b.map(v=>({pressed:!!v,touched:!!v,value:v})),vibrationActuator:null});});return l;}
  const F=face(),G=F||{R:1,D:0,L:2,U:3},b=new Array(17).fill(0);for(const s of Object.values(S))s.b.forEach((v,i)=>{if(v)b[i]=1;});
  const a=S.L||S.P,r=S.R||S.P;let ax=a?[a.x,a.y]:[r.rx,r.ry];
  if(S.L&&S.R){const o=[b[1],b[0],b[2],b[3]];b[0]=b[1]=b[2]=b[3]=0;[G.R,G.D,G.L,G.U].forEach((n,i)=>{if(o[i])b[n]=1;});}
