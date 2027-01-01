@@ -67,3 +67,13 @@ export const vase=()=>merge([...plinth(1.4,1.4,2),part(amph(1.9),[.05,.10,.30],[
 // a brass post with a stretch of velvet rope, one unit long
 export const ropeG=()=>{const o=[part(lathe([[0,0],[.22,0],[.22,.05],[.06,.10],[.04,.95],[.07,1],[.07,1.06],[0,1.12]],10),GLD,G3)],c=new THREE.CatmullRomCurve3([0,.25,.5,.75,1].map(u=>new THREE.Vector3(u*3.2,.92-.30*(1-(2*u-1)**2),0)));o.push(part(new THREE.TubeGeometry(c,10,.045,5),[.36,.015,.03],[0,.85,0,0]));return merge(o);};
 export const lampG=()=>merge([part(new THREE.CylinderGeometry(.16,.16,1,10,1,false).rotateZ(PI/2),GLD,G3,[0,0,1.0]),bx(.06,.06,1,GLD,G3,[0,.0,.5]),part(new THREE.CylinderGeometry(.10,.10,.94,6).rotateZ(PI/2),[1,.9,.7],[0,.5,0,2.2],[0,-.10,1.0])]);
+// ---- figures for squares and church fronts, about 4.3 high, looking to +x: a robed saint, and a bare-armed hero with a cloth round the hips
+export const saint=(c,m,k=1)=>merge([part(robe(0,3.5,.82,0),c,m),...head(.05,3.96,0,c,c,m,m,0,k),limb([0,3.28,.46],k?[.35,2.5,.75]:[.35,3.5,.95],.15,c,m,.85),limb(k?[.35,2.5,.75]:[.35,3.5,.95],k?[.8,2.8,.4]:[.5,4.5,.9],.11,c,m,.7),limb([0,3.28,-.46],[.15,2.4,-.72],.15,c,m,.85),limb([.15,2.4,-.72],[.55,2.0,-.45],.11,c,m,.7),limb([-.05,3.3,.40],[.34,2.1,-.40],.17,c,m,.9)]);
+export const hero=(c,m,up=0)=>{const S=(x,y,z,a,b,d)=>part(new THREE.SphereGeometry(1,12,9).scale(a,b,d),c,m,[x,y,z]),o=[...head(.08,4.0,.02,c,c,m,m,0,0)];
+ // weight on one leg, the other knee bent
+ o.push(limb([0,2.02,-.22],[.03,1.08,-.25],.215,c,m,.66),limb([.03,1.10,-.25],[-.03,.14,-.25],.145,c,m,.55),S(-.05,.80,-.25,.13,.27,.13),S(.12,.07,-.25,.24,.08,.11),limb([0,2.02,.22],[.26,1.12,.36],.215,c,m,.66),limb([.26,1.14,.36],[.02,.18,.46],.145,c,m,.55),S(.12,.84,.39,.13,.26,.13),S(.17,.07,.48,.24,.08,.11),S(.03,1.10,-.25,.135,.15,.13),S(.27,1.13,.36,.135,.15,.13));
+ o.push(S(0,2.18,0,.29,.32,.42),S(.02,2.62,0,.25,.45,.35),S(.03,3.10,0,.29,.42,.47),S(.16,3.18,.19,.17,.18,.22),S(.16,3.18,-.19,.17,.18,.22),...[0,1,2].flatMap(k=>[-1,1].map(s=>S(.22-.01*k,2.84-k*.17,s*.085,.06,.085,.085))),S(0,3.42,.48,.19,.19,.19),S(0,3.42,-.48,.19,.19,.19));
+ // cloth over the hips and a fall of it down one side
+ o.push(part(new THREE.TorusGeometry(.37,.12,7,22).rotateX(PI/2).scale(.86,1.6,1.15),c,m,[0,2.06,0],[.14,0,0]),part(robe(0,1,.55,0).scale(.30,1.35,.34),c,m,[-.05,.75,-.46]));
+ o.push(limb([0,3.42,-.52],[-.04,2.68,-.70],.145,c,m,.75),limb([-.04,2.70,-.70],[.16,2.02,-.60],.105,c,m,.65),S(.18,1.92,-.58,.08,.13,.07));
+ o.push(...(up?[limb([0,3.44,.52],[.20,3.95,.98],.145,c,m,.75),limb([.20,3.93,.98],[.38,4.62,.92],.105,c,m,.65),S(.40,4.74,.92,.08,.13,.07)]:[limb([0,3.42,.52],[.14,2.78,.86],.145,c,m,.75),limb([.14,2.80,.86],[.34,3.45,.62],.105,c,m,.65),S(.34,3.55,.58,.08,.12,.07)]));return merge(o);};
