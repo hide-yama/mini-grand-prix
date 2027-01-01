@@ -5,7 +5,7 @@ const TOTAL = 9 * 60, T0 = 15 * 60 + 15, T1 = 17 * 60;   // 3:15 → 5:00 を9�
 const ITEMS = [
   {p: 'そこの公園', x: -287.5, z: 66, i: '🪀', n: 'こままわしのコマ', s: '新所沢団地。1959年に入居が始まった、2階建てのテラスハウスの街。'},
   {p: '星型の団地', x: -604, z: -92, i: '🔮', n: 'ビー玉', s: '上から見ると星の形。どの部屋にも日が入るように考えられた。'},
-  {p: '中央公園', x: -284, z: 243, i: '🍀', n: '四つ葉のクローバー', s: '中央公園。真ん中の広場は、いつもだれかの野球場だった。'},
+  {p: '中央公園', x: -284, z: 259, i: '🍀', n: '四つ葉のクローバー', s: '中央公園。真ん中の広場は、いつもだれかの野球場だった。'},
   {p: '砂川堀', x: -640, z: -319, i: '🦞', n: 'ザリガニ', s: '砂川堀。落ちるとびしょぬれ。フェンスはジャンプで越えられる。'},
   {p: '向陽中学校', x: -872, z: -405, i: '⚾', n: '野球ボール', s: '坂の上の向陽中学校。いつか通う学校。'},
   {p: 'パルコの前', x: -108, z: 80, i: '🎈', n: '赤いふうせん', s: '新所沢パルコ。1983年にできて、2024年2月に閉店した。'},
@@ -159,4 +159,4 @@ function view(dt, p, k) {   // うしろから追いかけるカメラ。かべ�
 function finish(all) { G.end = 1; G.hint = 0; $('arr').style.opacity = 0; if (NET.on) AU.fin(NET.st.sc[G.me] > NET.st.sc[1 - G.me]); else AU.chime(); for (const id of ['mm', 'stm']) $(id).hidden = true; const vs = NET.on; setTimeout(() => { $('res').hidden = false; if (vs) { netResult(); $('again').hidden = !!(HUB.on && NET.c && !NET.host) || dayOver(); $('mgBack').hidden = !HUB.on; $('mgBack').textContent = backT(); return; } $('rh').textContent = all ? 'ぜんぶ見つけた！' : '5時のチャイム'; $('rn').textContent = `${G.got} / ${items.length}`; const m = T0 + (T1 - T0) * Math.min(1, G.clock / TOTAL); $('rt').textContent = all ? `${Math.floor(m / 60) - 12}時${Math.floor(m % 60)}分。団地に、晩ごはんのにおいがしてきた。` : 'また明日。きのうの続きから、町はいつでもここにある。'; }, 1600); }
 let avg = 16, slow = 0; function loop(t) { const raw = t - last; last = t; if (raw < 200) { avg += (raw - avg) * .05; if ((avg > 29 || avg > 20.5 && (G.q || 1) > .72) && (slow += raw) > 1200 && (G.q || 1) > .5) { G.q = (G.q || 1) - .1; slow = 0; avg = 17; resize(); } else if (avg < 19.5) slow = 0; } frame(t, Math.min(.05, raw / 1000)); requestAnimationFrame(loop); }
 setTimeout(async () => { try { await boot(); if (!Q.has('still')) requestAnimationFrame(t => { last = t; loop(t); }); window.READY = 1; padTick(); } catch (e) { $('load').textContent = '読みこめませんでした：' + e.message; window.ERR = e.stack; console.error(e.stack); } }, 60);
-window.HK_ = {HSP, BG, AU, bgWant, DAY, GUEST, NK, PUD, LVA, NET, dayStart, dayEnd, nkCrayon, nkOpen, nkShade, SNAP, TAG, P0: () => P, hubBack, hubPlay, hubPick, mgExit, BERO, boards, KID, uUi, GR, G, ST, IN, KEY, HUB, MG, BL, MU, JOG, VW, T, kids, frame, stGr, start, hubGo, items, get P() { return P; }, get cam() { return cam; }, get scene() { return scene; }};
+window.HK_ = {CHUO, HSP, BG, AU, bgWant, DAY, GUEST, NK, PUD, LVA, NET, dayStart, dayEnd, nkCrayon, nkOpen, nkShade, SNAP, TAG, P0: () => P, hubBack, hubPlay, hubPick, mgExit, BERO, boards, KID, uUi, GR, G, ST, IN, KEY, HUB, MG, BL, MU, JOG, VW, T, kids, frame, stGr, start, hubGo, items, get P() { return P; }, get cam() { return cam; }, get scene() { return scene; }};
