@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>新所沢・放課後</title>
 <meta name="claude:search" content="1990年代の新所沢の町を、ランドセルの小学生2人で走り回る3Dの散策ゲーム。昔の団地、駅前、公園、学校をめぐり、5時のチャイムまでに8つの宝ものを集める。スマホ、キーボード、ゲームパッドで遊べる。">
-<!-- 更新：2027/1/1 21:58 -->
+<!-- 更新：2027/1/1 22:04 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -1108,7 +1108,7 @@ function stGakko(B, add) {
     for (let i = 1; i <= lv; i++) { const h = i * FH; K.bx(0, 0, w, d, h - .32, h, i === lv ? '#d8d1bd' : '#cdc6b3', 13, i === lv ? 11 : 13); B.un(K.f, 0, 0, w, d, K.y + h - .321, stC('#b8b19f')); if (i < lv) for (const s of [-1, 1]) { K.bx(s * (W - .08), 0, .16, d, h, h + 1.1, c); for (const e of [-1, 1]) S.limb(K.P(s * (W - .08), h + 1.25, e * D), K.P(s * (W - .08), h + 1.25, 0), .025, '#9aa5a3', 0, 6); } }
     { const p = stL(K.f, 0, 0); stAddCol({x: p[0], z: p[1], w, d, c: K.f.c, s: K.f.s, y0: K.y + FH - .4, y1: K.y + lv * FH, k: 'net'}); } K.bx(0, 0, w - 1.2, d, -.4, .05, '#b0aca0', 13); return K; };
   // 丸い屋根の体育館。むね木は v の向き
-  const gym = (x, z, nx, nz, w, d, ea, rise, rc, o = {}) => { const K = kit(x, z, nx, nz, w, d), {W, D} = K, n = 24, hh = u => ea + rise * (1 - (u / W) ** 2), wc = o.c || '#dfe3e0', e = .6, k = 1.035; K.bx(0, 0, w, d, -.6, ea, wc); K.bx(0, 0, w + .12, d + .12, -.6, .55, '#b9b7ad', 13);
+  const gym = (x, z, nx, nz, w, d, ea, rise, rc, o = {}) => { const K = kit(x, z, nx, nz, w, d), {W, D} = K, n = 24, hh = u => ea + .02 + rise * (1 - (u / W) ** 2), wc = o.c || '#dfe3e0', e = .6, k = 1.035; K.bx(0, 0, w, d, -.6, ea, wc); K.bx(0, 0, w + .12, d + .12, -.6, .55, '#b9b7ad', 13);
     for (let i = 0; i < n; i++) { const a = -W + i * w / n, b = a + w / n, ha = hh(a), hb = hh(b), nr = [-(hb - ha), w / n, 0]; K.qd([[a * k, ha + .14, D + e], [b * k, hb + .14, D + e], [b * k, hb + .14, -D - e], [a * k, ha + .14, -D - e]], 20, rc, nr, d, .55); for (const s of [-1, 1]) { K.qd([[a, ea, s * D], [b, ea, s * D], [b, hb, s * D], [a, ha, s * D]], 0, i % 2 ? stMul(C(wc), .97) : wc, [0, 0, s]); K.qd([[a * k, ha - .2, s * (D + e)], [b * k, hb - .2, s * (D + e)], [b * k, hb + .14, s * (D + e)], [a * k, ha + .14, s * (D + e)]], 0, stMul(C(rc), .86), [0, 0, s]); K.qd([[a * k, ha - .2, s * (D + e)], [b * k, hb - .2, s * (D + e)], [b, hb - .2, s * D], [a, ha - .2, s * D]], 0, stMul(C(wc), .72), [0, -1, 0]); } }
     for (const s of [-1, 1]) { const q = side(K, s), m = Math.round(d / 4.9), g = d / m; K.bx(s * (W * k - .1), 0, .5, d + 1.2, ea - .22, ea + .12, stMul(C(rc), .9)); for (let i = 0; i <= m; i++) q.bx(-q.W + i * g + (i ? i === m ? -.25 : 0 : .25), q.D + .16, .5, .36, -.5, ea, stMul(C(wc), .95)); for (let i = 0; i < m; i++) { const u = -q.W + (i + .5) * g; q.win(u, ea - 2.0, g - 1, 1.35, {n: 4, c: '#aeb6b4'}); q.win(u, .35, g - 1.4, .7, {n: 4, c: '#8f9b98'}); } }   // 上の高い窓と、足もとの低い窓
     K.win(0, ea - .6, w * .62, 1.1, {n: Math.round(w * .62 / 1.3), c: '#c4cac8'}); K.win(0, .05, 3.8, 2.5, {n: 4, c: '#7f9189', t: .08}); K.bx(0, D + 1.2, 6, 2.4, 2.9, 3.1, '#d5d9d6'); for (const s of [-1, 1]) { K.bx(s * 2.8, D + 2.2, .2, .2, 0, 2.9, '#c9cdca'); K.col(s * 2.8, D + 2.2, .2, .2, 2.9); } K.bx(0, D + 1.2, 6, 2.4, -.4, .14, '#b5b0a4', 13); K.col(0, D + 1.2, 6, 2.4, .14);
