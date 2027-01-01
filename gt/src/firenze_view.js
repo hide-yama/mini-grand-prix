@@ -185,3 +185,4 @@ export function build(scene,api){const R=rng(91),ds=RD.ds,ALL=new THREE.Group();
   tv(){const o=[];for(let i=20;i<I.fin+30;i+=26){if(i>I.g1-5&&i<I.l1)continue;const f=i>I.wo&&i<I.wa,sd=RD.k[RD.w(i+10)]>0?-1:1,w=f?28:I.wid(i)-1;o.push({i,p:RD.P(i,sd*w,f?10:[3.8,5.5,7][(i/26|0)%3])});}return o;}};}
 export const SKYO={day:{clear:{el:36,az:205,cov:.38,mie:2.2},cloud:{el:42,az:160,cov:.8,over:.35,sunK:.5,mie:2.6}},dusk:{clear:{el:8,az:255,cov:.46,mie:2.4}}};
 export const light=U=>{U.uGrove.value.set(0,0,0,0);U.uFogD.value.set(.000065,0,40,0);U.uCloudShAmt.value=0;U.uAmbT.value.set(1,1,1);};
+export {marM,prism,sph,con,gab,disc,torus,fig};

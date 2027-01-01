@@ -72,6 +72,11 @@ def sweep(f):
             d.polygon(T([(a[0]+nx,a[1]+nz),(b[0]+nx,b[1]+nz),(b[0]-nx,b[1]-nz),(a[0]-nx,a[1]-nz)]),fill=1);c=T([(a[0],a[1])])[0];q=w/S*.99;d.ellipse([c[0]-q,c[1]-q,c[0]+q,c[1]+q],fill=1)
     return np.array(im)>0
 boat=K['boat'](I);road=sweep(lambda i:0 if boat(i) or R[i][2]>K.get('fly',1e9) and not(K.get('hillroad') or i<I.get('lg',0) or i>=I['s0']) else WI[i]+K.get('side',1.6));sea=sweep(lambda i:WI[i]+2 if boat(i) else 0)
+if pl.get('ap') and not boat(0): # the grid behind the start line
+    im=Image.new('L',sz,0);d=ImageDraw.Draw(im)
+    for x,z,w in pl['ap']:
+        c=T([(x,z)])[0];q=(w+K.get('side',1.6))/S;d.ellipse([c[0]-q,c[1]-q,c[0]+q,c[1]+q],fill=1)
+    road=road|(np.array(im)>0)
 # ---- land and water
 im=Image.new('L',sz,0 if K['land']=='islands' else 1);d=ImageDraw.Draw(im)
 if K['land']=='islands':
