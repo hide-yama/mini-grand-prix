@@ -33,7 +33,7 @@ class E extends AudioWorkletProcessor{constructor(){super();this.s=[];for(let i=
   return true;}}
 registerProcessor('eng',E);`;
 // one song per course; a course whose file is not there yet borrows the one in FB
-export const SONG={coast:'race_sea',forest:'race_forest',town:'race_town',momiji:'race_pass',park:'race_magic',air:'race_air',factory:'race_factory',onsen:'race_onsen',dam:'race_dam',yuki:'race_snow',night:'race_night',somen:'race_somen',sushi:'race_sushi',washer:'race_washer',domino:'race_domino',pinball:'race_pinball',microwave:'race_microwave'};
+export const SONG={coast:'race_sea',italy:'race_sea',forest:'race_forest',town:'race_town',momiji:'race_pass',park:'race_magic',air:'race_air',factory:'race_factory',onsen:'race_onsen',dam:'race_dam',yuki:'race_snow',night:'race_night',somen:'race_somen',sushi:'race_sushi',washer:'race_washer',domino:'race_domino',pinball:'race_pinball',microwave:'race_microwave'};
 const FB={race_sea:'race_forest',race_air:'race_town',race_factory:'race_town',race_onsen:'race_pass',race_dam:'race_forest',race_snow:'race_pass',race_somen:'race_pass',race_sushi:'race_town',race_washer:'race_forest',race_domino:'race_magic',race_pinball:'race_night',race_microwave:'race_magic'};
 // where the music really ends, so the loop does not stop for a silent tail
 const tail=b=>{const d=b.getChannelData(0);let i=d.length-1;while(i>0&&Math.abs(d[i])<.012)i--;return Math.min(b.duration,i/b.sampleRate+.06);};

@@ -112,11 +112,11 @@ const TU0={push:1,grip:1,rough:0};export class Car{
   if(this.slow>0){Fxw-=this.v[0]*m*this.slow;Fzw-=this.v[2]*m*this.slow;}
   const K2=this.arc===2&&!this.hold&&this.gear>0&&!I.rev&&vl>4&&(air<3||this.hopT>0);
   if(K2){ // arcade handling: the car goes where it is pointed. Turning hard with the grip costs speed, drifting does not
-   const pp=RD.isPipe&&RD.isPipe(qc.i),fol=this.fol,kr=RD.k[RD.w(qc.i+Math.round(sp*.14/RD.ds))],sl=Math.min(1,sp/9),fly=air>=3?.65:1;let ry=Math.atan2(qc.tz,qc.tx),p0=Math.atan2(this.v[2],this.v[0]),rel=p0-ry;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+   const pp=RD.isPipe&&RD.isPipe(qc.i),bo=RD.isBoat&&RD.isBoat(qc.i)?1:0,fol=this.fol*(bo?.72:1),kr=RD.k[RD.w(qc.i+Math.round(sp*.14/RD.ds))],sl=Math.min(1,sp/9),fly=air>=3?.65:1;let ry=Math.atan2(qc.tz,qc.tx),p0=Math.atan2(this.v[2],this.v[0]),rel=p0-ry;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
    this.be=Math.atan2(-vs,vl);let wt,bt,sc;const S=clamp(I.st*(1-Math.min(this.smart?1:.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1);
    if(this.dr){const d=this.dr,u=clamp(S*d,-1,1),kc=clamp(kr*d*sp,.25,2.0),c0=lerp(.98,kc,.62*fol*(pp?0:1));wt=d*sl*Math.max(.10,c0+(u>0?.72:.62)*u);bt=d*(.38+.07*Math.max(0,u)+.12*Math.min(0,u)+.015*Math.sin(this.dT*7));sc=.6+Math.max(0,Math.abs(wt)*sp-38)*.22;}
-   else{const Y=1.55-Math.min(.60,sp/70);wt=S*Y*sl;if(Math.abs(rel)<1.2)wt+=fol*(1-Math.abs(S))*(kr*sp*(pp?.9:.5)-rel*(pp?.7:.8));bt=S*.055*Math.min(1,sp/25);sc=Math.max(0,Math.abs(wt)*sp-24)*.24;}
-   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(this.dr?20:16));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(this.dr?7:9));
+   else{const Y=1.55-Math.min(.60,sp/70);wt=S*Y*sl;if(Math.abs(rel)<1.2)wt+=fol*(1-Math.abs(S))*(kr*sp*(pp?.9:.5)-rel*(pp?.7:.8));bt=S*(bo?.24:.055)*Math.min(1,sp/25);sc=Math.max(0,Math.abs(wt)*sp-(bo?30:24))*(bo?.14:.24);}
+   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(bo?this.dr?8:5.5:this.dr?20:16));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(bo?4:this.dr?7:9));
    const off=this.off[0]+this.off[1]+this.off[2]+this.off[3];const tu=this.tu,pwr=I.th*Math.min(6.4*tu.push,c.ps*this.pw*735*.8/Math.max(sp,9)/m*lerp(tu.push,1,sst(12,34,sp)));sc/=tu.grip**5;
    const a=pwr*lerp(1.85,1,sst(20,36,sp/(this.cc||1)))*(I.th>0?1:0)-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?Math.max(this.dF||7.5,this.kT>0?this.kF:0)*(1-sst(43,53,sp/(this.cc||1))):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*(1-.6*tu.rough)*sp;
    const s2=Math.max(1,sp+a*h),ps=p0+this.om*h;this.v[0]=Math.cos(ps)*s2;this.v[2]=Math.sin(ps)*s2;this.r=this.om+(this.be-b0)/h;this.yaw=ps+this.be-this.r*h;Fxw=Fzw=Mz=0;fz=m*clamp(this.om*sp*(this.dr?.28:.5),this.dr?-4:-7,this.dr?4:7);fx=m*clamp(a*.55,-8,4.5);
