@@ -116,7 +116,7 @@ const TU0={push:1,grip:1,rough:0};export class Car{
    this.be=Math.atan2(-vs,vl);let wt,bt,sc;const S=clamp(I.st*(1-Math.min(this.smart?1:.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1);
    if(this.dr){const d=this.dr,u=clamp(S*d,-1,1),kc=clamp(kr*d*sp,.25,2.0),c0=lerp(.98,kc,.62*fol*(pp?0:1));wt=d*sl*Math.max(.10,c0+(u>0?.72:.62)*u);bt=d*(.38+.07*Math.max(0,u)+.12*Math.min(0,u)+.015*Math.sin(this.dT*7));sc=.6+Math.max(0,Math.abs(wt)*sp-38)*.22;}
    else{const Y=1.55-Math.min(.60,sp/70);wt=S*Y*sl;if(Math.abs(rel)<1.2)wt+=fol*(1-Math.abs(S))*(kr*sp*(pp?.9:.5)-rel*(pp?.7:.8));bt=S*(bo?.24:.055)*Math.min(1,sp/25);sc=Math.max(0,Math.abs(wt)*sp-(bo?30:24))*(bo?.14:.24);}
-   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(bo?this.dr?8:5.5:this.dr?20:16));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(bo?4:this.dr?7:9));
+   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:this.icy>0?.45:1);this.om+=(wt-this.om)*Math.min(1,h*(bo?this.dr?8:5.5:this.dr?20:16));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(bo?4:this.dr?7:9));
    const off=this.off[0]+this.off[1]+this.off[2]+this.off[3];const tu=this.tu,pwr=I.th*Math.min(6.4*tu.push,c.ps*this.pw*735*.8/Math.max(sp,9)/m*lerp(tu.push,1,sst(12,34,sp)));sc/=tu.grip**5;
    const a=pwr*lerp(1.85,1,sst(20,36,sp/(this.cc||1)))*(I.th>0?1:0)-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?Math.max(this.dF||7.5,this.kT>0?this.kF:0)*(1-sst(43,53,sp/(this.cc||1))):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*(1-.6*tu.rough)*sp;
    const s2=Math.max(1,sp+a*h),ps=p0+this.om*h;this.v[0]=Math.cos(ps)*s2;this.v[2]=Math.sin(ps)*s2;this.r=this.om+(this.be-b0)/h;this.yaw=ps+this.be-this.r*h;Fxw=Fzw=Mz=0;fz=m*clamp(this.om*sp*(this.dr?.28:.5),this.dr?-4:-7,this.dr?4:7);fx=m*clamp(a*.55,-8,4.5);
@@ -146,7 +146,7 @@ const TU0={push:1,grip:1,rough:0};export class Car{
  }
 }
 export function collide(A,B){ // two cars, three discs each
- if(A.fly||B.fly)return 0;
+ if(A.fly||B.fly||A.thru>0||B.thru>0)return 0;
  const dx=B.p[0]-A.p[0],dz=B.p[2]-A.p[2];if(dx*dx+dz*dz>30||Math.abs(A.p[1]-B.p[1])>2)return 0;let mx=0;const R=.88;
  // kart style: the player shoves the others aside and hardly loses any speed
  const kA=A.arc===2?2.4:1,kB=B.arc===2?2.4:1,V0=[A,B].map(c=>[c.v[0],c.v[2],c.r]);const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);

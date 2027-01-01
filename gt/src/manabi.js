@@ -35,9 +35,9 @@ const CT=()=>{const o=[[-330,0,3],[-250,0,3],[-170,0,3],[-90,0,3],[-20,0,3],[50,
 export const I={};
 // ---- the sliding shelves. A shelf stands across most of the road and leaves a gap of its own; pat: which pattern tonight
 export const SH={L:[],pat:0,W:7.7};
-export function shelves(p){SH.pat=p;const r=RD.rl0;if(!r)return;RD.rl.set(r);SH.L.forEach((s,k)=>{s.sd=((k*7+p*5+(k>>1))%3===0?-1:1)*(k&1?1:-1);s.u=0;s.v=0;s.tr=0;const c=s.sd*3.9;for(let j=-26;j<=22;j++){const i=RD.w(s.i+j),w=j<0?sst(-26,-9,j):1-sst(7,22,j);RD.rl[i]=lerp(RD.rl[i],c,w);}});}
+export function shelves(p){SH.pat=p;const r=RD.rl0;if(!r)return;RD.rl.set(r);SH.L.forEach((s,k)=>{s.sd=((k*7+p*5+(k>>1))%3===0?-1:1)*(k&1?1:-1);s.u=0;s.v=0;s.tr=0;const c=s.sd*4.1;for(let j=-26;j<=22;j++){const i=RD.w(s.i+j),w=j<0?sst(-26,-9,j):1-sst(7,22,j);RD.rl[i]=lerp(RD.rl[i],c,w);}});}
 // where the inner edge of a shelf is now. sd: the open side; u 0 = still on the open side, 1 = in place
-export const shEdge=s=>s.sd*lerp(5.2,.5,s.u);
+export const shEdge=s=>s.sd*lerp(5.2,-.3,s.u);
 export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'ページのつばさ！　ドリフトを押すと上昇',land:'光る温室に着いた！',pad:110,cap:40,floor:12})});
  const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;},nearY=(x,z,y,a,b)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2+4*(RD.y[i]-y)**2;if(e<m){m=e;k=i;}}return k;};
  const yl=LB.y0+LB.up*LB.n,yc=CK.y0+CK.up*CK.n,end0=near(4160,-52,2200);
@@ -47,7 +47,7 @@ export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up
  I.parts=[['lake',0,tw],['town',tw,cl],['cloister',cl,st0],['stair',st0,v0],['viaduct',v0,v1],['library',lb,l1],['leap',l1,ck],['clock',ck,c1],['glass',wa,end]];
  RD.gaps=[{a:g1,b:b1-3,m:10,vmin:25}];
  for(let i=t0;i<=wo+4;i++)RD.bk[i]=0;for(let i=wa;i<wa+16;i++)RD.bk[i]*=(i-wa)/16;for(let i=wa;i<wa+110;i++)RD.vmaxB[i]*=.82;
- for(let i=cl;i<st0;i++)RD.bk[i]*=.3;for(let i=lb;i<l1;i++)RD.vmaxB[i]*=.93;
+ for(let i=cl;i<st0;i++)RD.bk[i]*=.3;for(let i=lb;i<l1;i++)RD.vmaxB[i]*=.88;
  RD.isPipe=()=>false;RD.isFlat=()=>true;RD.slope=()=>0;
  // the treads of the stair shake the car a little
  const tread=q=>q.i<st0-4||q.i>st1+4?0:.04*Math.sin(q.s/1.4*2*PI)*sst(.10,.18,Math.abs(q.gr));
