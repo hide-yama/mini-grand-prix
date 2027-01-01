@@ -35,7 +35,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
 function getMoney() { try { return Math.max(0, +localStorage.getItem('mgp_money') || 0); } catch (e) { return 0; } }
 function addMoney(n) { const m = getMoney() + Math.round(n); try { localStorage.setItem('mgp_money', String(m)); } catch (e) {} return m; }
 try { if (localStorage.getItem('mgp_gift_park') === null) { let g = 0; for (const k in bestScore) g += Math.max(0, bestScore[k]) * 20; localStorage.setItem('mgp_gift_park', String(g)); addMoney(g); } } catch (e) {}
-function setView3d(on) { view3d = on && !!window.PARK3D; $('cv3').hidden = !view3d; $('cam3').classList.toggle('sel', view3d); $('cam3').textContent = view3d ? '🗺 真上' : '🚗 運転席'; $('guide').hidden = view3d || hard; document.querySelector('.legend').hidden = view3d || hard; if (view3d) say('運転席モード：前の窓とルームミラー、左右のドアミラーだけで入れてみましょう', 4); }
+function setView3d(on) { view3d = on && !!window.PARK3D; $('zoom').hidden = view3d; $('cv3').hidden = !view3d; $('cam3').classList.toggle('sel', view3d); $('cam3').textContent = view3d ? '🗺 真上' : '🚗 運転席'; $('guide').hidden = view3d || hard; document.querySelector('.legend').hidden = view3d || hard; if (view3d) say('運転席モード：前の窓とルームミラー、左右のドアミラーだけで入れてみましょう', 4); }
 let pose, notch, sw, lastDir, contact, trail, hist, v = 0, moving = 0, done = false, guide = true, demo = null, flash = 0, msgT = 0;
 function reset() {
   // やり直しても、そのステージを入れ終わるまでは接触の記録を消さない（通し・駐車ボーナスはタイムも続き）
@@ -87,6 +87,14 @@ function drive(dir) {
   }
   moving = dir;
 }
+// ---------------- 景色の車（3Dで枠の外まで並べた車）も、通りぬけずにぶつかるようにする ----------------
+const EXTRA = {st: null, src: null, all: null, st3: null};
+function allObs() { return EXTRA.st === st && EXTRA.all ? EXTRA.all : st.obs; }
+function takeExtra() {
+  const x = PARKGL.extra && PARKGL.extra(); if (!x || (EXTRA.st === st && EXTRA.src === x)) return;
+  const ok = x.filter(o => !hits(car, pose, [o], .05) && !hits(car, st.start, [o], .05));
+  EXTRA.st = st; EXTRA.src = x; EXTRA.all = ok.length ? st.obs.concat(ok) : null; EXTRA.st3 = {...st, obs: EXTRA.all || st.obs};
+}
 // ---------------- 駐車センサー：近いほど速く「ピピピ」、すぐそばで「ピー」 ----------------
 // 進む側のバンパーは1.5m手前から。横とうしろ（進む反対側）の角は、近づいているときだけ50cm手前から（となりの車と平行なだけでは鳴らない）
 const SONAR = {on: true, now: null, idle: 9, next: 0, ac: null};
@@ -111,7 +119,7 @@ function corners0(o) { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), w =
 function sonar(p, d, dir) {   // いちばん急ぐ1か所を返す（k：0＝ちょうど範囲に入った 〜 1＝すぐそば）
   if (!dir) return null;
   let top = null, p2 = null;
-  for (const o of st.obs) for (const side of 'FBLR') {
+  for (const o of allObs()) for (const side of 'FBLR') {
     const main = side === (dir > 0 ? 'F' : 'B'), g0 = sonarGap(p, o, side); let R = main ? 1.5 : .5;
     if (g0.d >= R) continue;
     const ahead = main && g0.f * dir > .35;
@@ -180,7 +188,7 @@ function frame(t) {
       const ds = v * dt, n = Math.max(1, Math.ceil(Math.abs(ds) / .02));
       for (let i = 0; i < n; i++) {
         const p = move(car, pose, delta(car, notch), ds / n);
-        const o = hits(car, p, st.obs);
+        const o = hits(car, p, allObs());
         if (o) { v = 0; moving = 0; contact++; flash = .5; hud(); say(o.kind === 'pole' ? '電柱にぶつかりました！「1手戻す」でやり直せます' : o.kind === 'car' ? 'となりの車に当たりました！前の角の振り出しに注意' : o.kind === 'pump' ? '給油機にぶつかりました！「1手戻す」でやり直せます' : o.kind === 'pillar' ? '柱にぶつかりました！「1手戻す」でやり直せます' : 'ぶつかりました！「1手戻す」でやり直せます', 3.5); try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} break; }
         pose = p;
         const c = Math.cos(pose.th), s = Math.sin(pose.th), hw = car.track / 2;
@@ -195,8 +203,8 @@ function frame(t) {
   }
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('say').hidden = true; }
   if (flash > 0) flash -= dt;
-  sonarStep(dt);
-  if (view3d && window.PARK3D) { try { PARK3D.render({car, st, pose, notch}); } catch (e) { console.error(e); view3d = false; setView3d(false); say('運転席モードを表示できませんでした'); } } else draw();
+  sonarStep(dt); zoomStep(dt);
+  if (view3d && window.PARK3D) { try { PARK3D.render({car, st: allObs() === st.obs ? st : EXTRA.st3, pose, notch}); } catch (e) { console.error(e); view3d = false; setView3d(false); say('運転席モードを表示できませんでした'); } } else draw();
   requestAnimationFrame(frame);
 }
 function tick() { draw(); }
@@ -252,9 +260,9 @@ function finish() {
 // ---------------- demo (model answer) ----------------
 function startDemo() {
   let s = SOL[car.id] && SOL[car.id][st.id]; if (!s) { say('このステージの模範解答はまだありません'); return; }
-  if (st.flipped) s = {sw: s.sw, path: s.path.map(([x, y, th, d, n]) => [-x, y, Math.PI - th, d, -n])};
+  if (st.flipped) s = {sw: s.sw, step: s.step, path: s.path.map(([x, y, th, d, n]) => [-x, y, Math.PI - th, d, -n])};
   reset(); $('clear').hidden = true;
-  demo = {path: s.path, i: 0, p: {x: s.path[0][0], y: s.path[0][1], th: s.path[0][2]}, rem: 0, sw: 0, last: 0};
+  demo = {path: s.path, step: s.step || .5, i: 0, p: {x: s.path[0][0], y: s.path[0][1], th: s.path[0][2]}, rem: 0, sw: 0, last: 0};
   pose = {...demo.p}; say('模範解答を再生中…', 2);
 }
 function stepDemo(dt) {
@@ -264,7 +272,7 @@ function stepDemo(dt) {
   if (D.wait > 0) { D.wait -= dt; return; }
   if (D.last && dir !== D.last) { sw++; hud(); D.last = dir; D.wait = .5; return; }
   D.last = dir;
-  if (!D.rem) D.rem = .5;
+  if (!D.rem) D.rem = D.step;
   const ds = Math.min(D.rem, dt * 1.6); D.rem -= ds;
   pose = move(car, pose, delta(car, notch), dir * ds);
   const c = Math.cos(pose.th), s = Math.sin(pose.th), hw = car.track / 2;
@@ -274,6 +282,61 @@ function stepDemo(dt) {
 // ---------------- drawing ----------------
 const cv = $('cv'), g = cv.getContext('2d');
 let S = 20, OX = 0, OY = 0;
+// ---------------- ズーム：＋－ボタン・2本指・ホイール。車を追いかけ、大きくするほど「いちばん近い所」へ寄る ----------------
+const ZM = {z: 1, to: 1, max: 4, px: 0, py: 0, fx: 0, fy: 0, full: null};
+function zoomTo(k) { ZM.to = Math.max(1, Math.min(ZM.max, k)); if (ZM.to < 1.12) ZM.to = 1; if (ZM.to === 1) ZM.px = ZM.py = 0; $('zOut').disabled = ZM.to <= 1; $('zIn').disabled = ZM.to >= ZM.max - .01; }
+function zoomReset() { ZM.z = ZM.to = 1; ZM.px = ZM.py = ZM.fx = ZM.fy = 0; zoomTo(1); }
+function zoomView() {
+  const F = ZM.full; if (!F || !pose) return;
+  S = F.S * ZM.z; const w = cv.width / 2, h = cv.height / 2, c = (car.WB + car.fo - car.ro) / 2;
+  const mid = (v, a, b, r) => b - a <= 2 * r ? (a + b) / 2 : Math.max(a + r, Math.min(b - r, v));
+  const cx = mid(pose.x + Math.cos(pose.th) * c + ZM.fx + ZM.px, -F.OX / F.S, (cv.width - F.OX) / F.S, w / S), cy = mid(pose.y + Math.sin(pose.th) * c + ZM.fy + ZM.py, (F.OY - cv.height) / F.S, F.OY / F.S, h / S);
+  OX = w - cx * S; OY = h + cy * S;
+}
+function zoomStep(dt) {
+  ZM.z += (ZM.to - ZM.z) * (1 - Math.exp(-dt * 10)); if (Math.abs(ZM.to - ZM.z) < .002) ZM.z = ZM.to;
+  const go = moving || demo, k = Math.exp(-dt * 3); if (go) { ZM.px *= k; ZM.py *= k; }
+  // 車が画面に入りきらない大きさでは、いちばん近い所（なければ進む側の端）を見せる
+  const big = Math.max(0, Math.min(1, (car.L * S / Math.min(cv.width, cv.height) - .55) / .35)); let tx = 0, ty = 0;
+  if (big > 0) { const n = SONAR.now, d = demo ? demo.last : lastDir, c = (car.WB + car.fo - car.ro) / 2, a = n ? n.at[0] - c : d * car.L * .32, b = n ? n.at[1] : 0, co = Math.cos(pose.th), s = Math.sin(pose.th); tx = (a * co - b * s) * big * .8; ty = (a * s + b * co) * big * .8; }
+  const q = 1 - Math.exp(-dt * 3.5); ZM.fx += (tx - ZM.fx) * q; ZM.fy += (ty - ZM.fy) * q;
+  zoomView();
+}
+function drawGaps() {   // 大きくしたとき：当たる線と、残りのcm（上級では出さない）
+  if (ZM.z < 1.25 || hard || done) return;
+  const u = Math.min(2, devicePixelRatio || 1), mx = cv.width / 2, my = cv.height / 2, k = gl3 ? 62 / 61.3 : 1, M = ([x, y]) => [mx + (X(x) - mx) * k, my + (Y(y) - my) * k];
+  const A = Math.min(1, (ZM.z - 1.25) / .3), c = Math.cos(pose.th), s = Math.sin(pose.th), W = (a, b) => M([pose.x + a * c - b * s, pose.y + a * s + b * c]), L = [];
+  g.save(); g.globalAlpha = A; g.lineJoin = 'round';
+  const edge = (P, col) => { g.beginPath(); path2(P); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3.4 * u; g.stroke(); g.strokeStyle = col; g.lineWidth = 1.5 * u; g.stroke(); };
+  for (const o of allObs()) {
+    let b = null; for (const side of 'FBLR') { const q = sonarGap(pose, o, side); if (!b || q.d < b.d) b = q; }
+    if (b.d > 1.3) continue; L.push(b);
+    edge(o.r ? Array.from({length: 24}, (_, i) => M([o.x + Math.cos(i * Math.PI / 12) * o.r, o.y + Math.sin(i * Math.PI / 12) * o.r])) : (o.pts || corners0(o)).map(M), 'rgba(255,120,95,.95)');
+  }
+  edge(corners(car, pose).map(M), 'rgba(255,255,255,.95)');
+  L.sort((a, b) => a.d - b.d);
+  for (const n of L.slice(0, 2)) {
+    const p = W(n.at[0], n.at[1]), q = W(n.at[0] + n.f * n.d, n.at[1] + n.l * n.d), col = n.d < .15 ? '#ff4a3a' : n.d < .4 ? '#ffb03a' : '#8dffb4';
+    g.lineCap = 'round'; for (const [w, cl] of [[5, 'rgba(0,0,0,.55)'], [2.6, col]]) { g.strokeStyle = cl; g.lineWidth = w * u; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); }
+    const t = Math.floor(n.d * 100) + 'cm', f = Math.round(14 * u); g.font = `800 ${f}px system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif`; const w = g.measureText(t).width + f, h = f * 1.55, dx = q[0] - p[0], dy = q[1] - p[1], e = Math.hypot(dx, dy) || 1;
+    const nx = e > 1 ? dx / e : n.f * c - n.l * s, ny = e > 1 ? dy / e : -(n.f * s + n.l * c);   // 近い向きの先に数字を置く（印と重ねない）
+    const lx = Math.max(w / 2 + 4, Math.min(cv.width - w / 2 - 4, q[0] + nx * (w / 2 + 24 * u))), ly = Math.max(h / 2 + 4, Math.min(cv.height - h / 2 - 4, q[1] + ny * (h / 2 + 24 * u)));
+    g.fillStyle = 'rgba(12,16,22,.82)'; g.beginPath(); if (g.roundRect) g.roundRect(lx - w / 2, ly - h / 2, w, h, h / 2); else g.rect(lx - w / 2, ly - h / 2, w, h); g.fill(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, lx, ly + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  }
+  g.restore();
+}
+$('zIn').onclick = () => zoomTo(ZM.to * 1.7); $('zOut').onclick = () => zoomTo(ZM.to / 1.7);
+{   // 2本指で大きく・小さく、大きいときは1本指でずらす（車を動かすと車にもどる）
+  const T = new Map; let d0 = 0, z0 = 1; const D = () => { const [a, b] = [...T.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} T.set(e.pointerId, [e.clientX, e.clientY]); if (T.size === 2) { d0 = D(); z0 = ZM.z; } });
+  cv.addEventListener('pointermove', e => {
+    const o = T.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; T.set(e.pointerId, [e.clientX, e.clientY]);
+    if (T.size === 2) { zoomTo(z0 * D() / d0); ZM.z = ZM.to; }
+    else if (T.size === 1 && ZM.z > 1.05) { const k = cv.width / cv.getBoundingClientRect().width / S, m = 6; ZM.px = Math.max(-m, Math.min(m, ZM.px - dx * k)); ZM.py = Math.max(-m, Math.min(m, ZM.py + dy * k)); }
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, e => T.delete(e.pointerId));
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomTo(ZM.to * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006)); }, {passive: false});
+}
 function fit() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = r.width * dpr; cv.height = r.height * dpr;
@@ -281,6 +344,9 @@ function fit() {
   const vw = st.view.x1 - st.view.x0, vh = st.view.y1 - st.view.y0;
   S = Math.min(cv.width / vw, cv.height / vh) * .96;
   OX = (cv.width - vw * S) / 2 - st.view.x0 * S; OY = (cv.height + vh * S) / 2 + st.view.y0 * S;
+  ZM.full = {S, OX, OY}; ZM.max = Math.max(2, Math.min(7, 1.25 * Math.min(cv.width, cv.height) / (car.L * S))); zoomTo(ZM.to); ZM.z = Math.min(ZM.z, ZM.max);
+  { const p = $('game').getBoundingClientRect(), z = $('zoom').style; z.right = p.right - r.right + 8 + 'px'; z.bottom = p.bottom - r.bottom + 8 + 'px'; }
+  zoomView();
 }
 const X = x => OX + x * S, Y = y => OY - y * S;
 function poly(P) { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); }
@@ -372,7 +438,7 @@ function draw() {
     line(F[0], 'rgba(90,170,255,.8)', 2.5); line(F[1], 'rgba(90,170,255,.9)', 2.5, [6, 5]);
     line(B[0], 'rgba(255,170,60,.85)', 2.5); line(B[1], 'rgba(255,170,60,.95)', 2.5, [6, 5]);
   }
-  drawCar(pose); drawSonar();
+  drawCar(pose); drawGaps(); drawSonar();
   // scale bar
   g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * Math.min(2, devicePixelRatio || 1)}px sans-serif`; g.fillText('1m', 14 + S, cv.height - 10);
 }
@@ -409,7 +475,7 @@ function drawOver() {
   for (const o of st.obs) { if (o.r) label('電柱', X(o.x) + (o.r + .15) * S, Y(o.y) - .55 * S); else if (o.kind === 'pump') label('給油機', X(o.x) + .55 * S, Y(o.y) - .1 * S); else if (o.kind === 'shop' && o.label === 'お店') label('窓口', X(o.x + o.w * .05) - 14 * u, Y(o.y + o.h / 2) - .9 * S); }
   // 後輪の軸（車はここを中心に回る）
   if (guide && !demo && !done) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(X(pose.x), Y(pose.y), .10 * S + 1.4 * u, 0, 7); g.fill(); g.fillStyle = '#ffd600'; g.beginPath(); g.arc(X(pose.x), Y(pose.y), .10 * S, 0, 7); g.fill(); }
-  drawSonar();
+  drawGaps(); drawSonar();
   if (flash > 0) { g.beginPath(); path2(carClip(.06)); g.fillStyle = `rgba(255,30,30,${.35 * Math.min(1, flash * 2)})`; g.fill(); g.strokeStyle = '#ff2a2a'; g.lineWidth = 3 * u; g.stroke(); }
   g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(11, cv.height - 17, S + 2, 6); g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * u}px sans-serif`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4; g.fillText('1m', 16 + S, cv.height - 10); g.shadowBlur = 0;
 }
@@ -418,38 +484,50 @@ function drawGL() {
   if (!window.PARKGL || view3d) return false;
   const c = $('cvG'); if (!drawGL.on) { if (drawGL.on === 0) return false; const r = cv.getBoundingClientRect(); if (r.width < 10) return false; if (!PARKGL.init(c)) { drawGL.on = 0; return false; } drawGL.on = 1; }
   if (st.flipped && drawGL.rk !== car.id + st.id) { drawGL.rk = car.id + st.id; drawGL.raw = STAGES(car).find(s => s.id === st.id); }
-  const q = PARKGL.render({car, st, raw: drawGL.raw, pose, delta: delta(car, notch), moving: demo ? 0 : moving, look: LOOK, view: {S, OX, OY, w: cv.width, h: cv.height}});
+  const q = PARKGL.render({car, st, raw: drawGL.raw, pose, delta: delta(car, notch), moving: demo ? 0 : moving, look: LOOK, view: {S, OX, OY, w: cv.width, h: cv.height, full: ZM.full}});
   if (q === null) { g.fillStyle = '#23272c'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = 'rgba(255,255,255,.75)'; const f = 14 * Math.min(2, devicePixelRatio || 1); g.font = `600 ${f}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText('景色を準備しています…', cv.width / 2, cv.height / 2); g.textAlign = 'left'; return true; }
   const on = q === true; if (gl3 !== on) { gl3 = on; $('game').classList.toggle('gl', on); }
-  if (on) drawOver();
+  if (on) { takeExtra(); drawOver(); }
   if (on && FPS) { const t = performance.now(); FPS.n++; if (t - FPS.t > 1000) { FPS.s = Math.round(FPS.n * 1000 / (t - FPS.t)) + 'コマ/秒'; FPS.n = 0; FPS.t = t; } if (FPS.s) label(FPS.s, cv.width, 30); }
   return on;
 }
 // ---------------- screens ----------------
+const IMG = 'touring/assets/park/';
+let scr = 'home';
+function menuTo(s) {
+  scr = s; $('menu').dataset.s = s; document.querySelectorAll('#menu .scr').forEach(e => { e.hidden = e.dataset.p !== s; });
+  $('raceLink').hidden = s !== 'home'; $('mback').hidden = s === 'home'; $('mttl').textContent = {home: '', stages: 'ステージ', cars: '車をえらぶ', help: '操作のしかた'}[s]; $('wallet').hidden = s === 'cars' || s === 'help'; $('menu').scrollTop = menuTo.y && s === 'stages' ? menuTo.y : 0;
+}
+$('mback').onclick = () => menuTo('home'); $('goStages').onclick = () => { menuTo.y = 0; menuTo('stages'); }; $('goCars').onclick = () => menuTo('cars'); $('goHelp').onclick = () => menuTo('help'); $('carok').onclick = () => menuTo('home');
+$('modesel').onclick = () => { hard = !hard; try { localStorage.setItem('mgp_park_hard', hard ? '1' : '0'); } catch (e) {} drawMenu(); };
+$('flipsel').onclick = () => { flip = !flip; stages = getStages(); try { localStorage.setItem('mgp_park_flip', flip ? '1' : '0'); } catch (e) {} drawMenu(); };
 function drawMenu() {
-  $('wallet').innerHTML = `💴 所持金 <b>${yen(getMoney())}</b>　初クリアとベスト更新で賞金。たまったお金はレースで車を買うのに使えます`;
-  $('carsel').innerHTML = Object.values(CARS).map(c => `<button class="chip${c === car ? ' sel' : ''}" data-c="${c.id}"><span class="sw" style="background:${c.body};border-top:4px solid ${c.roof}"></span>${c.name}<small>最小回転半径 ${c.R}m・全長 ${c.L.toFixed(2)}m</small></button>`).join('');
-  document.querySelectorAll('#carsel .chip').forEach(b => b.onclick = () => { car = CARS[b.dataset.c]; stages = getStages(); try { localStorage.setItem('mgp_park_car', car.id); } catch (e) {} drawMenu(); });
+  $('wallet').innerHTML = `所持金<b>${yen(getMoney())}</b>`;
+  $('carsel').innerHTML = Object.values(CARS).map(c => `<button class="cc${c === car ? ' sel' : ''}" data-c="${c.id}"><img src="${IMG}c_${c.id}.webp" alt=""><b>${c.name}</b><small>長さ ${c.L.toFixed(2)}m<br>小回り ${c.R}m</small></button>`).join('');
+  document.querySelectorAll('#carsel .cc').forEach(b => b.onclick = () => { car = CARS[b.dataset.c]; stages = getStages(); try { localStorage.setItem('mgp_park_car', car.id); } catch (e) {} const y = $('menu').scrollTop; drawMenu(); $('menu').scrollTop = y; });
+  $('carnm').textContent = car.name; $('carim').src = IMG + 'c_' + car.id + '.webp';
+  const op = (id, on, b, u) => { const e = $(id); e.classList.toggle('hot', on); e.querySelector('b').textContent = b; e.querySelector('u').textContent = u; };
+  op('modesel', hard, hard ? '上級' : 'ふつう', hard ? '線の案内なし' : '線の案内あり'); op('flipsel', flip, flip ? 'する' : 'しない', flip ? '鏡に映した道' : 'いつもの道');
+  const got = stages.reduce((n, s) => n + (best[bk(s.id)] || 0), 0);
+  $('stsum').textContent = `${stages.length}ステージ　★ ${got} / ${stages.length * 3}`;
+  const tag = `${car.name}${hard ? '・上級' : ''}${flip ? '・左右反転' : ''}`;
+  $('lblst').textContent = `${tag} の記録　★ ${got} / ${stages.length * 3}`; $('stlist').classList.toggle('flipd', flip);
   $('stlist').innerHTML = stages.map(s => {
     const sc = bestScore[bk(s.id)], b = best[bk(s.id)] || 0, par = SOL[car.id] && SOL[car.id][s.id] ? SOL[car.id][s.id].sw : '–';
-    return `<button class="stb" data-s="${s.id}"><b>${s.id}. ${s.name}</b><span>${s.sub}・目標の切り返し ${par}回${sc != null ? '・<b class="bs">ベスト ' + sc + '点</b>' : ''}</span><em>${'★'.repeat(b)}${'☆'.repeat(3 - b)}</em></button>`;
+    return `<button class="sc2${b === 3 ? ' clr' : ''}" data-s="${s.id}"><img src="${IMG}${car.big ? 'b' : 's'}${s.id}.webp" alt="" loading="lazy"><i>${s.id}</i><span class="in"><b>${s.name}</b><small>目標の切り返し ${par}回</small><em>${'★'.repeat(b)}${'☆'.repeat(3 - b)}${sc != null ? `<s>${sc}点</s>` : ''}</em></span></button>`;
   }).join('');
-  document.querySelectorAll('.stb').forEach(b => b.onclick = () => { run = null; play(+b.dataset.s); });
-  const tag = `【${car.name}${hard ? '・上級' : ''}${flip ? '・左右反転' : ''}の記録】`;
-  $('lblrun').textContent = 'チャレンジ ' + tag; $('lblst').textContent = 'ステージごと ' + tag;
-  const five = FIVE[car.big ? 'bus' : 'normal'], rec = kind => { const r = runBest[rk(kind)]; return r ? `<b class="bs">記録 ${r.score}点・${r.time}秒</b>` : '<span>記録なし</span>'; };
-  $('runs').innerHTML = `<button class="stb run" data-r="all"><b>🏁 全ステージ通し</b><span>${stages.length}ステージを続けて。合計点で勝負</span><span>${rec('all')}</span></button>` +
-    `<button class="stb run" data-r="five"><b>⭐ 選ばれし5ステージ</b><span>${five.map(i => stages.find(s => s.id === i).name).join('・')}</span><span>${rec('five')}</span></button>`;
-  document.querySelectorAll('.stb.run').forEach(b => b.onclick = () => startRun(b.dataset.r));
-  $('flipsel').classList.toggle('sel', flip); $('flipsel').onclick = () => { flip = !flip; stages = getStages(); try { localStorage.setItem('mgp_park_flip', flip ? '1' : '0'); } catch (e) {} drawMenu(); };
-  document.querySelectorAll('#modesel .chip').forEach(b => { b.classList.toggle('sel', +b.dataset.m === +hard); b.onclick = () => { hard = b.dataset.m === '1'; try { localStorage.setItem('mgp_park_hard', hard ? '1' : '0'); } catch (e) {} drawMenu(); }; });
+  document.querySelectorAll('.sc2').forEach(b => b.onclick = () => { run = null; menuTo.y = $('menu').scrollTop; play(+b.dataset.s); });
+  const rec = kind => { const r = runBest[rk(kind)]; return r ? `<small class="rc">記録 ${r.score}点・${r.time}秒</small>` : ''; };
+  $('runs').innerHTML = `<button class="mb run" data-r="five"><span class="tx"><b>選ばれし5ステージ</b><small>5つ続けて、合計点で勝負</small>${rec('five')}</span></button>` +
+    `<button class="mb run" data-r="all"><span class="tx"><b>全ステージ通し</b><small>${stages.length}ステージ続けて、合計点で勝負</small>${rec('all')}</span></button>`;
+  document.querySelectorAll('.mb.run').forEach(b => b.onclick = () => startRun(b.dataset.r));
 }
 function play(id) {
   st = stages.find(s => s.id === id); $('menu').hidden = true; $('game').hidden = false;
-  $('stname').innerHTML = st.id + '. ' + st.name + (hard ? '<span class="hardtag">上級</span>' : '') + (flip ? '<span class="hardtag" style="background:#3a6fc0">反転</span>' : ''); fit(); reset.fresh = true; reset();
+  $('stname').innerHTML = st.id + '. ' + st.name + (hard ? '<span class="hardtag">上級</span>' : '') + (flip ? '<span class="hardtag" style="background:#3a6fc0">反転</span>' : ''); zoomReset(); pose = {...st.start}; fit(); reset.fresh = true; reset();
   guide = !hard; $('guide').classList.toggle('sel', guide); if (window.PARK3D) PARK3D.reset(); setView3d(view3d);
 }
-function toMenu() { run = null; $('demo').hidden = false; $('game').hidden = true; $('menu').hidden = false; $('clear').hidden = true; $('cv3').hidden = true; demo = null; drawMenu(); }
+function toMenu() { if (run) toMenu.to = 'home'; run = null; $('demo').hidden = false; $('game').hidden = true; $('menu').hidden = false; $('clear').hidden = true; $('cv3').hidden = true; demo = null; drawMenu(); menuTo(toMenu.to || 'stages'); toMenu.to = null; }
 // ---------------- input ----------------
 const hold = (el, on, off) => {
   el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); on(); });
@@ -490,11 +568,13 @@ function startRun(kind) {
 }
 const K = {};
 addEventListener('keydown', e => {
+  if (!$('menu').hidden && scr !== 'home' && (e.code === 'Escape' || e.code === 'Backspace')) { menuTo('home'); e.preventDefault(); return; }
   if ($('game').hidden || K[e.code]) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { if ($('clear').hidden) pause(!paused); e.preventDefault(); return; }
   if (paused) return; K[e.code] = 1;
   if (e.code === 'ArrowLeft') steer(1); else if (e.code === 'ArrowRight') steer(-1);
   else if (e.code === 'ArrowUp' || e.code === 'KeyW') drive(1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') drive(-1);
+  else if (['+', ';', '='].includes(e.key)) zoomTo(ZM.to * 1.7); else if (e.key === '-' || e.key === '_') zoomTo(ZM.to / 1.7);
   else if (e.code === 'KeyZ') undo(); else if (e.code === 'KeyR') reset(); else return;
   e.preventDefault();
 });
@@ -506,10 +586,13 @@ if (window.ResizeObserver) new ResizeObserver(refit).observe(cv);
 document.addEventListener('contextmenu', e => { if (!$('game').hidden) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!$('game').hidden) e.preventDefault(); });
 // ---------------- game controller (Switch Pro コントローラー / Joy-Con / PS / Xbox) ----------------
-// 標準配置：0=下(B) 1=右(A) 2=左(Y) 3=上(X) 4=L 5=R 6=ZL 7=ZR 8=− 9=＋ 12〜15=十字キー
-// 運転中：←→（十字キー・スティック）＝ハンドルを1/4回転、A／ZR／スティック上＝前進、B／ZL／スティック下＝バック、
-// L＝1手戻す、−＝やり直し、R＝運転席の視点、X＝予想線、＋＝一時停止。メニューはスティックで選んでA、Bでもどる
-const gp = {prev: [], sx: 0, rep: 0, repFirst: true, focus: null, idx: 0, drive: 0};
+// 右手の4つのボタンは、レースで合わせた位置（mgp_face）を使う：下＝前進（アクセル）、左＝ブレーキ、上＝バック、右＝予想線
+// ZR＝前進、ZL＝バック、L＝1手戻す、−＝やり直し、R＝運転席の視点、＋＝一時停止。
+// ハンドル：十字キー／スティックの左右を押すと1/4回転、押しっぱなしで連続、ぐるぐる回すと回した分だけ回る（90°で1/4回転）
+// メニューはスティックで選んで右のボタンで決定、下のボタンでもどる
+let FACE = {R: 1, D: 0, L: 2, U: 3};
+try { const f = JSON.parse(localStorage.getItem('mgp_face') || 'null'); if (f && [f.R, f.D, f.L, f.U].every(n => Number.isInteger(n))) FACE = f; } catch (e) {}
+const gp = {prev: [], sx: 0, rep: 0, repFirst: true, focus: null, idx: 0, drive: 0, a0: null, acc: 0, dir0: null, holdT: 0};
 addEventListener('gamepadconnected', () => say('🎮 コントローラーをつなぎました', 2));
 function gpTargets() {
   const root = !$('pause').hidden ? $('pause') : !$('clear').hidden ? $('clear') : !$('menu').hidden ? $('menu') : null;
@@ -519,6 +602,27 @@ function gpTargets() {
 function gpFocus(b) {
   if (gp.focus) gp.focus.classList.remove('gpfocus');
   gp.focus = b; if (b) { b.classList.add('gpfocus'); b.scrollIntoView({block: 'nearest'}); gp.idx = Math.max(0, gpTargets().indexOf(b)); }
+}
+// ハンドル操作：方向（十字キー or スティック）の角度の変化を積み上げる
+function gpWheel(dx, dy, dt) {
+  const on = Math.hypot(dx, dy) > .6;
+  if (!on) { gp.a0 = null; gp.acc = 0; gp.dir0 = null; gp.holdT = 0; return; }
+  const a = Math.atan2(dy, dx) * 180 / Math.PI;   // 画面の向き：時計回りで増える
+  const horiz = Math.abs(dx) > .6 && Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+  if (gp.a0 === null) {   // 押した瞬間：左右なら1/4回転
+    gp.a0 = a; gp.acc = 0; gp.dir0 = horiz; gp.holdT = 0;
+    if (horiz) steer(-horiz);
+    return;
+  }
+  let d = a - gp.a0; if (d > 180) d -= 360; if (d < -180) d += 360; gp.a0 = a;
+  if (Math.abs(d) > .5) { gp.acc += d; gp.holdT = 0; }
+  while (gp.acc >= 80) { steer(-1); gp.acc -= 90; }   // 時計回り＝右へ
+  while (gp.acc <= -80) { steer(1); gp.acc += 90; }
+  // 左右に押しっぱなし：少し待ってから、ぐるぐる連続で回す
+  if (horiz && horiz === gp.dir0 && Math.abs(gp.acc) < 30) {
+    gp.holdT += dt;
+    if (gp.holdT > .35) { steer(-horiz); gp.holdT = .35 - .11; }
+  } else if (!horiz) gp.holdT = 0;
 }
 function gpPoll(dt) {
   const list = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
@@ -530,29 +634,33 @@ function gpPoll(dt) {
     if (Math.abs(g.axes[1] || 0) > Math.abs(ax[1])) ax[1] = g.axes[1] || 0;
   }
   const hit = i => B[i] && !gp.prev[i];
-  const sx = (Math.abs(ax[0]) > .6 ? Math.sign(ax[0]) : 0) || (B[15] ? 1 : B[14] ? -1 : 0);
-  const sy = (Math.abs(ax[1]) > .6 ? Math.sign(ax[1]) : 0) || (B[13] ? 1 : B[12] ? -1 : 0);
+  const px = (B[15] ? 1 : 0) - (B[14] ? 1 : 0), py = (B[13] ? 1 : 0) - (B[12] ? 1 : 0);
+  const useStick = !px && !py, wx = useStick ? ax[0] : px, wy = useStick ? ax[1] : py;
+  const sx = (Math.abs(ax[0]) > .6 ? Math.sign(ax[0]) : 0) || px;
+  const sy = (Math.abs(ax[1]) > .6 ? Math.sign(ax[1]) : 0) || py;
   const playing = !$('game').hidden && $('clear').hidden && !paused;
   if (playing) {
     gpFocus(null);
-    if (sx && sx !== gp.sx) steer(-sx);   // one quarter turn per push (← = 左に切る)
+    gpWheel(wx, wy, dt);
     gp.sx = sx;
-    const d = B[1] || B[7] || (sy < 0 && Math.abs(ax[1]) > .6) ? 1 : B[0] || B[6] || (sy > 0 && Math.abs(ax[1]) > .6) ? -1 : 0;
+    const brake = B[FACE.L];
+    const d = brake ? 0 : B[FACE.D] || B[7] ? 1 : B[FACE.U] || B[6] ? -1 : 0;
     if (d && d !== gp.drive) drive(d);
     if (!d && gp.drive) moving = 0;
     gp.drive = d;
-    if (hit(4)) undo(); if (hit(8)) reset(); if (hit(5)) setView3d(!view3d); if (hit(3)) $('guide').click();
+    if (hit(4)) undo(); if (hit(8)) reset(); if (hit(5)) setView3d(!view3d); if (hit(FACE.R)) $('guide').click(); if (hit(10) || hit(11)) zoomTo(ZM.to >= ZM.max - .01 ? 1 : ZM.to * 1.7);   // スティックの押しこみ＝ズーム
     if (hit(9)) pause(true);
     gp.prev = B; return;
   }
+  gp.a0 = null;
   if (gp.drive) { moving = 0; gp.drive = 0; }
   gp.sx = sx;
   if (hit(9) && paused) { pause(false); gp.prev = B; return; }
   const dir = sy || sx;
   if (dir) { gp.rep -= dt; if (gp.rep <= 0) { const t = gpTargets(); if (t.length) { let i = t.indexOf(gp.focus); i = i < 0 ? (dir > 0 ? 0 : t.length - 1) : Math.max(0, Math.min(t.length - 1, i + dir)); gpFocus(t[i]); } gp.rep = gp.repFirst ? .32 : .16; gp.repFirst = false; } }
   else { gp.rep = 0; gp.repFirst = true; }
-  if (hit(1)) { const t = gpTargets(); if (!t.includes(gp.focus)) gpFocus(t.find(b => /^(cnext|presume)$/.test(b.id) && !b.hidden) || t[0]); else gp.focus.click(); }
-  if (hit(0)) { if (paused) pause(false); else if (!$('clear').hidden) toMenu(); }
+  if (hit(FACE.R)) { const t = gpTargets(); if (!t.includes(gp.focus)) gpFocus(t.find(b => /^(cnext|presume)$/.test(b.id) && !b.hidden) || t[0]); else gp.focus.click(); }
+  if (hit(FACE.D)) { if (!$('menu').hidden) { if (scr !== 'home') menuTo('home'); } else if (paused) pause(false); else if (!$('clear').hidden) clearBack(); }
   if (gp.focus && !gpTargets().includes(gp.focus)) { const t = gpTargets(); gpFocus(!gp.focus.isConnected && t.length ? t[Math.min(gp.idx, t.length - 1)] : null); }
   gp.prev = B;
 }
@@ -571,7 +679,7 @@ if (BONUS) {
       if (left <= 0 && !done) { clearInterval(BONUS_VS.iv); say('時間切れ！', 3); parent.postMessage({type: 'mgp_park_bonus', ok: false, timeout: true, close: true}, '*'); }
     }, 250);
   }
-  $('pmenu').textContent = '駐車をとばす（レースにもどる）';
+  $('prace').hidden = true; $('pmenu').textContent = '駐車をとばす（レースにもどる）';
   $('pmenu').onclick = () => { pause(false); parent.postMessage({type: 'mgp_park_bonus', ok: false, skip: true, close: true}, '*'); };
   say('🅿️ 駐車ボーナス！ ' + st.name + '。うまく入れるほど賞金アップ', 5);
   try { window.focus(); } catch (e) {}
@@ -587,5 +695,5 @@ function bonusClear(score, ex) {
   $('cmenu').onclick = () => parent.postMessage(Object.assign({}, msg, {close: true}), '*');
 }
 
-window.__park = {SONAR, sonar, get pose() { return pose; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
+window.__park = {ZM, zoomTo, allObs, SONAR, sonar, get pose() { return pose; }, get notch() { return notch; }, get moving() { return moving; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
 })();

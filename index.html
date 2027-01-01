@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<!-- MINI・グランプリ 更新：2027年1月1日 01:28（Ver.231） -->
+<!-- MINI・グランプリ 更新：2027年1月1日 10:20（Ver.232） -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,7 +57,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .wheelbox .sbtn.on{background:rgba(255,255,255,.4)}
 .wheelbox .sl{left:-8px}.wheelbox .sr{right:-8px}
 .steer2{display:flex;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
-.steer2 .sz{width:max(80px,calc((100vw - 236px) / 2 - 3px));height:min(230px,58vh);border-radius:22px;background:rgba(20,22,30,.18);border:3px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;pointer-events:none}
+.steer2 .sz{width:clamp(78px,11.5vw,100px);height:clamp(120px,42vh,170px);border-radius:22px;background:rgba(20,22,30,.18);border:3px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;pointer-events:none}
 .steer2 .sz b{font-size:40px;line-height:1}.steer2 .sz small{font-size:15px;font-weight:900;opacity:.85}
 .steer2 .sz.on{background:rgba(255,200,40,.3);border-color:#fff}
 .dpad{position:relative;width:156px;height:156px;touch-action:none}
@@ -356,7 +356,7 @@ body.hzOn .toast{top:calc(50px + 110px)}
       <h1>MINI・<em>グランプリ</em></h1>
       <p class="sub">街を走るいろんな車と3周勝負。賞金をためて、車を1台ずつ買い集めよう。</p>
       <p class="rec wallet"></p>
-      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2027年1月1日 01:28（Ver.231）</p>
+      <p class="rec" id="updated" style="margin:-8px 0 10px">更新：2027年1月1日 10:20（Ver.232）</p>
       <p class="rec" id="gpStat" style="margin:-6px 0 8px"></p>
       <p class="q">どっちで遊ぶ？</p>
       <div class="modes big">

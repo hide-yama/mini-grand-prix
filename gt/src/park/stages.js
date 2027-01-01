@@ -10,7 +10,7 @@ export function dress(st,car,flip,asp){const W=new World(st,car,flip,asp),{X0,X1
  const stopAll=(bd,a,o)=>{for(const c of st.obs)if(c.kind==='car')W.bay(c.x,c.y,c.a,bd,o);};
  // 既定の描き方
  const def=o=>{if(o.r){W.pole(o.x,o.y,o.r,{a:o.a||0});return;}
-  if(o.kind==='car'){W.park(o.x,o.y,o.a,o.w,o.h,{col:o.col});return;}
+  if(o.kind==='car'){W.park(o.x,o.y,o.a,o.w,o.h,{col:o.col,ob:1});return;}
   if(o.kind==='kerb'){W.walk(o.x,o.y,o.w,o.h);return;}
   if(o.kind==='pillar'){W.block(o.x,o.y,o.w,o.h,{H:3.1,k:M.CONC,c:[.46,.45,.42],cap:0});const f=W.F(o.x,o.y);f.box(0,.62,0,o.w/2+.012,.5,o.h/2+.012,[.5,.4,.05],P(.6,M.HAZARD));return;}
   if(o.kind==='pump'){W.kerbRing(o.x,o.y,o.w,o.h,.16,.12,[.60,.59,.56]);W.g(K.CONC,o.x,o.y,o.w-.2,o.h-.2,{z:.163,j:3,t:1.2});for(const s of[-.28,.28]){const f=W.F(o.x+s*o.w,o.y);f.box(0,.95,0,.42,.79,.26,[.62,.03,.02],P(.3));f.box(0,1.80,0,.44,.07,.28,[.72,.72,.70],P(.3));f.box(0,1.25,.265,.30,.22,.01,[.02,.03,.04],P(.1));f.box(0,1.25,-.265,.30,.22,.01,[.02,.03,.04],P(.1));for(const e of[-1,1]){f.cyl([e*.46,1.35,0],[e*.52,.9,.12],.022,.022,[.02,.02,.02],P(.5),8);f.box(e*.46,1.05,0,.05,.16,.06,[[.8,.5,.02],[.02,.02,.02]][(e+1)/2],P(.4));}W.ao(o.x+s*o.w,o.y,.9,.56,0,.5,.3,.163);}for(const s of[-.44,.44])W.cyl(o.x+s*o.w,o.y,.07,.07,.16,1.0,[.62,.42,.02],P(.5,M.HAZARD));W.cyl(o.x,o.y,.13,.13,.16,.95,[.55,.05,.03],P(.4));return;}
@@ -91,4 +91,4 @@ export function dress(st,car,flip,asp){const W=new World(st,car,flip,asp),{X0,X1
  case 106:{const w1=7,w2=6.5;W.span(K.ROAD,X0,0,X1,w1,{j:3.5,s:3});W.span(K.ROAD,0,w1,w2,Y1+2,{j:w2,u:1,s:6,z:.001});W.line(X0,.3,X1,.3,.14);W.line(X0,w1-.3,-.4,w1-.3,.14);W.line(w2+.4,w1-.3,X1,w1-.3,.14);W.line(.3,w1+.4,.3,Y1,.14);W.line(w2-.3,w1+.4,w2-.3,Y1,.14);for(let x=X0;x<-1;x+=5)W.line(x,w1/2,x+3,w1/2,.15);for(let x=w2+1;x<X1;x+=5)W.line(x,w1/2,x+3,w1/2,.15);W.line(w2/2,w1+1.2,w2-.4,w1+1.2,.42);W.text('止まれ',w2*.74,w1+4.2,2.2,3.2,{a:PI});for(let y=w1+7;y<Y1;y+=5)W.line(w2/2,y,w2/2,y+3,.14);
   put((o,i)=>{if(i===0){W.walk(mx,-1.4,LX,2.8);return 1;}if(i===1||i===2){const a=i===1?X0:w2,b=i===1?0:X1;W.walk((a+b)/2,(w1+Y1)/2+1,b-a,Y1-w1+2);let x=i===1?-.9:w2+.9;const s=i===1?-1:1,x2=i===1?X0:X1;let j=0;while((x2-x)*s>3){const w=Math.min(9+r()*3,Math.abs(x2-x));if(!j)W.flat(x+s*w/2,w1+1+5.5,w-.3,10.5,7,{});else W.flat(x+s*w/2,w1+1.0+4.5,w-.3,9,5+r()*5);W.house(x+s*w/2,w1+1+16,w-1.6,7);W.house(x+s*w/2,w1+1+26,w-1.6,7);x+=s*w;j++;}return 1;}});for(const o of st.obs)if(o.r){W.wire(o.x-22,o.y,o.x,o.y);W.wire(o.x,o.y,o.x+20,o.y);}W.pole(-21.6,w1+.35,.22);W.homes(X0,X1,-2.8,-1,{flat:.4});W.lid(-6,2,.36);W.lid(3,w1+8,.36);W.scuff(6,w1+6,7,PI+.5,.5);break;}
  default:lot(Y0,Y1);lines();put();}
- return W.finish();}
+ W.clearWay();return W.finish();}

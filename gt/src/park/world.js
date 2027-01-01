@@ -65,7 +65,11 @@ export class World{
  bike(x,y,a,c=[.1,.2,.35]){const k=this.F(x,y,a),b=[.03,.03,.03],q=P(.5),m=P(.3,0,.8);for(const s of[-.52,.52])for(let i=0;i<12;i++){const t=i/12*6.283,u=(i+1)/12*6.283;k.cyl([s+Math.cos(t)*.32,.33+Math.sin(t)*.32,0],[s+Math.cos(u)*.32,.33+Math.sin(u)*.32,0],.018,.018,b,q,5,0);}k.cyl([-.52,.33,0],[-.1,.35,0],.016,.016,c,q,6);k.cyl([-.1,.35,0],[.38,.72,0],.018,.018,c,q,6);k.cyl([-.1,.35,0],[-.22,.86,0],.018,.018,c,q,6);k.cyl([.52,.33,0],[.36,.98,0],.018,.018,[.5,.5,.5],m,6);k.cyl([.36,.98,-.27],[.36,.98,.27],.014,.014,[.5,.5,.5],m,6);k.box(-.24,.89,0,.13,.03,.07,b,q);k.box(.62,.80,0,.17,.12,.14,[.30,.30,.30],P(.5,M.GRILL));}
  // ---- 車のある枠：タイヤ止め・しみ
  bay(x,y,a,L,o={}){if(o.stop!==0){const s=o.back?-1:1;this.stop(x-Math.cos(a)*(L/2-.75)*s,y-Math.sin(a)*(L/2-.75)*s,a+Math.PI/2);}if(this.r()<.7)this.oil(x+Math.cos(a)*L*.22+(this.r()-.5)*.3,y+Math.sin(a)*L*.22,.8+this.r()*.5,.7+this.r()*.4);if(this.r()<.4)this.oil(x-Math.cos(a)*L*.3,y-Math.sin(a)*L*.3+(this.r()-.5),.4,.4);}
- park(x,y,a,L,W,o={}){this.cars.push({x:this.X(x),y,a:this.flip?Math.PI-a:a,L,W,s:this.r(),c:this.r(),...o});}
+ // 景色として足した車のうち、模範解答の通り道・スタート・枠にかかる車をどける（残った車は extra() でゲームの当たり判定にも入る）
+ clearWay(){const PK=window.PARK,st=this.st,car=this.car;if(!PK)return;const P=[st.start,{x:st.goal.x-Math.cos(st.goal.th)*car.L*.3,y:st.goal.y-Math.sin(st.goal.th)*car.L*.3,th:st.goal.th}],s=window.PARK_SOL?.[car.id]?.[st.id];
+  if(s)for(let i=1;i<s.path.length;i++){const q=s.path[i-1],[,,,d,n]=s.path[i];let p={x:q[0],y:q[1],th:q[2]};for(let j=0;j<5;j++){p=PK.move(car,p,PK.delta(car,n),d*(s.step||.5)/5);P.push(p);}}
+  this.cars=this.cars.filter(c=>{if(c.ob)return true;const o=[{x:c.rx,y:c.y,w:c.L,h:c.W,a:c.ra}];return!P.some(p=>PK.hits(car,p,o,.35));});}
+ park(x,y,a,L,W,o={}){this.cars.push({rx:x,ra:a,x:this.X(x),y,a:this.flip?Math.PI-a:a,L,W,s:this.r(),c:this.r(),...o});}
  // ---- まちなみ：y0 から dir の向きへ、家を並べる
  homes(x0,x1,y0,dir,o={}){const r=this.r,lim=dir<0?this.Y0:this.Y1;let y=y0,row=0;while((lim-y)*dir>1&&row<4){const D_=o.d||10.6;this.span(K.SOIL,x0,y,x1,y+dir*D_,{t:1.25});let x=x0;const base=o.roof;while(x<x1-3){let w=8.6+r()*2.6;if(x1-x-w<4)w=x1-x;const c=x+w/2,hw=Math.min(w-2.2,7.8),hd=6.2+r()*1.0,hy=y+dir*(o.set??(row?4.9:5.6));const t=r();
     if(t<.5)this.g(K.GRASS,c,y+dir*D_/2,w-.2,D_-.2,{z:.01});else if(t<.75)this.g(K.GRAVEL,c,y+dir*D_/2,w-.2,D_-.2,{z:.01});else this.g(K.CONC,c,y+dir*D_/2,w-.2,D_-.2,{z:.01,j:2.4,t:.8});
