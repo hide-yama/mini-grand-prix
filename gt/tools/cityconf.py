@@ -8,7 +8,7 @@ CONF=dict(
   skipbox=[(-254,-470,-196,-412),(0,-96,18,-70),(60,80,92,96),(8,-12,36,18)],
   arcade='Procurati|Biblioteca Nazionale Marciana'),
  firenze=dict(o=(43.7731,11.2560),box=(-1000,-700,1250,1700),land='plain',h=(11,19),side=1.5,
-  boat=lambda I:(lambda i:False),fly=24,
+  boat=lambda I:(lambda i:False),fly=19,
   far=lambda i,c,h:1000 if h>24 else 600,
   skip=['^Cattedrale di Santa Maria del Fiore$','^Battistero di San G','^Campanile di Giotto$','^Palazzo Vecchio$','^Loggia dei Lanzi$','^Basilica di Santa Croce$','^Torre San Niccol','^Corridoio Vasariano$','^Cappella dei Principi$'],
   skipbox=[(-262,520,-196,618),(-14,392,50,458)],

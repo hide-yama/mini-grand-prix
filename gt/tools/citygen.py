@@ -144,7 +144,7 @@ def put(t,r,holes,kind,part):
 def kind(t):
     n=t.get('name','');b=t.get('building','')
     if t.get('man_made')=='pier' or t.get('public_transport')=='platform' or t.get('floating')=='yes':return 6
-    if t.get('man_made')=='tower' or 'tower:type' in t or re.match(r'(Campanile|Torre )',n):return 4
+    if t.get('man_made')=='tower' and not n.startswith('Torre') or t.get('tower:type')=='bell_tower' or n.startswith('Campanile'):return 4
     if re.search(K.get('arcade','^$'),n):return 3
     if b in('church','cathedral','basilica','chapel') or re.match(r'(Chiesa|Basilica|Cattedrale|San |Santa |Oratorio)',n):return 2
     if re.match(r"(Palazz|Ca'|Font|Scuola)",n) or 'wikidata' in t:return 1
