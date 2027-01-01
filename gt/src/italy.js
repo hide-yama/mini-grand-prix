@@ -21,7 +21,7 @@ export const SEAT={t:0};export const wave=(x,z,t=SEAT.t)=>.10*Math.sin(x*.21+z*.
 const Wing={...Fly,
  wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note='ダ・ビンチの翼！　ドリフトを押すと上昇';},
  step(c,dt){const F=c.fly;if(F.k!=='wing')return Fly.step(c,dt);const J=c.in;F.t+=dt;
-  const g0=(F.s/RD.ds-I.wo)*RD.ds,g1=(I.wa-F.s/RD.ds)*RD.ds,LW=Math.min(46,7+Math.max(0,g0)*.30,8+Math.max(0,g1)*.16),HU=Math.min(34,3+Math.max(0,g0)*.28,Math.max(0,g1)*.13),HD=Math.min(36,Math.max(0,g0)*.25,Math.max(0,g1)*.13);
+  const g0=(F.s/RD.ds-I.wo)*RD.ds,g1=(I.wa-F.s/RD.ds)*RD.ds,LW=Math.min(46,7+Math.max(0,g0)*.30,8+Math.max(0,g1)*.16),HU=Math.min(34,3+Math.max(0,g0)*.28,Math.max(0,g1)*.13),HD=Math.min(36,Math.max(0,g0)*.25,Math.max(0,g1)*.13,Math.max(0,RD.y[RD.w(Math.round(F.s/RD.ds))]-6));
   let up=J.hb?1:0,st=J.st;
   if(c.drv){ // rivals steer for the next ring, each a little different
    const r=I.rings.find(r=>r.s>F.s+12),on=r&&r.s-F.s<320;const tl=on?r.lat+((c.ix||0)%5-2)*1.6:0,th=on?r.h:0;st=clamp((tl-F.lat)*.12-F.lv*.06,-1,1);F.ai=F.ai?F.h<th+2:F.h<th-2;up=F.ai?1:0;}
