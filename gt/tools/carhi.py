@@ -77,7 +77,7 @@ def split_body(V,F,L,N=None):
     for part,s in(('CarBody',L2!=g),('Win',L2==g)):
         if not s.any():continue
         ii,iv=np.unique(inv[s],return_inverse=True);add(part,V2[k[ii,0]],N2[k[ii,0]],k[ii,1],iv.ravel())
-JS=('alphard','n500','every')
+JS=('alphard','n500','every','bus')
 if src not in JS:
     bpy.ops.wm.open_mainfile(filepath=f'{PF}blender/{src}.blend');dg=bpy.context.evaluated_depsgraph_get()
     tyres=[o for o in bpy.data.objects if o.name.split('.')[0]=='Tire'];W={}
@@ -161,7 +161,7 @@ if src not in JS:
                 if s.any():jj,jv=np.unique(ti[s],return_inverse=True);add(part,P[jj],N[jj],M[jj],jv.ravel())
     print('wheel objs',W)
 else:
-    g=json.load(open(PF+f'race3d/{src}_game.json'));buf=base64.b64decode(g['buffers'][0]['uri'].split(',',1)[1]);CT={5120:np.int8,5121:np.uint8,5122:np.int16,5123:np.uint16,5125:np.uint32,5126:np.float32};NC={'SCALAR':1,'VEC3':3,'VEC2':2,'VEC4':4}
+    fj=PF+f'race3d/{src}_game.json';g=json.load(open(fj if os.path.exists(fj) else os.path.dirname(os.path.abspath(__file__))+f'/../../{src}_game.json'));buf=base64.b64decode(g['buffers'][0]['uri'].split(',',1)[1]);CT={5120:np.int8,5121:np.uint8,5122:np.int16,5123:np.uint16,5125:np.uint32,5126:np.float32};NC={'SCALAR':1,'VEC3':3,'VEC2':2,'VEC4':4}
     def acc(i):
         a=g['accessors'][i];b=g['bufferViews'][a['bufferView']];t=CT[a['componentType']];n=NC[a['type']];o=b.get('byteOffset',0)+a.get('byteOffset',0);st=b.get('byteStride') or n*np.dtype(t).itemsize
         v=np.ndarray((a['count'],n),t,buf,o,(st,np.dtype(t).itemsize)).astype(float);return np.maximum(v/np.iinfo(t).max,-1) if a.get('normalized') else v
