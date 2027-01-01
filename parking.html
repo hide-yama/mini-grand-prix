@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="MINI GP">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<!-- MINI・グランプリ 駐車チャレンジ 更新：2027-01-01 03:03 JST（Ver.30） -->
+<!-- MINI・グランプリ 駐車チャレンジ 更新：2027年1月1日 9:30（Ver.31） -->
 <style>
 *{touch-action:manipulation}
 :root{--bg:#14171c;--panel:rgba(20,24,30,.9);--dim:#a8b0bb;--accent:#e0261e;--gold:#ffcf3a}
@@ -100,7 +100,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
 <div id="menu">
   <h1>🅿️ 駐車<span>チャレンジ</span></h1>
   <p class="sub">ハンドルを1/4回転ずつ刻んで、前後に動かして枠に入れる。何回の切り返しで入れられるかの詰将棋。</p>
-  <p class="stamp">更新：2027年1月1日 3:03（Ver.30）</p>
+  <p class="stamp">更新：2027年1月1日 9:30（Ver.31）</p>
   <p class="wallet" id="wallet"></p>
   <div class="lbl">車を選ぶ（実車の大きさと小回りの性能）</div>
   <div id="carsel"></div>
@@ -141,6 +141,7 @@ h1{margin:4px 0 2px;font-size:28px}h1 span{color:var(--accent)}
   <div style="font-size:20px;font-weight:900">⏸ 一時停止</div>
   <div id="pinfo" style="white-space:pre-line;color:var(--dim);font-size:13px;margin:6px 0 10px"></div>
   <button class="go" id="presume">▶ 再開</button>
+  <button class="go2" id="psonar"></button>
   <button class="go2" id="pretry">やり直し</button>
   <button class="go2" id="pmenu">ステージ選択へ</button>
 </div></div>
@@ -742,6 +743,79 @@ function drive(dir) {
   }
   moving = dir;
 }
+// ---------------- 駐車センサー：近いほど速く「ピピピ」、すぐそばで「ピー」 ----------------
+// 進む側のバンパーは1.5m手前から。横とうしろ（進む反対側）の角は、近づいているときだけ50cm手前から（となりの車と平行なだけでは鳴らない）
+const SONAR = {on: true, now: null, idle: 9, next: 0, ac: null};
+try { SONAR.on = localStorage.getItem('mgp_park_sonar') !== '0' && localStorage.getItem('mgp_snd') !== '0'; } catch (e) {}
+function sonarGap(p, o, side) {   // 車の1辺と障害物のいちばん近い所（車から見た向き：f=前、l=左）
+  const F = car.WB + car.fo, B = -car.ro, H = car.W / 2, c = Math.cos(p.th), s = Math.sin(p.th);
+  const [ax, ay, bx, by] = side === 'F' ? [F, H, F, -H] : side === 'B' ? [B, H, B, -H] : side === 'L' ? [B, H, F, H] : [B, -H, F, -H];
+  const loc = (x, y) => { const dx = x - p.x, dy = y - p.y; return [dx * c + dy * s, dy * c - dx * s]; };
+  const ex = bx - ax, ey = by - ay, LL = ex * ex + ey * ey;
+  const onSide = (x, y) => { const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / LL)); return [ax + ex * t, ay + ey * t]; };
+  let best = null; const put = (q, x, y, r) => { const dx = x - q[0], dy = y - q[1], h = Math.hypot(dx, dy), d = h - r; if (!best || d < best.d) best = {d: Math.max(0, d), at: q, f: h ? dx / h : side === 'F' ? 1 : side === 'B' ? -1 : 0, l: dy / (h || 1)}; };
+  if (o.r) { const [x, y] = loc(o.x, o.y); put(onSide(x, y), x, y, o.r); return best; }
+  const P = (o.pts || corners0(o)).map(a => loc(a[0], a[1]));
+  for (const a of P) put(onSide(a[0], a[1]), a[0], a[1], 0);
+  for (const q of [[ax, ay], [bx, by]]) for (let i = 0; i < 4; i++) {
+    const a = P[i], b = P[(i + 1) % 4], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * ux + (q[1] - a[1]) * uy) / (ux * ux + uy * uy || 1)));
+    put(q, a[0] + ux * t, a[1] + uy * t, 0);
+  }
+  return best;
+}
+function corners0(o) { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), w = o.w / 2, h = o.h / 2; return [[w, h], [-w, h], [-w, -h], [w, -h]].map(([a, b]) => [o.x + a * c - b * s, o.y + a * s + b * c]); }
+function sonar(p, d, dir) {   // いちばん急ぐ1か所を返す（k：0＝ちょうど範囲に入った 〜 1＝すぐそば）
+  if (!dir) return null;
+  let top = null, p2 = null;
+  for (const o of st.obs) for (const side of 'FBLR') {
+    const main = side === (dir > 0 ? 'F' : 'B'), g0 = sonarGap(p, o, side); let R = main ? 1.5 : .5;
+    if (g0.d >= R) continue;
+    const ahead = main && g0.f * dir > .35;
+    if (!ahead) { if (g0.d >= .5) continue; R = .5; p2 = p2 || move(car, p, d, dir * .05); if (g0.d - sonarGap(p2, o, side).d < .006) continue; }
+    const stop = ahead ? .25 : .14, k = Math.min(1, (R - g0.d) / (R - stop));
+    if (!top || k > top.k) top = {k, d: g0.d, side, at: g0.at, f: g0.f, l: g0.l};
+  }
+  return top;
+}
+function sonarAudio() {   // 音は指やキーの操作のあとでないと出せないので、操作のたびに起こす
+  if (!SONAR.on) return;
+  try {
+    if (!SONAR.ac) {
+      const A = new (window.AudioContext || window.webkitAudioContext)(), g1 = A.createGain(), lp = A.createBiquadFilter(), pan = A.createStereoPanner ? A.createStereoPanner() : null;
+      const o = A.createOscillator(); o.type = 'square'; o.frequency.value = 1500; lp.type = 'lowpass'; lp.frequency.value = 2600; g1.gain.value = 0;
+      o.connect(lp); lp.connect(g1); if (pan) { g1.connect(pan); pan.connect(A.destination); } else g1.connect(A.destination); o.start();
+      Object.assign(SONAR, {ac: A, g: g1, osc: o, pan});
+    }
+    if (SONAR.ac.state !== 'running' && !document.hidden) SONAR.ac.resume().catch(() => {});
+  } catch (e) {}
+}
+for (const ev of ['touchend', 'pointerup', 'pointerdown', 'click', 'keydown']) addEventListener(ev, sonarAudio, {capture: true, passive: true});
+document.addEventListener('visibilitychange', () => { if (SONAR.ac && document.hidden) SONAR.ac.suspend().catch(() => {}); });
+function sonarQuiet() { SONAR.now = null; SONAR.idle = 9; SONAR.next = 0; if (SONAR.hot) { SONAR.hot = false; const t = SONAR.ac.currentTime; SONAR.g.gain.cancelScheduledValues(t); SONAR.g.gain.setTargetAtTime(0, t, .008); } }
+function sonarStep(dt) {
+  const dir = demo ? demo.last : lastDir, go = demo ? dir : moving || Math.abs(v) > .01;
+  if (done || !dir) return sonarQuiet();
+  const n = SONAR.now = sonar(pose, delta(car, notch), dir);
+  SONAR.idle = go ? 0 : SONAR.idle + dt;
+  if (!n || !SONAR.on || SONAR.idle > 1.5) { const k = SONAR.now; sonarQuiet(); SONAR.now = k; SONAR.idle = go ? 0 : 9; return; }   // 止まって1.5秒たったら静かに
+  if (!SONAR.ac || SONAR.ac.state !== 'running') return;
+  const t = SONAR.ac.currentTime, G = SONAR.g.gain, V = .11, solid = n.k >= 1;
+  SONAR.osc.frequency.setValueAtTime(n.at[0] > car.WB / 2 ? 1760 : 1320, t);   // 前は高い音、うしろは低い音
+  if (SONAR.pan) SONAR.pan.pan.setTargetAtTime(Math.max(-.6, Math.min(.6, -n.at[1] / (car.W / 2) * .6)), t, .02);
+  if (solid) { G.cancelScheduledValues(t); G.setTargetAtTime(V, t, .004); G.setTargetAtTime(0, t + .3, .01); SONAR.hot = true; SONAR.next = 0; }   // つづけて呼ばれる間だけ鳴る
+  else if (t >= SONAR.next + .36 - .25 * n.k) {   // 0.36秒おき 〜 0.11秒おき
+    const len = .07 - .015 * n.k;
+    G.cancelScheduledValues(t); G.setTargetAtTime(V, t, .003); G.setTargetAtTime(0, t + len, .006); SONAR.next = t; SONAR.hot = true; SONAR.beeps = (SONAR.beeps || 0) + 1;
+  }
+}
+function drawSonar() {   // 近い所に、電波のような印（上級では出さない）
+  const n = SONAR.now; if (!n || !SONAR.on || hard || done) return;
+  const u = Math.min(2, devicePixelRatio || 1), c = Math.cos(pose.th), s = Math.sin(pose.th), x = X(pose.x + n.at[0] * c - n.at[1] * s), y = Y(pose.y + n.at[0] * s + n.at[1] * c);
+  const a = Math.atan2(-(n.f * s + n.l * c), n.f * c - n.l * s), m = n.k >= 1 ? 3 : n.k > .5 ? 2 : 1, col = ['', '255,220,70', '255,150,40', '255,60,50'][m];
+  g.save(); g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const r = (7 + i * 6) * u; for (const [w, k] of [[5.2, `rgba(10,12,16,${i < m ? .45 : .2})`], [3, `rgba(${i < m ? col : '255,255,255'},${i < m ? 1 : .35})`]]) { g.strokeStyle = k; g.lineWidth = w * u; g.beginPath(); g.arc(x, y, r, a - .8, a + .8); g.stroke(); } }
+  g.restore();
+}
 // ---------------- physics loop ----------------
 let lastT = performance.now(), paused = false;
 function pause(on) {
@@ -751,7 +825,7 @@ function pause(on) {
 function frame(t) {
   const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
   try { gpPoll(dt); } catch (e) {}
-  if (!st || $('game').hidden || paused) { requestAnimationFrame(frame); return; }
+  if (!st || $('game').hidden || paused) { sonarQuiet(); requestAnimationFrame(frame); return; }
   if (demo) stepDemo(dt);
   else {
     if (moving) started = true;
@@ -777,6 +851,7 @@ function frame(t) {
   }
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('say').hidden = true; }
   if (flash > 0) flash -= dt;
+  sonarStep(dt);
   if (view3d && window.PARK3D) { try { PARK3D.render({car, st, pose, notch}); } catch (e) { console.error(e); view3d = false; setView3d(false); say('運転席モードを表示できませんでした'); } } else draw();
   requestAnimationFrame(frame);
 }
@@ -953,7 +1028,7 @@ function draw() {
     line(F[0], 'rgba(90,170,255,.8)', 2.5); line(F[1], 'rgba(90,170,255,.9)', 2.5, [6, 5]);
     line(B[0], 'rgba(255,170,60,.85)', 2.5); line(B[1], 'rgba(255,170,60,.95)', 2.5, [6, 5]);
   }
-  drawCar(pose);
+  drawCar(pose); drawSonar();
   // scale bar
   g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * Math.min(2, devicePixelRatio || 1)}px sans-serif`; g.fillText('1m', 14 + S, cv.height - 10);
 }
@@ -990,6 +1065,7 @@ function drawOver() {
   for (const o of st.obs) { if (o.r) label('電柱', X(o.x) + (o.r + .15) * S, Y(o.y) - .55 * S); else if (o.kind === 'pump') label('給油機', X(o.x) + .55 * S, Y(o.y) - .1 * S); else if (o.kind === 'shop' && o.label === 'お店') label('窓口', X(o.x + o.w * .05) - 14 * u, Y(o.y + o.h / 2) - .9 * S); }
   // 後輪の軸（車はここを中心に回る）
   if (guide && !demo && !done) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(X(pose.x), Y(pose.y), .10 * S + 1.4 * u, 0, 7); g.fill(); g.fillStyle = '#ffd600'; g.beginPath(); g.arc(X(pose.x), Y(pose.y), .10 * S, 0, 7); g.fill(); }
+  drawSonar();
   if (flash > 0) { g.beginPath(); path2(carClip(.06)); g.fillStyle = `rgba(255,30,30,${.35 * Math.min(1, flash * 2)})`; g.fill(); g.strokeStyle = '#ff2a2a'; g.lineWidth = 3 * u; g.stroke(); }
   g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(11, cv.height - 17, S + 2, 6); g.fillStyle = '#fff'; g.fillRect(12, cv.height - 16, S, 4); g.font = `${12 * u}px sans-serif`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4; g.fillText('1m', 16 + S, cv.height - 10); g.shadowBlur = 0;
 }
@@ -1055,6 +1131,8 @@ hold($('bF'), () => drive(1), () => { moving = 0; }); hold($('bB'), () => drive(
 $('undo').onclick = undo; $('retry').onclick = reset; $('demo').onclick = startDemo; $('cdemo').onclick = startDemo;
 $('cam3').onclick = () => setView3d(!view3d);
 $('guide').onclick = () => { guide = !guide; $('guide').classList.toggle('sel', guide); };
+const sonarBtn = () => { $('psonar').textContent = '🔊 近づくとピピピ：' + (SONAR.on ? 'オン' : 'オフ'); };
+$('psonar').onclick = () => { SONAR.on = !SONAR.on; try { localStorage.setItem('mgp_park_sonar', SONAR.on ? '1' : '0'); } catch (e) {} sonarBtn(); sonarAudio(); }; sonarBtn();
 $('tip').onclick = () => say(st.lesson, 7);
 $('back').onclick = () => { if (!$('clear').hidden) return clearBack(); pause(true); };
 // クリア画面で「もどる」：駐車ボーナスのときは駐車のメニューへ行かず、レースにもどる（直前の押しっぱなしは無視）
@@ -1193,7 +1271,7 @@ function bonusClear(score, ex) {
   $('cmenu').onclick = () => parent.postMessage(Object.assign({}, msg, {close: true}), '*');
 }
 
-window.__park = {get pose() { return pose; }, get notch() { return notch; }, get moving() { return moving; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
+window.__park = {SONAR, sonar, get pose() { return pose; }, get notch() { return notch; }, get moving() { return moving; }, get sw() { return sw; }, play, steer, drive, get done() { return done; }, startDemo, get demo() { return demo; }, _setPose(p) { pose = p; }, get tm() { return tm; }};
 })();
 </script>
 <script>/* ズーム防止（iPhoneのピンチ・ダブルタップ・長押し） */
