@@ -1,0 +1,11 @@
+// node duoshot.cjs <out.jpg> <car1[:col]> <car2[:col]> [course] : two players on one screen with the given cars, before and after 6 s (W, H, MOB=1)
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'../public');const mt={'.css':'text/css','.js':'text/javascript','.html':'text/html','.webp':'image/webp','.json':'application/json'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)){console.log('404',q.url);r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+const[,,O,A,B,C='somen']=process.argv,W=+process.env.W||1100,H=+process.env.H||620,M=!!process.env.MOB;
+(async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:W,height:H},hasTouch:M,isMobile:M});pg.setDefaultTimeout(170000);pg.on('pageerror',e=>console.log('PE',e.message));
+await pg.addInitScript(()=>{localStorage.gt_pk='99999';});await pg.goto(`http://localhost:${srv.address().port}/index.html?manual&fix&t=1&c=${C}`);await pg.waitForFunction('window.ready');
+const fr=n=>pg.evaluate(async n=>{const G=G_,R=G.RR.render;for(let i=0;i<n;i++){G.RR.render=i<n-3?()=>{}:R;G.frame(.016);if(i%8==0)await new Promise(r=>setTimeout(r,0));}G.RR.render=R;},n);
+await pg.evaluate(async([a,b])=>{const G=G_;G.toMenu&&G.toMenu();G.S.cols??={};G.S.car2=b[0];G.S.col2=b[1]|0;G.S.riv=0;await G.pick(a[0],a[1]|0);await G.start('duo');},[A.split(':'),B.split(':')]);await pg.waitForTimeout(500);
+await fr(10);await pg.screenshot({path:O,type:'jpeg',quality:88});
+console.log(await pg.evaluate(()=>{const G=G_;G.on(0,()=>G.drive(.95));G.on(1,()=>G.drive(.95));G.simk(700);return [0,1].map(k=>G.on(k,()=>G.S.car+' '+(G.pl.sp*3.6|0)+'km/h i'+G.pl.qc.i)).join(' | ');}));
+await fr(10);await pg.screenshot({path:O.replace('.jpg','_2.jpg'),type:'jpeg',quality:88});await b.close();process.exit();})().catch(e=>{console.log(e.message);process.exit(1)});

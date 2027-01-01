@@ -26,7 +26,7 @@ def bake(parts,skip=(),gy=0.):
             ao[i]=max(ao[i],s/K)
         p['ao']=ao[inv]
 def write(name,mats,parts,ground=0.):
-    hd=dict(mats=mats,parts=[],ground=float(ground));out=[]
+    hd=dict(mats=mats,parts=[],ground=float(ground),**globals().get("EX",{}));out=[]
     for p in parts:
         s=max(np.abs(p['P']).max()/32767,1e-6);q=np.round(p['P']/s).astype(np.int16);n=np.round(np.clip(p['N'],-1,1)*127).astype(np.int8)
         V=np.zeros(len(q),dtype=[('p','<i2',3),('m','u1'),('a','u1'),('n','i1',3),('z','u1')]);V['p']=q;V['m']=p['G'];V['a']=np.round(p['ao']*255);V['n']=n
