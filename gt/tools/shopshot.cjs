@@ -6,7 +6,7 @@ const W=+process.argv[3]||1280,H=+process.argv[4]||720,T=process.argv[5]||'2';
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:W,height:H},hasTouch:T==='p',isMobile:T==='p'});pg.setDefaultTimeout(200000);
 pg.on('pageerror',e=>console.log('PE',e.message));const sn={};pg.on('console',m=>{const k=m.text().replace(/^\S+ /,'').slice(0,80);if(/GPU stall/.test(m.text())||sn[k])return;sn[k]=1;if(/error|warning/.test(m.type()))console.log('C',m.text().slice(0,700))});const t0=Date.now(),lg=s=>console.log(((Date.now()-t0)/1000).toFixed(0)+'s',s);
 await pg.addInitScript(()=>{localStorage.gt_pk='3500';localStorage.gt_own='["mini","fit"]';localStorage.gt_tn='{"mini":[2,1,3,0,1]}';});
-await pg.goto(`http://localhost:${srv.address().port}/index.html?manual&fix&t=${T==='p'?1:T}&c=somen${T==='p'?'&phone&touch':''}`);await pg.waitForFunction('window.ready');lg('ready');
+await pg.addInitScript(()=>{localStorage.gt_own??='["mini"]';localStorage.gt_st??='1';});await pg.goto(`http://localhost:${srv.address().port}/index.html?manual&fix&t=${T==='p'?1:T}&c=somen${T==='p'?'&phone&touch':''}`);await pg.waitForFunction('window.ready');lg('ready');
 const fr=(n,dt)=>pg.evaluate(async([n,dt])=>{const G=G_;const R=G.RR.render;for(let i=0;i<n;i++){if(i<n-5)G.RR.render=()=>{};else G.RR.render=R;G.frame(dt);if(i%8==0)await new Promise(r=>setTimeout(r,0));}G.RR.render=R;},[n,dt]);const shot=async n=>{await pg.waitForTimeout(450);await pg.screenshot({path:'/tmp/sh/'+n+'.png'});lg(n);};
 const open=(id,o)=>pg.evaluate(([i,o])=>G_.menu.open(i,o||{}),[id,o]);
 const L=process.argv[2].split(',');
