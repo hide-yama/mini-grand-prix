@@ -120,5 +120,8 @@ def beatlamp(h,R):
             for j in range(nz-1):
                 c=[b+i*nz+j,b+i*nz+j+1,b+(i+1)*nz+j+1,b+(i+1)*nz+j];F+=[(c[0],c[1],c[2]),(c[0],c[2],c[3])] if sg>0 else [(c[0],c[2],c[1]),(c[0],c[3],c[2])]
     b=np.zeros(len(V),VT);b['p']=np.round(np.array(V)/r[0]['s']);b['m']=B;b['a']=240;b['n']=np.round(np.array(N)*127);r[1]=np.concatenate([a,b]);r[2]=np.vstack([t.astype(np.int64),np.array(F)])
+def mace(h,R):
+    # the upper lip of the black bar on the tailgate is a tangle of tiny facets: give it the normal of the surface it lies on
+    r=next(r for r in R if r[0]['n']=='CarBody');a=r[1];P=a['p']*r[0]['s'];k=(a['m']==mid(h,'Gloss_Black'))&(P[:,0]<-1.8)&(P[:,1]>.886)&(P[:,1]<.958)&(np.abs(P[:,2])<.55);z=P[k,2]*.35;n=np.stack([-.87+0*z,.45+0*z,z],1);a['n'][k]=np.round(n/np.linalg.norm(n,axis=1)[:,None]*127);a['a'][k]=np.maximum(a['a'][k],190);print('lip',k.sum())
 if __name__=='__main__':
     for n in sys.argv[1:]:h,R=load(n);globals()[os.environ.get('FIX') or n.replace('_p','')](h,R);save(n,h,R)

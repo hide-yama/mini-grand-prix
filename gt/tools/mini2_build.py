@@ -267,7 +267,7 @@ def patch(name,z,y,sx,w,h,off,nu=10,nv=5):
 patch('logo',0,K['lf'],1,.120,.024,.004)
 if K['lr']:patch('logo',0,K['lr'],-1,.130,.040,.022 if K['gar'] else .012)
 if K['name']:
-    a,b_=K['name_z'];patch(K['name'],(a+b_)/2,K['name_y'],-1,b_-a,(b_-a)*{'clubman':.12,'aceman':.14,'countryman':.105}[K['name']],.0175 if K['band'] else .0025,28,5)
+    a,b_=K['name_z'];patch(K['name'],(a+b_)/2,K['name_y'],-1,b_-a,(b_-a)*{'clubman':.12,'aceman':.14,'countryman':.105}[K['name']],K.get('name_off',.0175) if K['band'] else .0025,28,5)
 else:patch('cooper',.415,.706,-1,.130,.032,.0015)
 xm=(XF+XR)/2;out={}
 for n,x in(('CarBody',body),('Steer',S),('Wheel',W),('Brake',J)):
