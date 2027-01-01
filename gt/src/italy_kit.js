@@ -25,7 +25,7 @@ export function kit(o0){const R=o0.R,ds=RD.ds,ob0=OBJ(),st0=stoneM(),K={g:o0.all
  const inst=(g,m,L,o={})=>{if(!L.length)return null;const e=new THREE.InstancedMesh(g,m,L.length);L.forEach((x,i)=>e.setMatrixAt(i,x));if(o.cull===0)e.frustumCulled=false;else e.computeBoundingSphere();return dress(e,o);};
  // split a long list by place so that what is out of sight is not drawn
  const far=[],instS=(g,m,L,o={},c=260)=>{const B={};for(const x of L){const q=Math.floor(x.elements[12]/c)+','+Math.floor(x.elements[14]/c);(B[q]=B[q]||[]).push(x);}for(const q in B){const e=inst(g,m,B[q],o);if(o.far){e.userData.far=o.far;far.push(e);}}};
- const free=(x,z,r,y=-1e9,a=0,b=o0.end)=>{for(let i=a;i<b;i+=3)if((RD.x[i]-x)**2+(RD.z[i]-z)**2<r*r&&RD.y[i]>y)return false;return true;};
+ const free=(x,z,r,y=-1e9,a=0,b=o0.end)=>{for(let i=a?a:-150;i<b;i+=3){const j=RD.w(i);if((RD.x[j]-x)**2+(RD.z[j]-z)**2<r*r&&RD.y[j]>y)return false;}return true;};
  const DK=(w,t,p=1)=>[[-w-.7,-t,1],[-w-.7,p,1],[-w,p,1],[-w,0,1]],DKr=(w,t,p=1)=>[[w,0,1],[w,p,1],[w+.7,p,1],[w+.7,-t,1],[-w-.7,-t,1]];
  const deck=(a,b,m,w=7.9,t=1.8,p=1)=>{ribbon(a,b,DK(w,t,p),m,K.g);ribbon(a,b,[[-w,0,0],[w,0,0]],m,K.g);ribbon(a,b,DKr(w,t,p),m,K.g);};
  // ---- banners across the road
