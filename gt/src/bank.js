@@ -8,7 +8,10 @@ const J=(k,d)=>{try{return JSON.parse(LS[k]||'null')??d;}catch(e){return d;}};co
 // everybody starts with one car of their own choice. Who played before this was possible keeps the MINI and picks one more
 let own=J('gt_own',null),tn=J('gt_tn',{}),st=J('gt_st',0);
 if(!own){own=Object.keys(tn).length||Object.keys(J('mgp_tour_rec',{})).length?['mini']:[];put('gt_own',own);}
-export const secret={bike:false}; // the bicycle is never written down: it is gone after a reload
+// the bicycle is never kept: reloading the page takes it away. Only when the game itself loads the page again
+// (another course, time of day or picture quality) a note goes along, and it is torn up on arrival
+const note=k=>{try{const v=sessionStorage.gt_bike;if(k)sessionStorage.gt_bike='1';else delete sessionStorage.gt_bike;return v==='1';}catch(e){return false;}};
+export const secret={bike:note(0)};export const carry=()=>{if(secret.bike)note(1);};
 export const money=()=>Math.max(0,+J('gt_pk',0)||0);export const add=n=>{const v=Math.max(0,money()+Math.round(n));put('gt_pk',v);return v;};
 // first visit: a little to start with, plus the prizes for the courses that were already won
 export function gift(rec){if(LS.gt_pk!=null)return 0;const g=1000+Object.values(rec||{}).reduce((s,r)=>s+(r.r===1?300:r.r&&r.r<4?150:0),0);put('gt_pk',g);return g;}

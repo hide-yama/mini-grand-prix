@@ -1,5 +1,6 @@
 // Everybody on an own phone: a room with a four digit number. Whoever opens the room is the centre of a star,
 // the others send to it and get everything from it. PeerJS only introduces the phones to each other.
+import {carry} from './bank.js';
 const VER=1,MAX=8,PRE='minitgp-',Q=new URLSearchParams(location.search),BC=Q.has('vsbc');
 const J={get:()=>{try{const s=JSON.parse(sessionStorage.gt_net||'null');return s&&Date.now()-s.t<240000?s:null;}catch(e){return null;}},set:o=>{try{o?sessionStorage.gt_net=JSON.stringify({...o,t:Date.now()}):sessionStorage.removeItem('gt_net');}catch(e){}}};
 const tok0=()=>Math.random().toString(36).slice(2,10);
@@ -50,7 +51,7 @@ export class Net{
  to(s,o){if(this.host)this.con.get(s)?.send(o);}
  mine(){const m=this.h.me();if(this.host){Object.assign(this.ros[0],m);this.share();}else this.con.get(0)?.send({t:'me',...m});}
  // everybody loads the page again, with another course
- move(set){this.moving=1;if(this.host){this.set=set;this.tell({t:'mv',set});}else this.set=set;this.store();setTimeout(()=>{try{this.p&&this.p.destroy();}catch(e){}setTimeout(()=>{const u=new URL(location.href);if(u.searchParams.has('c')||u.searchParams.has('room')){u.searchParams.delete('c');u.searchParams.delete('room');location.replace(u);}else location.reload();},120);},this.host?260:0);}
+ move(set){this.moving=1;if(this.host){this.set=set;this.tell({t:'mv',set});}else this.set=set;this.store();setTimeout(()=>{try{this.p&&this.p.destroy();}catch(e){}setTimeout(()=>{carry();const u=new URL(location.href);if(u.searchParams.has('c')||u.searchParams.has('room')){u.searchParams.delete('c');u.searchParams.delete('room');location.replace(u);}else location.reload();},120);},this.host?260:0);}
  shut(){const p=this.p,b=this.bc;this.p=this.bc=null;this.gen=null;setTimeout(()=>{try{p&&p.destroy();b&&b.close();}catch(e){}},250);}
  close(keep){if(this.role)this.tell({t:'bye'});this.shut();this.con.clear();this.role=null;this.st='off';this.ros=[];this.busy=0;this.seats={};if(!keep)J.set(null);}
 }
