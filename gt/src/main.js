@@ -94,7 +94,7 @@ function netKeep(){if(NET.keep)return;NET.keep={};for(const k of NK)NET.keep[k]=
 function netSet(q){for(const k of NK)if(k in q)S[k]=q[k];NET.set=q;}
 const netCfg=()=>{const o={course:S.course};for(const k of NK)o[k]=S[k];return o;};
 function netOut(){if(NET.keep){Object.assign(S,NET.keep);NET.keep=null;}nt=null;save();}
-function netSync(){if(menu&&menu.on&&/room|join|netres/.test(menu.cur))menu.net();}
+function netSync(){if(menu&&menu.on&&(/room|join/.test(menu.cur)||nt&&menu.cur==='netres'))menu.net();}
 // the host sends everybody off. First all phones put the cars on the grid, then one shared clock counts down
 function netStart(){if(!NET.host)return;const H=NET.ros.slice(),n=Math.min([0,4,10][S.riv],12-H.length),used=new Set(H.map(r=>r.car)),ai=RIV.filter(i=>!used.has(i)).slice(0,n),g=H.map(r=>r.slot);for(let i=g.length;i--;){const j=Math.random()*(i+1)|0;[g[i],g[j]]=[g[j],g[i]];}NET.busy=1;const o={t:'go',set:netCfg(),ros:H,ai,g:[...ai.map((q,i)=>100+i),...g]};NET.tell(o);NET.share();netGo(o);}
 async function netGo(o){for(const c of cars){c.net=null;c.slot=null;if(c.pup){c.on=false;c.model.grp.visible=false;}}nt={o,by:new Map,at:0,rdy:new Set(NET.host?o.ros.map(r=>r.slot):[]),t0:performance.now(),sent:0};menu.root.classList.add('ld');const me_=nt;
