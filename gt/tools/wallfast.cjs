@@ -2,7 +2,7 @@
 //   node tools/wallfast.cjs <course,course|all> [out dir]     MOB=1: the lighter scenery phones get
 // 'vis' tells whether the thing is switched on when the camera is 4 / 15 / 45 / 85 m before it. Moving things are found where they happen to stand. See wallscan.cjs for the slow check with the real picture.
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const root=process.env.ROOT||path.join(__dirname,'../public');const mt={'.css':'text/css','.js':'text/javascript','.html':'text/html','.webp':'image/webp','.json':'application/json'};
-const ALL='coast forest town momiji park air factory onsen dam yuki night somen sushi washer microwave domino pinball museo wales roma italy venezia firenze napoli sicilia machu rhaetia cappa wall sueno barcelona sagrada valencia mallorca'.split(' ');
+const ALL='coast forest town momiji park air factory onsen dam yuki night somen sushi washer microwave domino pinball museo wales roma italy venezia firenze napoli sicilia malta machu rhaetia cappa wall sueno barcelona sagrada valencia mallorca'.split(' ');
 const ids=process.argv[2]==='all'?ALL:process.argv[2].split(','),out=process.argv[3]||'/tmp/fast';fs.mkdirSync(out,{recursive:true});
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
 const RUN=()=>{const g=G_,T=g.THREE,RD=g.RD,M=RD.M,end=RD.fin?Math.round(RD.fin/RD.ds)+6:M;const W=g.W3()||g.TX();g.scene.updateMatrixWorld(true);

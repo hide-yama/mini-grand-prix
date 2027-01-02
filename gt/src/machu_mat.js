@@ -28,7 +28,7 @@ void pirka(vec2 q,vec2 dx,vec2 dy,vec3 T,vec3 B,float px,float nr,inout vec3 al,
  float ms=smoothstep(.55,.72,g1*.62+.40*texture(uNoise,q*.5).r+.10*(c.z-.5));al=mix(al,vec3(.062,.080,.026)*(.45+1.1*c.z),ms*.62);
  n=bmp(n,vW,(.040*rd+.018*t)*nr);n=normalize(n+(T*c.x+B*c.y)*(1.-jn)*1.5*mix(.35,1.,nr));r=.9;}
 `;
-const own=m=>{m.fragmentShader=m.fragmentShader.replace('void main(){',PHO+'void main(){gX=dFdx(vW);gY=dFdy(vW);');return m;};
+export const own=m=>{m.fragmentShader=m.fragmentShader.replace('void main(){',PHO+'void main(){gX=dFdx(vW);gY=dFdy(vW);');return m;};
 export const pOBJ=o=>own(OBJ_(o));const pSurf=(n,f)=>own(surfM_(n,f));
 // walls, thatch and rock: the kinds of machu_kit.js (1 field stone, 2 fitted stone, 3 thatch, 4 living rock, 5 tin, 6 plaster)
 export const incM=()=>pOBJ({fs:`float k=vM.z,px=pxl(vW),nr=smoothstep(.11,.015,px);vec3 an=abs(n);vec2 t0=normalize(vec2(-n.z,n.x)+vec2(1e-4,0.));bool up=an.y>.72;vec3 T=up?vec3(1.,0.,0.):vec3(t0.x,0.,t0.y),B=up?vec3(0.,0.,1.):vec3(0.,1.,0.);float u=dot(vW,vec3(t0.x,0.,t0.y));vec2 q=vec2(dot(vW,T),dot(vW,B)),dx=vec2(dot(gX,T),dot(gX,B)),dy=vec2(dot(gY,T),dot(gY,B));
@@ -90,8 +90,8 @@ export const landM=()=>withLawn(pOBJ({fs:`vec2 p=vW.xz;float d=distance(vW,uCam)
 export const nevM=()=>pOBJ({fs:`float f=texture(uNoise,vW.xz*.0009+vW.y*.0007).g,g=texture(uNoise,vW.xz*.006).b,h,h2;vec3 c,c2;vec3 p=pho3(vW,n,.0023,3.,.15,c,h)*mix(vec3(1.),pho3(vW+900.,n,.0007,2.,.15,c2,h2),.8);float sn=smoothstep(820.,1080.,vW.y+360.*(f-.5)+260.*(.5-h)+160.*(g-.5)-300.*(1.-n.y));vec3 rk=mix(vec3(.050,.085,.030),vec3(.20,.18,.15),smoothstep(300.,760.,vW.y+200.*(g-.5)))*p;al=mix(rk*(.7+.6*g),vec3(.80,.84,.90)*mix(1.,p.g,.10),sn);r=.9;n=normalize(n+vec3(g-.5,0.,f-.5)*.35+(c+c2)*mix(2.6,1.1,sn));`});
 // ---- trees with photographed leaves and bark: full ones near by, sparser ones from there on, and the sparse ones also throw the shadow.  kit: see leafKit in veg.js
 const R1=Q.mobile?52:95,RW_=16;
-export function woods(K,kit,L){ // L=[x,y,z,size,turn,kind 0-3,tint]
- const lo=[broad(5,11,4.6,1,.34),broad(12,9.5,3.9,2,.34),kit.sp[2],kit.sp[3]],sh=[broad(5,11,4.6,1,.3),broad(12,9.5,3.9,2,.3)],mk=(rep)=>{const m=kit.mk();m.vertexShader=m.vertexShader.replace('vFade=iB.w;',`{float D=distance(b,uCam);vFade=${rep};}`);m.fragmentShader=m.fragmentShader.replace('vL,vTi);','vL,vTi)*mix(vec3(.60,.70,.58),vec3(.92,.86,.66),vTi)*mix(1.,.50,smoothstep(140.,480.,distance(vW,uCam)));')
+export function woods(K,kit,L,tone='vec3(.60,.70,.58),vec3(.92,.86,.66)'){ // L=[x,y,z,size,turn,kind 0-3,tint]
+ const lo=[broad(5,11,4.6,1,.34),broad(12,9.5,3.9,2,.34),kit.sp[2],kit.sp[3]],sh=[broad(5,11,4.6,1,.3),broad(12,9.5,3.9,2,.3)],mk=(rep)=>{const m=kit.mk();m.vertexShader=m.vertexShader.replace('vFade=iB.w;',`{float D=distance(b,uCam);vFade=${rep};}`);m.fragmentShader=m.fragmentShader.replace('vL,vTi);',`vL,vTi)*mix(${tone},vTi)*mix(1.,.50,smoothstep(140.,480.,distance(vW,uCam)));`)
    // light from the sky and through the leaves reaches the shaded side and the inside of a crown
    .replace('a*mix(.55,1.,vAo)','a*mix(.80,1.,vAo)').replace('vAo*vAo,.42','.45+.55*vAo,.42').replace('vec3(.03),.65,0.,0.)','vec3(.03),.9,0.,0.)').replace('vec3(.55,.45,.38),vec3(.75),vTi)','vec3(.85,.72,.62),vec3(1.05),vTi)')
    .replace('vec3 c=shade(s,vW,v,sh);','vec3 c=shade(s,vW,v,sh);c+=s.alb*(vL<-.5?.25:1.)*(envD(vec3(0.,1.,0.))*vec3(.38,.41,.27)+uSunCol*max(uSunDir.y,0.)*vec3(.034,.038,.015));');return m;};
