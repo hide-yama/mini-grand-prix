@@ -4,7 +4,7 @@ import {curve,at,yawAt,PF,prof,slope,Fly,pipe,ribbon,words,clothM} from './world
 const V=THREE.Vector3,DR=[-150,-200],TOP=330,GO='"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
 const spiral=()=>{const o=[];const P=(a,r,y)=>o.push([DR[0]+Math.cos(a)*r,DR[1]+Math.sin(a)*r,y]);for(let k=1;k<=15;k++)P(-k*Math.PI/6,112,302-k*4.4);for(let k=1;k<=15;k++){const u=k/15;P(-(15+k)*Math.PI/6,lerp(112,48,u),lerp(236,181,u));}return o;};
 const CT=[[-38,150,TOP],[-38,80,TOP],[-38,0,TOP],[-38,-70,TOP],[-38,-126,TOP],[-38,-196,303],...spiral(),[-198,-130,170],[-198,-40,157],[-192,60,142],[-225,190,122],[-310,280,106],[-415,220,92],[-440,70,79],[-435,-130,69],[-375,-350,61],[-210,-465,55],[0,-480,51],[150,-405,47],[205,-260,43],[232,-100,41],[325,40,41],[450,90,45],[560,92,50],[640,90,54],[770,86,42],[900,50,39],[1040,-45,36],[1200,-70,33],[1350,10,31],[1500,60,29],[1660,40,27],[1800,20,26],[1900,60,-20],[1800,420,-80],[900,660,-90],[250,720,-40],[-20,760,250],[-38,690,TOP],[-38,600,TOP],[-38,500,TOP],[-38,400,TOP],[-38,300,TOP],[-38,220,TOP]];
-let I={};
+export let I={};
 export function setup(){const d=curve(CT);setRoad(d,{latA:12.5,Fly});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;};
  const g1=near(-38,-126,0,100),l1=near(-38,-188,g1,g1+60);let tw=l1;while(RD.y[tw]>237)tw++;const wb=near(-198,-165,tw,tw+500),out=near(-198,-20,wb,wb+200),wl=near(560,92,out),g2=near(640,90,wl),l2=near(740,87,g2),fin=near(1690,36,l2),end=near(1790,20,l2),s0=M-150;
  I={g1,l1,tw,wb,out,wl,g2,l2,fin,end,s0};RD.gaps=[{a:g1,b:l1-6,m:12,vmin:26},{a:g2,b:l2-6,m:12,vmin:27}];const gap=i=>i>g1&&i<l1-5||i>g2&&i<l2-5;
