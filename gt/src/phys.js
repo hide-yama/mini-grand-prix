@@ -48,8 +48,8 @@ const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
 const TU0={push:1,grip:1,rough:0};export class Car{
  constructor(id,o={}){const c=this.c={...CARS[id],...o};this.id=id;this.wb=o.wb||2.567;this.tr=o.tr||1.50;this.wr=o.wr||.302;this.a=this.wb*(c.dr==='f'?.42:c.dr==='r'?.49:.46);this.b=this.wb-this.a;
   this.p=[0,0,0];this.v=[0,0,0];this.yaw=0;this.r=0;this.pit=0;this.rol=0;this.pr=0;this.rr=0;this.w=[0,0,0,0];this.spin=[0,0,0,0];this.sus=[0,0,0,0];this.Nz=[0,0,0,0];this.slip=[0,0,0,0];this.sa=[0,0,0,0];this.gear=1;this.rpm=900;this.boost=0;this.shiftT=0;this.steer=0;this.in={st:0,th:0,br:0,hb:0,rev:0};this.assist={abs:1,tcs:1,esc:1,auto:1};this.q=[{},{},{},{},{}].map(()=>({i:-1}));this.lim=0;this.off=[0,0,0,0];this.air=0;this.hit=0;this.slope=0;
-  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.fly=null;this.lockl=0;this.fol=1;this.hopT=0;this.swT=0;this.gh=[0,0,0,0];this.dt4=0;this.h0=this.wr;this.draft=0;this.tu=TU0;}
- place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.fly=null;this.vp=this.vy=0;this.dr=this.dE=this.dB=this.dT=0;this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
+  this.J=c.m*1.55*(this.wb/2.5)**2;this.k=c.m*G/4/.085;this.d=2*.62*Math.sqrt(this.k*c.m/4);this.rest=.085;this.grip=1;this.pw=(o.pw||1);this.aid=0;this.arc=0;this.dr=0;this.dT=0;this.dB=0;this.dL=0;this.dE=0;this.om=0;this.be=0;this.touch=0;this.slow=0;this.fly=null;this.lockl=0;this.fol=1;this.hopT=0;this.swT=0;this.gh=[0,0,0,0];this.dt4=0;this.h0=this.wr;this.landT=0;this.airT=0;this.draft=0;this.tu=TU0;}
+ place(i,lat){const P=RD.P(i,lat,0),i0=RD.w(i);this.p=[P[0],P[1],P[2]];this.yaw=Math.atan2(RD.tz[i0],RD.tx[i0]);this.v=[0,0,0];this.fly=null;this.vp=this.vy=0;this.landT=this.airT=0;this.dr=this.dE=this.dB=this.dT=0;this.vl=this.vs=this.sp=0;this.slip.fill(0);this.v=[0,0,0];this.r=this.pr=this.rr=0;this.pit=Math.atan(RD.gr[i0]);this.rol=0;this.w.fill(0);this.gear=1;this.rpm=900;this.steer=0;for(const q of this.q)q.i=i0;this.qc=query(P[0],P[2],i0,this.q[4]);this.lap=0;this.sPrev=this.qc.s;}
  torque(rpm){const c=this.c,x=rpm/c.red;let t;if(c.turbo){const b=this.boost;t=c.nm*(sst(.08,.2,x)*.55+b*.45)*(1-.35*sst(.66,1,x));}else t=c.nm*(.72+.28*sst(.15,.62,x)-.18*sst(.8,1.02,x))*sst(.02,.1,x);
   const pmax=c.ps*735.5*1.0;t=Math.min(t*(this.pw>1?1+(this.pw-1)*.9:1),pmax*this.pw/Math.max(rpm*.10472,60));return t*(1-sst(1.0,1.02,x));}
  ratio(g){const c=this.c,r=c.gears||[3.6,2.15,1.45,1.08,.86,.70];return g<0?-3.6*(c.fd||4.1):g===0?0:r[g-1]*(c.fd||(4.1*(c.red/6800)));}
@@ -60,7 +60,7 @@ const TU0={push:1,grip:1,rough:0};export class Car{
  // drifting: hold the button in a bend, the tail steps out, the charge builds, let go for a kick
  drift(dt){const I=this.in,s=this.sp||0;if(this.kT>0)this.kT-=dt;if(this.dB>0)this.dB=Math.max(0,this.dB-dt);if(!this.arc)return;const ok=I.hb&&s>10.5&&this.air<3&&!this.hold&&this.gear>=0;
   if(this.arc===2){const pp=RD.isPipe&&RD.isPipe(this.qc.i);
-   if(!this.dr){if(ok&&Math.abs(I.st)>.2&&this.vl>8){this.dr=Math.sign(I.st);this.dT=0;this.swT=0;this.dE=0;if(!pp){this.v[1]+=1.7;this.hopT=.36;}this.hop=1;}}
+   if(!this.dr){if(ok&&Math.abs(I.st)>.2&&this.vl>8){this.dr=Math.sign(I.st);this.dT=0;this.swT=0;this.dE=0;if(!pp&&!(this.landT>0)){this.v[1]+=1.7;this.hopT=.36;}this.hop=1;}}
    else{const u=I.st*this.dr,k=RD.k[RD.w(this.qc.i+Math.round(s*.25/RD.ds))]*this.dr;this.dT+=dt*(.95+.5*Math.max(0,u));this.swT=u<-.75&&k<.002?this.swT+dt:0;
     if(this.swT>.20){this.dr=-this.dr;this.swT=0;this.v[1]+=pp?0:1.3;this.hopT=.3;this.hop=1;} // S bend: swing over and keep the charge
     if(!(I.hb&&s>8&&!this.hold&&this.gear>=0)||this.hit>.75||this.spn>0){const l=this.hit>.75||this.spn>0?0:driftLevel(this.dT);if(l){this.dB=Math.max(this.dB,[0,.8,1.4,2.2][l]);this.kF=[0,15,18,20][l];this.kT=this.dB;this.kick=l;}this.dr=0;this.dE=0;}}return;}
@@ -85,7 +85,10 @@ const TU0={push:1,grip:1,rough:0};export class Car{
    // anti roll
    this.Nz[i]=N;Fy+=N;Mp+=N*X[i];Mr+=N*Z[i];}
   const arb=this.k*.55;const dF=(this.sus[1]-this.sus[0])*arb,dR=(this.sus[3]-this.sus[2])*arb*(c.dr==='f'?1.35:.7);this.Nz[0]=Math.max(0,this.Nz[0]-dF);this.Nz[1]=Math.max(0,this.Nz[1]+dF);this.Nz[2]=Math.max(0,this.Nz[2]-dR);this.Nz[3]=Math.max(0,this.Nz[3]+dR);Mr+=(dF+dR)*this.tr;
-  this.air=air;const N0=m*G/4;const qc=this.q[4];const wet=this.wet||0;
+  this.air=air;const N0=m*G/4;const qc=this.q[4];
+  // after a landing the springs swallow the blow: the car settles on the road instead of being thrown up again and again
+  if(air===4)this.airT+=h;else{if(this.airT>.14)this.landT=Math.max(this.landT,.8);this.airT=0;}
+  if(this.landT>0){this.landT-=h;if(!(this.hopT>0)&&!(RD.isPipe&&RD.isPipe(qc.i))&&Math.abs(qc.lat)<5.5+RD.Ea[RD.w(qc.i)]){const up=this.v[1]-(this.v[0]*qc.tx+this.v[2]*qc.tz)*qc.gr;if(up>0)this.v[1]-=up*Math.min(1,h*(air===4?26:16));if(air===4)Fy-=m*G*1.2;const e=Math.min(1,h*7);this.pr-=this.pr*e;this.rr-=this.rr*e;}}const wet=this.wet||0;
   for(let i=0;i<4;i++){const N=this.Nz[i],f=i<2;const st=f?this.steer:0;const cs=Math.cos(st),ss=Math.sin(st);const lx=vl-this.r*Z[i],lz=vs+this.r*X[i];const wl=lx*cs+lz*ss,wt=-lx*ss+lz*cs;const off=this.off[i];const mu=c.mu*this.g2*(off?.62+.14*this.tu.rough:1-.24*wet*(1-.6*this.tu.rough))*(1-.10*(N/N0-1))*(i>1?1.03:1);
    let T=0;if(drv.includes(i))T=te/drv.length+(c.dr==='a'?0:(this.w[drv[0]+drv[1]-i]-this.w[i])*28);
    const vm=Math.max(Math.abs(wl),2.5);const kp=.105,ap=off?.20:.118;const aw=Math.abs(this.w[i])<.0?0:0;
