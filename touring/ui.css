@@ -75,7 +75,7 @@
 #btns button{transform:skewX(-10deg);border-radius:0!important;font-family:var(--gj);background:rgba(11,12,15,.72)!important}#btns button:hover{background:var(--r)!important}
 #btns button{width:46px;height:40px;padding:0!important;display:grid;place-items:center}#btns svg{width:22px;height:22px;transform:skewX(10deg)}#bsnd .x,#bsnd.off .w{display:none}#bsnd.off .x{display:inline}
 .tb{font-family:var(--gj);background:rgba(11,12,15,.4);border:2.5px solid rgba(255,248,234,.62)}#ba{background:rgba(229,35,27,.72);border-color:#fff8ea;font-size:16px}#bh{border-color:#7fc4ff}#sl,#sr{background:rgba(11,12,15,.16);border-color:rgba(255,248,234,.3);border-width:2px}
-#pos:empty,#pos:empty+#kv,#kv:empty{display:none}
+#pos:empty,#kv:empty{display:none}
 #load{pointer-events:none}
 /* MOTOR WORKS */
 .pk{font-size:.62em;margin-left:.25em;font-family:var(--gj);font-style:normal}.purse{position:absolute;right:var(--px);top:max(2.2em,env(safe-area-inset-top));height:max(2.7em,38px);display:flex;align-items:center;gap:.9em;padding:0 1.3em;background:var(--slab);transform:skewX(-12deg);animation:dn .3s both}.purse small{font-size:.9em;opacity:.75}.purse b{font:900 1.75em/1 var(--gn)}.purse.sk{animation:skk .4s;background:var(--r)}@keyframes skk{20%,60%{translate:-.6em 0}40%,80%{translate:.6em 0}}

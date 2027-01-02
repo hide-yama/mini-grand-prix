@@ -1,7 +1,7 @@
 // みんなのタイム：ログイン、ランキング、ほかの人のゴースト。つながらない時は黙って休み、ゲームはそのまま遊べる（サーバーは worker/）
 import {MAPS} from './maps.js';
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname||''),qs=new URLSearchParams(globalThis.location?.search||'');
-const API=LOCAL?qs.get('api')||sessionStorage.getItem('gt_api')||'':'';if(LOCAL&&API)sessionStorage.setItem('gt_api',API);
+const API=LOCAL?qs.get('api')||sessionStorage.getItem('gt_api')||'':'https://mini-touring-ranking.mini-touring-gp.workers.dev';if(LOCAL&&API)sessionStorage.setItem('gt_api',API);
 const J=(k,d)=>{try{return JSON.parse(localStorage[k])??d;}catch(e){return d;}},put=(k,v)=>{try{if(v==null)delete localStorage[k];else localStorage[k]=JSON.stringify(v);return true;}catch(e){return false;}};
 // the outline of the course is part of the board's name: a course with a new shape starts a new list by itself
 const hash=a=>{let h=2166136261;for(const c of JSON.stringify(a)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return(h>>>0).toString(36).padStart(7,'0').slice(-7);};
