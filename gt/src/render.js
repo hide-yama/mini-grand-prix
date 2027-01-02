@@ -79,7 +79,7 @@ export class Renderer{
    for(int i=0;i<DIL;i++){vec2 o=(h22(gl_FragCoord.xy+float(i)*17.)-.5)*px*36.;vec4 q=textureLod(tV,vUv+o,0.);float l=length(q.xy/px);if(l>ml*1.2&&q.z<v.z+.5){ml=l;mv=q.xy;}}
    vec3 c=textureLod(tC,vUv,0.).rgb;float w=1.;
    #ifdef DOF
-   if(uDof.x>0.){float coc=clamp(abs(1./uDof.y-1./max(v.z,.1))*uDof.x,0.,uDof.z);float an=ign(gl_FragCoord.xy+uFrame*5.588)*6.283;for(int i=0;i<40;i++){float t=sqrt((float(i)+.5)/40.);float a=an+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*t;vec2 q=vUv+o*max(coc,uDof.z*.55)*px;float z=textureLod(tV,q,0.).z;float c2=clamp(abs(1./uDof.y-1./max(z,.1))*uDof.x,0.,uDof.z);float rr=t*max(coc,uDof.z*.55);float ww=(z<v.z-.3?smoothstep(rr-1.5,rr+1.,c2):smoothstep(rr-1.5,rr+1.,min(c2,coc)));vec3 s=min(textureLod(tC,q,0.).rgb,vec3(60.));ww*=1.+dot(s,vec3(.05));c+=s*ww;w+=ww;}c/=w;oC=vec4(c,1.);return;}
+   if(uDof.x>0.){float coc=clamp(abs(1./uDof.y-1./max(v.z,.1))*uDof.x,0.,uDof.z);float an=ign(gl_FragCoord.xy+uFrame*5.588)*6.283;for(int i=0;i<40;i++){float t=sqrt((float(i)+.5)/40.);float a=an+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*t;vec2 q=vUv+o*max(coc,uDof.z*.55)*px;float z=textureLod(tV,q,0.).z;float c2=clamp(abs(1./uDof.y-1./max(z,.1))*uDof.x,0.,uDof.z);float rr=t*max(coc,uDof.z*.55);if(rr-1.5>=uDof.w)break;float ww=(z<v.z-.3?smoothstep(rr-1.5,rr+1.,c2):smoothstep(rr-1.5,rr+1.,min(c2,coc)));vec3 s=min(textureLod(tC,q,0.).rgb,vec3(60.));ww*=1.+dot(s,vec3(.05));c+=s*ww;w+=ww;}c/=w;oC=vec4(c,1.);return;}
    #endif
    mv*=uMb;float mxl=.05;float L=length(mv);if(L>mxl)mv*=mxl/L;if(length(mv/px)>1.){float j=ign(gl_FragCoord.xy+uFrame*5.588)-.5;for(int i=0;i<MBN;i++){float t=(float(i)+.5+j)/float(MBN)-.5;vec2 q=vUv-mv*t;vec4 s=textureLod(tV,q,0.);float ww=(v.w>.5!=s.w>.5)?(s.w<.5&&v.w>.5?.0:.35):1.;if(v.w<.5&&s.w>.5&&length(s.xy/px)<2.)ww=0.;c+=textureLod(tC,q,0.).rgb*ww;w+=ww;}c/=w;}
    oC=vec4(c,1.);}`,u,{MBN:Q.tier>=2?14:Q.mobile?6:8,DIL:Q.mobile?2:4,DOF:1});
@@ -160,7 +160,7 @@ export class Renderer{
   this.pCopy.draw(R,this.prevD);
   P.elements[8]=s8;P.elements[9]=s9;cam.projectionMatrixInverse.copy(P).invert();
   let src=H.textures[0];u.tV.value=H.textures[1];const ow=this.ow,oh=this.oh;u.px.value.set(1/ow,1/oh);
-  if(o.mb>0||o.dof>0){u.tC.value=src;u.uMb.value=this.cut?0:o.mb;u.uDof.value.set(o.dof*oh*.02,o.focus,oh*.022,0);this.pMB.draw(R,this.mb);src=this.mb.texture;}
+  if(o.mb>0||o.dof>0){u.tC.value=src;u.uMb.value=this.cut?0:o.mb;{const x=o.dof*oh*.02;/* w: the widest blur anything in front of the lens can have; samples farther out weigh nothing */u.uDof.value.set(x,o.focus,oh*.022,this.allDof?1e9:x*Math.max(1/o.focus,1/Math.max(cam.near,.1)-1/o.focus));}this.pMB.draw(R,this.mb);src=this.mb.texture;}
   let q=src,pw=ow,ph=oh;for(const b of this.bl){u.tC.value=q;u.px.value.set(1/pw,1/ph);this.pDn.draw(R,b);q=b.texture;pw=b.width;ph=b.height;}
   const te=this.te;u.tC.value=this.bl[Math.min(2,this.bl.length-1)].texture;u.tE.value=te[f&1].texture;u.uK.value.set(o.exk??1,o.exmin??.012,o.exmax??2.2,0);this.pEx.draw(R,te[1-(f&1)]);
   for(let i=this.bl.length-1;i>0;i--){const b=this.bl[i];u.tC.value=b.texture;u.px.value.set(1/b.width,1/b.height);u.uK.value.x=.72;this.pUp.draw(R,this.bl[i-1]);}
