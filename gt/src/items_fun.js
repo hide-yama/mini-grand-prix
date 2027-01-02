@@ -3,10 +3,6 @@ import * as THREE from 'three';import {mat} from './core.js';import {part,merge}
 const bx=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cy=(a,b,h,n=18)=>new THREE.CylinderGeometry(a,b,h,n),ball=(r,sx=1,sy=1,sz=1)=>new THREE.SphereGeometry(r,16,12).scale(sx,sy,sz);
 const X=Math.PI/2,memo=f=>{const m=new Map;return k=>{if(!m.has(k))m.set(k,f(k));return m.get(k);};};
 export const SAY=['選挙カー「よろしくお願いします！」','選挙カー「ご声援ありがとうございます！」','選挙カー「安全運転、安全運転でございます！」','選挙カー「最後のお願いにまいりました！」','選挙カー「お手をふってのご声援、感謝します！」'];
-export const duck=memo(mom=>{const k=mom?1:.5,B=mom?[.12,.062,.03]:[.42,.27,.07],H=mom?[.055,.03,.016]:[.46,.31,.08],Y=[.75,.38,.02],F=[0,.8,0,0];
- const g=merge([part(ball(.34,1.35,.82,.9),B,F,[0,.36,0]),part(ball(.2,1.5,.5,.6),B,F,[-.42,.46,0],[0,0,-.5]),part(cy(.10,.14,.34,10),H,F,[.34,.62,0],[0,0,-.25]),part(ball(.165,1.1,1,.95),H,F,[.42,.84,0]),part(ball(.1,1.5,.34,.8),Y,[0,.45,0,0],[.62,.81,0]),
-  ...[-1,1].flatMap(s=>[part(ball(.24,1.3,.7,.3),B.map(v=>v*.75),F,[-.05,.40,s*.27]),part(ball(.028),[.01,.01,.01],[0,.2,0,0],[.51,.90,s*.115]),part(cy(.022,.022,.16,6),Y,F,[.02,.08,s*.11]),part(bx(.16,.02,.11),Y,F,[.06,.012,s*.11])])]);
- return g.scale(k*1.25,k*1.25,k*1.25);});
 const wheel=(r,w,x,z,hub)=>[part(cy(r,r,w,24),[.018,.018,.02],[0,.85,0,0],[x,r,z],[X,0,0]),part(cy(r*.55,r*.55,w+.03,16),hub,[0,.4,0,0],[x,r,z],[X,0,0]),part(cy(r*.16,r*.16,w+.07,10),[.3,.3,.3],[0,.4,.5,0],[x,r,z],[X,0,0])];
 export const van=memo(()=>{const W=[.80,.80,.77],R=[.62,.016,.02],G=[.03,.032,.036],V=[.02,.035,.045],P=[0,.3,0,0],GL=[0,.06,0,0];
  return merge([...[-1,1].flatMap(s=>[...wheel(.34,.24,1.35,s*.78,[.6,.6,.6]),...wheel(.34,.24,-1.35,s*.78,[.6,.6,.6]),part(bx(2.9,.52,.03),V,GL,[-.35,1.52,s*.86]),part(bx(4.1,.13,.02),R,P,[-.05,.98,s*.875]),part(bx(.05,.18,.22),[1,.05,.03],[0,.4,0,.8],[-2.17,1.02,s*.68]),part(bx(.05,.14,.26),[1,.95,.8],[0,.3,0,1],[2.17,.86,s*.6]),

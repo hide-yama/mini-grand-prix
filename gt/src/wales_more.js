@@ -1,5 +1,5 @@
 // 雲の港へ: the small things along the way: pavements, lamps, shops, gardens, railway, castle life, harbour life
-import * as THREE from 'three';import {lerp,clamp} from './core.js';import {RD} from './road.js';import {part,merge} from './items.js';import {yawAt,ribbon} from './world.js';
+import {sheep,sheepM} from './animals.js';import * as THREE from 'three';import {lerp,clamp} from './core.js';import {RD} from './road.js';import {part,merge} from './items.js';import {yawAt,ribbon} from './world.js';
 import {I,CLOUD} from './wales.js';import {folk} from './city.js';
 import {DRK,GLD,M4,PI,V,WHT,WOD,bx,cy,mx,wall,wayM} from './italy_kit.js';
 import {ASH,BR,BRI,COAL,GLS,IRN,LIM,PLK,PLS,ROOF,RUB,SA,SLT,STR,T3,ball,barrel,basket,bench,boards,crate,dM,house,lamp,line,mul,post,prism,rod,stall} from './wales_kit.js';
@@ -49,7 +49,7 @@ export function valley(H,gy,RP,ob){const{K,R,side,busy,open,rows,along,walk,peop
   // the platform with its water crane and a signal
   const sg=merge([cy(.12,.16,7,8,WHT,[0,.6,0,0],[0,3.5,0]),bx(1.9,.32,.08,[.62,.05,.03],[0,.5,0,0],[.9,6.2,.12],[0,0,-.35]),bx(.12,.32,.1,WHT,[0,.5,0,0],[1.4,6.02,.13],[0,0,-.35]),part(new THREE.ConeGeometry(.16,.5,8),IRN,[.4,.5,0,0],[0,7.2,0])]);K.inst(sg,K.ob0,[side(I.pit-60,-1,12.4,-.3),side(I.v0-34,-1,12.4,-.3)]);}
  // ---- sheep in the fields
- {const L=[];for(let k=0;k<70;k++){const m=side(lerp(I.v1+20,I.cg-50,R()),R()<.5?-1:1,16+R()*60,0,R()*6),e=m.elements;if(free(e[12],e[14],15,-1e9,0,I.end))L.push(mx(e[12],gy(e[12],e[14])-.05,e[14],R()*6,.9+R()*.3));}instS(H.sheep,K.ob0,L,{cast:0},250);}}
+ {const L=[[],[],[],[],[]];for(let k=0;k<70;k++){const m=side(lerp(I.v1+20,I.cg-50,R()),R()<.5?-1:1,16+R()*60,0,R()*6),e=m.elements;if(free(e[12],e[14],15,-1e9,0,I.end))L[k%5].push(mx(e[12],gy(e[12],e[14])-.03,e[14],R()*6,.85+R()*.25));}[[1,0],[1,1],[0,0],[2,0],[1,0]].forEach(([a,b],k)=>instS(sheep(a,b,1),sheepM(0),L[k],{cast:0,far:380},250));}}
 // ================================================================ the viaduct: bays over the piers, string course, drain spouts
 export function viaduct(H,at){const{K,side}=H,a0=I.v0*K.ds0,a1=I.v1*K.ds0,W=(a1-a0)/15,bay=[],sp=[];
  for(let k=1;k<15;k++)for(const s of[-1,1])bay.push(side((a0+k*W)/K.ds0,s,8.6));for(let k=0;k<45;k++)for(const s of[-1,1])sp.push(side((a0+(k+.5)*W/3)/K.ds0,s,8.9,-1.5));

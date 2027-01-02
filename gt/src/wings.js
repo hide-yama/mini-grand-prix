@@ -3,7 +3,7 @@ import {clamp} from './core.js';import {RD,query} from './road.js';import {at,ya
 // options: up, land (messages), floor, pad (metres before the landing without diving below the path), cap (landing speed), wide, high, deep (how far from the path one may fly), home (metres before the landing where strays are brought back)
 // ---- flying on wings: up and down on the stick or the arrows. Left alone the car follows the course through the sky and drifts back to its middle; items lie far to both sides of it, above and below
 export const wings=(I,o={})=>({...Fly,
- wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note=o.up||'ダ・ビンチの翼！　上下キーで、のぼる・おりる';},
+ wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note=o.up||'ダ・ビンチの翼！　上と下で、のぼる・おりる';},
  // how wide the sky is here: as far as the course allows, and never past the middle of a bend
  wid(i){if(!I.wd||I.wdM!==RD.M){I.wdM=RD.M;const a=I.wd=[];for(let j=I.wo-4;j<=I.wa+4;j++){let k=0;for(let q=-30;q<=30;q+=3)k=Math.max(k,Math.abs(RD.k[RD.w(j+q)]));a.push(Math.min(o.wide||46,.55/Math.max(k,1e-4)));}for(let q=1;q<a.length;q++)a[q]=Math.min(a[q],a[q-1]+.9);for(let q=a.length-2;q>=0;q--)a[q]=Math.min(a[q],a[q+1]+.9);}return I.wd[clamp(Math.round(i)-I.wo+4,0,I.wd.length-1)];},
  // room to the sides, above and below at a place s on the way
