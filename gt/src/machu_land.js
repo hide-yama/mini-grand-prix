@@ -1,7 +1,7 @@
 // マチュピチュ: the mountains, the river and the terraces. Heights from SRTM, drawn in like the plan and half as high; the three famous peaks are put back to their full steepness
 import * as THREE from 'three';import {Q,clamp,lerp,sst} from './core.js';import {RD} from './road.js';import {part} from './items.js';
 import {I,HY,unwarp,warp} from './machu.js';import {HG,RIV,TER} from './machu_map.js';
-import {OBJ,PI} from './italy_kit.js';
+import {OBJ,PI} from './italy_kit.js';import {underRoads} from './city.js';
 const fl=Math.floor,h2=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-fl(s);};
 const vn=(x,y)=>{const a=fl(x),b=fl(y),u=x-a,v=y-b,p=u*u*(3-2*u),q=v*v*(3-2*v);return lerp(lerp(h2(a,b),h2(a+1,b),p),lerp(h2(a,b+1),h2(a+1,b+1),p),q);};
 const rg=(x,y)=>1-Math.abs(2*vn(x,y)-1);
@@ -39,7 +39,7 @@ const inCity=i=>i>=I.en-20&&i<I.hu-30||i>I.gh-20&&i<=I.end+12;
 export const pads=[];
 let CL=null;const gulf=(x,z,h)=>{if(x<-330||x>190||z<280||z>860)return h;if(!CL){CL=[];for(let i=I.wa-30;i<I.gh-10;i+=4)CL.push(i);}let m=1e9,j=0;for(const i of CL){const k=Math.max(i,I.wa),d=(RD.x[k]-x)**2+(RD.z[k]-z)**2;if(d<m){m=d;j=k;}}const s=side(x,z,j);if(s>0)return h;const d=Math.sqrt(m),y=RD.y[j]-1-1.5*Math.max(0,d-9);return lerp(h,Math.min(h,lerp(y,h,sst(70,190,d))),sst(I.gh-10,I.gh-60,j));};
 const crag=(x,z)=>{const c=1-cityAt(x,z);return c<=0?0:c*(9*(rg(x*.031+1,z*.031)-.55)+5*(rg(x*.083,z*.083+4)-.5)+2.2*(vn(x*.21,z*.21)-.5));};
-export const H=(x,z)=>{let h=gulf(x,z,raw(x,z)+crag(x,z));const[rd,wy]=rivAt(x,z);if(rd<70){const t=sst(RHW+1,64,rd);h=lerp(wy+1.6,Math.max(h,wy+1.6),t);}
+let UR=null;export const H=(x,z)=>{let h=gulf(x,z,raw(x,z)+crag(x,z));const[rd,wy]=rivAt(x,z);if(rd<70){const t=sst(RHW+1,64,rd);h=lerp(wy+1.6,Math.max(h,wy+1.6),t);}
  const ps=passes(x,z);let dR=1e3;if(ps.length){let s=0,w=0,dm=1e9,j0=ps[0][1];for(const[m,j]of ps){const d=Math.max(0,m-I.wid(j)-1.6);dm=Math.min(dm,d);const q=1/(d+.6)**2;w+=q;s+=q*RD.y[j];}
   const y=s/w-.5,ci=inCity(j0),cl=j0>=I.wa-4&&j0<=I.gh-10,sd=side(x,z,j0);const vil=j0<236||j0>=I.s0;let bl=ci?46:vil?(sd>0?74:16):j0>I.hu-30&&j0<=I.wo?22:30;
   if(cl){const d=dm;if(sd>0){const f=sst(0,30,j0-I.wa)*sst(-16,2,(x-RD.x[j0])*RD.tx[j0]+(z-RD.z[j0])*RD.tz[j0]);h=Math.max(h,lerp(h,RD.y[j0]-.5+(d<46?d*.85:39-(d-46)*.55),f));}else bl=17;}
@@ -47,7 +47,7 @@ export const H=(x,z)=>{let h=gulf(x,z,raw(x,z)+crag(x,z));const[rd,wy]=rivAt(x,z
  for(const p of pads){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+14)h=lerp(h,p[3],sst(p[2]+14,p[2],d)*sst(.3,3.5,dR));}
  // the gap of the Inca bridge: a cleft in the cliff
  {const i=(I.g1+I.l1)>>1,dx=x-RD.x[i],dz=z-RD.z[i];if(dx*dx+dz*dz<9e4){const u=dx*RD.tx[i]+dz*RD.tz[i],v=side(x,z,i),hw=(I.l1-I.g1)*RD.ds/2;h-=60*sst(hw+1.2,hw-1.5,Math.abs(u+1.2*Math.sin(v*.3)))*sst(10.5,7.5,v)*sst(-170,-60,v);}}
- if(rd<22)h=lerp(Math.min(h,wy-2.2),h,sst(RHW-1,RHW+3.5,rd));return h;};
+ if(rd<22)h=lerp(Math.min(h,wy-2.2),h,sst(RHW-1,RHW+3.5,rd));UR??=underRoads({wid:I.wid,skip:onAir});return UR(x,z,h);};
 export const gy=H;
 export function land(K,mat){const S=120;for(let X=-1680;X<2160;X+=S)for(let Z=-1680;Z<1680;Z+=S){const[cx,cz]=[X+60,Z+60];let cl=0;for(const a of[20,60,100])for(const b of[20,60,100])if(passes(X+a,Z+b).length)cl=1;const rv=rivAt(cx,cz)[0]<110||rivAt(X+10,Z+10)[0]<40||rivAt(X+110,Z+110)[0]<40;
   const nb=cl&&Math.hypot(cx-RD.x[I.g1],cz-RD.z[I.g1])<110,mob=Q.mobile,n=nb?(mob?36:72):cl?(mob?24:42):rv?(mob?16:28):mob?9:15,s=S/n,m=n+3,P=new Float32Array(m*m*3),NN=new Float32Array(m*m*3),h=new Float32Array(m*m),ix=[];

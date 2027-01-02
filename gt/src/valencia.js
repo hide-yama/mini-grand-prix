@@ -34,7 +34,7 @@ export function setup(){setRoad(curve(CT()),{latA:12.5,Fly});const M=RD.M,near=(
  RD.isPipe=()=>false;RD.isFlat=()=>true;RD.isBoat=()=>false;RD.slope=()=>0;RD.gnd=(x,z,q)=>q.yc-clamp(q.lat,-9,9)*q.bk;
  for(const[a,b]of[[la-10,lb+10],[se-14,se+14],[oa-8,ob+8]])for(let i=a;i<=b;i++)RD.bk[i]=0;
  for(const[a,n,f]of[[l1,60,.9],[l2,50,.9],[l3,50,.92]])for(let i=a-4;i<a+n;i++)RD.vmaxB[i]*=f;
- I.wid=i=>{i=RD.w(i);if(i>=la-12&&i<=lb+12)return 7;if(i>=sa&&i<g1-16)return 7.4;if(i>=se-16&&i<=se+14)return 6.8;if(i>=oa-10&&i<=ob+10)return 7.2;for(const[g,l]of[[g1,l1],[g2,l2],[g3,l3]])if(i>=g-16&&i<l+26)return 8.6;if(i<ay+90)return 8.4;return 7.8;};RD.limF=I.wid;
+ I.wid=i=>{i=RD.w(i);if(i>=la-12&&i<=lb+12)return 7;if(i>=sa&&i<g1-16)return 7.4;if(i>=se-16&&i<=se+14)return 6.8;if(i>=oa-10&&i<=ob+10)return 7.2;for(const[g,l]of[[g1,l1],[g2,l2],[g3,l3]])if(i>=g-16&&i<l+26)return 8.6;if(i<ay+90)return 8.4;return 7.8;};RD.limF=I.wid;RD.narrow=[[1119,1123,1,6.1],[1222,1226,1,6.2]];/* corners that stand over the edge (tools/wallfast.cjs, FINE=1) */
  RD.fin=fin*RD.ds;RD.boxRows=[60,ay+50,la-50,lb+40,sa+70,l1+60,br+30,bd+50,bd+200,pm-40,pm+60,l2+50,mu-40,ob+50,hb+70,hn+30,g3-60,be,al+30,pa-30,pa+70].map(Math.round);RD.world='valencia';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  return I;}
 // ---- the lie of the land, before the road is cut into it

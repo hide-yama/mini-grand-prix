@@ -1,7 +1,7 @@
 // シチリア: the island itself. Coast from the map, mountains at their real places, the ground near the road, the sea, the towns house by house
 import * as THREE from 'three';import {Q,clamp,lerp,sst,rng} from './core.js';import {RD} from './road.js';import {part} from './items.js';
 import {I,ET,cone} from './sicilia.js';import {COAST,CALA} from './sicilia_map.js';
-import {OBJ,PI,WV} from './italy_kit.js';import {CITY,area} from './city.js';
+import {OBJ,PI,WV} from './italy_kit.js';import {CITY,area,underRoads} from './city.js';
 export const T=(lat,lon)=>[(lon-14)*1002.27,(37.6-lat)*1261.25];
 // ---- how far from the sea, on a grid; negative in the water
 const X0=-1900,Z0=-1120,CS=20,NX=185,NZ=136;let SD=null;
@@ -30,14 +30,14 @@ export function init(){if(SD)return;grid();N=new Map;FL=new Set;for(let i=I.s0-5
 export const nearR=(x,z)=>{const a=Math.floor(x/C),b=Math.floor(z/C);if(!FL.has(a*4099+b))return[1e3,0];let m=1e9,w=0;for(let i=a-2;i<=a+2;i++)for(let k=b-2;k<=b+2;k++){const l=N.get(i*4099+k);if(l)for(const j of l){const e=(RD.x[j]-x)**2+(RD.z[j]-z)**2;if(e<m){m=e;w=j;}}}return[Math.sqrt(m),w];};
 // level ground under the big buildings: x, z, radius, height
 export const pads=[];
-export const H=(x,z)=>{let h=raw(x,z);for(const p of pads){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+26)h=lerp(p[3],h,sst(p[2],p[2]+26,d));}const pn=pans(x,z);if(pn>0)h=lerp(h,1.15,pn);const[m,j]=nearR(x,z);if(m<1e3){const wd=I.wid(j)+(j>I.mo-8&&j<I.mo2+8?16:j>I.se-16&&j<I.se2+16?9:j>I.vc-10&&j<I.vc2+10?15:j>I.ta-8&&j<I.end?6:3.4),d=m-wd,bl=Math.min(BL,48-wd);if(d<bl){const t=clamp(d/bl,0,1);h=lerp(RD.y[j]-.45,h,t*t*(3-2*t));}
+let UR=null;export const H=(x,z)=>{let h=raw(x,z);for(const p of pads){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+26)h=lerp(p[3],h,sst(p[2],p[2]+26,d));}const pn=pans(x,z);if(pn>0)h=lerp(h,1.15,pn);const[m,j]=nearR(x,z);if(m<1e3){const wd=I.wid(j)+(j>I.mo-8&&j<I.mo2+8?16:j>I.se-16&&j<I.se2+16?9:j>I.vc-10&&j<I.vc2+10?15:j>I.ta-8&&j<I.end?6:3.4),d=m-wd,bl=Math.min(BL,48-wd);if(d<bl){const t=clamp(d/bl,0,1);h=lerp(RD.y[j]-.45,h,t*t*(3-2*t));}
   // the white cliff: steps from the road down to the sea
   const tu=turchi(x,z);if(tu>0&&j>I.tu-30&&j<I.vt+6){const[,v]=S2(x,z,j);if(v>I.wid(j)+1){const y=RD.y[j]-.45,q=clamp((v-I.wid(j)-2)/46,0,1),n=.10*Math.sin(x*.11)+.05*Math.sin(x*.31+z*.2);let s=y+.5-(y+4.5)*Math.pow(clamp(q+n*q,0,1.1),1.15);const st=1.7;s=(Math.floor(s/st)+sst(.0,.30,s/st-Math.floor(s/st)))*st;h=lerp(h,s,tu);}}}
  // the gorge below Ragusa, the crater
  {const[u,v]=S2(x,z,(I.g1+I.l1)>>1);if(Math.abs(u)<22&&Math.abs(v)<170){const k=sst(17.5,12.5,Math.abs(u)+1.5*Math.sin(v*.16))*sst(165,90,Math.abs(v));h-=k*(34+4*Math.sin(v*.1));}}
  {const r=Math.hypot(x-ET[0]+4,z-ET[1]-5),w=r+1.2*Math.sin(Math.atan2(z-ET[1],x-ET[0])*7);if(w<20)h-=32*sst(18.5,12,w);}
  {const d=Math.hypot(x-TH.x,z-TH.z);if(d<50)h=lerp(TH.y-.45,h,sst(39.5,48,d));}
- return h;};
+ UR??=underRoads({wid:I.wid,skip:roadSkip});return UR(x,z,h);};
 export const TH={};
 export const gy=(x,z)=>Math.max(.3,H(x,z));
 // how much of a town is here, 0..1
