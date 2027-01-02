@@ -1,0 +1,12 @@
+name = "mini-touring-ranking"
+main = "index.js"
+compatibility_date = "2026-12-01"
+preview_urls = false
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mini-touring-ranking"
+database_id = "73409c41-1d9a-4ba3-a178-8a2184daca4a"
+
+# 秘密の値 PEPPER は Cloudflare の側だけに置く（ここには書かない）
