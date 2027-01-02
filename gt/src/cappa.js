@@ -22,7 +22,7 @@ const CT=()=>[[-110,62,61],[-40,48,61],[40,42,61],[120,54,62],[196,92,65],[262,1
  // the last ridge down to the village
  [264,-162,103],[200,-142,97],[134,-152,90],[66,-168,83],[6,-146,76],[-50,-96,70],[-124,-84,65],[-178,-44,62],[-182,20,61],[-156,56,61]];
 export const I={};
-export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'魔法のじゅうたん！　ドリフトを押すと上昇',land:'ギョレメの丘に着いた！',floor:40,pad:110,cap:38})});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const q=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(q<m){m=q;k=i;}}return k;};
+export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'魔法のじゅうたん！　上と下で、のぼる・おりる',land:'ギョレメの丘に着いた！',floor:40,pad:110,cap:38})});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const q=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(q<m){m=q;k=i;}}return k;};
  const mu=near(418,180,0,500),me=near(662,-8,mu,mu+300),ro=near(606,-388,me,me+500),g1=near(440,-426,ro,ro+200),l1=near(412,-448,g1,g1+60),pa=near(764,-948,l1,l1+600),pb=near(664,-1146,pa,pa+300),cv=near(392,-922,pb,pb+400),lo=near(2,-694,cv,cv+500),w0=near(-204,-352,lo,lo+400),w1=near(-384,-26,w0,w0+400),pi=near(-330,172,w1,w1+260),dk=near(-640,674,pi,pi+600),
   u0=near(-784,823,dk,dk+200),t0=near(-572,372,u0+500,M),wo=near(-570,352,t0,t0+40),wa=near(308,-198,wo+500,M),fin=near(-90,-88,wa,M),end=near(-170,46,fin,M);
  // the underground stretch ends where the hall opens on the valley
@@ -37,5 +37,4 @@ export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up
  RD.slope=q=>slope(q.lat)*W[q.i];RD.gnd=(x,z,q)=>q.yc-clamp(q.lat,-9,9)*q.bk+prof(q.lat)*W[q.i];
  I.wid=i=>{i=RD.w(i);if(W[i]>=.5)return PF.rim+.1;if(i>=u0-8&&i<u1+6)return 7.6+2.4*sst(dn+6,dn+24,i)*(1-sst(u1-20,u1-4,i));if(i>=uc&&i<=wo)return 7;if(i>=s0||i<70||i>fin-60)return 8;return i>g1-14&&i<l1+14?7.8:7;};RD.limF=I.wid;
  RD.fin=fin*RD.ds;RD.boxRows=[80,mu-30,me-20,ro-110,ro-20,l1+60,pa-60,pb-20,cv-60,lo+50,w0+90,pi-20,dk-60,u0+90,u0+260,u1-50,ih+120,uc+110,uc+300,wa+50].map(Math.round);RD.world='cappa';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
- const n=13,a=wo+60,b=wa-120,LA=[0,-12,10,22,4,-18,-8,12,20,-6,-20,-4,0],HI=[5,12,0,-12,-6,12,18,4,-10,10,16,4,0];I.rings=LA.map((lat,k)=>({n:k,s:lerp(a,b,k/(n-1))*RD.ds,lat,h:HI[k],r:6.4}));
  return I;}

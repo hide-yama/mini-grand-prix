@@ -13,7 +13,7 @@ const CT=()=>[[330,-334,2],[286,-288,2],[238,-240,2],[196,-196,2],[164,-148,2],[
  [-80,190,130],[-52,262,128],[18,332,122],[118,366,114],[226,350,104],[316,290,92],[372,200,80],[420,110,66],[482,60,50],[548,40,36],[560,-20,26],[506,-36,18],[450,-8,11],[400,24,5],[356,40,2],[310,46,2],[262,46,2],[222,45,2],[186,43,2],
  [160,36,-14],[120,0,-50],[40,-130,-60],[60,-330,-50],[180,-470,-24],[310,-480,0],[374,-430,2],[366,-378,2]];
 export const I={};
-export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:wings(I,{up:'鳩の群れが運んでくれる！　ドリフトを押すと上昇',land:'サグラダ・ファミリア広場に着いた！',floor:40,pad:120,cap:36})});const M=RD.M;
+export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:wings(I,{up:'鳩の群れが運んでくれる！　上と下で、のぼる・おりる',land:'サグラダ・ファミリア広場に着いた！',floor:40,pad:120,cap:36})});const M=RD.M;
  const near=(x,y,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=Math.round(a);i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2+(RD.y[i]-y)**2*4;if(e<m){m=e;k=i;}}return k;};
  const s0=near(286,2,-288,0,200),fr=near(146,2,-36),sq=near(148,2,142),up=near(18,3.6,244),gl=near(0,10,144),nv=near(7,10,84),cr=near(12,10,16),ap=near(42,14,-66),az=near(-42,25,-66),g0=near(-57,30,-6),gs=near(0,42,122.5),g1=near(56,48.8,34),h0=near(19,53,-25),h1=near(-28,159,-21),sk=near(-72,158.6,8),wo=near(-84,128,136),wa=near(356,2,40,wo+200),fin=near(252,2,46,wo+200),end=near(190,2,43,wo+200);
  Object.assign(I,{s0,fr,sq,up,gl,nv,cr,ap,az,g0,gs,g1,h0,h1,sk,wo,t0:wo-40,wa,fin,end});
@@ -22,6 +22,6 @@ export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:wings(I
  RD.gaps=[];RD.isPipe=()=>false;RD.isFlat=()=>true;RD.isBoat=()=>false;RD.slope=()=>0;RD.gnd=(x,z,q)=>q.yc-clamp(q.lat,-9,9)*q.bk;
  for(let i=gl-20;i<cr;i++)RD.bk[i]*=.3;for(let i=wa-30;i<end;i++)RD.bk[i]=0;
  I.wid=i=>{i=RD.w(i);return i<up-20?8.2:i<gl+8?8.6:i<ap-20?8:i<g0+8?7.4:i<h0?7.2:i<h1?6.9:i<wo-24?7.4:8.6;};RD.limF=I.wid;
- I.rings=[];{const n=9;for(let k=0;k<n;k++){const s=lerp(wo+75,wa-95,k/(n-1))*RD.ds;I.rings.push({n:k,s,lat:14*Math.sin(k*1.9)*(k<n-1?1:.3),h:k===0?5:k===n-1?2:8*Math.sin(k*1.3+.6),r:7.2});}}
+ 
  RD.fin=fin*RD.ds;RD.boxRows=[s0+70,fr+40,sq-20,up-20,gl+20,cr-10,ap+50,g0+20,gs-40,gs+50,h0+90,h0+230,sk+50,sk+190,wo-60].map(Math.round);RD.world='sagrada';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  return I;}

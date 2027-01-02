@@ -20,7 +20,7 @@ const CT=()=>[[1240,-560,32],[1180,-592,31],[1114,-606,30],[1055,-584,29],[1006,
  [-70,694,324],[0,672,319],[56,630,313],[96,576,307],[112,516,301],[108,456,295],[112,400,289],[132,348,283],[146,300,277],[130,262,273],[100,238,269],[82,212,265],[66,176,261],[56,138,258],[52,96,256],
  [60,60,200],[300,200,-60],[900,500,-90],[1700,300,-90],[1760,-300,-60],[1600,-360,10],[1500,-418,32],[1420,-466,33],[1345,-506,33],[1290,-534,33]];
 export const I={};
-export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:wings(I,{up:'コンドルがつかんだ！　ドリフトを押すと上昇',land:'崖の道に着いた！',floor:40,pad:120,cap:36})});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const q=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(q<m){m=q;k=i;}}return k;};
+export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:wings(I,{up:'コンドルがつかんだ！　上と下で、のぼる・おりる',land:'崖の道に着いた！',floor:40,pad:120,cap:36})});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const q=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(q<m){m=q;k=i;}}return k;};
  const s0=near(1455,-446,M-500,M),br=near(770,-108,0,700),zz=near(674,-64,br,br+100),en=near(358,318,zz,zz+1100),sun=near(136,74,en,en+300),sac=near(28,30,sun,sun+120),inti=near(-35,-118,sac,sac+150),pl=near(36,-172,inti,inti+150),con=near(142,-6,pl,pl+200),roc=near(-40,-314,con,con+400),hu=near(-70,-490,roc,roc+200),t0=near(HY[0]-44,HY[1]+6,hu+450,hu+900),wo=near(5,-722,t0,t0+200),wa=near(-70,694,wo,wo+1600),
   g1=near(104,552,wa,wa+300),l1=near(112,532,g1,g1+60),gh=near(146,300,l1,l1+300),pu=near(75,198,gh,gh+150),fin=near(62,160,pu,pu+60),end=near(52,98,fin,fin+80);
  Object.assign(I,{s0,br,zz,en,sun,sac,inti,pl,con,roc,hu,t0,wo,wa,g1,l1,gh,pu,fin,end});
@@ -33,5 +33,4 @@ export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:wings(I
  RD.gnd=(x,z,q)=>q.yc-clamp(q.lat,-9,9)*q.bk;
  I.wid=i=>{i=RD.w(i);if(i>=s0||i<br-10)return 7.2;if(i<zz)return 6.6;if(i<en)return 7.2;if(i<hu)return 6.4;if(i<=wo)return 6.8;return i>g1-14&&i<l1+12?7.4:6.6;};RD.limF=I.wid;
  RD.fin=fin*RD.ds;RD.boxRows=[80,br-60,zz+110,zz+330,zz+560,en-60,sun-30,inti-20,pl+30,con+50,roc+30,hu+90,hu+290,t0-40,wa+60,l1+40].map(Math.round);RD.world='machu';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
- const n=12,a=wo+70,b=wa-130,LA=[0,-10,14,24,6,-16,-4,10,22,-8,-20,0],HI=[4,12,2,-10,-4,14,-6,4,16,6,-4,0];I.rings=LA.map((lat,k)=>({n:k,s:lerp(a,b,k/(n-1))*RD.ds,lat,h:HI[k],r:6.2}));
  return I;}
