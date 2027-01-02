@@ -154,10 +154,10 @@ export function collide(A,B){ // two cars, three discs each
  if(A.fly||B.fly||A.thru>0||B.thru>0)return 0;
  const dx=B.p[0]-A.p[0],dz=B.p[2]-A.p[2];if(dx*dx+dz*dz>30||Math.abs(A.p[1]-B.p[1])>2)return 0;let mx=0;const R=.88;
  // kart style: the player shoves the others aside and hardly loses any speed
- const kA=A.arc===2?2.4:1,kB=B.arc===2?2.4:1,V0=[A,B].map(c=>[c.v[0],c.v[2],c.r]);const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);
+ const kA=A.arc===2&&!A.ai?2.4:1,kB=B.arc===2&&!B.ai?2.4:1,V0=[A,B].map(c=>[c.v[0],c.v[2],c.r]);const ca=Math.cos(A.yaw),sa=Math.sin(A.yaw),cb=Math.cos(B.yaw),sb=Math.sin(B.yaw);
  for(const a of[-1.12,0,1.12])for(const b of[-1.12,0,1.12]){const rax=a*ca,raz=a*sa,rbx=b*cb,rbz=b*sb;let x=B.p[0]+rbx-A.p[0]-rax,z=B.p[2]+rbz-A.p[2]-raz;const d=Math.hypot(x,z);if(d>=2*R||d<1e-3)continue;x/=d;z/=d;const pen=2*R-d;const ma=Math.max(500,A.c.m)*kA,mb=Math.max(500,B.c.m)*kB,t=mb/(ma+mb);A.p[0]-=x*pen*t*.5;A.p[2]-=z*pen*t*.5;B.p[0]+=x*pen*(1-t)*.5;B.p[2]+=z*pen*(1-t)*.5;
   const vx=B.v[0]-B.r*rbz-(A.v[0]-A.r*raz),vz=B.v[2]+B.r*rbx-(A.v[2]+A.r*rax);const vn=vx*x+vz*z;if(vn>=0)continue;const ra=rax*z-raz*x,rb=rbx*z-rbz*x;const j=-vn*1.15/(1/ma+1/mb+ra*ra/A.J+rb*rb/B.J);A.v[0]-=x*j/ma;A.v[2]-=z*j/ma;B.v[0]+=x*j/mb;B.v[2]+=z*j/mb;A.r-=ra*j/A.J*.5;B.r+=rb*j/B.J*.5;mx=Math.max(mx,Math.min(1,-vn/6));}
- if(mx>0)[A,B].forEach((c,i)=>{if(c.arc!==2)return;const[a,b,r]=V0[i],l=Math.hypot(a,b);if(l<4)return;const x=a/l,z=b/l,f=Math.max(c.v[0]*x+c.v[2]*z,l*.95),s=clamp(-c.v[0]*z+c.v[2]*x,-2.6,2.6);c.v[0]=x*f-z*s;c.v[2]=z*f+x*s;c.r=r;mx=Math.min(mx,.5);});
+ if(mx>0)[A,B].forEach((c,i)=>{if(c.arc!==2||c.ai)return;const[a,b,r]=V0[i],l=Math.hypot(a,b);if(l<4)return;const x=a/l,z=b/l,f=Math.max(c.v[0]*x+c.v[2]*z,l*.95),s=clamp(-c.v[0]*z+c.v[2]*x,-2.6,2.6);c.v[0]=x*f-z*s;c.v[2]=z*f+x*s;c.r=r;mx=Math.min(mx,.5);});
  return mx;}
 // ---------------------------------------------------------------- driver AI
 export class Driver{constructor(car,o){this.car=car;this.skill=o.skill??.94;this.off=0;this.seed=o.seed||1;this.agg=o.agg??.5;this.t=0;this.to=0;}
