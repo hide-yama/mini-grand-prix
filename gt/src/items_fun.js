@@ -1,4 +1,4 @@
-// the things that wander onto the road: a duck family, a tractor, a campaign car, and the mirror that sends trouble back. Models face +x
+// the unusual items: a duck family, a campaign car, a traffic light for one, lightning, and the mirror that sends trouble back. Models face +x
 import * as THREE from 'three';import {mat} from './core.js';import {part,merge} from './items.js';
 const bx=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cy=(a,b,h,n=18)=>new THREE.CylinderGeometry(a,b,h,n),ball=(r,sx=1,sy=1,sz=1)=>new THREE.SphereGeometry(r,16,12).scale(sx,sy,sz);
 const X=Math.PI/2,memo=f=>{const m=new Map;return k=>{if(!m.has(k))m.set(k,f(k));return m.get(k);};};
@@ -8,13 +8,6 @@ export const duck=memo(mom=>{const k=mom?1:.5,B=mom?[.12,.062,.03]:[.42,.27,.07]
   ...[-1,1].flatMap(s=>[part(ball(.24,1.3,.7,.3),B.map(v=>v*.75),F,[-.05,.40,s*.27]),part(ball(.028),[.01,.01,.01],[0,.2,0,0],[.51,.90,s*.115]),part(cy(.022,.022,.16,6),Y,F,[.02,.08,s*.11]),part(bx(.16,.02,.11),Y,F,[.06,.012,s*.11])])]);
  return g.scale(k*1.25,k*1.25,k*1.25);});
 const wheel=(r,w,x,z,hub)=>[part(cy(r,r,w,24),[.018,.018,.02],[0,.85,0,0],[x,r,z],[X,0,0]),part(cy(r*.55,r*.55,w+.03,16),hub,[0,.4,0,0],[x,r,z],[X,0,0]),part(cy(r*.16,r*.16,w+.07,10),[.3,.3,.3],[0,.4,.5,0],[x,r,z],[X,0,0])];
-export const tractor=memo(()=>{const O=[.72,.13,.01],G=[.05,.055,.06],P=[0,.38,0,0],L=[1,.05,.02];
- return merge([...[-1,1].flatMap(s=>[...wheel(.78,.42,-.85,s*.78,[.80,.72,.55]),...wheel(.44,.28,1.15,s*.66,[.80,.72,.55]),part(bx(1.15,.09,.46),O,P,[-.82,1.60,s*.78]),part(bx(.06,1.15,.06),G,P,[-.25,1.95,s*.5]),part(bx(.06,1.15,.06),G,P,[-1.25,1.95,s*.5]),part(cy(.085,.085,.05,12),[1,.9,.6],[0,.3,0,1],[1.77,1.12,s*.24],[0,0,X]),part(bx(.04,.12,.2),L,[0,.4,0,.7],[-1.42,1.52,s*.78])]),
-  part(bx(1.75,.55,.72),O,P,[.88,1.12,0]),part(cy(.36,.36,1.75,18),O,P,[.88,1.34,0],[0,0,X]),part(bx(.04,.5,.56),G,P,[1.765,1.05,0]),part(bx(2.5,.34,.5),G,P,[.15,.70,0]),part(bx(1.45,.08,1.3),O,P,[-.75,2.54,0]),part(cy(.045,.045,.95,10),G,[0,.4,.4,0],[1.12,1.95,.26]),part(bx(.5,.10,.5),G,P,[-.85,1.28,0]),part(bx(.1,.5,.5),G,P,[-1.1,1.52,0]),
-  // the farmer, straw hat and all
-  part(ball(.24,.9,1.25,1),[.10,.20,.42],[0,.85,0,0],[-.82,1.62,0]),part(ball(.14),[.60,.36,.22],[0,.6,0,0],[-.80,2.02,0]),part(cy(.13,.15,.13,14),[.72,.55,.25],[0,.9,0,0],[-.80,2.15,0]),part(cy(.30,.31,.025,18),[.72,.55,.25],[0,.9,0,0],[-.80,2.10,0]),
-  // three sacks of leeks out at the back, and the slow-vehicle triangle
-  part(bx(.55,.08,1.3),G,P,[-1.72,.72,0]),...[-.42,0,.42].flatMap(z=>[part(ball(.2,.9,1,1),[.62,.50,.32],[0,.95,0,0],[-1.72,.92,z]),part(cy(.05,.07,.5,7),[.10,.34,.06],[0,.8,0,0],[-1.74,1.25,z],[0,0,.15])]),part(new THREE.CylinderGeometry(.26,.26,.03,3),[1,.25,.02],[0,.5,0,.5],[-1.45,1.95,0],[0,X,X])]);});
 export const van=memo(()=>{const W=[.80,.80,.77],R=[.62,.016,.02],G=[.03,.032,.036],V=[.02,.035,.045],P=[0,.3,0,0],GL=[0,.06,0,0];
  return merge([...[-1,1].flatMap(s=>[...wheel(.34,.24,1.35,s*.78,[.6,.6,.6]),...wheel(.34,.24,-1.35,s*.78,[.6,.6,.6]),part(bx(2.9,.52,.03),V,GL,[-.35,1.52,s*.86]),part(bx(4.1,.13,.02),R,P,[-.05,.98,s*.875]),part(bx(.05,.18,.22),[1,.05,.03],[0,.4,0,.8],[-2.17,1.02,s*.68]),part(bx(.05,.14,.26),[1,.95,.8],[0,.3,0,1],[2.17,.86,s*.6]),
    // loudspeakers on the roof
@@ -23,6 +16,11 @@ export const van=memo(()=>{const W=[.80,.80,.77],R=[.62,.016,.02],G=[.03,.032,.0
    part(ball(.13),[.60,.38,.26],[0,.6,0,0],[.35,1.66,s*.98]),part(cy(.04,.05,.5,8),[.04,.06,.16],[0,.8,0,0],[-.05,1.72,s*1.08],[s*.5,0,0]),part(ball(.085),[.9,.9,.88],[0,.7,0,0],[-.05,1.96,s*1.21])]),
   part(bx(4.2,.95,1.7),W,P,[-.05,.87,0]),part(bx(3.5,.72,1.66),W,P,[-.35,1.58,0]),part(bx(.5,.95,1.52),V,GL,[1.45,1.42,0],[0,0,.62]),part(bx(.03,.50,1.4),V,GL,[-2.115,1.56,0]),part(bx(.05,.16,1.72),G,P,[-2.14,.5,0]),part(bx(.05,.16,1.72),G,P,[2.04,.5,0]),
   part(bx(2.5,.06,1.3),G,P,[-.1,2.0,0]),part(bx(2.4,.74,2.2),R,P,[-.14,2.52,0]),part(bx(.03,.17,.34),[.85,.85,.82],P,[-2.16,.72,0])]);});
+// a Japanese light: three lamps side by side on an arm over the road, red on the right. w: where the post stands
+export const signal=memo(w=>{const G=[.42,.43,.44],D=[.025,.028,.03],P=[0,.45,.4,0];return merge([part(cy(.10,.13,5.3,12),G,P,[9,2.65,-w-.7]),part(cy(.055,.075,w+.9,10),G,P,[9,5.05,-w/2-.25],[X,0,0]),part(bx(.28,.92,2.75),D,[0,.5,0,0],[9,4.7,0]),
+ ...[-.86,0,.86].map(z=>part(cy(.40,.40,.34,20,1).rotateZ(X),D,[0,.5,0,0],[8.82,4.7,z])),part(bx(.45,.012,2*w),[.85,.85,.82],[0,.8,0,0],[-.5,.03,0]),part(bx(.05,.55,2.2),[.82,.82,.80],[0,.5,0,0],[9,3.92,0]),part(bx(.06,.10,1.9),[.03,.05,.20],[0,.5,0,0],[8.99,3.92,0])]);});
+export const lamp=memo(k=>{const[z,c]={g:[-.86,[.04,1,.62]],y:[0,[1,.62,.03]],r:[.86,[1,.05,.025]]}[k];return part(cy(.345,.345,.04,24).rotateZ(X),c,[0,.3,0,5],[8.64,4.7,z]);});
+export const bolt=memo(()=>{const a=[[0,0],[1.1,3.6],[-.5,3.9],[1.3,8],[-.4,8.4],[1.5,15]],g=[];for(let i=0;i<5;i++){const[x,y]=a[i],[u,v]=a[i+1],l=Math.hypot(u-x,v-y);g.push(part(cy(.07+i*.035,.04+i*.035,l,6),[1,.9,.45],[0,.5,0,14],[(x+u)/2,(y+v)/2,0],[0,0,-Math.atan2(u-x,v-y)]));}return merge(g);});
 export const mirror=memo(()=>{const O=[.85,.20,.01];return merge([part(cy(.035,.035,.5,8),O,[0,.4,0,0],[0,.22,0]),part(cy(.30,.30,.06,26),O,[0,.4,0,0],[0,.60,0],[0,0,X]),part(ball(.26,.22,1,1),[.92,.94,.95],[0,.05,1,0],[-.03,.60,0]),part(bx(.16,.03,.5),O,[0,.4,0,0],[-.02,.92,0])]);});
 export const blobMat=()=>mat({transparent:true,premul:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,vs:'out vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',fpre:'in vec2 vU;',fs:'void main(){vec2 q=vU*vU;float a=smoothstep(1.,.25,dot(q*q,vec2(1.)))*.5;oC=vec4(0.,0.,0.,a);}'});
 let sm;export const signMat=()=>sm||=(()=>{const c=document.createElement('canvas');c.width=512;c.height=152;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,152);x.fillStyle='#c8141c';x.fillRect(0,0,512,14);x.fillRect(0,138,512,14);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#14286e';x.font='900 82px "Hiragino Sans","Noto Sans JP",sans-serif';x.fillText('安全運転党',256,80,480);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
