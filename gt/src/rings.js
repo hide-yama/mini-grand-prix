@@ -1,0 +1,26 @@
+// Rings in the sky. Fly through one and get what its sign on top shows: a box for an item, a coin for money. They give no speed.
+// They follow the way of the course by themselves (wings.js), so a course only has to say where its flight begins and ends
+import * as THREE from 'three';import {mat} from './core.js';import {RD} from './road.js';import {OBJ,part,merge} from './items.js';
+export const R=7,COIN=10;const X=Math.PI/2;
+const hoop=(a,b,e)=>{const g=[],n=10;for(let i=0;i<n;i++)g.push(part(new THREE.TorusGeometry(R,.34,10,7,Math.PI*2/n).rotateZ(i*Math.PI*2/n).rotateY(X),i%2?a:b,[.0,.3,0,e]));g.push(part(new THREE.CylinderGeometry(.10,.10,1.3,8),b,[0,.4,0,e*.6],[0,R+.8,0]));return merge(g);};
+export class Rings{constructor(items){this.it=items;this.api=items.api;this.list=[];this.ms=[];this.on=0;}
+ // list: [s, sideways, up, kind] with kind 1: item, 0: money
+ place(list){for(const m of this.ms)this.it.scene.remove(m);this.ms=[];this.on=0;this.src=list;this.list=list.map(([s,lat,h,k])=>{const i=RD.w(Math.round(s/RD.ds));return{s,lat,h,k,p:RD.P(i,lat,h+.7),y:-Math.atan2(RD.tz[i],RD.tx[i]),a:Math.atan(RD.gr[i]),t:0};});if(!list.length)return;
+  const I=this.it,S=I.scene,n=list.length,mk=(g,m,o=5)=>{const q=new THREE.InstancedMesh(g,m,n);q.frustumCulled=false;q.userData.cast=false;q.renderOrder=o;q.visible=false;S.add(q);this.ms.push(q);return q;};
+  this.m??=OBJ();this.fm??=sign(0);this.bm??=sign(1);
+  this.red=mk(this.g1??=hoop([1,.06,.03],[1,.95,.88],.9),this.m);this.gold=mk(this.g0??=hoop([1,.60,.08],[1,.82,.30],.75),this.m);this.box=mk(this.gb??=new THREE.BoxGeometry(3.6,3.6,3.6),this.bm);
+  this.coin=mk(this.gc??=merge([part(new THREE.CylinderGeometry(2.1,2.1,.36,40).rotateZ(X),[1,.62,.12],[.85,.22,0,.18]),part(new THREE.TorusGeometry(2.05,.20,10,44).rotateY(X),[1,.70,.20],[.85,.18,0,.25])]),this.m);this.disc=mk(this.gd??=new THREE.CircleGeometry(1.9,40).rotateY(-X).translate(-.20,0,0),this.fm);}
+ // on: a race with rings. Without items in the race every ring holds money
+ start(on){this.on=on&&this.list.length?1:0;for(const r of this.list)r.t=0;for(const c of this.api.act())c.rs=null;for(const m of this.ms)m.visible=false;}
+ pass(c,r){const A=this.api,I=this.it,me=A.me(c);r.t=1;const item=r.k&&I.on&&c.it.length<(me?2:1);if(item)I.give(c);else if(!me)return;else if(A.coin?.(c,COIN))A.note?.('＋'+COIN+' ピカ',c);
+  if(!me)return;const t=item?[880,1175]:[1319,1760];A.snd.beep(t[0],.07);setTimeout(()=>A.snd.beep(t[1],.14),70);for(let k=0;k<16;k++){const a=k/16*6.283;A.fx.add([c.p[0],c.p[1]+.8,c.p[2]],[c.v[0]+Math.sin(a)*6,Math.cos(a)*7,c.v[2]+Math.cos(a)*3],.5,.03,0,item?[30,7,4]:[30,20,5],1,2,3);}}
+ step(dt){if(!this.on)return;const A=this.api,L=this.list,a=L[0].s-900,b=L[L.length-1].s+60;let see=0;
+  for(const c of A.act()){if(A.me(c)&&c.qc.s>a&&c.qc.s<b)see=1;const F=c.fly;if(c.net||!F||F.k!=='wing'){c.rs=null;continue;}const s0=c.rs;c.rs=F.s;if(s0==null||F.s<=s0)continue;for(const r of L)if(r.s>s0&&r.s<=F.s&&Math.hypot(F.lat-r.lat,F.h-r.h)<R-.3)this.pass(c,r);}
+  for(const m of this.ms)m.visible=!!see;if(!see)return;const T=this.it.t,m=this.M??=new THREE.Matrix4,q=new THREE.Quaternion,e=new THREE.Euler,v=new THREE.Vector3,k=new THREE.Vector3,nil=new THREE.Matrix4().makeScale(0,0,0),put=(w,i,p,y,z,u,t)=>{w.setMatrixAt(i,m.compose(v.set(...p),q.setFromEuler(e.set(u,y,z,'YZX')),k.setScalar(t)));};
+  L.forEach((r,i)=>{r.t=Math.max(0,r.t-dt*1.6);const it=r.k&&this.it.on,z=1+.22*Math.sin(r.t*Math.PI),f=[r.p[0],r.p[1]+R+3.5+Math.sin(T*2+i)*.25,r.p[2]];put(it?this.red:this.gold,i,r.p,r.y,r.a,T*.25,z);(it?this.gold:this.red).setMatrixAt(i,nil);
+   if(it){put(this.box,i,f,r.y+Math.sin(T*1.3+i)*.5,0,0,z);this.coin.setMatrixAt(i,nil);this.disc.setMatrixAt(i,nil);}else{this.box.setMatrixAt(i,nil);for(const w of[this.coin,this.disc])put(w,i,f,r.y+Math.sin(T*1.6+i)*.45,0,0,z);}});
+  for(const w of this.ms)w.instanceMatrix.needsUpdate=true;}}
+// the signs, readable from far away: the coin says pika, the money of the game, and the box has the question mark of the item boxes
+const sign=box=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=box?'#e3170d':'#ffc22e';x.fillRect(0,0,256,256);x.strokeStyle=x.fillStyle=box?'#fff':'#7a3a00';x.textAlign='center';if(box){x.lineWidth=20;x.strokeRect(16,16,224,224);x.font='900 200px "Helvetica Neue",Arial';x.fillText('?',128,200);}else{x.lineWidth=10;x.beginPath();x.arc(128,128,110,0,7);x.stroke();x.font='900 106px "Hiragino Sans","Hiragino Kaku Gothic ProN",Arial';x.fillText('ピカ',128,166);}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;
+ return mat({name:'ringsign',uniforms:{uT:{value:t}},vs:'out vec2 vU;out vec3 vW,vN;void main(){vU=uv;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fpre:'in vec2 vU;in vec3 vW,vN;uniform sampler2D uT;',fs:`void main(){vec3 n=normalize(vN),v=normalize(uCam-vW);vec3 al=pow(texture(uT,vU).rgb,vec3(2.2));Surf s=Surf(al,n,.35,vec3(.05),1.,0.,0.);float sh;vec3 c=shade(s,vW,v,sh)*.6+al*mix(1.1,.45,uNight);oC=vec4(atmos(c,vW),1.);}`});};
