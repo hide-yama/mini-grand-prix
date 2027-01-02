@@ -6,7 +6,7 @@ const V3=THREE.Vector3,M4=THREE.Matrix4;
 export class Renderer{
  constructor(canvas){
   const R=this.R=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false,depth:false});
-  R.autoClear=false;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=false;R.info.autoReset=false;
+  if(Q.mobile)canvas.addEventListener('webglcontextrestored',()=>location.reload());R.autoClear=false;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=false;R.info.autoReset=false;
   this.w=this.h=0;this.frame=0;this.cut=true;this.expo=.12;this.o={mb:1,dof:0,focus:6,sat:1.06,con:1.0,vig:.28,grain:.012,ev:0,warm:0,bloom:.055,flare:1};
   this.sm=[0,1,2].map(i=>{const s=Q.shadow*(i===2?1:1);const t=new THREE.WebGLRenderTarget(s,s,{depthBuffer:true,format:THREE.RedFormat,type:THREE.UnsignedByteType});t.depthTexture=new THREE.DepthTexture(s,s,THREE.UnsignedIntType);t.depthTexture.compareFunction=THREE.LessEqualCompare;t.depthTexture.minFilter=t.depthTexture.magFilter=THREE.LinearFilter;U['uSM'+i].value=t.depthTexture;return t;});
   for(const t of this.sm){R.setRenderTarget(t);R.clear(true,true,false);}R.setRenderTarget(null);U.uSMi.value.x=1/Q.shadow;this.sc=[0,1,2].map(()=>new THREE.OrthographicCamera(-1,1,1,-1,1,1000));
