@@ -26,6 +26,6 @@ export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly});const
  RD.gnd=(x,z,q)=>q.yc-Math.max(-9,Math.min(9,q.lat))*q.bk+(boat(q.i)&&!ramp(q.i)?wave(x,z):0);
  for(let i=wa;i<wa+70;i++)RD.vmaxB[i]*=.85;
  // as wide as the real water allows: the canal is 30 to 60 m across, the basin is open
- I.wid=i=>{i=RD.w(i);if(rp.some(g=>i>g-14&&i<g+18))return 9;if(i>=wa&&i<end+20)return lerp(lerp(12,15,sst(wa+20,wa+70,i)),24,sst(sa,sa+70,i))*(Math.abs(i-ru)<16?.86:1);if(i>=g1-6&&i<wa)return 8;if(i>=ck-4&&i<ri0)return 6.2;if(i>=ri0&&i<ri1)return 6.0;if(i>=ri1)return i>=s0?9:7.2;return i<pz?8.4:8;};RD.limF=I.wid;
+ I.wid=i=>{i=RD.w(i);if(rp.some(g=>i>g-14&&i<g+18))return 9;if(i>=wa&&i<end+20)return lerp(lerp(12,15,sst(wa+20,wa+70,i)),24,sst(sa,sa+70,i))*(Math.abs(i-ru)<16?.86:1);if(i>=g1-6&&i<wa)return 8;if(i>=ck-4&&i<ri0)return 6.2;if(i>=ri0&&i<ri1)return 6.0;if(i>=ri1)return i>=s0?9:7.2;return i<pz?8.4:8;};RD.limF=I.wid;RD.narrow=[[1503,1511,1,10.4],[1518,1522,-1,10.4],[2394,2402,1,7.2]];/* corners that stand over the edge (tools/wallfast.cjs, FINE=1) */
  RD.fin=fin*RD.ds;RD.boxRows=[70,190,310,pz+60,ck+60,ri1+50,wa+90,ru+60,ru+260,fo+50,ac+60,sa+40,sg+30].map(Math.round);RD.world='venezia';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  return I;}

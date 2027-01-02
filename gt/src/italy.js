@@ -14,7 +14,7 @@ const CT=()=>{return[[800,-20,2.5],[860,-19,2.6],[912,-4,3],[944,44,4],[944,116,
 export const I={};
 // ---- waves on the lagoon (metres), shared by physics and the boats
 export const SEAT={t:0};export const wave=(x,z,t=SEAT.t)=>.10*Math.sin(x*.21+z*.07-t*1.7)+.07*Math.sin(-x*.10+z*.26-t*2.1)+.04*Math.sin(x*.33-z*.29+t*2.9);
-const Wing=wings(I);
+const Wing=wings(I,{wide:100});
 export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:Wing});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;};
  const s0=M-150,u0=near(1215,312,100,800),t0=near(1118,PT.z,u0+120,u0+500);
  const t1=near(PTOP[0]-4,PT.z,t0,t0+200),wo=t1+1,wa=near(2740,308,wo,wo+1100),ria=near(3290,400,wa,wa+900),fin=near(3790,530,ria,ria+900),end=near(3960,530,fin,fin+200),g2=near(3482,370,ria,fin),l2=g2+15;
@@ -31,6 +31,4 @@ export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:Wing});cons
  I.open=i=>Math.max(1-sst(wa+70,wa+130,i),sst(fin-30,fin+4,i));
  I.wid=i=>i>=wa&&i<end+20?(i>g2-14&&i<l2+4?8.2:lerp(11.5,17,I.open(i))):i>=t0-4&&i<=wo?7.0:7.4;RD.limF=I.wid;
  RD.fin=fin*RD.ds;RD.boxRows=[90,210,u0-60,u0+60,t0+34,wa+80,wa+300,ria+40,l2+70].map(Math.round);RD.world='italy';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
- // golden rings in the sky: s, sideways, up
- const n=10,a=wo+75,b=wa-95,LA=[0,14,24,10,-12,-26,-12,8,18,4],HI=[6,16,4,-14,-22,-6,14,20,4,-2];I.rings=LA.map((lat,k)=>({n:k,s:lerp(a,b,k/(n-1))*RD.ds,lat,h:HI[k],r:6.2}));
- return I;}
+  return I;}

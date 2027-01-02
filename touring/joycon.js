@@ -16,7 +16,10 @@ hid.addEventListener('disconnect',e=>{for(const k in S)if(S[k].d===e.device)dele
 // One Joy-Con alone is held sideways (as on an iPhone), a pair upright. A single right one follows the button setup:
 // if its "right" button is A it is being held upright. The stick / direction buttons turn together with the buttons.
 const face=()=>{try{const f=JSON.parse(localStorage.mgp_face||'null');if(f&&[f.R,f.D,f.L,f.U].every(Number.isInteger))return f;}catch(e){}return null;};
-nav.getGamepads=()=>{let l=[];try{l=[...real()];}catch(e){}const k=Object.keys(S);if(!k.length||l.some(p=>p&&/joy-?con.*l\s*[+/&]\s*r/i.test(p.id)))return l;
+// Without the direct connection Chrome numbers a lone sideways Joy-Con differently: R / L arrives as "-" (8) and the stick press as 10.
+// Turn them back into the shoulder button and, for the right one, 11, so that both ways of connecting behave the same.
+const same=p=>{const m=p&&/joy-?con \((l|r)\)|product: (2006|2007)/i.exec(p.id);if(!m)return p;const right=/r|2007/i.test(m[1]||m[2]),q=[...p.buttons],off={pressed:false,touched:false,value:0},put=(a,b)=>{if(q[a]?.pressed)q[b]=q[a];q[a]=off;};put(8,right?5:4);if(right)put(10,11);return{id:p.id,index:p.index,connected:p.connected,mapping:p.mapping,timestamp:p.timestamp,axes:p.axes,buttons:q,vibrationActuator:p.vibrationActuator};};
+nav.getGamepads=()=>{let l=[];try{l=[...real()].map(same);}catch(e){}const k=Object.keys(S);if(!k.length||l.some(p=>p&&/joy-?con.*l\s*[+/&]\s*r/i.test(p.id)))return l;
  // the same Joy-Con may also arrive the usual way: count it once
  l=l.filter(p=>!(p&&(S.P&&/2009|pro controller/i.test(p.id)||S.L&&/2006|joy-?con \(l\)/i.test(p.id)||S.R&&/2007|joy-?con \(r\)/i.test(p.id))));
  // Two players on one screen: each of them holds one Joy-Con sideways

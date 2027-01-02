@@ -1,6 +1,7 @@
 // the building kit shared by the two Italian courses (roma_view.js, italy_view.js)
 import * as THREE from 'three';import {U,Q,mat,clamp,lerp,sst,rng,LAY} from './core.js';import {RD} from './road.js';import {OBJ as OBJ_,part,merge} from './items.js';
 import {at,yawAt,PF,prof,pipe,ribbon,words,clothM} from './world.js';import {stick} from './somen.js';import {surfM as surfM_,nml,lathe} from './sushi.js';
+import {banner} from './banner.js';
 import {GL,stoneF,houseF,farF,hillF,pave} from './italy_mat.js';import {sharp,column,frame,pineG,manG,horseG,crowd,mountG} from './italy_parts.js';
 export {sharp,column,frame,pineG,manG,horseG};export const crowdM=()=>crowd(OBJ);
 const lib=m=>{m.fragmentShader=m.fragmentShader.replace('void main(){',GL+'void main(){');return m;};
@@ -34,8 +35,7 @@ export function kit(o0){const R=o0.R,ds=RD.ds,ob0=OBJ(),st0=stoneM(),K={g:o0.all
  const DK=(w,t,p=1)=>[[-w-.7,-t,1],[-w-.7,p,1],[-w,p,1],[-w,0,1]],DKr=(w,t,p=1)=>[[w,0,1],[w,p,1],[w+.7,p,1],[w+.7,-t,1],[-w-.7,-t,1]];
  const deck=(a,b,m,w=7.9,t=1.8,p=1)=>{ribbon(a,b,DK(w,t,p),m,K.g);ribbon(a,b,[[-w,0,0],[w,0,0]],m,K.g);ribbon(a,b,DKr(w,t,p),m,K.g);};
  // ---- banners across the road
- const gate=(i,txt,bg,y0=8,W=18,H=4.4,o={})=>{const c=RD.P(i,0,0),y=yawAt(RD.w(i)*ds),S=[-Math.sin(y),Math.cos(y)];const pole=merge([cy(.28,.36,y0+H+1,14,WOD,[0,.5,0,0],[0,(y0+H+1)/2,0]),part(new THREE.SphereGeometry(.62,16,12),GLD,[1,.22,0,0],[0,y0+H+1.5,0])]);if(!o.bare)inst(pole,ob0,[-1,1].map(k=>mx(c[0]+S[0]*k*(W/2+.4),c[1]-(o.dn||0),c[2]+S[1]*k*(W/2+.4))));
-  const tx=words(1024,1024*H/W|0,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#e9c77a';x.lineWidth=8;x.strokeRect(12,12,w-24,h-24);x.lineWidth=2;x.strokeRect(24,24,w-48,h-48);x.fillStyle='#fff6dc';x.font=`700 ${h*.50}px ${GO}`;const tw=x.measureText(txt).width;if(tw>w-96)x.font=`700 ${h*.50*(w-96)/tw}px ${GO}`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h*.53);});const b=new THREE.Mesh(new THREE.PlaneGeometry(W,H,24,4),clothM(tx,{wave:.35,fr:.5,tr:.4}));b.position.set(c[0],c[1]+y0+H/2,c[2]);b.rotation.y=-y-PI/2;dress(b,{ro:14});};
+ const gate=(i,txt,bg,y0=8,W=18,H=4.4,o={})=>{const c=RD.P(i,0,0);return banner({dress,inst,ob0,mx},i,txt,bg,y0,W,H,o,c,yawAt(RD.w(i)*ds));};
  const arcade=(ia,ib)=>{const W=13,top=merge([wall(W+.05,15,9,[[0,0,4.6,7.6]],TRA,[0,.9,0,0],9),bx(W+.1,.9,10.4,MAR,[0,.85,0,0],[0,14.7,0])]),leg=merge([bx(W-9.1,1,8.4,TRA,[0,.9,0,0],[-W/2,.5,0])]),arc=merge([wall(W+.05,15,7.6,[[0,0,4.6,7.6]],TRA,[0,.9,0,0],9),bx(W+.1,.9,9,MAR,[0,.85,0,0],[0,14.7,0])]),A=[],B=[],C=[];for(let s=ia*ds+W/2;s<ib*ds;s+=W){const i=s/ds,a=Math.floor(i),c=RD.P(a,0,0,(i-a)*ds),y=yawAt(s),h=c[1]-2.1;if(h>15){A.push(mx(c[0],h-15,c[2],y));let g=h-15;while(g>16){g-=15;B.push(mx(c[0],g,c[2],y));}C.push(mx(c[0],-.4,c[2],y,1,g+.5,1));}else if(h>1)A.push(mx(c[0],-.3,c[2],y,1,(h+.3)/15,1));}instS(top,st0,A);instS(arc,st0,B);instS(leg,st0,C);};
  const roofs=(L,list)=>{const mk=(c)=>merge([part(new THREE.BoxGeometry(1,1,1),c,[0,.92,0,0],[0,.5,0]),part(new THREE.ConeGeometry(.80,.34,4,1).rotateY(PI/4),TIL,[0,.85,0,0],[0,1.17,0])]);const C=[[.66,.50,.30],[.72,.60,.42],[.62,.40,.24],[.74,.66,.52]].map(mk),B=C.map(()=>[]);L.forEach((m,k)=>B[k%4].push(m));C.forEach((g,k)=>instS(g,list,B[k],{},280));};
  const winM=OBJ({fs:farF});

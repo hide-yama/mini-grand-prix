@@ -1,7 +1,7 @@
 // シチリア: the island itself. Coast from the map, mountains at their real places, the ground near the road, the sea, the towns house by house
 import * as THREE from 'three';import {Q,clamp,lerp,sst,rng} from './core.js';import {RD} from './road.js';import {part} from './items.js';
 import {I,ET,cone} from './sicilia.js';import {COAST,CALA} from './sicilia_map.js';
-import {OBJ,PI,WV} from './italy_kit.js';import {CITY,area} from './city.js';
+import {OBJ,PI,WV} from './italy_kit.js';import {CITY,area,underRoads} from './city.js';
 export const T=(lat,lon)=>[(lon-14)*1002.27,(37.6-lat)*1261.25];
 // ---- how far from the sea, on a grid; negative in the water
 const X0=-1900,Z0=-1120,CS=20,NX=185,NZ=136;let SD=null;
@@ -30,14 +30,14 @@ export function init(){if(SD)return;grid();N=new Map;FL=new Set;for(let i=I.s0-5
 export const nearR=(x,z)=>{const a=Math.floor(x/C),b=Math.floor(z/C);if(!FL.has(a*4099+b))return[1e3,0];let m=1e9,w=0;for(let i=a-2;i<=a+2;i++)for(let k=b-2;k<=b+2;k++){const l=N.get(i*4099+k);if(l)for(const j of l){const e=(RD.x[j]-x)**2+(RD.z[j]-z)**2;if(e<m){m=e;w=j;}}}return[Math.sqrt(m),w];};
 // level ground under the big buildings: x, z, radius, height
 export const pads=[];
-export const H=(x,z)=>{let h=raw(x,z);for(const p of pads){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+26)h=lerp(p[3],h,sst(p[2],p[2]+26,d));}const pn=pans(x,z);if(pn>0)h=lerp(h,1.15,pn);const[m,j]=nearR(x,z);if(m<1e3){const wd=I.wid(j)+(j>I.mo-8&&j<I.mo2+8?16:j>I.se-16&&j<I.se2+16?9:j>I.vc-10&&j<I.vc2+10?15:j>I.ta-8&&j<I.end?6:3.4),d=m-wd,bl=Math.min(BL,48-wd);if(d<bl){const t=clamp(d/bl,0,1);h=lerp(RD.y[j]-.45,h,t*t*(3-2*t));}
+let UR=null;export const H=(x,z)=>{let h=raw(x,z);for(const p of pads){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+26)h=lerp(p[3],h,sst(p[2],p[2]+26,d));}const pn=pans(x,z);if(pn>0)h=lerp(h,1.15,pn);const[m,j]=nearR(x,z);if(m<1e3){const wd=I.wid(j)+(j>I.mo-8&&j<I.mo2+8?16:j>I.se-16&&j<I.se2+16?9:j>I.vc-10&&j<I.vc2+10?15:j>I.ta-8&&j<I.end?6:3.4),d=m-wd,bl=Math.min(BL,48-wd);if(d<bl){const t=clamp(d/bl,0,1);h=lerp(RD.y[j]-.45,h,t*t*(3-2*t));}
   // the white cliff: steps from the road down to the sea
   const tu=turchi(x,z);if(tu>0&&j>I.tu-30&&j<I.vt+6){const[,v]=S2(x,z,j);if(v>I.wid(j)+1){const y=RD.y[j]-.45,q=clamp((v-I.wid(j)-2)/46,0,1),n=.10*Math.sin(x*.11)+.05*Math.sin(x*.31+z*.2);let s=y+.5-(y+4.5)*Math.pow(clamp(q+n*q,0,1.1),1.15);const st=1.7;s=(Math.floor(s/st)+sst(.0,.30,s/st-Math.floor(s/st)))*st;h=lerp(h,s,tu);}}}
  // the gorge below Ragusa, the crater
  {const[u,v]=S2(x,z,(I.g1+I.l1)>>1);if(Math.abs(u)<22&&Math.abs(v)<170){const k=sst(17.5,12.5,Math.abs(u)+1.5*Math.sin(v*.16))*sst(165,90,Math.abs(v));h-=k*(34+4*Math.sin(v*.1));}}
  {const r=Math.hypot(x-ET[0]+4,z-ET[1]-5),w=r+1.2*Math.sin(Math.atan2(z-ET[1],x-ET[0])*7);if(w<20)h-=32*sst(18.5,12,w);}
  {const d=Math.hypot(x-TH.x,z-TH.z);if(d<50)h=lerp(TH.y-.45,h,sst(39.5,48,d));}
- return h;};
+ UR??=underRoads({wid:I.wid,skip:roadSkip});return UR(x,z,h);};
 export const TH={};
 export const gy=(x,z)=>Math.max(.3,H(x,z));
 // how much of a town is here, 0..1
@@ -63,9 +63,9 @@ export const landM=()=>OBJ({fs:`vec2 p=vW.xz;float d=distance(vW,uCam),fd=exp(-d
  // a red glow on the walls of the crater
  {vec2 q=p-vec2(${ET[0]-4}.,${ET[1]+5}.);float cr=smoothstep(20.,15.,length(q))*smoothstep(182.,160.,vW.y);al=mix(al,vec3(.10,.03,.02),cr);em=cr*.55*smoothstep(174.,158.,vW.y);al=mix(al,vec3(1.,.20,.04),em*.8);}
  {vec2 a=vec2(p.x*.88+p.y*.47,-p.x*.47+p.y*.88);float rw=floor(a.y/.62),w=.8+.5*h12(vec2(rw,3.));vec2 c=vec2(a.x/w+h12(vec2(rw,7.)),a.y/.62),f=(.5-abs(fract(c)-.5))*vec2(w,.62);vec3 pv=mix(vec3(.40,.33,.22),vec3(.60,.51,.36),h12(floor(c))*.5+g2*.5)*(.72+.4*g3)*mix(1.,smoothstep(0.,.05,min(f.x,f.y)),.7*fd);pv=mix(pv,vec3(.17,.16,.16)*(.7+.5*g3),smoothstep(1040.,1056.,p.x)*smoothstep(450.,420.,p.y)*smoothstep(150.,170.,p.y));al=mix(al,pv,vC.x);}
- al*=1.-.18*(1.-g2);n=normalize(n+vec3(g3-.5,0.,g2-.5)*.45*fd);r=.95;`});
+ al*=1.-.18*(1.-g2);n=normalize(n+vec3(g3-.5,0.,g2-.5)*.45*fd);{float nr=exp(-d*.024),t1=texture(uNoise,p*.83).b,t2=texture(uNoise,p*2.3).g;al*=mix(1.,.48+.60*t1+.50*t2,nr);n=bmp(n,vW,(.07*t1+.03*t2)*nr);{float st=smoothstep(.80,.55,n.y);vec3 an=abs(n);vec2 w2=an.x>an.z?vW.zy:vW.xy;float c1=texture(uNoise,w2*.07).g,c2=texture(uNoise,w2*.33).b,c3=texture(uNoise,w2*1.4).r,nr2=exp(-d*.012);al*=mix(1.,(.50+.62*c1+.45*c2)*mix(1.,.62+.76*c3,nr),st*nr2);n=bmp(n,vW,(.35*c2+.08*c3)*st*nr);}vec2 u=p/.45,iu=floor(u);float fh=h12(iu),fl=smoothstep(.17,.10,length(fract(u)-.5))*step(.87,fh)*smoothstep(.50,.62,texture(uNoise,p*.019).g)*nr*(1.-vC.x)*step(al.b,al.g)*step(er,2000.);al=mix(al,h12(iu+3.)<.45?vec3(.75,.06,.03):h12(iu+5.)<.5?vec3(.82,.62,.06):vec3(.80,.76,.68),fl);}r=.95;`});
 // ---- sea, and the coast of Calabria on the other side of the strait
-export function sea(K){const sm=OBJ({fpre:WV,fs:`vec2 p=vW.xz;float d=distance(vW,uCam),fd=exp(-d*.0016);vec3 W=wvs(p*.22,uTime*.9);float h=texture(uNoise,p*.0021).g,h2=texture(uNoise,p*.011).r;n=normalize(vec3(0.,1.,0.)+vec3(-W.y,0.,-W.z)*.10*fd+vec3(h2-.5,0.,h-.5)*.02);al=mix(vec3(.004,.060,.090),vec3(.010,.115,.130),h)*(.8+.4*h2);r=.07+.13*(1.-fd);`}),o={cast:0,cull:0,ro:9};K.add(part(new THREE.PlaneGeometry(40000,40000).rotateX(-PI/2),[.03,.09,.11],[0,.1,0,0],[0,0,0]),sm,o);// beyond the far plane: a band of sea that always reaches the height of the eye
+export function sea(K){const sm=OBJ({fpre:WV,fs:`vec2 p=vW.xz;float d=distance(vW,uCam),fd=exp(-d*.0016);vec3 W=wvs(p*.22,uTime*.9);float h=texture(uNoise,p*.0021).g,h2=texture(uNoise,p*.011).r;n=normalize(vec3(0.,1.,0.)+vec3(-W.y,0.,-W.z)*.10*fd+vec3(h2-.5,0.,h-.5)*.02);{float q=exp(-d*.016);vec2 rp=vec2(0.);for(int k=0;k<3;k++){float s=k==0?.17:k==1?.43:1.1;vec2 u=p*s*.16+uTime*vec2(.018,.011)*(1.+float(k));float c0=texture(uNoise,u).r;rp+=vec2(texture(uNoise,u+vec2(.021,0.)).r-c0,texture(uNoise,u+vec2(0.,.021)).r-c0)*(k==2?q:k==1?sqrt(q):1.);}n=normalize(n+vec3(rp.x,0.,rp.y)*.6);}al=mix(vec3(.004,.060,.090),vec3(.010,.115,.130),h)*(.8+.4*h2);r=.07+.13*(1.-fd);`}),o={cast:0,cull:0,ro:9};K.add(part(new THREE.PlaneGeometry(40000,40000).rotateX(-PI/2),[.03,.09,.11],[0,.1,0,0],[0,0,0]),sm,o);// beyond the far plane: a band of sea that always reaches the height of the eye
 const g=new THREE.CylinderGeometry(15000,15000,1,64,1,true);g.scale(-1,1,1);g.translate(0,.5,0);K.rim=K.add(part(g,[.03,.09,.11],[0,.1,0,0],[0,0,0]),sm,o);K.rim.frustumCulled=false;}
 // ---- streets of houses along the road: each house gets its outline, height and colour
 export const clear=[];export const ok0=(x,z,r=0)=>clear.every(c=>Math.hypot(c[0]-x,c[1]-z)>c[2]+r);
