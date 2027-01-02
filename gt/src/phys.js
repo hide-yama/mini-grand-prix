@@ -41,7 +41,9 @@ export function cornerHelp(c,dt){const I=c.in,q=c.qc,v=c.vl;c.aid=c.aid||0;let a
  c.aid+=(a-c.aid)*Math.min(1,dt*12);}
 const q0={};
 // lateral limits of the drivable area
-let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF)return LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=(f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:RD.Ea[i]?6.5:8.8)+RD.Ea[i];if(RD.cfg.tight)a[i]=Math.min(a[i],RD.cfg.tight(i)+RD.Ea[i]*(RD.cfg.tight(i)>0)||99);if(RD.cfg.wide){const W=RD.cfg.wide(i);if(W)a[i]=W;}if(f===4)a[i]=5.2+RD.Ea[i];}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});return LIM;}
+// RD.narrow [[from,to,side,half width]]: where a building or a rock stands over the edge, the car stays off it
+const narrow=()=>{for(const[a,b,sd,w]of RD.narrow||[])for(let i=a-16;i<=b+10;i++){const A=LIM[sd>0?0:1],k=RD.w(i);A[k]=Math.min(A[k],w+(i<a?(a-i)*.16:i>b?(i-b)*.2:0));}};
+let LIM=null;export function limits(){if(LIM)return LIM;if(RD.limF){LIM=[1,-1].map(sd=>Float32Array.from({length:RD.M},(_,i)=>RD.limF(i,sd)));narrow();return LIM;}const M=RD.M;LIM=[1,-1].map((sd,k)=>{const a=new Float32Array(M),s=RD.side.find(o=>o.sd===sd);for(let i=0;i<M;i++){const f=RD.fl[i];a[i]=(f===1?5.42:f===2?5.15:s.dr[i]?5.78:s.cu[i]>2.0?6.2:RD.Ea[i]?6.5:8.8)+RD.Ea[i];if(RD.cfg.tight)a[i]=Math.min(a[i],RD.cfg.tight(i)+RD.Ea[i]*(RD.cfg.tight(i)>0)||99);if(RD.cfg.wide){const W=RD.cfg.wide(i);if(W)a[i]=W;}if(f===4)a[i]=5.2+RD.Ea[i];}const b=a.slice();for(let i=0;i<M;i++)for(let j=-5;j<=5;j++)b[i]=Math.min(b[i],a[RD.w(i+j)]+Math.max(0,Math.abs(j)-1)*.9);return b;});narrow();return LIM;}
 export const limAt=(i,s)=>limits()[s>0?0:1][RD.w(i)];
 const mf=s=>{ // normalised force: rises to 1 at s=1 then falls gently
  return Math.sin(1.52*Math.atan(1.74*s-.05*(1.74*s-Math.atan(1.74*s))))/.9985;};

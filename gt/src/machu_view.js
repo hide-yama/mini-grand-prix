@@ -21,7 +21,7 @@ export function build(scene,api){const R=rng(61),ds=RD.ds,mob=Q.mobile,ALL=new T
  const way=(a,b,m,h=.4,dn=-1.2)=>{for(let i=a;i<b;i+=40){const e=Math.min(b,i+40),w=I.wid(i+2)+.1;ribbon(i,e,[[-w,0,0],[w,0,0]],m,ALL);ribbon(i,e,[[w,0,1],[w,h,1],[w+.6,h,1],[w+.6,dn,1]],m,ALL);ribbon(i,e,[[-w-.6,dn,1],[-w-.6,h,1],[-w,h,1],[-w,0,1]],m,ALL);}};
  const calle=wayS('calle','vec3(.26,.25,.235)','vec3(.42,.40,.37)',.50,.5,1),pista=wayS('pista','vec3(.33,.25,.165)','vec3(.47,.37,.25)',1,1,3),losa=wayS('losa','vec3(.36,.35,.315)','vec3(.56,.54,.49)',1.15,1,1),grada=wayS('grada','vec3(.38,.37,.335)','vec3(.58,.56,.52)',1.25,1.55,0),senda=wayS('senda','vec3(.36,.33,.27)','vec3(.54,.50,.42)',.85,1,1);
  way(I.s0-RD.M,SPAN[0]-6,calle,.34);way(SPAN[1]+6,I.en-14,pista,.55,-5);way(I.en-14,I.hu-30,losa,.32,-4);way(I.hu-30,I.wo+1,grada,.45,-7);way(I.wa-1,I.g1,senda,.45,-8);way(I.l1,I.gh-16,senda,.45,-8);way(I.gh-16,I.end,losa,.32,-4);
- {const e=[];for(const[i,s]of[[I.wo+1,1],[I.wa-1,-1],[I.g1,1],[I.l1,-1]]){const p=RD.P(i,0,-3.6);e.push(bx(1.2,7,I.wid(i)*2+1.4,GRA,PIR,[0,0,0]).applyMatrix4(mx(p[0]-RD.tx[i]*.55*s,p[1],p[2]-RD.tz[i]*.55*s,yawAt(i*ds))));}J(merge(e),900);}
+ {const e=[];for(const[i,s]of[[I.wo+1,1],[I.wa-1,-1],[I.g1,1],[I.l1,-1]]){const p=RD.P(i,0,i===I.wo+1?-4.1:-3.6);e.push(bx(1.2,7,I.wid(i)*2+1.4,GRA,PIR,[0,0,0]).applyMatrix4(mx(p[0]-RD.tx[i]*.55*s,p[1],p[2]-RD.tz[i]*.55*s,yawAt(i*ds))));}J(merge(e),900);}
  // ================================================================ the terraces
  terraces((q,k)=>{const g=q.geo(k?[1,0,0]:GRA,k?[0,.95,0,0]:PIR);if(k){const c=g.attributes.col;for(let i=0;i<c.count;i++)c.setXYZ(i,1,0,0);}J(g,1700,k?GM:iM);});
  // ================================================================ the houses, each on its own true outline
@@ -56,7 +56,7 @@ export function build(scene,api){const R=rng(61),ds=RD.ds,mob=Q.mobile,ALL=new T
  {// the top of Huayna Picchu: slabs thrown over one another, and the last steps before the edge
   const q=[];for(let k=0;k<26;k++){const a=R()*2*PI,r=6+R()*25,x=HY[0]+Math.cos(a)*r,z=HY[1]+Math.sin(a)*r;if(near2(x,z,3.4))continue;const y=H(x,z),s=1.8+R()*3.4;q.push(part(rock(s*1.3,s*.75,s,k,2),RCK,ROK,[0,0,0],[R()*.5,R()*6,R()*.5]).translate(x,y+s*.3,z));}q.push(part(rock(7,4.6,5.4,41,3),RCK,ROK,[HY[0],H(HY[0],HY[1])+1.5,HY[1]]),part(rock(4,3.2,3.4,17,3),RCK,ROK,[HY[0]-6,H(HY[0]-6,HY[1]+4)+1.6,HY[1]+4]));
   // the spur under the run-up
-  for(let i=I.wo-16;i<=I.wo;i+=4){const p=RD.P(i,0,0),b=Math.min(H(p[0]+9,p[2]),H(p[0]-9,p[2]),H(p[0],p[2]-9)),h=p[1]-b;q.push(part(rock(I.wid(i)+3.6,h/2+2,7,i,3),RCK,ROK,[p[0],p[1]-h/2-7.2,p[2]]));}J(merge(q),3000);}
+  for(let i=I.wo-16;i<=I.wo;i+=4){const p=RD.P(i,0,0);let b=Math.min(H(p[0]+9,p[2]),H(p[0]-9,p[2]),H(p[0],p[2]-9)),h=(()=>{/* the spiral road passes below: the rock hangs out over it and leaves it free */for(let j=I.hu;j<I.wo-90;j++)if(Math.hypot(RD.x[j]-p[0],RD.z[j]-p[2])<I.wid(j)*2+6)b=Math.max(b,RD.y[j]+20);return p[1]-b;})();q.push(part(rock(I.wid(i)+3.6,h/2+2,7,i,3),RCK,ROK,[p[0],p[1]-h/2-7.2,p[2]]));}J(merge(q),3000);}
  // ================================================================ plants
  const G=plants(),lf=leafM(OBJ),PLN={};for(const k in G)PLN[k]=[];
  const ok=(x,z,r)=>!near2(x,z,r)&&rivAt(x,z)[0]>19&&okC(x,z,1.5)&&!HO.some(h=>Math.hypot(h[0]-x,h[1]-z)<h[2]*.9+r*.6);

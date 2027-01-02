@@ -30,7 +30,7 @@ export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:Wing});
  for(let i=t0;i<=wo+4;i++)RD.bk[i]=0;
  RD.gnd=(x,z,q)=>q.yc-Math.max(-9,Math.min(9,q.lat))*q.bk;
  I.fly=i=>i>wo&&i<wa;
- I.wid=i=>{i=RD.w(i);if(i>=s0||i<lg)return i>g1-10&&i<I.l1+6?8:7.4;if(i<pv0-20)return 7.8;if(i<uf0-4)return 6.2;if(i<uf1+4)return 6.0;if(i<ca)return 6.8;if(i<du)return 6.2;if(i<t0)return 7;if(i<=wo)return 6.6;if(i<wa-25)return 7;if(i<sc+32)return 9.4;return 7.4;};RD.limF=I.wid;
+ I.wid=i=>{i=RD.w(i);if(i>=s0||i<lg)return i>g1-10&&i<I.l1+6?8:7.4;if(i<pv0-20)return 7.8;if(i<uf0-4)return 6.2;if(i<uf1+4)return 6.0;if(i<ca)return 6.8;if(i<du)return 6.2;if(i<t0)return 7;if(i<=wo)return 6.6;if(i<wa-25)return 7;if(i<sc+32)return 9.4;return 7.4;};RD.limF=I.wid;RD.narrow=[[1012,1021,-1,3.5],[2474,2484,-1,3.4]];/* corners that stand over the edge (tools/wallfast.cjs, FINE=1) */
  RD.fin=fin*RD.ds;RD.boxRows=[70,190,hp+30,lg+40,lg+190,lg+330,uf0-60,uf1+30,ca+90,du+40,t0+50,t0+150,wa+40].map(Math.round);RD.world='firenze';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  const n=10,a=wo+45,b=wa-75,LA=[0,10,-10,-16,-4,12,16,4,-10,0],HI=[4,12,2,-10,8,16,4,-8,4,0];I.rings=LA.map((lat,k)=>({n:k,s:lerp(a,b,k/(n-1))*RD.ds,lat,h:HI[k],r:6.2}));
  return I;}

@@ -28,6 +28,6 @@ export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly});const
  RD.isPipe=()=>false;RD.isFlat=()=>true;RD.isBoat=()=>false;RD.slope=()=>0;
  for(const[a,b]of[[0,mo2+6],[sa-20,sb+10],[se-14,se2+14],[vc-14,vc2+14],[ib,sy],[ta+10,end]])for(let i=a;i<=b;i++)RD.bk[i]*=.12;
  RD.gnd=(x,z,q)=>q.yc-Math.max(-9,Math.min(9,q.lat))*q.bk;
- I.wid=i=>{i=RD.w(i);if(i>=s0||i<mo-12)return 7.4;if(i<mo2+8)return 6.4;if(i<sa)return 7.2;if(i<sb)return 6.4;if(i<se-16)return 7.2;if(i<se2+14)return 6.2;if(i<tu)return 7.2;if(i<vt)return 7.4;if(i<vc-10)return 7.2;if(i<vc2+10)return 6.2;if(i>g1-14&&i<ib)return 7.8;if(i<ib)return 7;if(i<no-8)return 6.4;if(i<no2+6)return 6.8;if(i<et)return 7.4;if(i>g2-14&&i<I.l2+10)return 8.2;return 7;};RD.limF=I.wid;
+ I.wid=i=>{i=RD.w(i);if(i>=s0||i<mo-12)return 7.4;if(i<mo2+8)return 6.4;if(i<sa)return 7.2;if(i<sb)return 6.4;if(i<se-16)return 7.2;if(i<se2+14)return 6.2;if(i<tu)return 7.2;if(i<vt)return 7.4;if(i<vc-10)return 7.2;if(i<vc2+10)return 6.2;if(i>g1-14&&i<ib)return 7.8;if(i<ib)return 7;if(i<no-8)return 6.4;if(i<no2+6)return 6.8;if(i<et)return 7.4;if(i>g2-14&&i<I.l2+10)return 8.2;return 7;};RD.limF=I.wid;RD.narrow=[[922,926,-1,4.7]];/* corners that stand over the edge (tools/wallfast.cjs, FINE=1) */
  RD.fin=fin*RD.ds;RD.boxRows=[70,mo2+40,sg+70,sa+110,sb+130,se2+110,tu+30,vt+50,vt2+110,vc2+60,g1-90,ib2+40,no2+50,sy+110,ca-60,et+90,et+330,et+560,br+50,ta-60].map(Math.round);RD.world='sicilia';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  return I;}
