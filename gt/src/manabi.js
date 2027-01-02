@@ -55,6 +55,6 @@ export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up
  I.wid=i=>{i=RD.w(i);return i>=cl-4&&i<st0?7.1:i>=t0&&i<=wo?7:i>=lb&&i<=g1?7.5:7.4;};RD.limF=I.wid;
  // shelves: four on every floor of the library
  const n=LB.n*4;SH.L=Array.from({length:n},(_,k)=>({k,i:Math.round(lerp(lb+34,l1-16,(k+.35)/(n-.3))),sd:1,u:0,v:0,tr:0}));RD.rl0=Float32Array.from(RD.rl);shelves(0);
- RD.fin=fin*RD.ds;RD.boxRows=[80,230,tw+70,mk+30,cl+40,v0+40,v0+190,SH.L[1].i+18,SH.L[5].i+18,SH.L[9].i+18,ck+40,ck+170,wa+70,wa+190].map(Math.round);RD.world='manabi';RD.runoff=end;RD.side=[];RD.lamps={value:[]};
+ RD.fin=fin*RD.ds;RD.boxRows=[80,230,tw+70,mk+30,cl+40,v0+40,v0+190,SH.L[1].i+18,SH.L[5].i+18,SH.L[9].i+18,ck+40,ck+170,wa+70,wa+190].map(Math.round);RD.world='manabi';/* where a shelf closes one side: the lateral place that stays open */RD.keep=i=>{for(const s of SH.L){const d=s.i-i;if(d>-8&&d<24)return s.sd*6.2;}return 0;};RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  const m=10,a=wo+70,b=wa-130,LA=[0,10,20,6,-12,-24,-14,6,18,4],HI=[8,18,10,-6,-12,4,18,8,-6,-2];I.rings=LA.map((lat,k)=>({n:k,s:lerp(a,b,k/(m-1))*RD.ds,lat,h:HI[k],r:6.2}));
  return I;}
