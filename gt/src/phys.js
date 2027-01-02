@@ -121,7 +121,7 @@ const TU0={push:1,grip:1,rough:0};export class Car{
    this.be=Math.atan2(-vs,vl);let wt,bt,sc;const S=clamp(I.st*(1-Math.min(this.smart?1:.6,Math.max(0,-this.aid*Math.sign(I.st))))+this.aid,-1,1);
    if(this.dr){const d=this.dr,u=clamp(S*d,-1,1),kc=clamp(kr*d*sp,.25,2.0),c0=lerp(.98,kc,.62*fol*(pp?0:1));wt=d*sl*Math.max(.10,c0+(u>0?.72:.62)*u);bt=d*(.38+.07*Math.max(0,u)+.12*Math.min(0,u)+.015*Math.sin(this.dT*7));sc=.6+Math.max(0,Math.abs(wt)*sp-38)*.22;}
    else{const Y=1.55-Math.min(.60,sp/70);wt=S*Y*sl;if(Math.abs(rel)<1.2)wt+=fol*(1-Math.abs(S))*(kr*sp*(pp?.9:.5)-rel*(pp?.7:.8));bt=S*(bo?.24:.055)*Math.min(1,sp/25);sc=Math.max(0,Math.abs(wt)*sp-(bo?30:24))*(bo?.14:.24);}
-   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:1);this.om+=(wt-this.om)*Math.min(1,h*(bo?this.dr?8:5.5:this.dr?20:16));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(bo?4:this.dr?7:9));
+   wt*=fly*(1-.10*wet*(1-.7*this.tu.rough))*lerp(1,this.tu.grip,.7)*(this.spn>0?.2:this.oil>0?.13:1);this.om+=(wt-this.om)*Math.min(1,h*(bo?this.dr?8:5.5:this.dr?20:16));const b0=this.be;this.be+=(bt-this.be)*Math.min(1,h*(bo?4:this.dr?7:9));
    const off=this.off[0]+this.off[1]+this.off[2]+this.off[3];const tu=this.tu,pwr=I.th*Math.min(6.4*tu.push,c.ps*this.pw*735*.8/Math.max(sp,9)/m*lerp(tu.push,1,sst(12,34,sp)));sc/=tu.grip**5;
    const a=pwr*lerp(1.85,1,sst(20,36,sp/(this.cc||1)))*(I.th>0?1:0)-(.00125*(1-.38*this.draft))*sp*sp-.15-(I.th<.05?1.2:0)-sc-I.br*13+(this.dB>0?Math.max(this.dF||7.5,this.kT>0?this.kF:0)*(1-sst(43,53,sp/(this.cc||1))):0)-G*qc.gr*.6*(Math.cos(p0)*qc.tx+Math.sin(p0)*qc.tz)-this.slow*sp-off*.07*(1-.6*tu.rough)*sp;
    const s2=Math.max(1,sp+a*h),ps=p0+this.om*h;this.v[0]=Math.cos(ps)*s2;this.v[2]=Math.sin(ps)*s2;this.r=this.om+(this.be-b0)/h;this.yaw=ps+this.be-this.r*h;Fxw=Fzw=Mz=0;fz=m*clamp(this.om*sp*(this.dr?.28:.5),this.dr?-4:-7,this.dr?4:7);fx=m*clamp(a*.55,-8,4.5);
@@ -170,8 +170,8 @@ export class Driver{constructor(car,o){this.car=car;this.skill=o.skill??.94;this
   const lim=Math.min(.60,Math.atan(c.wb*c.c.mu*G/Math.max(v*v,8))+.0945);c.in.st+=(clamp(st/lim,-1,1)-c.in.st)*Math.min(1,dt*9);
   // speed plan
   const mu=Math.sqrt(c.c.mu/1.12*(1-.22*(c.wet||0)));let tv=99;for(let k=0;k<=Math.min(70,8+v*1.1);k+=2){const i=RD.w(q.i+k);const vv=RD.vmaxB[i]*mu*this.skill*(1-Math.min(.10,Math.abs(this.to)*.03));tv=Math.min(tv,Math.sqrt(vv*vv+2*6.6*k*ds*.9));}
-  tv*=1+rub;if(bk&&block<7)tv=Math.min(tv,bk.vl+(block-4.6)*1.4);
+  tv*=1+rub;if(bk&&block<7)tv=Math.min(tv,bk.vl+(block-4.6)*1.4);if(this.stuck>1.2)tv=Math.max(tv,4);
   const e=tv-v;const th=clamp(e*.55+.18,0,1)*(1-.55*sst(.8,1.5,Math.max(c.slip[0],c.slip[2])));c.in.th+=(th-c.in.th)*Math.min(1,dt*8);c.in.br=e<-.8?clamp(-e*.16,0,1):0;if(c.in.br)c.in.th=0;c.in.rev=0;
   // stuck → reset request
-  if(v<1.5&&!c.hold)this.stuck=(this.stuck||0)+dt;else this.stuck=0;return this.stuck>3.5;}
+  if(v<1.5&&!c.hold&&!(c.halt>0))this.stuck=(this.stuck||0)+dt;else this.stuck=0;if(this.stuck>3.5){this.stuck=0;this.to=0;return 1;}return 0;}
 }

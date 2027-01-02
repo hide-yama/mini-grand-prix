@@ -9,7 +9,7 @@
 .logo{bottom:26%}.logo b{font-size:33vw}.logo u{font-size:9.6vw}.logo s{font-size:4.6vw}.press{font-size:1.5em;bottom:10%}
 .modes{top:calc(var(--ht) + 8.6em);translate:none;width:auto;right:calc(var(--px) + 1em);gap:.9em}.mode{height:max(6.6em,74px)}.mode.f{transform:skewX(-10deg)}
 .mw{left:var(--px);right:var(--px);width:auto;bottom:calc(max(1.6em,var(--sb)) + 6em)}.mwb{height:max(13em,128px)}.low{left:var(--px);right:var(--px);bottom:max(1.6em,var(--sb))}.low .b{width:100%}
-.cups{top:calc(var(--ht) + 4.6em);right:var(--px)}.cup{flex:1;padding:0 .4em;justify-content:center;white-space:nowrap;gap:.4em}.cup small,.cup i{display:none}
+.cups{top:calc(var(--ht) + 4.6em);right:var(--px)}.cups{gap:.28em}.cup{flex:1 1 auto;padding:0 .2em;justify-content:center;white-space:nowrap;gap:0;font-size:min(.9em,3.1vw)}.cup small,.cup i{display:none}
 .ci,.car .gi,.buy .gi{top:calc(var(--ht) + 9em);width:auto;right:var(--px)}.car .gi{top:calc(var(--ht) + 5.4em)}.buy .gi{top:calc(var(--ht) + 5.2em)}.ci h1,.car .gi h1,.buy .gi h1{font-size:2.5em;word-break:keep-all}.ds{max-width:none}.stt{max-width:none}.buy .ds{display:none}
 .cm,.ready .cm{top:auto;bottom:calc(max(1.4em,var(--sb)) + 27em);right:calc(var(--px) + 1em);width:min(42vw,26vh)}
 .cs{width:auto;right:var(--px);bottom:calc(max(1.4em,var(--sb)) + 8em);display:grid;grid-template-columns:repeat(3,1fr);gap:.9em}.cs .card{height:max(7em,72px)}.cs .card b{font-size:.95em}
