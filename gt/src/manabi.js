@@ -9,7 +9,7 @@ export {build,SKYO,light,EV,leaf} from './manabi_view.js';
 export const CFG={time:'night'};
 const PI=Math.PI;
 // ---- places: the library (centre, road radius, wall radius, floors), the clock tower, the glasshouse
-export const LB={x:1900,z:-330,r:62,R:95,y0:50,up:15.5,n:3},CK={x:2262,z:-226,r:42,R:60,y0:100,up:21,n:2},GH={x0:3420,x1:4120,z:-62},CL={x0:1044,x1:1214,z0:-128,z1:58,y:29},STR={x:1028,z0:-168,z1:-262,y0:29,y1:50};
+export const LB={x:1900,z:-330,r:62,R:95,y0:50,up:23.25,n:2},CK={x:2262,z:-226,r:42,R:60,y0:100,up:42,n:1},GH={x0:3420,x1:4120,z:-62},CL={x0:1044,x1:1214,z0:-128,z1:58,y:29},STR={x:1028,z0:-168,z1:-262,y0:29,y1:50};
 export const lbR=a=>LB.r+5*Math.sin(a*2.5)*sst(0,1.6,a)*(1-sst(2*PI*LB.n-1.6,2*PI*LB.n,a)); // a: angle already driven, so each floor waves in another place
 const CT=()=>{const o=[[-330,0,3],[-250,0,3],[-170,0,3],[-90,0,3],[-20,0,3],[50,5,3],[118,24,3.2],[186,34,3.4],[254,16,3.4],[318,-18,3.2],[384,-32,3.2],[452,-20,3.4],[520,2,3.8],[590,14,4.6],
  // the town: up between the tall houses, round the market, up again
@@ -55,5 +55,5 @@ export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up
  I.wid=i=>{i=RD.w(i);return i>=cl-4&&i<st0?7.1:i>=t0&&i<=wo?7:i>=lb&&i<=g1?7.5:7.4;};RD.limF=I.wid;
  // shelves: four on every floor of the library
  const n=LB.n*4;SH.L=Array.from({length:n},(_,k)=>({k,i:Math.round(lerp(lb+34,l1-16,(k+.35)/(n-.3))),sd:1,u:0,v:0,tr:0}));RD.rl0=Float32Array.from(RD.rl);shelves(0);
- RD.fin=fin*RD.ds;RD.boxRows=[80,230,tw+70,mk+30,cl+40,v0+40,v0+190,SH.L[1].i+18,SH.L[5].i+18,SH.L[9].i+18,ck+40,ck+170,wa+70,wa+190].map(Math.round);RD.world='manabi';/* where a shelf closes one side: the lateral place that stays open */RD.keep=i=>{for(const s of SH.L){const d=s.i-i;if(d>-8&&d<24)return s.sd*6.2;}return 0;};RD.runoff=end;RD.side=[];RD.lamps={value:[]};
+ RD.fin=fin*RD.ds;RD.boxRows=[80,230,tw+70,mk+30,cl+40,v0+40,v0+190,SH.L[1].i+18,SH.L[5].i+18,ck+40,wa+70,wa+190].map(Math.round);RD.world='manabi';/* where a shelf closes one side: the lateral place that stays open */RD.keep=i=>{for(const s of SH.L){const d=s.i-i;if(d>-8&&d<24)return s.sd*6.2;}return 0;};RD.runoff=end;RD.side=[];RD.lamps={value:[]};
  return I;}
