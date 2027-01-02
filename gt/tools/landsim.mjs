@@ -1,6 +1,6 @@
 // node tools/landsim.mjs [course,course|all] [trace] : drives one car over every jump of a course and reports how it settles after the landing
 import {build} from 'esbuild';import fs from 'fs';
-const FLAT='somen sushi washer domino pinball microwave italy roma venezia firenze napoli sicilia cappa wales machu wall rhaetia museo sueno barcelona valencia mallorca'.split(' '),TERR='forest town park yuki night factory dam onsen air momiji'.split(' ');
+const FLAT='somen sushi washer domino pinball microwave italy roma venezia firenze napoli sicilia cappa wales machu wall rhaetia museo sueno barcelona valencia mallorca sagrada'.split(' '),TERR='forest town park yuki night factory dam onsen air momiji'.split(' ');
 const arg=process.argv[2]||'sicilia',ids=arg==='all'?[...FLAT,...TERR]:arg.split(','),trace=process.argv.includes('trace'),FULL=process.argv.includes('full'),DRIFT=process.argv.includes('drift'),DASH=process.argv.includes('dash'),DT=process.argv.includes('30')?1/30:1/60;
 globalThis.location??={search:'',href:'http://x/'};globalThis.fetch=async u=>{const b=fs.readFileSync('../touring/'+u);return new Response(b);};
 if(ids.length>1){const {spawnSync}=await import('child_process');for(const id of ids){const r=spawnSync(process.execPath,[process.argv[1],id,...process.argv.slice(3)],{encoding:'utf8'});console.log(r.stdout.trim()||id+' ERR '+r.stderr.split('\n').filter(l=>/Error/.test(l))[0]);}process.exit();}
