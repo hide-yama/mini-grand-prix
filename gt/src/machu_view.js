@@ -4,11 +4,11 @@ import {at,yawAt,ribbon} from './world.js';
 import {HY,I,warp} from './machu.js';import {BLD} from './machu_map.js';
 import {DRK,OBJ,PI,V,WOD,bx,cy,mx,kit} from './italy_kit.js';
 import {CITY,crowd} from './city.js';import {leafM} from './italy_parts.js';
-import {ASH,GRA,GRD,GRL,PIR,PL,RCK,ROK,THA,THT,casa,incM,iw,plants,rock,rod,wayS} from './machu_kit.js';
-import {H,SPAN,keep,top,cityAt,init,land,landM,nearR,pads,raw,rivAt,terraces,water} from './machu_land.js';
+import {ASH,GRA,GRD,GRL,PIR,PL,RCK,ROK,THA,THT,casa,iw,plants,rock,rod} from './machu_kit.js';import {incM,landM,turfM,wayS,woods} from './machu_mat.js';
+import {H,SPAN,keep,top,cityAt,init,land,nearR,pads,raw,rivAt,terraces,water} from './machu_land.js';
 import {more} from './machu_more.js';
 export const load=async()=>{};export const leaf={},EV=0;
-export function build(scene,api){const R=rng(61),ds=RD.ds,mob=Q.mobile,ALL=new THREE.Group();scene.add(ALL);CITY.n='machu';CITY.land=[];CITY.b=[];CITY.br=[];CITY.tr=[];init();const K=kit({R,all:ALL,end:I.end}),{add,inst,instS,gate}=K,iM=incM();K.g=ALL;
+export function build(scene,api){const R=rng(61),ds=RD.ds,mob=Q.mobile,ALL=new THREE.Group();scene.add(ALL);CITY.n='machu';CITY.land=[];CITY.b=[];CITY.br=[];CITY.tr=[];init();const K=kit({R,all:ALL,end:I.end}),{add,inst,instS,gate}=K,iM=incM(),GM=turfM();K.g=ALL;
  const J=(g,far=1400,m=iM,o={})=>{const e=add(g,m,o);g.computeBoundingSphere();e.userData.far=far;K.far.push(e);return e;};
  const clear=[],near2=(x,z,r)=>{const[m,j]=nearR(x,z);return m<I.wid(j)+r;};
  // a place beside the road: +z looks at the road
@@ -64,7 +64,12 @@ export function build(scene,api){const R=rng(61),ds=RD.ds,mob=Q.mobile,ALL=new T
   const big=u<.62;if(!ok(x,z,big?3.4:1.2))continue;if(y<RD.y[i]-46)continue;if(big&&R()<.85&&Math.hypot(H(x+2,z)-y,H(x,z+2)-y)>2.6)continue;const hi=y>330;PLN[hi?(u<.25?'tree':u<.6?'bush':u<.85?'ichu':'brom'):u<.30?'tree':u<.50?'tall':u<.62?'fern':u<.86?'bush':u<.95?'brom':'orch'].push(mx(x,y-.25,z,R()*6,(big?.75:.8)+R()*.55));}
  // the far woods: more trees on the slopes that the road looks at
  for(let k=0;k<(mob?900:3200);k++){const a=R()*2*PI,r=300+Math.sqrt(R())*820,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!ok(x,z,5)||cityAt(x,z)>.1)continue;const y=H(x,z);if(y>380||Math.abs(H(x+5,z)-y)+Math.abs(H(x,z+5)-y)>13)continue;PLN[R()<.6?'tree':'tall'].push(mx(x,y-.4,z,R()*6,1+R()*.7));}
- for(const k in G)instS(G[k],lf,PLN[k],{far:{tree:mob?420:760,tall:mob?420:760,fern:240,bush:260,ichu:120,brom:130,orch:110}[k]},130);
+ for(const k of['fern','ichu','brom','orch'])instS(G[k],lf,PLN[k],{far:{fern:240,ichu:120,brom:130,orch:110}[k]},130);
+ {const W=[],r=rng(88),e=new THREE.Vector3,pl=(k,kind,z)=>{for(const m of PLN[k]){e.setFromMatrixScale(m);const x=m.elements[12],Z=m.elements[14];let s=e.x*z,kd=kind??(r()<.5?2:3);
+   // the crown stays off the road: a smaller tree close to the edge, or only a bush
+   if(kd<2){const[m0,j]=nearR(x,Z),f=(m0-I.wid(j)-.3)/(kd?3.7:4.4);if(f<.62)kd=2;else s=Math.min(s,f);}W.push([x,m.elements[13],Z,s,r()*6.28,kd,r()*.75]);}};pl('tree',0,.84);pl('tall',1,1);pl('bush',null,1.25);
+  // undergrowth: low leaves between the trees, close to the road only
+  const q=rng(89);for(let k=0;k<(mob?2600:12000);k++){const i=RD.w(Math.round(lerp(I.br,I.end,q())));if(i>I.en&&i<I.hu-20||i>I.wo-8&&i<I.wa+4||i>I.gh-10)continue;const p=RD.P(i,(q()<.5?-1:1)*(I.wid(i)+2.1+Math.pow(q(),1.5)*34),0),x=p[0],z=p[2];const g=.6+q()*.95;if(cityAt(x,z)>.2||!ok(x,z,.7+g*1.1))continue;const y=H(x,z);if(y<RD.y[i]-22||Math.hypot(H(x+1.5,z)-y,H(x,z+1.5)-y)>3)continue;W.push([x,y-.12,z,g,q()*6.28,q()<.6?2:3,q()*.7]);}woods(K,leaf.kit,W);}
  // boulders in the river, and along its banks
  const RG=[0,1,2].map(k=>part(rock(1.3,.9,1.05,k*3+1,1),[RCK,GRD,GRL][k],ROK)),RL=[[],[],[]];K.boulder=(x,y,z,s)=>RL[Math.floor(R()*3)].push(mx(x,y,z,R()*6,s));
  const X=more(K,{top,R,J,on,near2,put,gate,api,iM,ok,S,RL,H,clear});
@@ -72,6 +77,5 @@ export function build(scene,api){const R=rng(61),ds=RD.ds,mob=Q.mobile,ALL=new T
  crowd(K,{R,any:1,wid:I.wid,y:(x,z,y)=>Math.max(y-.45,top(x,z)),pal:[[.72,.10,.08],[.86,.62,.10],[.10,.34,.52],[.16,.40,.24],[.80,.40,.16],[.55,.12,.42]],rope:[.30,.22,.12],segs:[[I.s0-RD.M+30,60,.45],[60,210,.16],[I.en-30,I.en+6,.4],[I.sun-20,I.sun+20,.16],[I.sac,I.sac+20,.4],[I.inti-26,I.inti+6,.3],[I.pl+10,I.con-10,.14],[I.con,I.con+40,.2],[I.roc-16,I.roc+20,.36],[I.t0,I.wo-10,.34],[I.gh,I.pu-10,.34],[I.pu+6,I.end,.5]]});
  return X;
  }
-const GM=OBJ({fs:`vec2 p=vW.xz;float d=distance(vW,uCam),nr=exp(-d*.022),a1=texture(uNoise,p*.013).r,a2=texture(uNoise,p*.071).b,a3=texture(uNoise,p*.33).g,a4=texture(uNoise,p*1.7).b;al=mix(vec3(.075,.118,.026),vec3(.140,.172,.052),a1*.5+a2*.5);al=mix(al,vec3(.26,.22,.10),smoothstep(.60,.80,a2)*.4);al*=mix(1.,.50+.62*a3+.42*a4,nr);n=bmp(n,vW,(.06*a4+.05*a3)*nr);r=.95;`});
 export const SKYO={day:{clear:{el:38,az:60,cov:.44,mie:2.2},cloud:{el:42,az:60,cov:.8,over:.35,sunK:.5,mie:2.6}},morning:{clear:{el:13,az:70,cov:.46,mie:2.7}},dusk:{clear:{el:8,az:262,cov:.46,mie:2.5}}};
 export const light=U=>{U.uGrove.value.set(0,0,0,0);U.uFogD.value.set(.000115,0,40,0);U.uCloudShAmt.value=0;U.uAmbT.value.set(1,1,1);};
