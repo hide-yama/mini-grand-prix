@@ -23,6 +23,8 @@ export const U={
   uH:{value:null},uM:{value:null},uM2:{value:null},
 };
 // phones draw small and rebuild a larger picture over time: pick texture detail for the larger one
+// three arguments do not fit the macro below, so a fixed bias has a function of its own
+const TEXB='vec4 texB(sampler2D s,vec2 u,float b){return texture(s,u,b);}\n';
 const LBIAS='uniform float uLb;\n#define texture(a,b) texture(a,b,uLb)\n';
 export const G={common:`
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;precision highp samplerCube;precision highp sampler2DArray;
@@ -141,7 +143,7 @@ G.light=G.light.replace('uniform sampler2D uTSh;','uniform sampler2D uTSh;unifor
 export function mat(o){ // o:{vs,fs,uniforms,defines,side,...}
   const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{...U,...(o.uniforms||{})},defines:{...all(),...(o.defines||{})},
     vertexShader:G.common+(o.vpre||'')+o.vs,
-    fragmentShader:G.common+(Q.mobile?LBIAS:'')+G.atmos+G.light+G.ssr+'layout(location=0) out vec4 oC;\n'+(o.fpre||'')+o.fs});
+    fragmentShader:G.common+TEXB+(Q.mobile?LBIAS:'')+G.atmos+G.light+G.ssr+'layout(location=0) out vec4 oC;\n'+(o.fpre||'')+o.fs});
   for(const k of['side','transparent','depthWrite','depthTest','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','alphaToCoverage','blending','name'])if(o[k]!==undefined)m[k]=o[k];
   if(o.transparent){m.blending=THREE.CustomBlending;m.blendSrc=o.add?THREE.SrcAlphaFactor:(o.premul?THREE.OneFactor:THREE.SrcAlphaFactor);m.blendDst=o.add?THREE.OneFactor:THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor;}
   if(o.dfs!==undefined){m.userData.depth=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:m.uniforms,defines:{...m.defines,DEPTH:1},side:o.dside??THREE.DoubleSide,
