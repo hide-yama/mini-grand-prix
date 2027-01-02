@@ -4,7 +4,7 @@ from fontTools.ttLib import TTFont
 from fontTools import subset
 from fontTools.merge import Merger
 D='/tmp/font/node_modules/@fontsource/noto-sans-jp/files/'  # npm i @fontsource/noto-sans-jp@6.0.1 in /tmp/font
-txt=set(''.join(open(f).read() for f in glob.glob(G+'/src/*.js')+[G+'/public/index.html',G+'/public/ui.css']))
+txt=set(''.join(open(f).read() for f in glob.glob(G+'/src/*.js')+[G+'/public/index.html',G+'/../touring/index.html',G+'/public/ui.css']))
 txt|={chr(c) for c in range(0x3041,0x30ff)}|{chr(c) for c in range(32,127)}
 need={ord(c) for c in txt if ord(c)<0x20 or 1}
 parts=[];done=set()
