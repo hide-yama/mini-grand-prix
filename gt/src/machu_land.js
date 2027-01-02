@@ -61,19 +61,6 @@ export function land(K,mat){const S=120;for(let X=-1680;X<2160;X+=S)for(let Z=-1
   g.computeBoundingSphere();const e=K.add(g,mat,{cast:cl||Math.hypot(cx-HY[0],cz-HY[1])<240?1:0,cube:cl});e.userData.far=Q.mobile?2600:5200;K.far.push(e);}}
 // mown grass: inside the old walls, and a little way beside the path
 export const cityAt=(x,z)=>{const[u,v]=unwarp(x,z);const d=Math.hypot((u-62)/135,(v+5)/262);const e=Math.hypot((u-165)/95,(v-130)/105);return Math.max(sst(1.06,.86,d+.12*(vn(x*.05,z*.05)-.5)),sst(1.1,.85,e));};
-export const landM=()=>OBJ({fs:`vec2 p=vW.xz;float d=distance(vW,uCam),px=pxl(vW);vec3 an=abs(n);vec2 w=an.x>an.z?vW.zy:vW.xy;float ny=n.y;
- float a0=texture(uNoise,p*.0023).g,a1=texture(uNoise,p*.013).r,a2=texture(uNoise,p*.071).b,a3=texture(uNoise,p*.33).g,a4=texture(uNoise,p*1.7).b,nr=exp(-d*.022),nm=exp(-d*.0045);
- // cloud forest: crowns of trees, dark between
- float cr=texture(uNoise,p*.045+.02*vW.y).g*.55+a2*.45,cc=smoothstep(.34,.64,cr);vec3 jg=mix(vec3(.010,.026,.007),mix(vec3(.040,.085,.018),vec3(.085,.125,.028),a1),cc);jg=mix(jg,vec3(.16,.17,.05),smoothstep(.62,.78,a1*.6+a3*.4)*.35);jg*=.72+.5*a3;
- // granite, streaked by water, with plants on every ledge
- float s0=texture(uNoise,vec2(w.x*.05,w.y*.008)).r,s1=texture(uNoise,w*.045).g,s2=texture(uNoise,w*vec2(.24,.13)).b,s3=texture(uNoise,w*1.1).r;vec3 gr=mix(vec3(.20,.195,.18),vec3(.42,.40,.365),s1*.6+s2*.4)*(.60+.35*s3+.25*s2);gr=mix(gr,vec3(.10,.10,.095),smoothstep(.50,.70,s0)*.65);gr=mix(gr,vec3(.36,.27,.15),smoothstep(.60,.78,s1)*.35);
- {vec3 f=flag(w*vec2(.10,.055)+.55*(vec2(s1,s2)-.5));gr*=mix(.62,1.,smoothstep(.0,.05,f.x))*(.80+.36*h12(f.yz));vec3 e=flag(w*vec2(.42,.26)+.5*(vec2(s2,s1)-.5));gr*=mix(1.,mix(.66,1.,smoothstep(.0,.06,e.x))*(.86+.26*h12(e.yz)),nm);}float rk=smoothstep(.60,.40,ny+.20*(s2-.5)+.10*(a1-.5));al=mix(jg,gr,rk);al=mix(al,jg*1.1,rk*smoothstep(.47,.58,s2*.5+s1*.5)*.88);
- float hi=smoothstep(330.,470.,vW.y+60.*(a1-.5));al=mix(al,mix(vec3(.17,.15,.06),vec3(.10,.115,.04),a2)*(.7+.5*a3),hi*(1.-rk)*.8);
- // the green of the old city, grazed short by llamas
- {vec3 g=mix(vec3(.075,.118,.026),vec3(.140,.172,.052),a1*.5+a2*.5);g=mix(g,vec3(.26,.22,.10),smoothstep(.60,.80,a2*.5+a0*.5)*.5);g*=mix(1.,.50+.62*a3+.42*a4,nr);float c=vC.x*smoothstep(.55,.72,ny);al=mix(al,g,c);cc*=1.-c;rk*=1.-c;}
- // gravel and sand by the water
- {vec2 u=p*.9;vec3 f=flag(u);float e=smoothstep(0.,.14,f.x);vec3 gv=mix(vec3(.17,.165,.15),vec3(.46,.44,.40),h12(f.yz))*mix(1.,.45+.6*e,nr);al=mix(al,gv*(.75+.4*a2),vC.y);cc*=1.-vC.y;}
- float h=(1.6*cc*(1.-rk))*nm*.8+(.55*s2+.16*s3)*rk*mix(.5,1.,nr)+(.05*a4+.04*a3)*nr;n=bmp(n,vW,h);r=.95;`});
 // ---- water of the Urubamba: brown-green, white over the stones
 export function water(K){const P=[],NN=[],F=[],n=7;RW.forEach((p,i)=>{const a=RW[Math.max(0,i-2)],b=RW[Math.min(RW.length-1,i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l;for(let k=0;k<n;k++){const u=(k/(n-1)*2-1);P.push(p[0]-tz*u*(RHW+3.5),p[2],p[1]+tx*u*(RHW+3.5));NN.push(0,1,0);F.push(tx*.5+.5,tz*.5+.5,Math.abs(u));}});
  const mt=OBJ({fs:`vec2 f=normalize(vC.xy*2.-1.),p=vW.xz;vec2 q=vec2(dot(p,f),dot(p,vec2(-f.y,f.x)));float T=uTime;float d=distance(vW,uCam),k=exp(-d*.02);float a=texture(uNoise,q*vec2(.022,.07)-vec2(T*.085,0.)).g,b=texture(uNoise,q*vec2(.06,.19)-vec2(T*.19,.3)).b,c=texture(uNoise,q*vec2(.21,.55)-vec2(T*.50,.1)).r,st=texture(uNoise,p*.031).r;float fo=smoothstep(.50,.68,a*.40+b*.35+c*.16+.16*st+.10*vC.z*vC.z);al=mix(mix(vec3(.045,.060,.040),vec3(.10,.105,.062),a),vec3(.80,.83,.80)*(.72+.4*c),fo);r=mix(.10,.75,fo);n=bmp(normalize(vec3(0.,1.,0.)),vW,(.22*a+.20*b+.07*c)*mix(.35,1.,k));`});
