@@ -20,7 +20,7 @@ const CT=()=>{const sp=[[-88,61,9],[-62,61,13],[-36,61,17],[-10,61,21.5],[16,61,
  [430,458,Q],[468,480,Q],[478,508,Q],[462,546,Q],[440,600,Q],[420,656,Q],[394,692,Q],[346,706,Q],[290,699,Q],[244,691,Q],[200,679,Q],[145,662,Q],[78,643,Q],[12,624,Q],
  [-40,640,-12],[-60,760,-70],[0,1100,-90],[250,1500,-90],[520,1660,-60],[660,1620,20],[690,1540,T],[684,1460,T],[668,1380,T],[656,1310,T],[654,1250,T]];};
 export const I={};
-const Wing=wings(I,{floor:34,wide:80,land:'サンタ・クローチェ広場に着地！'});
+const Wing=wings(I,{floor:34,wide:72,land:'サンタ・クローチェ広場に着地！'});
 export function setup(){const d=curve(CT(),2,3);setRoad(d,{latA:12.5,Fly:Wing});const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;};
  const s0=M-150,hp=near(534,1076,100,600),lg=near(690,912,hp,hp+500),pv0=near(-262,618,lg,lg+800),pv1=near(-204,514,pv0,pv0+120),uf0=near(-52,566,pv1,pv1+200),uf1=near(-12,442,uf0,uf0+120),ca=near(-58,318,uf1,uf1+150),du=near(-52,70,ca,ca+220),t0=near(24,-55,du,du+220),wo=near(118,8,t0+150,t0+400),wa=near(408,448,wo+200,wo+700),sc=near(478,508,wa,wa+120),fin=near(176,672,sc,sc+300),end=near(20,627,fin,fin+150);
  Object.assign(I,{s0,hp,lg,pv0,pv1,uf0,uf1,ca,du,t0,wo,wa,sc,fin,end});I.parts=[['hill',0,lg],['arno',lg,pv0],['ponte',pv0,uf0],['uffizi',uf0,ca],['calza',ca,du],['dome',du,wo],['wings',wo,wa],['croce',wa,end]];
