@@ -122,6 +122,7 @@ export class Sky{
   const T=new THREE.Vector3(b[0],b[1],b[2]);this.su.uSunT.value.copy(T);
   this.su.uDisc.value=o.night?0:(o.sunK??1);
   const dim=o.sunK??1;U.uSunCol.value.copy(T).multiplyScalar(dim);
+  if(o.moon)this.su.uMoonDir.value.set(...o.moon).normalize();
   if(o.night){U.uSunDir.value.copy(this.su.uMoonDir.value);U.uSunCol.value.set(.055,.068,.095).multiplyScalar((o.over||0)>.5||o.cov>1?3:9.);}
   const c=this.pCl.u;c.uCov.value=o.cov??.5;c.uCDen.value=o.cden??1;c.uHigh.value=o.high??.8;
   c.uSunC.value.copy(T).multiplyScalar(o.night?.02:Math.max(dim,.18));const zen=this.sample(.5,.93),hor=this.sample(.1,.62);

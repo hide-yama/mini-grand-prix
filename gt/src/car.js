@@ -7,9 +7,9 @@ const KIND=[[/^Paint_White|Stripe/,[0,.28,0,1]],[/^Paint|Body/,[1,.34,0,1]],[/Gl
 // explicit table for the hand-built MINI: colour, type, rough, metal, coat
 const M9={Paint_ChiliRed:[.31,.007,.007,1,.36,0,1],Paint_Shade:[.31,.007,.007,1,.36,0,1],Gap:[.006,.006,.006,0,.9,0,0],Plastic_Clad:[.020,.021,.023,0,.62,0,0],Gloss_Black:[.006,.006,.008,0,.12,0,.8],Chrome:[.82,.83,.84,7,.07,1,0],Cowl:[.012,.012,.013,0,.7,0,0],Paint_White:[.74,.74,.71,0,.35,0,1],Paint_RoofC:[.74,.74,.71,24,.35,0,1],LED_Ring:[.85,.87,.9,5,.25,0,0],Lamp_Bowl:[.35,.36,.40,7,.18,.8,0],Lamp_Lens:[.55,.58,.65,7,.05,.6,1],LED_Main:[.9,.9,.95,5,.1,0,0],LED_Fog:[.7,.7,.75,13,.1,.3,0],Mesh_Black:[.008,.008,.009,0,.6,0,0],Tail_Smoke:[.10,.003,.004,14,.12,0,.6],Tail_Line:[.62,.02,.015,4,.2,0,.5],Tail_Red:[.45,.012,.01,14,.15,0,.8],WheelWell:[.008,.008,.008,0,.95,0,0],Mirror:[.75,.77,.8,7,.02,1,0],Plastic_Black:[.014,.014,.015,0,.5,0,0],Int_Seat:[.022,.021,.021,10,.55,0,0],Int_Dash:[.016,.016,.017,10,.62,0,0],Int_Wheel:[.018,.017,.017,10,.45,0,0],LED_Amb:[.1,.45,.9,11,.3,0,0],Stripe_White:[.80,.80,.78,0,.3,0,1],Tire:[.016,.016,.017,6,.86,0,0],Rim_Silver:[.60,.61,.62,7,.34,.55,.5],Rim_Dark:[.05,.05,.055,7,.45,.6,0],Disc:[.38,.37,.36,7,.32,1,0],Glass:[.02,.025,.025,20,.02,0,0],Glass_F:[.0,.0,.0,21,.02,0,0],Glass_R:[.02,.025,.025,20,.02,0,0],Lens:[.0,.0,.0,22,.02,0,0],Lens_Red:[.30,.006,.006,23,.02,0,0]};
 const OV={Rim_Silver:[.62,.63,.64,7,.36,.45,.5],Rim_Dark:[.05,.05,.055,7,.45,.6,0],Tire:M9.Tire,Chrome:M9.Chrome,Reflector:[.55,.57,.6,7,.22,.7,0],DarkChrome:[.22,.225,.235,7,.16,.9,.6],Grille_Dark:[.03,.031,.034,0,.32,0,.7],Brake_Disc:M9.Disc,Lamp_White:[.85,.87,.9,5,.2,0,0]};
-export const carUni={uCarEnv:{value:null},uCarC:{value:new THREE.Vector3}};
+export const carUni={uCarEnv:{value:null},uCarC:{value:new THREE.Vector3},uFill:{value:new THREE.Vector3}};
 export const CAR_FS=`
-in vec3 vW,vN,vL;flat in vec4 vC,vP;in float vAo;uniform samplerCube uCarEnv;uniform vec3 uCarC;uniform vec4 uLamp;uniform float uId,uEnvK,uDirt,uGy,uInd,uGhost;uniform vec3 uSeat;
+in vec3 vW,vN,vL;flat in vec4 vC,vP;in float vAo;uniform samplerCube uCarEnv;uniform vec3 uCarC;uniform vec4 uLamp;uniform float uId,uEnvK,uDirt,uGy,uInd,uGhost;uniform vec3 uSeat,uFill;
 vec3 cenv(vec3 wp,vec3 r,float rough){vec3 q=r;if(r.y<-.01){float t=(wp.y-uGy)/-r.y;q=normalize(wp+r*t-uCarC);if(t>6.)q=mix(q,r,min((t-6.)/20.,1.));}
  vec3 e=textureLod(uCarEnv,q,7.*sqrt(rough)*.9).rgb;return mix(textureLod(uEnv,r,uEnvMax*sqrt(rough)*.92).rgb*uAmb,e,uEnvK);}
 `;
@@ -55,7 +55,7 @@ void main(){
  }else c=brdf(n,v,uSunDir,alb,f0,rough)*uSunCol*sh+amb*alb*ao+cenv(vW,R,rough)*(f0*envAB(rough,nv).x+envAB(rough,nv).y)*so;
  if(coat>.0){float F=(.04+.96*pow(1.-nv,5.))*coat;c*=1.-F;c+=cenv(vW,R,.0)*F*saturate(so*1.15);vec3 h=normalize(v+uSunDir);float a=.0012;c+=uSunCol*sh*coat*min(D_ggx(max(dot(n,h),0.),.022),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*Fs(vec3(.04),max(dot(v,h),0.))*max(dot(n,uSunDir),0.);}
  c+=headL(vW,n,v,alb,f0,max(rough,.2))*step(1.5,uId);
- c+=em;oC=vec4(atmos(c,vW),1.-uId/16.);}`;
+ c+=alb*uFill*ao*(.45+.55*max(n.y,0.)+.35*nv);c+=em;oC=vec4(atmos(c,vW),1.-uId/16.);}`;
 const GFS=CAR_FS+`
 void main(){if(uGhost>0.)discard;vec3 v=normalize(uCam-vW),n=normalize(vN);bool bk=dot(n,v)<0.;if(bk)n=-n;if(vC.w>21.5&&vC.w<22.5)bk=false;float nv=max(dot(n,v),.02);float F=.04+.96*pow(1.-nv,5.);F=min(F*1.7,1.);float ty=vC.w;bool ln=ty>21.5&&ty<22.5;if(ln)F=min(F*1.8+.13,1.);vec3 R=reflect(-v,n);float sh=sunShadow(vW,n)*(1.-uInd);
  vec3 c=cenv(vW,R,0.)*F*(bk?.15:1.)*max(vAo,.55);if(!bk){vec3 h=normalize(v+uSunDir);c+=uSunCol*sh*min(D_ggx(max(dot(n,h),0.),.02),900.)*V_sm(max(dot(n,uSunDir),0.),nv,.05)*F*max(dot(n,uSunDir),0.);}
