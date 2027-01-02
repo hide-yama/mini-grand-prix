@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three';import {far} from './less.js';
 import{drawPicc}from'./picc.js';
 import {U,G,Q,mat,gz,LAY} from './core.js';
 // ---------------------------------------------------------------- materials
@@ -124,9 +124,9 @@ export class CarModel{constructor(def,id,paint,gh){this.id=id;this.def=def;const
  pedal(d){const b=this.bone,th=this.ca=(this.ca||0)-d;b.crank[0].rotation.z=th;const bx=-.08,by=.27,cr=.17,hx=-.305,hy=1.0,A=.47,L=.475;for(let k=0;k<2;k++){const s=k?-1:1,a=th+(k?Math.PI:0),fp=-.20+.20*Math.sin(a),c=Math.cos(fp),q=Math.sin(fp),px=bx+cr*Math.cos(a)-.10*c-.045*q,py=by+cr*Math.sin(a)-.10*q+.052*c;const dx=px-hx,dy=py-hy,D=Math.min(Math.hypot(dx,dy),A+L-.003),t=Math.atan2(dy,dx)+Math.acos(Math.max(-1,Math.min(1,(A*A+D*D-L*L)/(2*A*D))));const kx=hx+A*Math.cos(t),ky=hy+A*Math.sin(t);b.thigh[k].position.set(hx,hy,s*.088);b.thigh[k].rotation.set(0,-s*.045,t,'ZYX');b.shin[k].position.set(kx,ky,s*.112);b.shin[k].rotation.set(0,0,Math.atan2(py-ky,px-kx));b.foot[k].position.set(px,py,s*.122);b.foot[k].rotation.set(0,-s*.05,fp,'ZYX');}}
 }
 // live reflections: one cube face per frame around the player car
-export class CarCube{bind(p){carUni.uCarEnv.value=this.t.texture;carUni.uCarC.value.copy(p);}constructor(R){this.R=R;const s=Q.cube;this.t=new THREE.WebGLCubeRenderTarget(s,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});this.cc=new THREE.CubeCamera(.6,6000,this.t);this.cc.children.forEach(c=>c.layers.set(LAY.CUBE));this.f=0;carUni.uCarEnv.value=this.t.texture;}
+export class CarCube{bind(p){carUni.uCarEnv.value=this.t.texture;carUni.uCarC.value.copy(p);}constructor(R){this.R=R;this.less=1;const s=Q.cube;this.t=new THREE.WebGLCubeRenderTarget(s,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});this.cc=new THREE.CubeCamera(.6,6000,this.t);this.cc.children.forEach(c=>c.layers.set(LAY.CUBE));this.f=0;carUni.uCarEnv.value=this.t.texture;}
  update(scene,p,all){const c=this.cc,R=this.R;if(!all&&Q.mobile&&(this.sk=!this.sk))return;lodSet('cube',{position:p});carUni.uCarC.value.copy(p);c.position.copy(p);if(c.coordinateSystem!==R.coordinateSystem){c.coordinateSystem=R.coordinateSystem;c.updateCoordinateSystem();}c.updateMatrixWorld(true);
-  const ssr=U.uSSR.value,cam=U.uCam.value.clone();U.uCam.value.copy(p);U.uSSR.value=0;const dk=this.sky&&this.sky.su.uDisc,dv=dk&&dk.value;if(dk)dk.value=0;const n=all?6:1;for(let i=0;i<n;i++){const k=this.f++%6;this.t.texture.generateMipmaps=all?i===5:true;R.setRenderTarget(this.t,k);R.clear(true,true,false);R.render(scene,c.children[k]);}
+  const ssr=U.uSSR.value,cam=U.uCam.value.clone();U.uCam.value.copy(p);U.uSSR.value=0;const dk=this.sky&&this.sky.su.uDisc,dv=dk&&dk.value;if(dk)dk.value=0;const hid=this.less?far(scene,p,Q.cube):[];const n=all?6:1;for(let i=0;i<n;i++){const k=this.f++%6;this.t.texture.generateMipmaps=all?i===5:true;R.setRenderTarget(this.t,k);R.clear(true,true,false);R.render(scene,c.children[k]);}for(const o of hid)o.visible=true;
   if(dk)dk.value=dv;U.uCam.value.copy(cam);U.uSSR.value=ssr;}}
 
 // live instruments of the MINI: round centre display + speedometer pod

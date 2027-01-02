@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {lodSet} from './lod.js';
 import {U,G,Q,NC,LAY} from './core.js';
-import {Pass,rt} from './sky.js';
+import {Pass,rt} from './sky.js';import {nearFirst,rank,Cone,far} from './less.js';
 const V3=THREE.Vector3,M4=THREE.Matrix4;
 export class Renderer{
  constructor(canvas){
   const R=this.R=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false,depth:false});
-  if(Q.mobile)canvas.addEventListener('webglcontextrestored',()=>location.reload());R.autoClear=false;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=false;R.info.autoReset=false;
+  if(Q.mobile)canvas.addEventListener('webglcontextrestored',()=>location.reload());R.autoClear=false;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=false;R.info.autoReset=false;this.less=7;/* 1: near things first, 2: no shadows that fall out of sight, 4: no dust in the mirror (see less.js) */R.setOpaqueSort(nearFirst(this));this.cone=new Cone;
   this.w=this.h=0;this.frame=0;this.cut=true;this.expo=.12;this.o={mb:1,dof:0,focus:6,sat:1.06,con:1.0,vig:.28,grain:.012,ev:0,warm:0,bloom:.055,flare:1};
   this.sm=[0,1,2].map(i=>{const s=Q.shadow*(i===2?1:1);const t=new THREE.WebGLRenderTarget(s,s,{depthBuffer:true,format:THREE.RedFormat,type:THREE.UnsignedByteType});t.depthTexture=new THREE.DepthTexture(s,s,THREE.UnsignedIntType);t.depthTexture.compareFunction=THREE.LessEqualCompare;t.depthTexture.minFilter=t.depthTexture.magFilter=THREE.LinearFilter;U['uSM'+i].value=t.depthTexture;return t;});
   for(const t of this.sm){R.setRenderTarget(t);R.clear(true,true,false);}R.setRenderTarget(null);U.uSMi.value.x=1/Q.shadow;this.sc=[0,1,2].map(()=>new THREE.OrthographicCamera(-1,1,1,-1,1,1000));
@@ -125,7 +125,7 @@ export class Renderer{
  collect(scene){this.casters=[];scene.traverse(o=>{if(o.isMesh&&o.userData.cast!==false&&(o.userData.depth||o.material.userData&&o.material.userData.depth)){o.userData.dm=o.userData.depth||o.material.userData.depth;this.casters.push(o);}});}
  shadows(scene,cam){
   const R=this.R,s=U.uSunDir.value,cc=U.uCasc.value,rad=[cc.x,cc.y,cc.z],f=this.frame;if(!this.casters.length)this.collect(scene);
-  const vis=scene.children.map(c=>c);const fw=new V3;cam.getWorldDirection(fw);
+  if(this.less&2)this.cone.set(cam,s,cc.z);const fw=new V3;cam.getWorldDirection(fw);
   for(let i=0;i<NC;i++){if(!this.cut&&!this.still&&(Q.mobile?i===1&&f%3||i===2&&f%9!==1:this.rect?i===1&&f%4!==(this.vk?2:0)||i===2&&f%12!==(this.vk?7:1):i===1&&f%2||i===2&&f%6!==1))continue;
    const r=rad[i]*1.0,c=this.sc[i];const ctr=cam.position.clone().addScaledVector(fw,r*(i===2?.45:.42)); // bias the box ahead of the view
    const R2=r*(i===2?.72:.72);const far=i===2?900:420;c.left=c.bottom=-R2;c.right=c.top=R2;c.near=1;c.far=far*2;
@@ -134,7 +134,7 @@ export class Renderer{
    const o=new V3(0,0,0).applyMatrix4(c.matrixWorldInverse);const ox=o.x-Math.round(o.x/tx)*tx,oy=o.y-Math.round(o.y/tx)*tx;
    c.position.add(new V3().setFromMatrixColumn(c.matrixWorld,0).multiplyScalar(ox)).add(new V3().setFromMatrixColumn(c.matrixWorld,1).multiplyScalar(oy));c.updateMatrixWorld();
    const m=U.uSMat.value[i];m.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-   const sv=[];for(const o of this.casters){const mm=o.material;sv.push(mm,o.visible,o.layers.mask);const cs=o.userData.casc;if(cs&&!cs[i])o.visible=false;o.material=o.userData.dm;if(o.userData.shLay)o.layers.enable(0);}
+   const sv=[];for(const o of this.casters){const mm=o.material;sv.push(mm,o.visible,o.layers.mask);const cs=o.userData.casc;if(cs&&!cs[i]||i&&this.less&2&&o.visible&&!this.cone.reaches(o))o.visible=false;o.material=o.userData.dm;if(o.userData.shLay)o.layers.enable(0);}
    this.lights=[];const hid=[];scene.traverse(o=>{if((o.isMesh||o.isPoints)&&o.visible&&!o.userData.dm){hid.push(o);o.visible=false;}});
    // meshes that carry children keep them hidden too; cars are flat groups so this is safe
    R.setRenderTarget(this.sm[i]);R.clear(true,true,false);R.render(scene,c);
@@ -152,7 +152,7 @@ export class Renderer{
   u.uJ.value.set(jx/w,jy/h);const P=cam.projectionMatrix,s8=P.elements[8],s9=P.elements[9];P.elements[8]+=jx*2/w;P.elements[9]+=jy*2/h;cam.projectionMatrixInverse.copy(P).invert();U.uVP.value.multiplyMatrices(P,cam.matrixWorldInverse);
   u.px.value.set(1/w,1/h);u.uCutF.value=this.cut?1:0;u.uDt.value=dt;
   U.uPrevCol.value=this.hist[f&1].textures[0];U.uPrevDep.value=this.prevD.texture;
-  lodSet('main',cam);R.setRenderTarget(this.main);R.clear(true,true,false);R.render(scene,cam);
+  if(this.less&1&&(this.cut||f%4===0))rank(scene,cam.position);lodSet('main',cam);R.setRenderTarget(this.main);R.clear(true,true,false);R.render(scene,cam);
   u.uIVP.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);u.uPVP.value.copy(this.pvp);u.tD.value=this.main.depthTexture;
   if(Q.ao)this.pAO.draw(R,this.ao);if(Q.shafts){u.uK.value.x=o.shaft??.0008;this.pVol.draw(R,this.vol);}
   u.tC.value=this.main.texture;u.tH.value=this.hist[f&1].textures[0];u.tA.value=this.ao.texture;u.tV.value=this.vol.texture;
