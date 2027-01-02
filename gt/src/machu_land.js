@@ -47,7 +47,9 @@ let UR=null;export const H=(x,z)=>{let h=gulf(x,z,raw(x,z)+crag(x,z));const[rd,w
  for(const p of pads){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+14)h=lerp(h,p[3],sst(p[2]+14,p[2],d)*sst(.3,3.5,dR));}
  // the gap of the Inca bridge: a cleft in the cliff
  {const i=(I.g1+I.l1)>>1,dx=x-RD.x[i],dz=z-RD.z[i];if(dx*dx+dz*dz<9e4){const u=dx*RD.tx[i]+dz*RD.tz[i],v=side(x,z,i),hw=(I.l1-I.g1)*RD.ds/2;h-=60*sst(hw+1.2,hw-1.5,Math.abs(u+1.2*Math.sin(v*.3)))*sst(10.5,7.5,v)*sst(-170,-60,v);}}
- if(rd<22)h=lerp(Math.min(h,wy-2.2),h,sst(RHW-1,RHW+3.5,rd));UR??=underRoads({wid:I.wid,skip:onAir});return UR(x,z,h);};
+ if(rd<22)h=lerp(Math.min(h,wy-2.2),h,sst(RHW-1,RHW+3.5,rd));// the sweeps of the zigzag lie close above each other: the higher one must not pull the ground up through the lower one
+ for(const[m,j]of ps)if(j>I.hu-30&&j<=I.t0&&m<I.wid(j)+14)h=Math.min(h,RD.y[j]-.6+3*Math.max(0,m-I.wid(j)-5));
+ UR??=underRoads({wid:I.wid,skip:onAir});return UR(x,z,h);};
 export const gy=H;
 export function land(K,mat){const S=120;for(let X=-1680;X<2160;X+=S)for(let Z=-1680;Z<1680;Z+=S){const[cx,cz]=[X+60,Z+60];let cl=0;for(const a of[20,60,100])for(const b of[20,60,100])if(passes(X+a,Z+b).length)cl=1;const rv=rivAt(cx,cz)[0]<110||rivAt(X+10,Z+10)[0]<40||rivAt(X+110,Z+110)[0]<40;
   const nb=cl&&Math.hypot(cx-RD.x[I.g1],cz-RD.z[I.g1])<110,mob=Q.mobile,n=nb?(mob?36:72):cl?(mob?24:42):rv?(mob?16:28):mob?9:15,s=S/n,m=n+3,P=new Float32Array(m*m*3),NN=new Float32Array(m*m*3),h=new Float32Array(m*m),ix=[];
