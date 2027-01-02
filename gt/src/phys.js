@@ -165,8 +165,8 @@ export class Driver{constructor(car,o){this.car=car;this.skill=o.skill??.94;this
   const lim=Math.min(.60,Math.atan(c.wb*c.c.mu*G/Math.max(v*v,8))+.0945);c.in.st+=(clamp(st/lim,-1,1)-c.in.st)*Math.min(1,dt*9);
   // speed plan
   const mu=Math.sqrt(c.c.mu/1.12*(1-.22*(c.wet||0)));let tv=99;for(let k=0;k<=Math.min(70,8+v*1.1);k+=2){const i=RD.w(q.i+k);const vv=RD.vmaxB[i]*mu*this.skill*(1-Math.min(.10,Math.abs(this.to)*.03));tv=Math.min(tv,Math.sqrt(vv*vv+2*6.6*k*ds*.9));}
-  tv*=1+rub;if(bk&&block<7)tv=Math.min(tv,bk.vl+(block-4.6)*1.4);
+  tv*=1+rub;if(bk&&block<7)tv=Math.min(tv,bk.vl+(block-4.6)*1.4);if(this.stuck>1.2)tv=Math.max(tv,4);
   const e=tv-v;const th=clamp(e*.55+.18,0,1)*(1-.55*sst(.8,1.5,Math.max(c.slip[0],c.slip[2])));c.in.th+=(th-c.in.th)*Math.min(1,dt*8);c.in.br=e<-.8?clamp(-e*.16,0,1):0;if(c.in.br)c.in.th=0;c.in.rev=0;
   // stuck → reset request
-  if(v<1.5&&!c.hold)this.stuck=(this.stuck||0)+dt;else this.stuck=0;return this.stuck>3.5;}
+  if(v<1.5&&!c.hold&&!(c.halt>0))this.stuck=(this.stuck||0)+dt;else this.stuck=0;if(this.stuck>3.5){this.stuck=0;this.to=0;return 1;}return 0;}
 }
