@@ -1,9 +1,9 @@
 // Leonardo's wings: the flight that two courses share. I: wo (take-off sample), wa (landing sample), t0 (start of the run-up), box (items in the sky)
 import {clamp} from './core.js';import {RD,query} from './road.js';import {at,yawAt,Fly} from './world.js';
 // options: up, land (messages), floor, pad (metres before the landing without diving below the path), cap (landing speed), wide, high, deep (how far from the path one may fly), home (metres before the landing where strays are brought back)
-// ---- flying on wings: up and down on the stick or the arrows. Left alone the car follows the course through the sky and drifts back to its middle; items lie far to both sides of it, above and below
+// ---- flying on wings: up and down on the stick or the arrows. Left alone the car follows the course through the sky and drifts back to its middle; rings with items and money wind along it
 export const wings=(I,o={})=>({...Fly,
- wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note=o.up||'ダ・ビンチの翼！　上と下で、のぼる・おりる';},
+ wing(c){const q=c.qc;c.fly={k:'wing',t:0,s:q.s,v:clamp(c.vl,30,52),lat:q.lat,lv:0,h:0,hv:7,n:0,tr:null,lt:0,pass:{},c:0};this.go(c);c.note=o.up||'ダ・ビンチの翼！　輪をくぐろう！';},
  // how wide the sky is here: as far as the course allows, and never past the middle of a bend
  wid(i){if(!I.wd||I.wdM!==RD.M){I.wdM=RD.M;const a=I.wd=[];for(let j=I.wo-4;j<=I.wa+4;j++){let k=0;for(let q=-30;q<=30;q+=3)k=Math.max(k,Math.abs(RD.k[RD.w(j+q)]));a.push(Math.min(o.wide||46,.55/Math.max(k,1e-4)));}for(let q=1;q<a.length;q++)a[q]=Math.min(a[q],a[q-1]+.9);for(let q=a.length-2;q>=0;q--)a[q]=Math.min(a[q],a[q+1]+.9);}return I.wd[clamp(Math.round(i)-I.wo+4,0,I.wd.length-1)];},
  // room to the sides, above and below at a place s on the way
@@ -11,12 +11,15 @@ export const wings=(I,o={})=>({...Fly,
  // where the needle points, and how far it still is along the way
  ahead:s=>[at(Math.min(s+170,I.wa*RD.ds),0,0),Math.max(0,I.wa*RD.ds-s)],
  home:()=>I.wa*RD.ds-(o.home||130),
- // items all over the sky: [s, sideways, up]
- sky(){const a=I.wo*RD.ds+70,b=this.home()-50,n=Math.max(8,Math.round((b-a)/26)),L=[];for(let k=0;k<n;k++){const s=a+(b-a)*(k+.5)/n,[w,u,d]=this.room(s),x=((k*.618034+.5)%1)*2-1,y=(k*.7548777+.35)%1;L.push([s,x*w*.86,y*(u+d)*.8-d*.8]);}I.box=L;return L;},
+ // rings along the way, winding gently to the sides, up and down; at some places two side by side to choose from. Towards the landing they come back to the middle.
+ // [s, sideways, up, 1: item or 0: money]. Everything follows from the way itself, so a changed course needs no new numbers
+ sky(){const a=I.wo*RD.ds+95,b=this.home()-15,n=Math.max(4,Math.round((b-a)/72)),L=[];let x0=0,y0=0;for(let k=0;k<=n;k++){const s=a+(b-a)*k/n,[w,u,d]=this.room(s),end=clamp((n-k)/2,0,1),two=k%3===2&&k<n-1&&w>34,W=Math.max(0,Math.min(w-9-(two?11:0),26)),g=(b-a)/n/72;
+   let x=Math.sin(k*1.9+.6)*W*end,y=Math.sin(k*1.25+.4);y=(y>0?y*Math.min(13,Math.max(0,u-9)):y*Math.min(12,Math.max(0,d-9)))*end;x=x0+clamp(x-x0,-15*g,15*g);y=y0+clamp(y-y0,-9*g,9*g);x0=x;y0=y;
+   if(two){const q=k%2?1:-1;L.push([s,x-11*q,y,1],[s,x+11*q,y,0]);}else L.push([s,x,y,k%3===0?1:0]);}I.box=L;return L;},
  step(c,dt){const F=c.fly;if(F.k!=='wing')return Fly.step(c,dt);const J=c.in;F.t+=dt;const sH=this.home(),[LW,HU,HD]=this.room(F.s),g1=(I.wa-F.s/RD.ds)*RD.ds;let ud=clamp(J.ud||0,-1,1),st=J.st;
   if(c.drv){ // rivals look for an item that is not too far off their way, then for the landing
    if(!F.to||F.to[0]<F.s+15){const q=(I.box||[]).filter(b=>b[0]>F.s+45&&b[0]<F.s+190&&Math.abs(b[1]-F.lat)<34);F.to=q.length?q[((c.ix||0)*7+(F.n++))%q.length]:[F.s+120,F.lat*.6,0];}
-   const end=sH-F.s<230+Math.abs(F.lat)*2.2,tl=end?((c.ix||0)%5-2)*1.6:F.to[1],th=end?0:F.to[2];st=clamp((tl-F.lat)*.10-F.lv*.05,-1,1);ud=clamp((th-F.h)*.16-F.hv*.05,-1,1);}
+   const end=sH-F.s<230+Math.abs(F.lat)*2.2,tl=end?((c.ix||0)%5-2)*1.6:F.to[1]+((c.ix||0)%5-2)*1.9,th=end?0:F.to[2];st=clamp((tl-F.lat)*.10-F.lv*.05,-1,1);ud=clamp((th-F.h)*.16-F.hv*.05,-1,1);}
   const up=Math.max(0,ud);const tv=46-5*ud+(c.dB>0?15:0)-(J.br>.3?14:0);F.v+=(tv-F.v)*Math.min(1,dt*(c.dB>0?1.6:.55));F.v=Math.max(14,F.v-(c.slow||0)*F.v*.5*dt);if(c.spn>0)F.v=Math.max(16,F.v-20*dt);
   // past the gate the way is narrow. Anybody off to the side hangs there and is carried straight across to the middle first: no metre is gained on the way
   let go=1;const off=Math.abs(F.lat)-7;
