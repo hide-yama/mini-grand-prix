@@ -38,7 +38,7 @@ export const SH={L:[],pat:0,W:7.7};
 export function shelves(p){SH.pat=p;const r=RD.rl0;if(!r)return;RD.rl.set(r);SH.L.forEach((s,k)=>{s.sd=((k*7+p*5+(k>>1))%3===0?-1:1)*(k&1?1:-1);s.u=0;s.v=0;s.tr=0;const c=s.sd*4.1;for(let j=-26;j<=22;j++){const i=RD.w(s.i+j),w=j<0?sst(-26,-9,j):1-sst(7,22,j);RD.rl[i]=lerp(RD.rl[i],c,w);}});}
 // where the inner edge of a shelf is now. sd: the open side; u 0 = still on the open side, 1 = in place
 export const shEdge=s=>s.sd*lerp(5.2,-.3,s.u);
-export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'ページのつばさ！　上と下で、のぼる・おりる',land:'光る温室に着いた！',pad:110,cap:40,floor:12})});
+export function setup(){const d=curve(CT());setRoad(d,{latA:12.5,Fly:wings(I,{up:'ページのつばさ！　輪をくぐろう！',land:'光る温室に着いた！',pad:110,cap:40,floor:12})});
  const M=RD.M,near=(x,z,a=0,b=M)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2;if(e<m){m=e;k=i;}}return k;},nearY=(x,z,y,a,b)=>{let k=a,m=1e9;for(let i=a;i<b;i++){const e=(RD.x[i]-x)**2+(RD.z[i]-z)**2+4*(RD.y[i]-y)**2;if(e<m){m=e;k=i;}}return k;};
  const yl=LB.y0+LB.up*LB.n,yc=CK.y0+CK.up*CK.n,end0=near(4160,-52,2200);
  const s0=M-150,tw=near(606,18,150,450),mk=near(800,262,tw,tw+400),cl=near(1036,44,mk,mk+400),st0=near(1028,-168,cl,cl+400),st1=near(1029,-262,st0,st0+120),v0=near(1150,-331,st1,st1+200),v1=near(1808,-286,v0,v0+600),lb=near(1842,-273,v1,v1+60),
