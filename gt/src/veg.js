@@ -32,7 +32,7 @@ function bush(seed,ly,h,w){const g=new Geo(),r=rng(seed);for(let i=0;i<26;i++){c
  return g.geo();}
 const AUT=`if(l>.5){float g=dot(c,vec3(.3,.5,.2));float q=fract(t*7.13+l*.31);vec3 a=q<.42?mix(vec3(2.6,.22,.07),vec3(2.9,.52,.09),t):q<.72?mix(vec3(2.7,.80,.10),vec3(2.5,1.25,.14),t):q<.90?vec3(2.3,1.65,.24):vec3(.95,1.25,.40);c=g*a*(l<2.5?.95:.78);}`;
 const SNW=(l,u)=>`{float L_=${l};float h_=h12(floor(${u}*vec2(23.,31.)));float k=L_<-.5?smoothstep(.3,.9,s.n.y)*.5+.08:L_<.5?smoothstep(.30,.95,s.n.y+(h_-.5)*.5)*.92:.93;s.alb=mix(s.alb,vec3(.78,.84,.93)*(.80+.2*h_),k);s.trans*=1.-.7*k;}`;
-const LITF=a=>{const f=v=>v.toFixed(1);return `if(uNight>.5){vec2 A=vec2(${f(RD.cfg.lit[0])},${f(RD.cfg.lit[1])}),B=vec2(${f(RD.cfg.lit[2])},${f(RD.cfg.lit[3])});vec2 q=vW.xz-A,e=B-A;float t=clamp(dot(q,e)/dot(e,e),0.,1.);float D=length(q-e*t);c+=${a}*vec3(1.,.72,.46)*.95*smoothstep(26.,9.,D)*(.35+.65*abs(sin((q.x*e.x+q.y*e.y)/length(e)*.35)));}`;};
+const LITF=a=>{const f=v=>v.toFixed(1);return `if(uNight>.5){vec2 A=vec2(${f(RD.cfg.lit[0])},${f(RD.cfg.lit[1])}),B=vec2(${f(RD.cfg.lit[2])},${f(RD.cfg.lit[3])});vec2 q=vW.xz-A,e=B-A;float t=clamp(dot(q,e)/dot(e,e),0.,1.);float D=length(q-e*t);c+=${a}*vec3(1.,.72,.46)*.95*smoothstep(.5,.85,uNight)*smoothstep(26.,9.,D)*(.35+.65*abs(sin((q.x*e.x+q.y*e.y)/length(e)*.35)));}`;};
 let LEAF_F='';
 const TREE_V=`
 in vec2 uv2_;in vec3 la;in vec4 iA;in vec4 iB; // xyz scale | rot type tint dist

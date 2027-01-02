@@ -33,6 +33,8 @@ export const bikeId='raleigh';export const gar=id=>GAR.find(g=>g.id===id)||GAR[0
 const lin=v=>{v/=255;return v<.04045?v/12.92:((v+.055)/1.055)**2.4;};
 export const paintOf=(id,i)=>{const c=gar(id).c[i]||gar(id).c[0],h=c[1];if(!h)return null;const k=.88,f=h=>[lin(h>>16)*k,lin(h>>8&255)*k,lin(h&255)*k],p=f(h);if(c[2])p.roof=f(c[2]);return p;};
 // engine output that gives the car its place next to the MINI: heavy cars pull away more slowly, everybody can win
-export function perf(id){const g=gar(id),c=CARS[id];if(id==='mini')return{ps:c.ps,pw:1,cda:c.cda,ha:1};const m=id==='raleigh'?.066:(c.m/1240)**.85*(id==='prius'?1.06:id==='gtr'?1.05:id==='mace'?1.06:1),ps=136*g.sp**3*m;return{ps,pw:ps/c.ps,cda:.68*m,ha:g.ha};}
+// w: how far the cars stand apart. With parts allowed every car shows its own character, without them all are close
+export const WIDE=[.45,1.7];
+export function perf(id,w=1){const g0=gar(id),g={sp:1+(g0.sp-1)*w,ha:1+(g0.ha-1)*w},c=CARS[id];if(id==='mini')return{ps:c.ps,pw:1,cda:c.cda,ha:1};const m=id==='raleigh'?.066:(c.m/1240)**.85*(id==='prius'?1.06:id==='gtr'?1.05:id==='mace'?1.06:1),ps=136*g.sp**3*m;return{ps,pw:ps/c.ps,cda:.68*m,ha:g.ha};}
 const n5=(v,a,b)=>Math.max(.12,Math.min(1,(v-a)/(b-a)));
 export function stats(id){const g=gar(id),c=CARS[id],p=perf(id);return[['スピード',n5(g.sp,.93,1.045)],['加速',n5(p.ps/c.m,.086,.128)],['曲がる',n5(g.ha,.93,1.07)],['重さ',n5(Math.log(c.m),Math.log(430),Math.log(2100))]];}
