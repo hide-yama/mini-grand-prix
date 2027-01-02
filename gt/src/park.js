@@ -18,7 +18,7 @@ const DECO=`vec3 dem=vec3(0.);{float D=step(al_,4.86);float ln=pw;
 export const CFG={deco:DECO,glow:1,brick:1,flow:1,nostand:1,time:'flow',moon:3,mp:.30,fk:[[0,6.5,226],[.14,3.6,233],[.30,.4,238],[.42,-3.4,242],[.56,-8,248],[1,-10,250]],menu:78,spy:.14,sg:[['お城','回るカップ','おかしの森'],['空の星の道','大観覧車','パレード通り']],signs:[],
  spect:[[26,1,12],[26,-1,12],[44,1,10],[44,-1,12],[64,-1,12],[64,1,12],[86,1,12],[86,-1,10],[350,1,8],[402,-1,9],[600,-1,6],[1500,1,12],[1560,1,10],[1790,-1,12],[1860,-1,12],[1886,-1,12],[1950,1,12],[1962,1,12],[1985,1,12],[1985,-1,12]]};
 export function setup(){const n=near,[a,b]=RD.gapi[0];I={g:[a,b],c0:n(0,112),c1:n(0,16),cu0:n(60,-116),cu1:n(270,-80),s0:n(575,-400),s1:n(395,206),l0:n(262,300),l1:n(300,516),pa:n(226,518)};RD.cfg=CFG;
- CFG.tight=i=>i>=I.c0-3&&i<=I.c1+3?5.7:i>=I.s0-2&&i<=I.s1+2?5.5:0;RD.gaps=[{a:a-1,b,m:16,vmin:19,up:.13}];RD.Fly=Fly;}
+ CFG.tight=i=>i>=I.c0-3&&i<=I.c1+3?5.7:i>=I.s0-2&&i<=I.s1+2?5.5:0;RD.gaps=[{a:a-1,b,m:16,vmin:19,up:.13}];RD.Fly=Fly;RD.narrow=[[1947,1953,1,6.4],[1947,1953,-1,6.4]];}
 const P0=[0,.5,0,0],P1=[0,.8,1,0],GO=[1,.28,0,0],WHT=[.80,.79,.76],GOLD=[.83,.58,.18],BLK=[.03,.03,.033],LIT=[1,.74,.40],LM=[0,.35,0,3.],WARM=[1,.70,.36],WD=[.24,.145,.075];
 const hsv=(h,s,v)=>{const f=n=>{const k=(n+h*6)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1));};return[f(5),f(3),f(1)];};
 export function build(scene,api){const k=new Kit,r=rng(17),M=RD.M,ds=RD.ds,P=RD.P,w=RD.w,G=[];const glow=(p,c=WARM,s=1,ph=0)=>G.push([p[0],p[1],p[2],c[0],c[1],c[2],s,ph]);const wp=(x,y,z,K=k)=>{const v=K.x(new THREE.Vector3(x,y,z).applyMatrix4(K.M));return[v.x,v.y,v.z];};const at=(i,l,dy=0,yaw=0,f=0)=>k.at(i,l,P(i,0,0)[1]+dy,yaw,f);const RAIN=[[1,.18,.16],[1,.62,.10],[1,.95,.30],[.25,1,.40],[.25,.65,1],[.75,.35,1]];
