@@ -32,3 +32,5 @@ body.duo .pv:has(#hud.done)::after{display:none}
 @media (orientation:portrait){.rc{top:calc(var(--ht) + 1em)}.rl{top:calc(var(--ht) + 10.6em);width:auto;right:var(--px)}.rl:has(>div:nth-child(5)){width:auto}.sum.rm{bottom:calc(var(--py,2em) + 14em)}.gw{left:var(--px);right:var(--px);justify-content:center;bottom:5em}.netres .gw{bottom:17em}}
 /* portrait fixes */
 @media (orientation:portrait){.modes.m4{width:auto;top:calc(var(--ht) + 8.2em);gap:.65em}.vsm .mode b{font-size:1.72em}.modes.vsm{width:auto;top:calc(var(--ht) + 5em)}.vst{top:calc(var(--ht) + 23em);bottom:auto}.dk{top:calc(var(--ht) + 13.4em);bottom:auto}}
+.dk p{margin:0}.dk.tp{grid-template-columns:auto auto}.dk.tp .dkr{grid-column:1/-1;flex-wrap:wrap;gap:.1em 1.2em}@media (orientation:portrait){.dk.tp{top:calc(var(--ht) + 17em);right:42%}}
+.dk.tp em{white-space:nowrap}@media (orientation:portrait){.dk.tp em{font-size:.78em}.dk.tp b{margin-right:0}.dk.tp>div:not(.dkr){padding-right:.6em}}
